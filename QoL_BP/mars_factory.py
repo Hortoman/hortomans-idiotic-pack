@@ -318,7 +318,7 @@ def furnish():
         x, z = CX + round((RC - .6) * math.cos(math.radians(a + 12))), CZ + round((RC - .6) * math.sin(math.radians(a + 12)))
         if not T.solid(x, PIT + 5, z): one(x, PIT + 5, z, "soul_lantern", hanging=False)
     T.sites["bridge"] = [CX - 24, CAGE + 1, CZ]; T.sites["gallery"] = [CX + RC - 3, PIT + 5, CZ]; T.sites["arena"] = [CX + 24, PIT + 1, CZ]
-CHAIN = 56; LINE = []          # down to here the chains are blocks, below they are his own
+CHAIN = 51; LINE = []          # down to here the chains are blocks, below they are his own
 def bars():
     """iron bars know their neighbours by state; placed from a file nobody tells them"""
     full = np.where(T.grid > 0, T.grid, T.ground); base = [n.split("{")[0] for n in T.names]; holds = np.array([b not in ("", "air", "lava", "flowing_lava", "lantern", "soul_lantern", "iron_chain", "lever") and not b.endswith(("_slab", "_stairs")) for b in base]); k = [i for i, b in enumerate(base) if b == "iron_bars"]; cells = np.argwhere(np.isin(T.grid, k))

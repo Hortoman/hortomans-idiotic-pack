@@ -3,7 +3,8 @@
 import * as H from "./mars_hell_data.js";
 import { CORNER, PIECES, CHESTS, SPAWNS, SITES as TEMPLE, CELL as START, LEDGE, HELL, GROUND } from "./mars_tomb_data.js";
 export { LEDGE, HELL, GROUND };
-export const PLACES = { ...TEMPLE, ...H.SITES };
+import { SITES as FACTORY } from "./mars_factory_data.js";
+export const PLACES = { ...TEMPLE, ...H.SITES, ...Object.fromEntries(Object.entries(FACTORY).map(([k, v]) => ["factory_" + k, v])) };
 export const CELL = { dx: START[0], y: START[1], dz: START[2] };             // where the abducted wake up
 export const chests = [...CHESTS, ...H.CHESTS].map(([dx, y, dz, loot]) => ({ dx, y, dz, loot }));
 export const spawns = [...SPAWNS, ...H.SPAWNS].map(([id, dx, y, dz]) => ({ id, dx, y, dz }));
@@ -45,6 +46,7 @@ export const LOOT = {
   treasure: [["qol:tantalum", 3], ["minecraft:redstone", 2], ["minecraft:gold_ingot", 24], ["minecraft:emerald", 12], ["minecraft:diamond", 5], ["minecraft:golden_apple", 3], ["minecraft:gold_block", 4]],
   hell: [["qol:tantalum", 6], ["minecraft:netherite_scrap", 3], ["minecraft:enchanted_golden_apple", 1], ["minecraft:diamond", 9], ["minecraft:music_disc_pigstep", 1]],
   hoard: [["minecraft:gold_ingot", 14], ["minecraft:iron_ingot", 12], ["minecraft:golden_apple", 2], ["minecraft:bone", 16], ["minecraft:blaze_rod", 4]],
+  foundry: [["qol:iron_plating", 24], ["qol:iron_girder", 16], ["minecraft:honeycomb", 6], ["minecraft:iron_ingot", 20], ["minecraft:redstone", 14], ["minecraft:iron_chain", 9], ["qol:tantalum", 1]],
   bones: Array.from({ length: 27 }, () => ["minecraft:bone", 64]),
 };
 

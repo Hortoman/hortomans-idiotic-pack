@@ -11,6 +11,7 @@ def scene():
     if os.environ.get("FACTORY"): z = np.load(os.environ["FACTORY"]); g, names = z["grid"], list(z["names"])
     else: import mars_factory as F; F.master(); g, names = np.where(F.T.grid > 0, F.T.grid, F.T.ground), F.T.names
     base = [n.split("{")[0] for n in names]; tex = {i: np.array(Image.open(os.path.join(HERE, "..", "QoL_RP/textures/blocks", "qol_" + b[4:].replace("waxed_", "") + ".png")).convert("RGBA")).astype(np.float32) for i, b in enumerate(base) if b.startswith("qol:")}
+    link, bar = np.zeros((16, 16, 4), np.float32), np.zeros((16, 16, 4), np.float32); link[:, 6:10] = (74, 80, 94, 255); link[::4, 7:9] = (34, 38, 48, 255); bar[:, 1::4] = (120, 122, 118, 255); bar[1::13] = (96, 98, 95, 255); tex.update({i: link if b == "iron_chain" else bar for i, b in enumerate(base) if b in ("iron_chain", "iron_bars")})
     thin = ("glass", "gray_stained_glass", "iron_bars", "iron_chain"); pal = [(0, 0, 0, 0), (0, 0, 0, 0)] + [(*next((RGB[k] for k in (b, b.replace("_slab", ""), b.replace("_stairs", "")) if k in RGB), (150, 100, 70)), .45 if b in thin else 1) for b in base[2:]]
     odd = {b for b in base if ":" not in b and b not in RGB and b.replace("_slab", "").replace("_stairs", "") not in RGB and b not in ("", "air")}; print("plain colour:", *sorted(odd)[:30]) if odd else None
     return g.transpose(0, 2, 1), pal, tex, base

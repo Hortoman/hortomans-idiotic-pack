@@ -37,7 +37,8 @@ import { setLevel as fillBowels } from "./bowels.js";
 import { fitBayonet, bayonet } from "./gun_melee.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
-import { marsEnter, marsLeave, marsGo, rebuildTemple } from "./mars.js";
+import { marsEnter, marsLeave, marsGo, rebuildTemple, rebuildFactory } from "./mars.js";
+import { reset as hangAgain, arm as armPit } from "./factory.js";
 import { openGuide } from "./zoo_mural.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
@@ -944,6 +945,12 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
   { ...action("Go to Mars", "Builds landing field first", ICON("mars"), (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }), when: (cfg, player) => player?.dimension?.id !== "qol:mars" },
   ...[
     action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
+    page("The factory", "Where Ares hangs, east of the landing", "textures/blocks/qol_rusted_riveted_iron", [
+      ...[["factory", "The gate"], ["factory_hall", "The hall"], ["factory_bridge", "The bridge over the pit"], ["factory_gallery", "The gallery round the arena"]].map(([k, name]) => action(name, "Jump there", ICON("mars"), (player) => { marsGo(player, k); return "close"; })),
+      action("Hang him up again", "Chains, lid, lever and Ares as they were", ICON("back"), (player) => { hangAgain(player.dimension); return "close"; }),
+      action("Last phase: wake the lever", "Then pull it on the console", ICON("tools"), () => { armPit(); return "close"; }),
+      action("Build the factory again", "Laid anew as you come near", ICON("tools"), () => { rebuildFactory(); return "close"; }),
+    ]),
     action("Rebuild temple & town", "Wipes what stands there", ICON("tools"), (player) => { try { rebuildTemple(player); } catch (e) { warnOnce("mars-temple", e); } return "close"; }),
     ...[["stairs", "Balcony"], ["court", "Temple court"], ["hall", "Great hall"], ["cell", "Cells"], ["pharaoh", "The coffin"], ["gate", "Gate below"], ["below", "Hell, balcony"], ["stand", "Hell, summoning place"], ["skull", "Hell, the skull"], ["mines", "Mines"], ["tube", "Nearest lava tube"], ["deep", "Green underworld"], ["hollow", "Nearest hollow"], ["bad", "Badlands"], ["broken", "Broken land"], ["dune", "Dunes"], ["lake", "Dry lake"], ["olympus", "Olympus Mons"], ["canyon", "Canyon floor"], ["hellas", "Hellas basin"], ["pole", "North pole"], ["seam", "Wrap line"]].map(([k, t]) => action(`Jump: ${t}`, "Straight there", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
     ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Town: ${k}`, "Nearest alien town", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),

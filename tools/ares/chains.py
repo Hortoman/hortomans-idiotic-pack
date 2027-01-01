@@ -26,7 +26,7 @@ def hang(S, moves, skin=1.3):
     def step(X, V_, P0, P1, n):
         M = np.array((1 if n == "l" else -1, 1., 1)); a0, a1 = P0.at("stub_" + n, EYE * M), P1.at("stub_" + n, EYE * M)
         for i in range(sub):
-            a = a0 + (a1 - a0) * (i + 1) / sub; old = X.copy(); va = (a1 - a0) * FPS; V_ = va * .25 + (V_ - va * .25) * .978; V_[:, 1] -= G * dt; sp = np.linalg.norm(V_ - va, axis=1, keepdims=True); V_ = va + (V_ - va) * np.minimum(1, 130 / np.maximum(sp, 1e-6)); X = X + V_ * dt
+            a = a0 + (a1 - a0) * (i + 1) / sub; old = X.copy(); va = (a1 - a0) * FPS; V_ = va * .25 + (V_ - va * .25) * .978; V_[:, 1] -= G * dt * down[0]; sp = np.linalg.norm(V_ - va, axis=1, keepdims=True); V_ = va + (V_ - va) * np.minimum(1, 130 / np.maximum(sp, 1e-6)); X = X + V_ * dt
             for _ in range(14):
                 X[0] = a
                 for k in range(N_ - 1):                                                                # iron links cannot fold back on themselves
@@ -39,12 +39,13 @@ def hang(S, moves, skin=1.3):
         M = np.array((1 if n == "l" else -1, 1., 1)); u0 = UP * M; R = P.R["stub_" + n]                          # each link turns the shortest way from the one before: no twist, no flip
         for k in range(N_):
             d = un(X[k + 1] - X[k]); v = R @ u0; c = float(np.clip(v @ d, -1, 1)); w = np.cross(v, d); K = np.array(((0, -w[2], w[1]), (w[2], 0, -w[0]), (-w[1], w[0], 0))); R = (np.eye(3) + K + K @ K / max(1 + c, .02)) @ R; U_, _, W_ = np.linalg.svd(R); R = U_ @ W_; P.world(f"link{k+1}_{n}", R)
-    rest = {}; order = sorted(moves, key=lambda k: k != "idle")
+    down = [1]; rest = {}; order = sorted(moves, key=lambda k: k != "idle")
     for k in order:
-        F, sec, loops = moves[k]
+        F, sec, loops = moves[k]; down[0] = -1 if k == "hang" else 1          # there they are what he hangs on: they stand straight up
         for n in "lr":
             M = np.array((1 if n == "l" else -1, 1., 1)); a = F[0].at("stub_" + n, EYE * M)
-            if n in rest: X = rest[n] - rest[n][0] + a; V_ = X * 0
+            if k in ("hang", "cut"): X = a + np.array([V(0, PITCH * i, 0) for i in range(N_ + 1)]); V_ = X * 0
+            elif n in rest: X = rest[n] - rest[n][0] + a; V_ = X * 0
             else: X = a + np.array([V(M[0] * .55, -.55, .62) * PITCH * i for i in range(N_ + 1)]); V_ = X * 0
             for _ in range(60 if n not in rest else 6): X, V_ = step(X, V_, F[0], F[0], n)
             rounds = 3 if loops else 1; rec = []

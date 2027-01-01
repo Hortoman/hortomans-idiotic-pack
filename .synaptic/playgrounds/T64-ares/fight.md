@@ -4,6 +4,19 @@
 
 **Row:** T64 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
+## The rusting iron and the factory (2027-01-01, 17:10)
+
+**His order, tidied:** build the factory from his three pictures, on Mars · rusting iron cubes, and waxed ones, like copper, first the blocks, then the build out of them · the boss hangs limp from the chains, from the ceiling of the chamber at the bottom · a ring of molten iron: it flows out of a giant crucible, parts into a ring round the arena, comes together again and leaves on the other side · a mechanism that opens the pit by redstone when the final phase starts.
+
+- **Blocks** (`make_iron.py`, `iron.js`, `tests/iron_test.mjs`): plating, riveted, grating, girder; clean, stained, rusted, corroded; each also waxed: 32. Stonecutter: one iron block gives eight; any form into any other. Honeycomb waxes, an axe takes off wax, then one age after the other. Near water they rust four times as fast, on dry Mars four times as slowly (my choice). Vanilla iron never rusts. The museum of the zoo does not show them yet: `make_zoo.py` at the release.
+- **Place** (my choice): the rim of the canyon, 160 east of the landing. In the picture the factory stands in a river; here the canyon is the river, dry for ages.
+- **Build** (`mars_factory.py`, 46 pieces, 166 000 blocks, `tools/factory_view.py`, `tools/ares/in_factory.py`; [the cut](../../../tools/ares/pictures/factory_cut.jpg)): hall 113 long with two galleries, broken roof, presses, chimneys, a round end over the canyon · shaft 24 wide with a ramp in rounds, control room, room of his empty moulds · chamber 84 wide: crucible in the north, ring 5 wide, gallery, two bridges, five stumps to ram into, out through the south wall and down into the canyon.
+- **Proofs:** one can walk from the land to the arena and back, to every room and chest; no lava has an open side; nothing stands where he hangs.
+- **Ares** (`hang` and `cut` in `fight.py`, `hangHere` and `wake` in `ares.js`): he hangs limp; whoever comes within 11 blocks on the floor wakes him (my choice, **to be asked**): the chains snap, he falls, lies, roars. Beaten in iron he goes down in the molten ring and bursts out of it naked, as he told it.
+- **The lid** (`factory.js`): my reading of "open the pit": the two leaves over the shaft, the way out for the Black Phoenix. Lever on the console in the south-east, a real circuit, any redstone counts; dead until `arm()`; then 16 lamps light up one after the other up to the lid, and the leaves draw apart. Today `arm()` is called when the naked one lies still, for the bird is not built. The leaves are moved by the script, not by pistons: a piston pulls one block, the opening is 17 wide.
+- **Tests:** `tests/factory_test.mjs`, 15 ok. Mocks only. **To see in the game:** does lava placed from a file stay where it is, do iron bars join, does the custom component tick, how dark is the shaft, is 166 000 blocks too much for his phone.
+- **Waiting for him:** what wakes Ares; is the lid what he meant by "the pit".
+
 ## Steel 3, and real rust (2027-01-01, 16:33)
 
 **His words, tidied:** "I like 3 but with better rusting, investigate on rust".

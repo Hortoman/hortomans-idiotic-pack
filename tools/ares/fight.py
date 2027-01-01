@@ -169,6 +169,25 @@ def pant(mouth):
              hand_l=[(0, W0), (.12, W0), (.26, (22, 11, -19)), (.38, (26, 6.5, -21)), (3.02, (26, 6.5, -21)), (3.18, (21, 12, -18)), (3.32, W0), (3.6, W0)], hand_r=[(0, W0), (.26, W0), (.40, (21, 11, -12)), (.52, (25, 6.5, -10)), (3.2, (25, 6.5, -10)), (3.36, (20, 11, -13)), (3.5, W0), (3.6, W0)], tailup=[(0, 0), (.5, 16), (3.1, 16), (3.6, 0)], tailside=[(0, 6), (1.6, -5), (3.6, 6)], tongue=[(0, 0), (3.6, 0)])
     if mouth: K["tongue"] = [(0, 0), (.6, .05), (3.1, .06), (3.3, 0), (3.6, 0)]
     return sets(3.6, mouthed(K, mouth, [(0., 0.), (.4, 24.), *[(float(t) + .06, 18. + 16 * (i % 2)) for i, t in enumerate(T)][1:], (3.3, 6.), (3.5, 0.)])), dict(events=[(9, "thud"), *[(16 + 13 * i, "breath") for i in range(4)]], open=[4, 66])
+LIFTED = 36.          # so many units he hangs above the floor; 8 are one block in the game
+def dangle(t=0., k=1.):
+    """what hangs on two chains by the stumps of its wings and has no strength in it: front up, rump down, everything points at the ground. t turns it a little, k: how limp"""
+    w = math.sin(2 * math.pi * t); v = math.sin(2 * math.pi * t + 1.1); u = math.cos(2 * math.pi * 2 * t)
+    return dict(y=LIFTED, pitch=48 + 1.2 * v, roll=1.6 * w, yaw=3.0 * v, chest=(6 + .8 * u, 0, 0), neck=(-40 + .9 * u, 2.4 * w, 0), head=(-34, 0, 5 * w), jaw=0., hand_l=(0, 0, 0), fk_l=(1., 150 + 3 * w, -70 + 1.5 * v, 30, -74 + 2 * v), fk_r=(1., 158 + 3 * v, -72 - 1.5 * w, 22, -79 - 2 * w), foot_l=(0, 30 + .6 * v, 10 + 2.0 * w), foot_r=(0, 27 - .6 * v, 13 + 2.0 * w), tailup=34 + 1.5 * v, tailside=5 * w)
+def hang(mouth):
+    """how the player finds him: limp, for who knows how long. He turns a little, he does not breathe, and the chains creak"""
+    n = 24; K = {}
+    for i in range(n + 1):
+        for k, v in dangle(i / n).items(): K.setdefault(k, []).append((8. * i / n, v))
+    K.pop("hand_l"); return sets(8., K, True), dict(events=[(40, "creak"), (118, "creak")])
+def cut(mouth):
+    """the chains give way. He falls as he hung, both arms and the chin strike the iron, lies there as long as it takes to hope, and then the arms push"""
+    D = dangle(); K = {k: [(0, v), (.16, v)] for k, v in D.items() if k != "hand_l"}; f = .62
+    K["y"] += [(.34, 26), (.5, 8), (f, -15), (f + .10, -11), (f + .22, -16), (1.9, -16), (2.5, -7), (3.0, 0)]; K["pitch"] += [(.4, 34), (f, 4), (f + .1, 9), (f + .24, -4), (1.9, -4), (2.5, 3), (3.0, 0)]; K["roll"] += [(f, 6), (f + .25, 9), (1.9, 8), (2.4, -4), (3.0, 0)]; K["yaw"] += [(f, 2), (1.9, 3), (3.0, 0)]; K["z"] = [(0, 0), (f, 2), (1.9, 2), (3.0, 0)]
+    K["chest"] += [(f, (-8, 0, 0)), (1.0, (0, 0, 0)), (2.5, (6, 0, 0)), (3.0, (0, 0, 0))]; K["neck"] += [(.45, (10, 0, 0)), (f + .04, (-12, 0, 0)), (f + .16, (12, 4, 0)), (.95, (2, 6, 0)), (1.85, (2, 6, 0)), (2.15, (10, -14, 0)), (2.5, (16, 8, 0)), (3.0, (0, 0, 0))]; K["head"] += [(.45, (12, 0, 0)), (f + .05, (-10, 0, 8)), (1.0, (0, 0, 16)), (1.85, (0, 0, 16)), (2.1, (4, 0, -14)), (2.3, (4, 0, 12)), (2.6, (0, 0, -6)), (3.0, (0, 0, 0))]
+    for n, (a, b) in dict(l=(29, -10), r=(26, -24)).items(): K["fk_" + n] += [(.45, (1., 140, -40, 20, -50)), (f - .04, (.9, 130, -60, 12, -60)), (f + .03, (0., 130, -60, 12, -60))]; K["hand_" + n] = [(0, (a, 6.5, b)), (1.95, (a, 6.5, b)), *([(2.1, (22, 12, -16)), (2.24, W0)] if n == "l" else [(2.36, (21, 12, -18)), (2.52, W0)]), (3.0, W0)]; K["foot_" + n] += [(.4, (2, 22, 6)), (f - .02, (4, 0, 4)), (2.3, (4, 0, 4)), (2.45, (2, 4, 2)), (2.6, (0, 0, 0)), (3.0, (0, 0, 0))]
+    K["tailup"] += [(.4, -20), (f, 10), (f + .12, -6), (.95, 16), (2.2, 14), (3.0, 0)]; K["tailside"] += [(1.2, 10), (3.0, 6)]; K["jaw"] = [(0, 0), (3.0, 0)]
+    return sets(3.0, K), dict(events=[(1, "snap_chain"), (round(f * 20), "stomp"), (round(f * 20) + 4, "thud"), (36, "groan"), (46, "swish")])
 def crash(mouth):
     """his own charge, stopped by something harder than he is. The skull stands still and the rest does not: the rump comes up behind it, falls back, he sits there; the head hangs and swings; he shakes it like a wet dog and gets up one arm after the other"""
     shake = [(1.62 + .09 * i, (-1) ** i * (20 - 1.5 * i)) for i in range(8)]
@@ -212,8 +231,9 @@ def all_(S, body):
         def old(f, x): was = MV.keyed; MV.keyed = lambda S_, sec, K: sets(sec, K); rows = f(S); MV.keyed = was; return lambda q: (rows, x)
         lay.update(scissor=old(MV.scissor, dict(strikes=[(12, 15, "skull", 4), (17, 19, "skull", 3)], events=[(11, "swish"), (13, "snap"), (18, "snap")], open=[22, 33], tells=[0, 12])), harpoon=harpoon, reap=blow(blows.reap), roar=blow(blows.roar, False, grab.WIDE), skewer=blow(blows.stab), devour=blow(blows.stab, False, True), chew=blow(blows.chew), bolt=blow(blows.chew, False, True))
     if body == 2: lay["topple"] = topple
+    if body == 1: lay.update(hang=hang, cut=cut)
     if body == 3: lay.update(frenzy=frenzy, burst=blow(blows.burst, False, grab.WIDE), die=die)
-    done = {}; still = ("topple", "burst", "die", "rub", "pant")
+    done = {}; still = ("topple", "burst", "die", "rub", "pant", "hang", "cut")
     for k, f in lay.items():
         r, x = f(m); done[k] = (r, x)
         if ONLY and k not in ONLY: continue

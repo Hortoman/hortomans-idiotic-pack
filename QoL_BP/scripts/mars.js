@@ -12,6 +12,7 @@ import { warnOnce } from "./util.js";
 import * as G from "./marsgeo.js";
 import * as C from "./mars_complex.js";
 import * as T from "./mars_towns.js";
+import * as F from "./mars_factory_data.js";
 import { rank, spotOf, rushReady, rushRun, rushNeed, rushHeld } from "./rush.js";
 
 export const MARS_ID = "qol:mars", FOG_ID = "qol:mars_fog", BUILT_KEY = "qol:mars3_", HOME_KEY = "qol:mars_home", ON_KEY = "qol:on_mars";
@@ -73,8 +74,18 @@ export function buildTick(dim) {
   if (job.at >= job.boxes.length) {
     const piece = C.pieceAt(job.cx, job.cz, PAD);
     if (piece) { try { world.structureManager.place(piece.id, dim, { x: piece.x, y: piece.y, z: piece.z }); } catch (e) { warnOnce("mars-temple", e); } }
-    setBuilt(job.cx, job.cz); digBelow(dim, job.cx, job.cz); try { furnish(dim, job.cx, job.cz); } catch (e) { warnOnce("mars-furnish", e); } job = undefined; }
+    setBuilt(job.cx, job.cz); layFactory(dim, job.cx, job.cz); digBelow(dim, job.cx, job.cz); try { furnish(dim, job.cx, job.cz); } catch (e) { warnOnce("mars-furnish", e); } job = undefined; }
 }
+// the abandoned factory on the rim east of the landing (mars_factory.py): its chunks are "3" once it stands; land that was built before gets it when somebody comes near
+const factoryPieces = new Map(F.PIECES.map(([i, j, y]) => [`${i},${j}`, { id: `qol:factory_${i}_${j}`, y }]));
+export const factoryAt = (cx, cz) => factoryPieces.get(`${cx - (PAD.x + F.CORNER[0]) / 16},${cz - (PAD.z + F.CORNER[1]) / 16}`);
+function layFactory(dim, cx, cz) {
+  const p = factoryAt(cx, cz); if (!p) return false; try { world.structureManager.place(p.id, dim, { x: cx * 16, y: p.y, z: cz * 16 }); } catch (e) { warnOnce("mars-factory", e); return false; }
+  for (const [dx, y, dz, loot] of F.CHESTS) { const at = { x: PAD.x + dx, y, z: PAD.z + dz }; if (at.x >> 4 !== cx || at.z >> 4 !== cz) continue; try { const b = dim.getBlock(at); b?.setType?.("minecraft:chest"); const inv = b?.getComponent("minecraft:inventory")?.container; if (inv) for (const [id, n] of C.LOOT[loot]) inv.addItem(new ItemStack(id, n)); } catch (e) { warnOnce("mars-factory-chest", e); } }
+  setBuilt(cx, cz, "3"); return true;
+}
+/** Cheats: the factory is laid again from its files, chunk by chunk as somebody comes near */
+export function rebuildFactory() { for (const [i, j] of F.PIECES) { const cx = (PAD.x + F.CORNER[0]) / 16 + i, cz = (PAD.z + F.CORNER[1]) / 16 + j; if (isBuilt(cx, cz)) setBuilt(cx, cz, "1"); } saveBuilt(); }
 // 2.77.0: the land below the temple, laid into the finished ground
 function digBelow(dim, cx, cz) {
   const b = C.belowAt(cx, cz, PAD); if (!b) return;
@@ -88,7 +99,8 @@ export function olderGround(dim, players) {
   for (const p of players) {
     const cx = Math.floor(p.location.x / 16), cz = Math.floor(p.location.z / 16);
     for (let dx = -RADIUS; dx <= RADIUS; dx++) for (let dz = -RADIUS; dz <= RADIUS; dz++) {
-      const x = cx + dx, z = cz + dz; if (!C.belowAt(x, z, PAD) || region(x, z)[(z & 31) * 32 + (x & 31)] !== "1" || !loaded(dim, x, z)) continue;
+      const x = cx + dx, z = cz + dz; if (factoryAt(x, z) && region(x, z)[(z & 31) * 32 + (x & 31)] === "1" && loaded(dim, x, z)) { layFactory(dim, x, z); return true; }
+      if (!C.belowAt(x, z, PAD) || region(x, z)[(z & 31) * 32 + (x & 31)] !== "1" || !loaded(dim, x, z)) continue;
       digBelow(dim, x, z);
       const [gx, gy, gz] = C.HELL, a = Math.max(x * 16, PAD.x + gx - 2), b = Math.min(x * 16 + 15, PAD.x + gx + 2);   // the gate was still shut in 2.76.0
       if (a <= b && Math.floor((PAD.z + gz + 2) / 16) === z) { try { dim.runCommand(command([a, gy, PAD.z + gz + 2, b, gy + 5, PAD.z + gz + 3, "air"])); } catch (e) { warnOnce("mars-gate", e); } }
@@ -163,7 +175,7 @@ export function marsEnter(player, home, cell, spot) {
 // Sights (menu): [title, latitude, longitude]
 export const SPOTS = { olympus: ["Olympus Mons", 17.2, 226.2], canyon: ["The canyon floor", -10.5, 287], hellas: ["Hellas basin", -42, 70], pole: ["The north pole", 85, 280] };
 // Test jumps inside the temple: [title, key of its place in mars_tomb_data.js]
-export const SITES = { stairs: ["The balcony over the canyon", "stairs"], court: ["The court of the temple", "court"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall of the coffin", "coffin"], gate: ["The gate under the coffin", "gate"], below: ["Below. Mind your step", "balcony"], stand: ["The summoning place", "stand"], skull: ["The skull", "skull"], mines: ["The mines", "mines"] };
+export const SITES = { stairs: ["The balcony over the canyon", "stairs"], court: ["The court of the temple", "court"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall of the coffin", "coffin"], gate: ["The gate under the coffin", "gate"], below: ["Below. Mind your step", "balcony"], stand: ["The summoning place", "stand"], skull: ["The skull", "skull"], mines: ["The mines", "mines"], factory: ["The gate of the factory", "factory_gate"], factory_hall: ["The hall", "factory_hall"], factory_bridge: ["The bridge over the pit", "factory_bridge"], factory_gallery: ["The gallery", "factory_gallery"] };
 /** Cheats > Mars > "Rebuild the temple": its chunks are forgotten, so the ground and today's temple are laid again as somebody comes near. */
 export function rebuildTemple(player) {
   const dim = marsDim();

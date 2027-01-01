@@ -19,7 +19,7 @@ def march(grid, o, dirs, steps, solid=None):
         live = live[~(hit | out)]
     return vid > 0, t, ax, vid
 
-def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), haze=520, steps=900, sky=SKY, ambient=0.46, direct=0.62, glow=None, tex=None):
+def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), haze=520, steps=900, sky=SKY, ambient=0.46, direct=0.62, glow=None, tex=None, actor=None):
     """tex: {id: 16 x 16 x 4 picture}: these blocks are drawn with their own paint, and what is clear in it is a hole. Underground: sky = the colour of the haze, small ambient and direct, glow = glow_of(grid, lamps). Palette entries of lamps shine by themselves."""
     pal = np.array(pal, np.float32); solid = pal[:, 3] > 0; solid[0] = False; opaque = pal[:, 3] >= 1; opaque[0] = False
     eye = np.array(eye, np.float64); f = np.array(look, float) - eye; f /= np.linalg.norm(f)
@@ -41,14 +41,21 @@ def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), ha
         edge = np.where((fr.min(1) < 0.03) & (t < 90), 0.9, 1.0)
         c = np.floor(p - nrm * 0.5).astype(int); grain = 0.94 + 0.12 * (((c[:, 0] * 73 ^ c[:, 1] * 19 ^ c[:, 2] * 83) & 7) / 7)
         fog = np.exp(-(t / haze) ** 2)[:, None]; a = pal[v, 3]; paint = pal[v, :3]
-        for k in (tex or ()):
-            m = v == k
+        for kt in (tex or ()):
+            m = v == kt
             if not m.any(): continue
-            q = p[m] - np.floor(p[m]); ax_ = ax[m]; U = np.where(ax_ == 0, q[:, 2], q[:, 0]); V = np.where(ax_ == 1, q[:, 2], 1 - q[:, 1]); px_ = tex[k][np.clip((V * 16).astype(int), 0, 15), np.clip((U * 16).astype(int), 0, 15)]; paint[m] = px_[:, :3]; a[m] = px_[:, 3] / 255
+            q = p[m] - np.floor(p[m]); ax_ = ax[m]; U = np.where(ax_ == 0, q[:, 2], q[:, 0]); V = np.where(ax_ == 1, q[:, 2], 1 - q[:, 1]); px_ = tex[kt][np.clip((V * 16).astype(int), 0, 15), np.clip((U * 16).astype(int), 0, 15)]; paint[m] = px_[:, :3]; a[m] = px_[:, 3] / 255
         col[i] += (left[i] * a)[:, None] * (paint * light * (edge * grain)[:, None] * fog + sky * (1 - fog)); left[i] *= 1 - a
         see = a < 1; todo = i[see]; o[todo] = p[see] - nrm[see] * 0.01; mask = opaque if not tex else solid
         if not len(todo): break
     col += left[:, None] * np.array(sky, np.float32)
+    if actor is not None:          # something that is no block: points in the world and their colours, [(n, 3), (n, 3), width of a point]
+        P_, C_, wide = actor; v = P_ - eye; z = v @ f; k_ = z > .3; v, z, C_ = v[k_], z[k_], C_[k_]; X = ((v @ r) / z / k + 1) / 2 * w; Y = (1 - (v @ u) / z / (k * h / w)) / 2 * h; far = np.linalg.norm(v, axis=1); deep = np.full(w * h, 1e9); hit, t, _, _ = march(grid, np.tile(eye, (len(d), 1)), d, steps, opaque); deep[hit] = t[hit]; fogged = np.exp(-(far / haze) ** 2)[:, None]; C_ = C_ * fogged + np.array(sky) * (1 - fogged); order = np.argsort(-far); s_ = np.maximum(1, np.ceil(wide / z / k * w / 2)).astype(int)
+        for n in np.unique(s_):
+            i = order[s_[order] == n]
+            for dx in range(n):
+                for dy in range(n):
+                    a_, b_ = (X[i] + dx - n / 2).astype(int), (Y[i] + dy - n / 2).astype(int); g = (a_ >= 0) & (a_ < w) & (b_ >= 0) & (b_ < h); q = b_[g] * w + a_[g]; j = i[g]; near_ = far[j] < deep[q] - .05; q, j = q[near_], j[near_]; np.minimum.at(deep, q, far[j]); win = far[j] <= deep[q] + 1e-9; col[q[win]] = C_[j[win]]
     return Image.fromarray(np.clip(col, 0, 255).reshape(h, w, 3).astype(np.uint8))
 
 def glow_of(grid, lamps, cell=4, reach=5, power=1.0):
