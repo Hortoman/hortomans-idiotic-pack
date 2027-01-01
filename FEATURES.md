@@ -123,7 +123,7 @@ A tall skeleton, nearly eight heads high, that drags the lower jaw of a donkey o
 
 | blow | damage | first sign to hit | reach | what sets it off |
 |---|---|---|---|---|
-| light: he falls at you and the jaw flies round after him | 5 | 0.45 s | 1.9 blocks after a lunge of 2.1 | you stand close and look at him. A shield stops it |
+| light: he twists away, falls at you, and the jaw flies round after him on a long arm, chest high | 5 | 0.45 s | 2.3 blocks after a lunge of 1.8 | you stand close and look at him. A shield stops it. Then he hauls the jaw back round the front for over a second |
 | heavy: torn up over his back, then all of him goes down with it | 12 | 0.95 s or more: it hangs there for as long as 1.3 s until you are in reach | 2.3 blocks after a lunge of 2.6 | you eat, draw a bow, show your back or hide behind a shield (half comes through). Nothing stops it, but step aside as it falls and he is on his knees for over a second and a half |
 
 **When three or more others have you** within 6 blocks, he does not help them. He points, laughs, drops and does push-ups with his eyes on you, the last ones on one fist while the other hand goes on pointing. He stops when at most one is left, or the moment you hit him, and then he comes.

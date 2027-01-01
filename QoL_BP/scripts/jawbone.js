@@ -1,5 +1,5 @@
 // The Jawbone: a skeleton that drags the jaw of a donkey behind him. An ordinary enemy, no boss. He feels no pain and never guards, flinches or steps back; what he has is instinct:
-// he hauls himself towards you, stops dead, stares, and the moment one of his TWO blows would land it comes. Light: he falls at you and the jaw flies round after him. Heavy: torn up over his back, where it hangs until you are in reach, then all of him goes down with it.
+// he hauls himself towards you, stops dead, stares, and the moment one of his TWO blows would land it comes. Light: he twists away, falls at you, and the jaw flies round after him on a long arm. Heavy: torn up over his back, where it hangs until you are in reach, then all of him goes down with it.
 // And when a pack of others has you, he does not help them: he points, laughs and does push-ups with his eyes on you until you are free for him, or until you hit him.
 // judge() is pure and tried in tests/jawbone_test.mjs.
 import { world, system } from "@minecraft/server";
@@ -11,8 +11,8 @@ export const JAWBONE = "qol:jawbone";
 export const ACT = { free: 0, light: 1, up: 2, down: 3, stalk: 4, chase: 5, mock: 6, rise: 7 };                 // the numbers of qol:act
 export const SEE = 18, LOSE = 26, RING = 6.5;
 // ticks as in the clips (tools/jawbone/jawmoves.py): hit is the tick the jaw arrives; he turns with you until `lock` ticks before it
-export const LIGHT = { hit: [9, 10], lock: 4, end: 30, reach: 1.9, arc: 70, step: 2.1, damage: 5 };
-export const LUNGE = 6;                                                        // the step into a blow takes the last six ticks; the reach itself is no longer than the jaw looks (1.4 blocks from his middle for the light one, 1.8 for the heavy one, measured in the clips; you are .3 wide)
+export const LIGHT = { hit: [9, 10], lock: 4, end: 40, reach: 2.3, arc: 70, step: 1.8, damage: 5 };
+export const LUNGE = 6;                                                        // the step into a blow takes the last six ticks; the reach itself is no longer than the jaw looks (1.8 to 2.4 blocks from his middle for the light one, 1.8 for the heavy one, measured in the clips; you are .3 wide)
 export const RAISE = { end: 10, wait: 26 };
 export const HEAVY = { hit: [7], lock: 4, end: 42, reach: 2.3, arc: 38, step: 2.6, damage: 12 };
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;

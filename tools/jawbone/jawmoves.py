@@ -19,6 +19,10 @@ def scrape(w, out, lift=0.):
 LIMP = open_((-.05, -1, -.12), (1, 0, -.1))
 #   hanging: pelvis low, trunk fallen forward and pulled down to the side of the jaw, the left arm a rope
 REST = dict(hip=(.8, -2.6, 0), hipr=(-5, -8, -3), trunk=(-17, -14, -9), head=(0, 0, 7), bow=J.BOW, jaw=7., wr=(14.0, 21.5, 3.0), wl=(-9.5, 25.5, -10.5), R=scrape((14.0, 21.5, 3.0), 14), L=LIMP, fl=(-4.4, 3, -3.5), fr=(5.0, 3, 2.5), tl=0., tr=0., yl=12., yr=-22., knee=(0., 0., -1.), out=(1.5, -.15, .55), flat=0., point=0.)          # out: where the elbows go, away from the ribs (his word); flat: the left hand laid open
+def sweep(sh, w, r, much, az, jaw, y, ground):
+    """the right arm flung round, long and nearly straight, with the jaw trailing after it. az: where the arm points, jaw: where the jaw points (0 ahead, 90 to his right, 180 behind); y: height of the wrist; ground: how much the jaw lies on the floor; much: how much of all this, against the pose underneath"""
+    dy = max(y, sh[1] - 25.2) - sh[1]; h = math.sqrt(max(9., 25.6 ** 2 - dy * dy)); a, j = math.radians(az), math.radians(jaw); arm = V(math.sin(a), 0, -math.cos(a)); v = sh + arm * h + V(0, dy, 0); d = unit(V(math.sin(j), -.10, -math.cos(j))); left = V(-math.cos(j), 0, -math.sin(j)); t = left * .55 + unit(v - sh) * .9; t = unit(t - d * (t @ d))
+    R = hold(d, t); R = between(R, scrape(v, 180 - jaw), ground) if ground > .01 else R; return w + (v - w) * much, between(r, R, much), unit(V(.55 * math.cos(a) + .2, -.9, .55 * math.sin(a) + .2))
 def pose(S, **k):
     """knee: where the knees go. hip: moved from rest; hipr, trunk: nose up, to his left, tilted to his left; head in the world; wr, wl: wrists; fl, fr: ankles; tl, tr heels up; yl, yr: toes turned. slack: the left arm hangs from wherever its shoulder is"""
     k = {**REST, **k}; P = Pose(S); e = lambda a: ry(a[1]) @ rx(a[0]) @ rz(a[2]); P.root("pelvis", e(k["hipr"]), S["pelvis"]["head"] + V(*k["hip"])); t = e(k["trunk"]); T = e(tuple(a + b for a, b in zip(k["hipr"], k["trunk"])))
@@ -26,7 +30,10 @@ def pose(S, **k):
     for n in "RL":
         P.turn("collar" + n, rz(-6) if n == "R" else np.eye(3)); s = 1 if n == "R" else -1; w = V(*(k["wr"] if n == "R" else k["wl"])); r = k["R"] if n == "R" else k["L"]
         if n == "L" and k.get("slack") is not None: a = k["slack"]; w = P.seat("armL") + 26.0 * unit(V(-.10 + a[0], -1, a[1]))
-        P.limb(("arm" + n, "fore" + n), w, V(s * k["out"][0], k["out"][1], k["out"][2])); P.world("hand" + n, r)
+        po = V(s * k["out"][0], k["out"][1], k["out"][2])
+        if n == "L" and k.get("slack") is not None: po = V(-.95, -.1, .8)                 # a hanging arm bends backwards, it does not stand on the hip
+        if n == "R" and k.get("arc"): w, r, po = sweep(P.seat("armR"), w, r, *k["arc"])
+        P.limb(("arm" + n, "fore" + n), w, po); P.world("hand" + n, r)
     for n, f, u, y in (("R", k["fr"], k["tr"], k["yr"]), ("L", k["fl"], k["tl"], k["yl"])): P.limb(("thigh" + n, "shin" + n), V(*f), V(.12 if n == "R" else -.12, 0, 0) + V(*k["knee"])); P.world("foot" + n, ry(y) @ rx(-u))
     for i in range(4): c = 1 - k["flat"] if i == 0 or not k["point"] else 0; b = k["point"] * (i > 0); P.turn(f"claw{i}", rz((6 + 7 * (i % 2)) * c + 78 * b)); P.turn(f"tip{i}", rz((20 + 9 * ((i * 2) % 3)) * c + 84 * b))
     P.turn("weapon"); return P
@@ -54,6 +61,18 @@ def clip(S, m):
                 for q in [a + (b - a) * u for u in (.45, .6, .8, 1)] + [b + (c - b) * u for u in (.25, .5, .75, 1)]: x = R.T @ (q - H); r = float(np.linalg.norm(x / W)); d = max(d, ((1 - r) * 6.5, (i, s)), key=lambda z: z[0])
         out[k] = (round(d[0], 1), d[1])
     return out
+def through_him(S, m):
+    """does the jaw pass through his own body: the nearest it comes to hips, legs, spine, skull and the other arm, each as thick as it is, in units (below 0 it is inside)"""
+    o = S["weapon"]["head"]; L = [o + V(0, 0, -4), o + V(0, 1, -10), o + V(0, 0, -16), o + V(0, -6, -18.5), o + V(0, -11, -20)]; W = np.concatenate([np.linspace(a, b, 6) for a, b in zip(L, L[1:])]); out = {}
+    for k, (P, *_) in m.items():
+        best = (99, None)
+        for i, p in enumerate(P):
+            w = np.array([p.at("weapon", x) for x in W])
+            for b, a, c, r in [(n + s, S[n + s]["head"], S[n + s]["tail"], q) for n, q in (("thigh", 1.3), ("shin", 1.1), ("foot", 1.2)) for s in "RL"] + [("armL", S["armL"]["head"], S["armL"]["tail"], .9), ("foreL", S["foreL"]["head"], S["foreL"]["tail"], .9), ("pelvis", V(0, 36, 1), V(0, 40, 1), 4.2), ("chest", V(0, 47, 0), V(0, 55, -.5), 5.2), ("head", S["head"]["head"] + V(0, 1, -1), S["head"]["head"] + V(0, 3, -1), 3.2)]:
+                a, c = p.at(b, a), p.at(b, c); e = c - a; t = np.clip((w - a) @ e / (e @ e), 0, 1); d = float(np.linalg.norm(w - a - t[:, None] * e, axis=1).min()) - r - .8
+                if d < best[0]: best = (d, (i, b))
+        out[k] = (round(best[0], 1), best[1])
+    return out
 def jolt(t, *at): return sum(math.exp(-((t - a) / .035) ** 2) if t < a else math.exp(-(t - a) / .10) for a in at)                 # a jerk: there at once, gone slowly
 def moves(S):
     def loop(sec, f): n = round(sec * FPS); return [f(i / n) for i in range(n)], sec, True
@@ -70,10 +89,11 @@ def moves(S):
             pull = S1(u, -.12); hit = math.exp(-((u - .12) % 1) / .10); k = hop * (abs(S1(u * 3, .1)) * .6 + hit); w = (14.2 + .6 * pull, 21.0 + .7 * hit, 6.0 + surge * pull); t = lean
             return pose(S, hip=(.9 + 1.5 * S1(u, -.02), low - 1.5 * hit + .5 * S1(2 * u, .2), 0), hipr=(t * .35, -10 - 9 * pull, -4 - 4 * S1(u, .02)), trunk=(t * .65 - 4 * hit, -12 - 8 * pull, -10 + 4 * S1(u, .1)), head=(0, 0, 8 + 3.5 * S1(u, .2)), jaw=8 + 8 * hit, fr=c["R"][0], tr=c["R"][1], fl=c["L"][0], tl=c["L"][1], wr=w, R=scrape(w, out + 5 * pull, k), slack=(.10 * S1(u, .1), -.05 + (.20 + .1 * surge / 3) * S1(u, .55) - lean * .004))
         return loop(sec, f)
-    # light: no wind-up. He tips over towards you and his feet catch him; the arm with the jaw is thrown round by that, like a rope with a stone in it
-    light = once({0: {}, 4: dict(hip=(1.6, -3.2, 2.0), hipr=(3, -20, -5), trunk=(4, -30, -12), head=(0, 0, 26), jaw=3, wr=(15, 22, 9), R=scrape((15, 22, 9), 26), tr=6), 7: dict(hip=(.5, -4.6, -4), hipr=(-16, -18, -4), trunk=(-30, -26, -8), head=(0, 0, 24), jaw=22, wr=(17, 30, 7), R=hold((.85, -.25, .46), (.35, -.35, -.87)), fl=(-4.6, 5, -9), wl=(-10, 27, -12)),
-        9: dict(hip=(-.6, -6.0, -8.5), hipr=(-18, 8, 0), trunk=(-24, 14, -2), jaw=28, wr=(12.5, 41, -17), R=hold((.66, .10, -.74), (-.74, -.1, -.66)), fl=(-4.8, 3, -14), tr=30, head=(0, 0, 4), wl=(-15, 29, -6)), 10: dict(hip=(-1.2, -6.2, -9.0), hipr=(-18, 18, 2), trunk=(-22, 26, 2), wr=(5, 42, -21), R=hold((-.10, .05, -1), (-1, -.1, .1))), 12: dict(hip=(-2.2, -6.6, -8.5), hipr=(-16, 34, 4), trunk=(-22, 40, 6), wr=(-7, 36, -18), R=hold((-.92, -.20, -.34), (-.30, -.35, .88)), head=(0, 0, -16), wl=(-15, 30, 4)),
-        15: dict(hip=(-2.4, -7.4, -7), trunk=(-32, 36, 9), wr=(-5, 24, -16), R=hold((-.78, -.42, -.46), (-.35, -.90, .25)), jaw=10), 18: dict(jaw=14, head=(0, 0, -10)), 30: {**REST, "jaw": 7.}}, 30)
+    # light: he twists away with the jaw far behind him, then falls round after it: the arm long as a rope, the jaw last, chest high across everything in front; it drags him on, drops, and he hauls it back round the front, over the ground
+    J_ = {0: (0, 128, 168, 22, 1), 4: (1, 146, 172, 23, 1), 6: (1, 142, 172, 24, 1), 7: (1, 112, 160, 33, .3), 8: (1, 76, 128, 41, 0), 9: (1, 36, 84, 45, 0), 10: (1, -6, 34, 44, 0), 11: (1, -32, -4, 42, 0), 13: (1, -60, -62, 36, 0), 15: (1, -62, -84, 27, .7), 17: (1, -60, -80, 23, 1), 21: (1, -58, -78, 23, 1), 27: (1, 4, -40, 22, 1), 32: (1, 66, 24, 22, 1), 37: (1, 112, 128, 22, 1), 40: (0, 128, 168, 22, 1)}
+    Y_ = {0: (0, 0), 6: (.10, -.10), 9: (-.10, .45), 11: (-.25, .75), 13: (-.40, .70), 17: (-.15, .10), 22: (.05, -.12), 30: (-.05, .10), 40: (0, -.02)}; arc, rope = through(list(J_.items()), 41), through(list(Y_.items()), 41)
+    light = (keys(S, {0: {}, 5: dict(hip=(1.8, -5.0, 2.0), hipr=(-8, -30, 0), trunk=(-16, -34, -4), head=(0, 0, 24), jaw=2, tr=4), 7: dict(hip=(1.0, -5.6, -3), hipr=(-12, -22, 0), trunk=(-18, -22, -2), jaw=20, fl=(-4.8, 6, -11)), 10: dict(hip=(-.6, -7.0, -9), hipr=(-14, 10, 0), trunk=(-18, 20, 0), jaw=30, head=(0, 0, 2), fl=(-5.0, 3, -15), tr=34), 13: dict(hip=(-1.8, -7.6, -9), hipr=(-13, 26, 2), trunk=(-20, 36, 2), head=(0, 0, -16)),
+        17: dict(hip=(-1.8, -9.0, -8.5), hipr=(-15, 24, 2), trunk=(-32, 32, 3), jaw=9), 18: dict(jaw=13, head=(0, 0, -11)), 22: dict(jaw=8), 31: dict(hip=(.4, -6.0, -4), hipr=(-9, 2, -2), trunk=(-24, 0, -5), head=(0, 0, 3), fl=(-4.6, 3, -9), tr=14), 40: {**REST}}, 41, lambda i, k: {**k, "arc": tuple(arc[i]), "slack": tuple(rope[i])}), 40 / FPS, False)
     # heavy: torn up from behind by both arms, the back bent further than a back bends; he hangs there under it, mouth open
     up = dict(hip=(.4, -3.0, 5.0), hipr=(14, -4, 0), trunk=(30, -4, -3), head=(0, 0, 13), bow=J.BOW + 3, jaw=30, wr=(5.5, 73, 12), R=hold((.06, -.30, .95), (.0, .95, .30)), wl=(1.6, 71.5, 8.5), out=(1.0, -.15, .55), L=open_((.5, .6, .6), (.9, -.3, -.2)), fl=(-4.8, 3, -7), fr=(5.4, 3, 5.0), tl=-4, tr=10)
     heavy_up = once({0: {}, 3: dict(hip=(1.2, -6.5, -2), hipr=(-10, -18, -4), trunk=(-30, -22, -10), head=(0, 0, -6), jaw=3, wr=(13.5, 19, 7), R=scrape((13.5, 19, 7), 6), wl=(-2, 27, -10)), 6: dict(hip=(.9, -4.0, 2), hipr=(4, -14, 0), trunk=(4, -18, -6), jaw=16, wr=(14.5, 46, 12), R=hold((.25, -.72, .64), (.2, .62, .75)), wl=(-6, 50, -6)), 10: up}, 10)
@@ -119,6 +139,6 @@ def sheet(B, m, show, path, sc=5.4, w=400, h=560, at=(0, 36, -4)):
     fl = lambda x, z: np.stack([86 + 8 * ((np.floor(x / 16) + np.floor(z / 16)) % 2)] * 3, -1); O = [scene(B.quads, m[k][0][i].bones(), y, 7, sc, w, h, at, fl, 2, (96, 98, 98), fog=(70, 60)) for k, i, y in show]; n = (len(O) + 1) // 2; Image.fromarray(np.concatenate([np.concatenate(O[:n], 1), np.concatenate(O[n:], 1)], 0)).save(path)
 def write(quick=False):
     import bedrock
-    S, B = J.build(); m = moves(S); print("faces", len(B.quads), "missed", {k: round(max(max(p.miss.values()) for p in v[0]), 1) for k, v in m.items()}, reach(S, m)); print("arms in the ribs", clip(S, m))
+    S, B = J.build(); m = moves(S); print("faces", len(B.quads), "missed", {k: round(max(max(p.miss.values()) for p in v[0]), 1) for k, v in m.items()}, reach(S, m)); print("arms in the ribs", clip(S, m)); print("jaw to his own body", through_him(S, m))
     sheet(B, m, (("idle", 0, 205), ("walk", 4, 200), ("run", 3, 200), ("light", 10, 200), ("light", 12, 215), ("heavy_up", 10, 200), ("heavy_down", 8, 215), ("mock", 20, 205), ("mock", 36, 225), ("mock", 44, 225), ("mock", 76, 235), ("mock", 82, 235), ("mock", 88, 200), ("mock", 166, 225)), "/tmp/jb_moves.png", 5.0, 360, 480, (0, 34, -4))
     if not quick: out = J.HERE / "out"; size = bedrock.write(out, "jawbone", S, B, m); glow(out); print("sheet", size, "misread", bedrock.check(out, "jawbone", S, B, m))
