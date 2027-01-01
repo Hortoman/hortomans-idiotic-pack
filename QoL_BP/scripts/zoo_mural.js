@@ -56,13 +56,13 @@ function list(p, title, body, rows, back) {
   showForm(p, f, (a) => { if (a.canceled) back?.(); else rows[a.selection]?.[2](); }, (e) => warnOnce("mural-form", e));
 }
 const iconOf = (ids) => ids.map((id) => ZOO.mobs.find((m) => m.id === id)?.icon).find(Boolean);
-/** Where to? First the part of the zoo, then the animal or the place. */
+/** Where to? First what kind of animal, then which, or a place outside. */
 export function openGuide(p, back) {
   const l = p.location, now = goalOf(p.id), again = () => openGuide(p, back);
   list(p, "Map of the Zoo", `§fYou are here: §e${placeName(l.x, l.y, l.z)}${now ? `\n§fOn your way to: §e${now.title}` : ""}\n§7Choose, and you are there.`, [
     ...(now ? [["§f§lStop Leading Me", "textures/ui/menu/reset", () => { setGoal(p.id); say(p, "§7No goal any more."); }]] : []),
-    ...guide().filter((part) => part.goals.length).map((part) => [`§f§l${part.title}§r\n§7${part.goals.length} ${part.key === "outside" ? "places" : part.key === "safari" ? "lands with animals" : "animals"}`, iconOf(part.goals.flatMap((g) => g.ids)) ?? "textures/ui/menu/zoo_grounds",
-      () => list(p, part.title, "Where to?", part.goals.map((g) => [`§f§l${g.title}§r\n§7${g.note}`, iconOf(g.ids), () => visit(p, g)]), again)]),
+    ...guide().filter((part) => part.goals.length).map((part) => [`§f§l${part.title}§r\n§7${part.goals.length === 1 ? part.goals[0].title : `${part.goals.length} ${part.key === "outside" ? "places" : part.key === "safari" ? "lands of the safari" : "animals"}`}`, iconOf([part.face, ...part.goals.flatMap((g) => g.ids)]) ?? "textures/ui/menu/zoo_grounds",
+      () => (part.goals.length === 1 ? visit(p, part.goals[0]) : list(p, part.title, "Where to?", part.goals.map((g) => [`§f§l${g.title}§r\n§7${g.note}`, iconOf(g.ids), () => visit(p, g)]), again))]),
   ], back);
 }
 

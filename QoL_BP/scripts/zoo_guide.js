@@ -2,6 +2,7 @@
 // Chosen at the map on the hub's wall (zoo_mural.js). In memory only. No game calls here; the plan is handed in, so that map.js can use this without knowing the zoo.
 import { FLOOR, HALF, TRACK, COURT, LAB, UP } from "./zoo_land.js";
 import { HOUSE } from "./zoo_bugs.js";
+import { byKind, plain } from "./zoo_catalog.js";
 
 let planOf = () => null;
 export const usePlan = (f) => { planOf = f; };
@@ -19,7 +20,7 @@ export const OUTSIDE = [
 ].map(({ title, x0, x1, z0, z1, to, look }) => ({ title, x0, x1, z0, z1, y: F + 1, to: { x: to[0] + 0.5, y: to[1], z: to[2] + 0.5 }, look: { x: look[0] + 0.5, y: look[1], z: look[2] + 0.5 } }));
 const inside = (r, x, z, more = 0) => x >= r.x0 - more && x <= r.x1 + 1 + more && z >= r.z0 - more && z <= r.z1 + 1 + more;
 const wingAt = (p, x, z) => { const a = Math.abs(x), b = Math.abs(z), w = a >= b ? (x > 0 ? "east" : "west") : z > 0 ? "south" : "north"; return Math.min(a, b) <= 22 && Math.max(a, b) <= (p.ends[w] ?? 0) + 4 ? w : null; };
-const cleaned = (title) => title.split("\n")[0].split("\u00a7")[0].trim();
+const cleaned = (title) => plain(title).split("\n")[0].split("\u00a7")[0].trim();
 
 /** The name of the place at x, y, z of the zoo dimension: short, for one line. */
 export function placeName(x, y, z) {
@@ -29,7 +30,7 @@ export function placeName(x, y, z) {
     const room = p.safari.find((r) => inside(r, x, z) && y >= r.y - 1 && y <= r.y + 22);
     if (room) return cleaned(room.title);
     const cell = p.exhibits.find((e) => e.wing === "basement" && x >= e.x0 && x < e.x1 && z >= e.z0 - 6 && z <= e.z1 && Math.abs(y - e.y) < 9);
-    return cell ? cell.title : x < -104 && x > -148 ? "Sewer" : y > FLOOR - 16 ? "Basement" : "Safari";
+    return cell ? plain(cell.title) : x < -104 && x > -148 ? "Sewer" : y > FLOOR - 16 ? "Basement" : "Safari";
   }
   if (Math.max(Math.abs(x), Math.abs(z)) <= 22) return "Museum Hub";
   const wing = y < FLOOR + 40 ? wingAt(p, x, z) : null;
@@ -37,7 +38,7 @@ export function placeName(x, y, z) {
     const floor = y >= UP ? 1 : 0, along = wing === "east" || wing === "west" ? ["x0", "x1", x] : ["z0", "z1", z], over = wing === "east" || wing === "west" ? "z0" : "x0", across = over === "z0" ? z : x;
     const near = p.exhibits.filter((e) => e.wing === wing && e.floor === floor && along[2] >= e[along[0]] && along[2] < e[along[1]]).sort((a, b) => Math.abs(a[over] - across) - Math.abs(b[over] - across));
     const mine = near.find((e) => (e[over] >= 0) === (across >= 0));
-    return mine?.title ?? WING[wing];
+    return mine ? plain(mine.title) : WING[wing];
   }
   return OUTSIDE.find((r) => inside(r, x, z))?.title ?? "Zoo Island";
 }
@@ -50,19 +51,17 @@ function before(e, back) {
   const look = { x: main.spot.x, y: (main.y ?? e.y + 1) + Math.min((main.h ?? 1) / 2, 2), z: main.spot.z }, side = (ox ? look.z - sz : look.x - sx) < 0 ? -2 : 2;
   return { to: { x: sx + ox * back + (ox ? 0 : side), y: e.y + 1, z: sz + oz * back + (ox ? side : 0) }, look };
 }
-/** Everything one can go to, by part of the zoo: [{ title, goals: [{ title, note, x, y, z, ids, at, to, look }] }]. `to` is where the visitor arrives and `look` what they look at; x, y, z and `at` are the place and the ground the star of the minimap leads to. */
+/** Everything one can go to, by kind of animal (zoo_catalog.js), then the living ones and the places outside: [{ title, face, goals: [{ title, note, x, y, z, ids, at, to, look }] }]. `to` is where the visitor arrives and `look` what they look at; x, y, z and `at` are the place and the ground the star of the minimap leads to. */
 export function guide() {
   const p = planOf(); if (!p) return [];
   const of = (e) => {
     const down = e.wing === "basement", v = before(e, down ? 2.5 : e.floor > 0 ? 2 : 3);
-    return { title: e.title, note: down ? "in the basement" : e.floor > 0 ? "upstairs" : "ground floor", ...v.to, ...v, ids: e.members.map((m) => m.alive ?? m.id) };
+    return { title: plain(e.title), note: down ? "in the basement" : `${WING[e.wing].toLowerCase()}, ${e.floor > 0 ? "upstairs" : "ground floor"}`, ...v.to, ...v, ids: e.members.map((m) => m.alive ?? m.id) };
   };
   const landing = (r) => { const to = { x: r.sign.x + 1.5, y: r.y + 1, z: r.sign.z + 0.5 - r.into * 3 }; return { ...to, to, look: { x: r.sign.x + 8, y: r.y + 3, z: r.front + r.into * 20 } }; };      // right of the sign: left of it stands the lookout
   const near = (g) => ({ ...g, at: rect(g.x - 6, g.x + 5, g.z - 6, g.z + 5) });
-  const order = (e) => e.floor * 1000 + Math.max(Math.abs(e.x0 + e.x1), Math.abs(e.z0 + e.z1));
-  const wing = (key, title) => ({ key, title, goals: p.exhibits.filter((e) => e.wing === key).sort((a, b) => order(a) - order(b)).map((e) => near(of(e))) });
-  return [...Object.entries(WING).map(([k, t]) => wing(k, t)), wing("basement", "Basement"),
-    { key: "safari", title: "Safari", goals: p.safari.filter((r) => r.members.length).map((r) => near({ title: cleaned(r.title), note: "deep under the basement", ...landing(r), ids: r.members.map((m) => m.id) })) },
+  return [...byKind(p.exhibits).map((k) => ({ key: "animals", title: k.title, face: k.face, goals: k.list.map((e) => near(of(e))) })),
+    { key: "safari", title: "Living Animals", goals: p.safari.filter((r) => r.members.length).map((r) => near({ title: cleaned(r.title), note: "deep under the basement", ...landing(r), ids: r.members.map((m) => m.id) })) },
     { key: "outside", title: "Outside", goals: OUTSIDE.map((r) => ({ title: r.title, note: "on the island", x: (r.x0 + r.x1 + 1) / 2, y: r.y, z: (r.z0 + r.z1 + 1) / 2, ids: [], at: r, to: r.to, look: r.look })) }];
 }
 

@@ -11,6 +11,7 @@ import { country, wholeLand } from "./zoo_island.js";
 import { plate } from "./zoo_bugs.js";
 import { tendSettlers } from "./zoo_mars.js";
 import { terrainTick, forget, isDone } from "./zoo_terrain.js";
+import { plain } from "./zoo_catalog.js";
 import { rank, spotOf, rushing, rushJob, rushNeed, rushHeld } from "./rush.js";
 import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_diag.js";
 
@@ -322,8 +323,10 @@ function calm(m) {
   try { m.addTag(CALM); } catch {}
   for (const fx of ["resistance", "weakness"]) try { m.addEffect(fx, 1000000, { amplifier: 255, showParticles: false }); } catch {}
 }
+// a sign takes about fifteen letters a line: a long name goes on two
+const onSign = (title) => (/[\n§]/.test(title) || title.length < 14 ? plain(title) : plain(title).replace(/ (?=\S+$)/, "\n"));
 function label(dim, x) {
-  try { dim.getBlock(x.sign)?.getComponent("minecraft:sign")?.setText?.(x.title); } catch (e) { warnOnce("zoo-sign", e); }
+  try { dim.getBlock(x.sign)?.getComponent("minecraft:sign")?.setText?.(onSign(x.title)); } catch (e) { warnOnce("zoo-sign", e); }
 }
 const loadedBoxes = (dim, boxes) => boxes.filter((e) => { const c = centre(e); return loadedAt(dim, Math.floor(c.x), Math.floor(c.z)); });
 /** Says which loaded boxes are still empty, so he can pass it on. */
@@ -378,10 +381,10 @@ export const NEAR_IN = 26, NEAR_OUT = 40;
 const gap = (e, q) => Math.hypot(Math.max(e.x0 - q.x, 0, q.x - e.x1), Math.max(e.z0 - q.z, 0, q.z - e.z1), e.y - q.y);
 /** The boxes of every exhibit within `range` blocks of any of these places. */
 export const nearBoxes = (p, places, range = NEAR_IN) => [...p.exhibits, ...p.safari, ...p.house].filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
+const OTHERS = /^qolzoo_(race|fight|lab|mural|calm|tame|wild|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
 /** Fills the near ones, empties the far ones. The band between the two ranges stays as it is. */
 export function tend(dim, p, places, open = () => true) {
   const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Set(p.boxes.map(tagOf));
-const OTHERS = /^qolzoo_(race|fight|lab|mural|calm|tame|wild|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
   // gone as well: what an older zoo put up and this one does not know. It can come back with its chunk after the rebuild has passed, and stood there for ever
   const old = (t) => t.startsWith("qolzoo_") && !mine.has(t) && !OTHERS.test(t);
   try { for (const m of dim.getEntities({})) if (m.getTags().some((t) => (mine.has(t) && !keep.has(t)) || old(t))) m.remove(); } catch (e) { warnOnce("zoo-far", e); }
@@ -682,7 +685,7 @@ export const zooForget = (id) => {
 export function tameAt(player, dim, at) {
   const p = plan(), x = [...p.exhibits, ...p.house].find((e) => e.button.x === at.x && e.button.y === at.y && e.button.z === at.z);
   if (!x) return false;
-  const pick = x.still ? { id: x.members[0].alive, name: x.title } : x.members.find((m) => !m.stage) ?? x.members[0];
+  const pick = x.still ? { id: x.members[0].alive, name: plain(x.title) } : x.members.find((m) => !m.stage) ?? x.members[0];
   try { for (const old of dim.getEntities({ tags: [TAME] })) old.remove(); } catch (e) { warnOnce("zoo-tame-old", e); }
   let m;
   try { m = dim.spawnEntity(pick.id, { x: 0.5, y: FLOOR + 1, z: -5.5 }); } catch (e) { say(player, `§cCould not spawn ${pick.name}: ${e?.message ?? e}`); return false; }

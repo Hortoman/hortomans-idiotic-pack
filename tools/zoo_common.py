@@ -14,7 +14,7 @@ def lands(R, step):
 
 def dump():
     probe = os.path.join(BP, "tests", f"zz_zoo_dump{os.getpid()}.mjs")
-    open(probe, "w").write('const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), I = await import("./scripts/zoo_island.js"), D = await import("./scripts/zoo_data.js"); const p = Z.plan(); console.log("@@" + JSON.stringify({ p, mobs: D.ZOO.mobs, ops: Z.design(p), land: L.land(p), plots: I.PLOTS, gates: I.GATES }));\n')
+    open(probe, "w").write('const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), I = await import("./scripts/zoo_island.js"), D = await import("./scripts/zoo_data.js"), C = await import("./scripts/zoo_catalog.js"); const p = Z.plan(); console.log("@@" + JSON.stringify({ p, kinds: C.byKind(p.exhibits), mobs: D.ZOO.mobs, ops: Z.design(p), land: L.land(p), plots: I.PLOTS, gates: I.GATES }));\n')
     try: out = subprocess.run(["sh", "tests/run_tests.sh", os.path.basename(probe)], cwd=BP, capture_output=True, text=True, check=True).stdout
     finally: os.remove(probe)
     return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])
