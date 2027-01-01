@@ -11,6 +11,7 @@ ARENA = re.compile(r"tools/arena/(?!published\.json|update\.py|odds|tune|practis
 def tree(ref): return {p: b for l in git("ls-tree", "-r", ref).decode().splitlines() for m, p in [l.split("\t", 1)] for b in [m.split()[2]]}
 git("fetch", "-q", "origin", "main"); main = tree("origin/main"); base = {p: b for p, b in main.items() if MINE.match(p) or ARENA.match(p)}; book = json.loads(BOOK.read_text()) if BOOK.exists() else {}
 if "--done" in sys.argv: made = json.loads((OUT.parent / (OUT.name + ".json")).read_text()); BOOK.write_text(json.dumps(made, indent=0) + "\n"); print("written down:", made["state"]); sys.exit()
+REST = [p for p in main if re.match(r"QoL_RP/sounds/|tools/sound/|tools/arena/", p)]
 state = lambda w: hashlib.sha256(json.dumps(sorted(w.items())).encode()).hexdigest()[:16]
 def over(want, h, c, notes):
     """want with what this boss's branch has changed up to commit c; the rest of the pack stays as on main"""
@@ -28,7 +29,7 @@ def lay(want, T, need=()):
 def runs(want):
     """do the scripts load together at all? A boss in the middle of being built may not"""
     with tempfile.TemporaryDirectory() as tmp:
-        T = Path(tmp); lay({p: b for p, b in want.items() if not re.search(r"\.(png|ogg)$|/(models|animations)/", p)}, T); (T / "package.json").write_text('{"type":"module"}'); ok = subprocess.run([sys.executable, str(T / "tools/arena/build.py"), str(T / "out")], env={**os.environ, "QUICK": "1"}, capture_output=True, text=True)
+        T = Path(tmp); lay({p: b for p, b in want.items() if not re.search(r"\.(png|ogg)$|/(models|animations)/", p)}, T, REST); (T / "package.json").write_text('{"type":"module"}'); ok = subprocess.run([sys.executable, str(T / "tools/arena/build.py"), str(T / "out")], env={**os.environ, "QUICK": "1"}, capture_output=True, text=True)
         return not ok.returncode and not subprocess.run(["node", "-e", f"import('{T}/out/sim.js').then(()=>process.exit(0),()=>process.exit(1))"], capture_output=True).returncode
 want = base; notes = []; held = {}
 for h in HELD:
@@ -36,11 +37,11 @@ for h in HELD:
     for i, c in enumerate(git("rev-list", "-15", f"origin/{h}", "^origin/main").decode().split()):
         n = []; w = over(want, h, c, n)
         if state(w) == book.get("state") or runs(w): want = w; notes += n; held[h] = c; i and notes.append(f"{h}: the newest {i} commits do not run yet (half built), taken: {c[:7]}"); break
-    else: notes.append(f"{h}: none of its last 15 commits runs; left out")
+    else: print(f"LOOK {h}: none of its last 15 commits runs. Nothing built: the page keeps its boss as it is"); sys.exit(1)
 for n in notes: print("LOOK", n)
 if book.get("state") == state(want): print("nothing new"); sys.exit()
 with tempfile.TemporaryDirectory() as tmp:
-    T = Path(tmp); lay(want, T, [p for p in main if re.match(r"QoL_RP/sounds/|tools/sound/|tools/arena/", p)]); src = (T / "tools/arena/build.py").read_text()
+    T = Path(tmp); lay(want, T, REST); src = (T / "tools/arena/build.py").read_text()
     for f in (T / "QoL_BP/scripts").glob("*.js"):
         if re.search(r'from "\./boss_kit\.js"', f.read_text()) and "begin" in f.read_text() and not re.search(rf'"{f.stem}[ "]|[ "]{f.stem}[ "]', src) and not f.stem.startswith("boss_"): print(f"LOOK a boss the arena does not know: {f.stem}.js (BOSS in build.py, KIT in sim.js, ALL in roster.js)")
     subprocess.run([sys.executable, str(T / "tools/arena/build.py"), str(OUT)], check=True)
