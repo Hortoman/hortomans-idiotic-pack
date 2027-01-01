@@ -68,6 +68,7 @@ The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: 
 | Mars, the tower, the cenote | `mars`, `marsgeo`, `aliens`; `babel`; `cenote` |
 | the floor of the woods | `floor`, `floor_grave`, `floor_fire`, `floor_together` |
 | speed | `cost`, `fewer_searches`, `ruler`, `rush` |
+| pictures, clips, sounds: how much they weigh | `weight` |
 
 **A prover needs a spoiler (2026-12-31).** Before trusting a script that says "0 failures", break good plans on purpose, many ways, and count how many it catches. A first prover for dug plans had two blind spots that only this and a second reader showed: "they touch" is not "one can walk it". Walk every joint with a body of the real size. Where it comes from: the [super nests](../game/hortoark-nests.md).
 
