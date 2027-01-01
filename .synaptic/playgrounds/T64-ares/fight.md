@@ -30,6 +30,11 @@
 
 **His order, 21:00, tidied:** the blades cannot be seen when he is folded; he had thought of the arms as a cross over the chest, does not insist, "as long as you make it look good" · build the bird and the entire sequence, he has given all the information · first the bird of the middle size, the one that comes out of the dying creature; the big one is the same, only scaled, "so that the proportions are exactly the same as the abomination. It has to be the same size when it grows up".
 
+**His order on tantalum, 21:41, tidied:** make both, armour and weapons.
+- **Armour = Martian exo armour** (Terran exo armour may come later): each piece gives **+1 damage**, whatever one fights with.
+- **Upgraded weapons:** **+2 over netherite**, but not immune to lava.
+- **Upgraded tantalum guns:** a boost to what they can do (their ability); more damage they get only from the armour.
+
 **Still to do, in this order:** the back splits and the bird comes out (bud of wings, roar, first flight, the closed lid, the fall, the look at the lever) · shining particle that becomes the Phoenix Down, and the Tantalum Upgrade with its gear · Pavonis Mons: nest, grown bird, egg, chick, mount.
 
 **His sketch** ([picture](../../../tools/ares/pictures/his_sketch_ending.jpg)), as I read it: stops (head sinks, legs fold) → spews blood (neck bowed, a pool) → falls on his belly → a long slit opens along the top of the back → from the front: his head on the floor, the split a V between the shoulders, in it the wings closed like a bud of three leaves → roar: the bird stands up out of the V, neck in an S, wings wide → tries to leave → fails. Box 1: the folded form.
