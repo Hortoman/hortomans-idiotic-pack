@@ -242,6 +242,12 @@ def head_(B, heads, cheeks=True):
     e = TON + u * TL; last = f"tongue{NT}"; B.loft(last, [e - u * 1.0, e + u * .9, e + u * 4.2], [1.0, 1.4, .1], horn(6, .34, .95), [1.0, 1.25, .1], sides=4, F=up, turn=0, solid=False)
     for k in range(2):
         for a in ((1, .4), (-1, .4), (0, 1)): o = V(a[0], 0, 0) + up * a[1]; c = e + u * (.3 + 1.2 * k); B.loft(last, [c + o * .3, c + o * (1.6 - .35 * k) - u * 1.6], [.75, .1], horn(6, .5, .9), [.55, .1], sides=3, F=up, solid=False)
+def tailend(B, far=0.):
+    """where his tail was docked. The same in both forms, like the stumps of the wings: flesh burned shut, and over it a cap of cast iron (his word, 2027-01-01, 15:47). far: how much wider the burnt rim stands, so that it looks out from under the last ring of the hull"""
+    a = TAIL[4]; d = un(TAIL[4] - TAIL[3]); burnt = soft(paint_(lambda q: (ramp(CHAR, .5 + 1.2 * (fb(q.P, 1.1, 333, 3) - .5)), fb(q.P, 1.1, 333, 3), .4 + 0 * q.u), 5)); F = (0, 1, 0)
+    B.loft("tail4", [a - d * (1.5 + 2 * far), a + d * .9, a + d * 1.5], [4.6 + far, 4.9 + far * .6, 4.2], burnt, sides=8, F=F, dome=(0, .2))
+    B.loft("tail4", [a + d * .35, a + d * .4, a + d * 1.7, a + d * 1.75, a + d * 4.1, a + d * 5.0, a + d * 5.05], [3.0, 6.3, 6.3, 5.4, 4.9, 3.4, .1], iron(.46), sides=8, F=F)          # a collar, the cap itself, its blunt end
+    e = a + d * 5.0; B.loft("tail4", [e - d * .2, e + d * .7, e + d * .75], [2.0, 1.7, .1], bronze(.5), sides=6, F=F)          # and the bolt that holds it in the bone
 def iron_hand(B, n, s, blade=True):
     m = lambda p: V(p[0] * s, p[1], p[2]); L = lambda *p: [m(x) for x in p]; d = un(WRIST - ELBOW); w = WRIST
     B.loft("fore_" + n, [m(w - d * q) for q in (9.6, 9.5, 8.2, 7.8, 3.4, 2.4, 2.3)], [3.0, 9.0, 9.6, 8.6, 9.2, 8.2, 2.0], iron(.44), [3.2, 9.6, 10.2, 9.2, 9.8, 8.8, 2.0], sides=8, F=(0, 0, -1))           # the cuff: one heavy casting, shut at both ends
@@ -442,7 +448,7 @@ def build(heads=14):
     for k in range(NR):                                                                                # his hide ends here: pulled off like a glove and left turned over
         from types import SimpleNamespace as NS; K = [ringp(k, 1.5, 5.3, 0), ringp(k + 1, 1.5, 5.3, 0), ringp(k + 1, -1.1, 7.3, .5), ringp(k, -1.1, 7.3, .5)]; n0, n1 = (un(ringp(j, 0, 1, 0) - a + ax * .5) for j in (k, k + 1)); B.face(f"neck{NN}", K, a - ax * 2, pr, lambda u, v, n0=n0, n1=n1, k=k: NS(N=un(n0 * (1 - u[..., None]) + n1 * u[..., None]), s=v, v=v, L=1., th=(k + u) % NR, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 6, two=True)
     for i, r in enumerate(((15.5, 11, 8.6), (8.4, 7.4, 6.3), (6.2, 5.5, 4.9), (4.8, 4.5, 4.2))): lining(B, f"tail{i+1}", [mid(TAIL[i], TAIL[i + 1], -.12 if i else -.4), mid(TAIL[i], TAIL[i + 1], .5), mid(TAIL[i], TAIL[i + 1], 1.06 if i < 3 else 1.0)], r, r, 9 if i < 2 else 7, (0, -1, 0), 1.6 if i == 0 else 1.3, own="core", caps=(0, i == 3))
-    a = TAIL[4]; d = un(TAIL[4] - TAIL[3]); B.loft("tail4", [a - d * 1.5, a + d * 1.0, a + d * 1.9], [3.9, 3.6, 2.2], paint_(lambda q: (ramp(CHAR, .5 + 1.2 * (fb(q.P, 1.1, 333, 3) - .5)), fb(q.P, 1.1, 333, 3), .4 + 0 * q.u), 5), sides=7, F=(0, 1, 0), dome=(0, .2)); B.loft("tail4", [a + d * .6, a + d * 2.9], [2.0, 1.7], sawn(), sides=6, F=(0, 1, 0), dome=(0, .25))          # the last bone, cut through
+    tailend(B)
     lo = leather()
     def side(s, n):
         m = lambda p: V(p[0] * s, p[1], p[2]); L = lambda *p: [m(x) for x in p]

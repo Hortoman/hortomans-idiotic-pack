@@ -4,6 +4,16 @@
 
 **Row:** T64 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
+## The end of the tail, and three versions of the steel (2027-01-01, 15:47)
+
+**His words, tidied:** the end of the tail does not look the same; in both forms it has to be burned or capped in iron · the armour looks better, but try three versions, in case one is better still.
+
+- **Tail** (`naked.tailend`): one cap of cast iron over burnt flesh, the same in both forms, like the stumps of the wings.
+- **Three steels** (`armour.LOOK`, `exo.shell`): **1 deep folds** (every second corner nearly twice as deep), **2 spikes** (each piece has a waist and opens like a bell, the points stand free), **3 black keels** (few sharp ridges, a real hollow of two faces between them, darker, bright edges; my recommendation). Shoulder, hump and cheeks are hollowed in all three. 3774, 3882 and 3864 faces.
+- Draw one: `LOOK=1 python3 moves.py hull write` writes `models/game/hull_1`. The pack model `hull` is version 3 until he chooses; then copy the chosen one to `hull`, set `LOOK`, run `install.py 1:`, remove the others and the row of buttons in `tools/ares/arena/build.mjs`.
+- **To see:** the private page "Fight Ares" has a button for each; picture `tools/ares/pictures/ares_steel_versions.png`. The public arena still shows the steel and tail of this morning until he has chosen.
+- **Waiting for him:** which steel, 1, 2 or 3.
+
 ## New moves, one bar for the iron, hollow steel (2027-01-01, 11:04 to 11:50, he was asleep for most of it)
 
 **His words, tidied:** armour less flat, more concave and angular, a better texture · phases 1 and 2 in one health bar, the mouth opens half way · the tongue is a grab that goes on into chewing · all moves made anew as with the other bosses · whatever rears up stamps like a sauropod · "the scythe should only move up and down relative to the forearm, to swipe the ground the arm needs to pivot, not the blade" · "iterate on the animations and movement for a while".

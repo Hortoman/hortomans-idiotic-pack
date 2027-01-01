@@ -44,12 +44,20 @@ def hoop(B, bone, surf, s, width, TH, off=.5, thick=1.5, both=True, tone=.50, cl
             for k in (0, n - 1): put(B, bn, [I[0][k], O[0][k], O[1][k], I[1][k]], (O[0][1 if k == 0 else n - 2] + O[1][1 if k == 0 else n - 2]) / 2, side, sg)
 def shell(B, bone, surf, S, off, A, both=True, tone=.50, lift=None, lips=(1, 1), web=False, flute=None, points=(0., 0.)):
     """one casting all the way round: stations S with their distance from the body, corners at the angles A; lift(station, angle): ridges; lips: closed down to the body at its ends. flute (up, down): every second corner is a ridge, the one between a fold; points: how much further the ridges reach at the two ends, in units, so that the rim is a row of points"""
-    top, side = cast(tone, solid=True), cast(tone - .03, "side", solid=True); lip_ = cast(tone + .16, solid=True); n = len(A); Ls = sum(np.linalg.norm(surf.mid(b) - surf.mid(a)) for a, b in zip(S, S[1:])) / max(1e-6, abs(S[-1] - S[0])); way = 1 if S[-1] > S[0] else -1; fl = lambda k: 0 if not flute else flute[0] if k % 2 == 0 else -flute[1]
-    far = lambda i, k: (-points[0] if i == 0 else points[1] if i == len(S) - 1 else 0) * way / Ls * (1 if k % 2 == 0 else -.35) if flute else 0; R = [[surf(min(1.02, max(-.02, a + far(i, k))), t, o + fl(k) + (lift(i, t) if lift else 0)) for k, t in enumerate(A)] for i, (a, o) in enumerate(zip(S, off))]
+    lk = LOOK[0] if flute else 0; pat = None; S, off = list(S), list(off)
+    if lk == 1: flute, points, off = (flute[0] * 1.75, flute[1] * 1.9), tuple(x * 1.4 for x in points), [o + .5 for o in off]
+    if lk == 2:          # every piece has a waist and opens like a bell to where it stands free
+        lo_, hi_ = (0, 1) if off[-1] >= off[0] and points[1] >= points[0] else (1, 0)
+        if len(S) == 2: S, off = [S[0], S[0] + (S[1] - S[0]) * (.56 if hi_ else .44), S[1]], [off[0], min(off) + .2, off[1]]
+        off = [o + (1.5 if (i == len(S) - 1 and points[1]) or (i == 0 and points[0]) else 0 if i in (0, len(S) - 1) else -.3) for i, o in enumerate(off)]; points = tuple(x * 1.9 for x in points); flute = (flute[0] * 1.15, flute[1] * 1.1)
+    if lk == 3:          # keel, hollow, hollow, keel
+        A = [30 * k for k in range(12)] if len(A) > 8 else [40 * k for k in range(9)]; pat = [k % 3 == 0 for k in range(len(A))]; flute, points = (flute[0] * 2.1, flute[1] * 1.15), tuple(x * 1.8 for x in points); off = [o + .2 for o in off]
+    top, side = cast(tone, solid=True), cast(tone - .03, "side", solid=True); lip_ = cast(tone + .16, solid=True); n = len(A); Ls = sum(np.linalg.norm(surf.mid(b) - surf.mid(a)) for a, b in zip(S, S[1:])) / max(1e-6, abs(S[-1] - S[0])); way = 1 if S[-1] > S[0] else -1; keel_ = lambda k: pat[k] if pat else k % 2 == 0; fl = lambda k: 0 if not flute else flute[0] if keel_(k) else -flute[1]
+    far = lambda i, k: (-points[0] if i == 0 else points[1] if i == len(S) - 1 else 0) * way / Ls * (1 if keel_(k) else -.35) if flute else 0; R = [[surf(min(1.02, max(-.02, a + far(i, k))), t, max(o + fl(k) + (lift(i, t) if lift else 0), .55 if lk else -9)) for k, t in enumerate(A)] for i, (a, o) in enumerate(zip(S, off))]
     for s in (1, -1) if both else (1,):
         bn = bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone
         for i in range(len(S) - 1):
-            for k in range(n): j = (k + 1) % n; put(B, bn, [R[i][k], R[i][j], R[i + 1][j], R[i + 1][k]], surf.mid((S[i] + S[i + 1]) / 2), top if not flute else forged(tone, int((k % 2 == 1) != (s < 0)), 0 if i == 0 and points[0] else 1 if i == len(S) - 2 and points[1] else None), s)
+            for k in range(n): j = (k + 1) % n; put(B, bn, [R[i][k], R[i][j], R[i + 1][j], R[i + 1][k]], surf.mid((S[i] + S[i + 1]) / 2), top if not flute else forged(tone, 2 if not keel_(k) and not keel_(j) else int((not keel_(k)) != (s < 0)), 0 if i == 0 and points[0] else 1 if i == len(S) - 2 and points[1] else None), s)
         for w, i, i2 in ((0, 0, 1), (1, -1, -2)):
             if not lips[w]: continue
             c0, c1 = surf.mid(S[i]), surf.mid(S[i2])
@@ -127,7 +135,7 @@ def hull():
     """his choice (2027-01-01, 06:00): pistons like the other two, everything overlapping so that it is solid. From front to back each piece runs on over the next like the scales of an armadillo; where a limb bends there is a ball of iron"""
     def iron_(S, B):
         G = surfaces(); J = joints(); DEC = [0, 32, 66, 104, 146, 180, 214, 256, 294, 328]; STAR = [45 * k for k in range(8)]; F = (1.5, 1.1); f_ = (1.0, .8); rid = lambda e: lambda i, t: e if abs(t) < 1 else .5 * e if abs(t - 180) < 1 else 0
-        shell(B, "chest", G.tr, [LZ(z) for z in (9.4, 2, -13, -27.2)], [3.0, 3.6, 3.9, 3.0], DEC, False, .50, rid(1.0), flute=(1.8, 1.5), points=(3.0, 1.5))
+        shell(B, "chest", G.tr, [LZ(z) for z in (9.4, 2, -13, -27.2)], [3.0, 3.6, 3.9, 3.0], DEC, False, .50, rid(1.0), flute=(1.8, 1.5) if not LOOK[0] else (2.0, 1.9), points=(3.0, 1.5))
         for k, (bn, a, b) in enumerate((("belly", 13.4, 6.6), ("belly", 17.0, 10.6), ("belly", 20.6, 14.2), ("pelvis", 25.0, 18.0))): shell(B, bn, G.tr, [LZ(a), LZ(b)], [2.7, 1.7], DEC, False, .48 + .02 * (k % 2), rid(.8), (1, 0), flute=F, points=(2.6, 0))
         shell(B, "pelvis", G.tr, [LZ(z) for z in (48.5, 41, 30, 22.4)], [2.7, 3.1, 3.2, 1.6], DEC, False, .50, rid(1.0), (1, 0), flute=F, points=(2.4, 0))
         for i in range(NN): shell(B, f"neck{i+1}", G.nk, [(i - .15) / NN if i else 0, min(1, (i + 1.35) / NN)], [1.5 - .05 * i, 2.7 - .12 * i], STAR, False, .46 + .035 * (i % 2), None, (0, 1), flute=f_, points=(0, 1.3))
