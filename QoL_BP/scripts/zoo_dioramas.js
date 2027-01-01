@@ -18,7 +18,7 @@ export const strew = (t, n, seed, list) => { for (let i = 0; i < n; i++) { const
 export const DIORAMAS = {
   // a mother between her young and a Maip that has come too close
   "Therizinosaurus": { sky: "dawn", far: "forest", skin: ["grass_block", "podzol", "moss_block"], ground: rise(6, 12, 2),
-    cast: [["therizinosaurus", "threat", "adult", 0, 5, 6.5, 62, 0], ["therizinosaurus", "stand", "young", 1, 2.2, 8.4, 50, 0], ["therizinosaurus", "feed", "young", 0, 3.4, 10.4, 20, 0], ["therizinosaurus", "stand", "teen", 2, 2.2, 4.2, 74, 0], ["maip", "step", "teen", 0, 11.2, 4.4, -62, 0]],
+    cast: [["look_therizinosaurus_canon", "warn", "adult", 0, 5.8, 6.8, 62, 0], ["therizinosaurus", "stand", "young", 1, 2.2, 8.4, 50, 0], ["therizinosaurus", "feed", "young", 0, 3.4, 10.4, 20, 0], ["look_therizinosaurus_canon", "stand", "adult", 1, 3.4, 4.4, 62, 0], ["maip", "step", "teen", 0, 11.2, 4.4, -62, 0]],
     dress(t) { fernTree(t, 1, 11, 5); fernTree(t, 9, 11, 4); fernTree(t, 13, 9, 5); rock(t, 11, 9, 1, 2, "mossy_cobblestone"); t.at(6, 11, 9, 11, t.g(7, 11) + 1, t.g(7, 11) + 1, 'jungle_log ["pillar_axis"="x"]'); strew(t, 26, 1, ["fern", "short_grass", "fern", "short_grass", "brown_mushroom"]); } },
   // a catch: the grown one lifts a sea scorpion out of the river, the half-grown one wants its share, the small ones run in
   "Baryonyx": { sky: "day", far: "jungle", skin: ["moss_block", "mud", "grass_block"], ground: rise(8, 12, 2), stream: [2, 6.4],
