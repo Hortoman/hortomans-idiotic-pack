@@ -24,7 +24,7 @@ An animal passes when its outline names it, its face has presence, it moves as i
 3. **Paint before boxes:** [order of paint](paint-order.md). A box only where the outline is wrong.
 4. **Move it:** [motion](mob-motion.md). Feet, trunk, the head over it, then gestures. The showy part waits for its moment.
 5. **Coats** from real animals or places: same boxes, other [ramps](colour-regions.md).
-6. **Into the game's files the day the first sheet is done,** not at the end, and look at it there: `tools/ik/live.py`. On a working copy; it enters the pack after his pick.
+6. **Into the game's files the day the first sheet is done,** not at the end, and look at it there: `tools/ik/live.py`. When it may enter the pack: [mob recipe](mob-recipe.md), steps 3 to 5.
 
 ## It passes when
 

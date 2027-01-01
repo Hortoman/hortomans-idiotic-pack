@@ -74,7 +74,7 @@ Learned on one animal, the Baryonyx, 2027-01-01. **Measured on its files and fil
 
 - **A rigid trunk shows as equal turns of hips and chest:** measure both. Three stretches are enough for sway: two more bones.
 - **When the trunk bends, the root of the neck is stiff.** If its first stretches give freely, the chest opens in the turn.
-- **The turn:** head, chest, hips, tail. The hips drop a little first; each foot lifts, peels and lands. Never turn on a foot that bears weight: that is what "planted" means above.
+- **The turn:** head, chest, hips, tail. The hips drop a little first; each foot lifts, peels and lands. Never turn on a foot that bears weight. The Therizinosaurus above was drawn with its feet planted; the two were not compared.
 - **Hips that sway splay the thighs,** because the feet stay. Hold the thigh in line with the hips and let the knee give. If its top plates still stand off, sink the thigh into the flank; leaning it bows the legs. Too deep, and the plate of the hip cuts the thigh.
 - **Measure a foot by the beat of the step, not by how low it is,** and count slide only while it bears weight. Counting the push-off gives false alarms; a toe that floats by mistake stops counting, and its slide looks like a gain. Give the mean and the whole step beside the worst picture.
 - **Thin the keys from parent to child:** work out each bone over the keys already written for the one above, or the errors add up at the toes. Same number of keys, a third of the slide.
@@ -97,7 +97,7 @@ Ready: the whole engine in [`quad.py`](../../../tools/remodel/pieces/README.md) 
 
 ## Small and low animals
 
-Learned on the giant echidna. **Tried on a stand-in for the game only** (our own script that plays the files), not in the game.
+Learned on the giant echidna. **Tried on a stand-in for the game only,** not in the game.
 
 - With legs this short, height of the step is what reads: a foot that lifts 1.8 units and peels off by 10° is enough; the roll of the body does the rest.
 - A foot turned backwards at rest bends the other way: in sleep it stood up like a paddle until the sign was changed. Look at the soles.
@@ -106,14 +106,14 @@ Learned on the giant echidna. **Tried on a stand-in for the game only** (our own
 
 ## Rearing, closing, stopping
 
-Learned on the Megatherium and the giant pangolin. **Tried on a stand-in for the game only** (our own script that plays the files), not in the game.
+Learned on the Megatherium and the giant pangolin. **Tried on a stand-in for the game only,** not in the game.
 
 - **Never stand on a nearly straight knee.** Lifting a foot by 5° folded it by 36, and every blend out of standing jumped. Stand a little lower: .75 of a unit was enough.
 - **Rearing has an order:** weight back, tail down as a prop, then the hands leave. Work the tail out again in every moment, or its tip dives into the ground.
 - **Long claws need a lift of their own,** at the root, before the hand leaves. To graze, the hands step back and apart, or they hide the mouth.
 - **A plated animal closes into a ball with its own body** if its joints turn about the plates of the back, not about the spine. No second model.
 - **A tail that passes under goes first and tightly rolled,** hips tipped forward. Loose, it lifted the whole animal 16 units, and no number said so: only the film did.
-- Stops (about 20 clips for each animal) take nearly half of all keys (6,802 of 14,076 on the Megatherium), on another animal a third of the file. Give them wider tolerances first when a file is too large.
+- Stops (about 20 clips for each animal) take nearly half of all keys (6,802 of 14,076 on the Megatherium); another count of ours says a third of an animal's file. Give them wider tolerances first when a file is too large.
 - A check planted with the same fault for every animal misses it on short legs. Scale the fault to the animal.
 
 ## Lying, eating, digging: four legs
