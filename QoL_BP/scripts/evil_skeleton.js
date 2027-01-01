@@ -7,6 +7,7 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 import { isDancing } from "./boogie.js";
+import { SQUAD, lane, opened, plan, way } from "./skeleton_squad.js";
 
 export const SKELETON = "qol:evil_skeleton", MARROW = "qol:marrow_skeleton", ASH = "qol:marrow_ash";           // the burnt ones: the same mob, stronger, fire does nothing to them, every blow of theirs burns
 export const ours = (m) => m?.typeId === SKELETON || m?.typeId === MARROW;
@@ -96,7 +97,7 @@ export function gang(p, me) {
 const LAUGHS = new Set(["mock", "dance", "moon", "rise"]);
 const using = new Set();                                                        // players with something at the mouth or a drawn bow
 
-function open(m, t) {                                                           // nothing solid between his skull and your chest
+export function open(m, t) {                                                           // nothing solid between his skull and your chest
   try { const a = m.getHeadLocation(), b = { x: t.location.x, y: t.location.y + 1.2, z: t.location.z }, d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, n = Math.hypot(d.x, d.y, d.z); return n < 0.5 || !m.dimension.getBlockFromRay(a, { x: d.x / n, y: d.y / n, z: d.z / n }, { maxDistance: n, includePassableBlocks: false, includeLiquidBlocks: false }); } catch { return true; }
 }
 export function look(k) {
@@ -156,9 +157,10 @@ export function strike(k, B) {
     if (guard) sound(e, "item.shield.block", 0.8);
     if (guard && B !== kindOf(m).heavy) continue;
     k.hitOne = true; sound(e, B === kindOf(m).heavy ? "mob.zombie.wood" : B.slap ? "mob.slime.attack" : "mob.skeleton.hurt", B === kindOf(m).heavy ? 0.6 : 0.8);
-    try { e.applyDamage(guard ? Math.round(B.damage / 2) : B.damage, guard ? { cause: "override" } : { cause: "entityAttack", damagingEntity: m }); } catch (err) { warnOnce("skeleton-hit", err); }
+    const harm = Math.round(B.damage * stage.force(m)); try { e.applyDamage(guard ? Math.round(harm / 2) : harm, guard ? { cause: "override" } : { cause: "entityAttack", damagingEntity: m }); } catch (err) { warnOnce("skeleton-hit", err); }
     const push = B === kindOf(m).heavy ? 0.9 : B.push; if (push) try { e.applyKnockback({ x: (f.x / f.d) * push, z: (f.z / f.d) * push }, 0.32); } catch { /* */ }
     if (B.burn && !guard) light(e, B.burn);
+    if ((B.slow || B.slap) && !guard && e.id === k.foe?.id) opened(squadOf(k), k, e, system.currentTick);          // held, or off your feet: now the others
     if (B.slow) try { e.addEffect("slowness", B.slow, { amplifier: 1, showParticles: false }); } catch { /* */ }
   }
 }
@@ -219,7 +221,7 @@ export function flyStep() {
         if (!alive(p, f.e)) continue; let near = false; for (const q of [0.35, 0.7, 1]) { const x = { x: f.at.x + f.v.x * q, y: f.at.y + f.v.y * q, z: f.at.z + f.v.z * q }, l = p.location; if (Math.hypot(l.x - x.x, l.z - x.z) < 0.65 && x.y > l.y - 0.2 && x.y < l.y + 2.0) near = true; }
         if (!near) continue;
         f.spent = true; let guard = false; if (shielded(p)) try { const w = p.getViewDirection(); guard = w.x * f.v.x + w.z * f.v.z < 0; } catch { /* */ }
-        sound(p, guard ? "item.shield.block" : "mob.zombie.wood", 0.8); if (!guard) { try { p.applyDamage(Math.round(HURL.damage[f.kind] * (f.hot ? M_FORCE : 1)), valid(f.by) ? { cause: "entityAttack", damagingEntity: f.by } : { cause: "override" }); } catch (e) { warnOnce("skeleton-thrown", e); } const k = minds.get(f.by?.id); if (k) k.hitOne = true; if (f.hot) light(p, 4); }
+        sound(p, guard ? "item.shield.block" : "mob.zombie.wood", 0.8); if (!guard) { try { p.applyDamage(Math.round(HURL.damage[f.kind] * (f.hot ? M_FORCE : 1)), valid(f.by) ? { cause: "entityAttack", damagingEntity: f.by } : { cause: "override" }); } catch (e) { warnOnce("skeleton-thrown", e); } const k = minds.get(f.by?.id); if (k) { k.hitOne = true; if (k.foe?.id === p.id) opened(squadOf(k), k, p, now); } if (f.hot) light(p, 4); }
         f.v = { x: -f.v.x * 0.12, y: 0.1, z: -f.v.z * 0.12 }; break;
       }
       if (f.spent) continue;
@@ -230,6 +232,23 @@ export function flyStep() {
 }
 const learn = (k, blow) => { k.missed ??= {}; k.missed[blow] = k.hitOne ? 0 : Math.min(3, (k.missed[blow] ?? 0) + 1); if (!k.hitOne) k.fade = system.currentTick + FADE; k.restTo = system.currentTick + 3 + Math.random() * Math.random() * 40; };          // and a breather, mostly short, never the same: no clock
 /** The others of his kind who are after the same one: what they do and where they stand. */
+const squadOf = (k) => { const g = groups.get(k.foe?.id); return g?.S.includes(k) ? g.S : [k]; };          // he and those who are after the same one; the pair, the piles and the heads on legs are in no group
+const groups = new Map();                                                       // foe id -> { S, G: what the group remembers }
+const RANK = [3, 3, 2, 1, 0], rankOf = (m) => (hot(m) ? 4 : 0) + (RANK[m.getProperty("qol:kind")] ?? 0), ALONE = new Set(["perch", "perch_hit", "assemble", "quit", "leave"]);
+/** Who is after whom, and the plan of every group: four times a second. */
+export function squadStep() {
+  const now = system.currentTick, by = new Map();
+  for (const k of minds.values()) { if (!valid(k.m) || !valid(k.foe) || LEGGY.has(k.s) || ALONE.has(k.s) || k.load) { k.plan = undefined; continue; } const S = by.get(k.foe.id) ?? []; S.push(k); by.set(k.foe.id, S); k.kind = k.m.getProperty("qol:kind") ?? 0; k.rank = rankOf(k.m); k.hurt = share(k.m); }
+  for (const id of groups.keys()) if (!by.has(id)) groups.delete(id);
+  for (const [id, S] of by) { const g = groups.get(id) ?? { G: {} }; g.S = S; groups.set(id, g); const first = S.length > 1 && !g.G.since; plan(S, S[0].foe, now, g.G); if (first) { const top = S.reduce((a, b) => (b.rank > a.rank ? b : a)); if (S.some((k) => k.rank < top.rank)) sound(top.m, "mob.skeleton.say", 0.3, 1.5); } }
+}
+/** One of a group is dead. The one over them all: the rest go wild. */
+function fell(m) { for (const { S, G } of groups.values()) { const k = S.find((q) => q.m.id === m.id); if (!k) continue; const rest = S.filter((q) => q !== k); if (!rest.length) return; G.fell = true; if (rest.every((q) => q.rank < k.rank)) { G.wild = system.currentTick + SQUAD.wild; for (const q of rest) { q.waited = Math.max(q.waited ?? 0, 80); q.restTo = 0; } sound(rest[0].m, "mob.skeleton.hurt", 0.4, 1.4); } return; } }
+const calls = [];                                                               // { m, foe, at }: one has seen you, and the others hear of it a moment later
+function call(m, foe) {
+  try { for (const o of m.dimension.getEntities({ families: ["qol_evil_skeleton"], location: m.location, maxDistance: SQUAD.call })) { if (o.id === m.id || minds.has(o.id) || Math.abs(o.location.y - m.location.y) > 4 || calls.some((c) => c.m.id === o.id) || isLegs(o)) continue; const [a, b] = o.getProperty?.("qol:act") === ACT.heap ? SQUAD.heaps : SQUAD.wake; calls.push({ m: o, foe, at: system.currentTick + a + Math.random() * (b - a) }); } } catch { /* */ }          // the piles last: you think they are only bones
+}
+export function callStep() { const now = system.currentTick; for (let i = calls.length - 1; i >= 0; i--) { const c = calls[i]; if (now < c.at) continue; calls.splice(i, 1); if (alive(c.foe, c.m) && flat(c.m.location, c.foe.location).d < LOSE - 1) notice(c.m, c.foe); } }
 const fellows = (k) => [...minds.values()].filter((o) => o !== k && o.foe?.id === k.foe.id && valid(o.m) && o.m.dimension.id === k.m.dimension.id);
 function swing(k, B, see, age) {
   if (age === B.twice) k.cut.clear();
@@ -253,7 +272,7 @@ export function think(k) {
     if (age >= QUIT.least && age % 5 === 0 && !watched(m)) { minds.delete(m.id); try { m.remove(); } catch (e) { warnOnce("skeleton-gone", e); } } return; }          // nothing brings him back, not even a blow
   if (isDancing(m) || !alive(foe, m)) { to(k, "calm"); return; }
   if (now % 20 === 0) { let have = k.act; try { have = m.getProperty("qol:act"); } catch { /* */ } if (have !== k.act || now % 400 === 0) { const ev = k.legs; k.legs = undefined; legs(k, ev); show(k, k.act); } }          // the clock in the files (120 s, for one whose script is gone) calms him: he means it still
-  const see = look(k);
+  const see = k.see = look(k);
   if (see.d > LOSE && !(k.s === "perch" || k.s === "perch_hit")) { to(k, "calm"); return; }
   if (LEGGY.has(k.s)) { leggy(k, see, age, now); return; }
   if (k.s === "assemble") { if (age < 20 && age % 3 === 0) sound(m, "mob.skeleton.step", 0.7 + Math.random() * 0.6, 1); if (age === HEAP.end - 1) sound(m, "mob.skeleton.say", 0.5, 1); if (age >= HEAP.end) to(k, "chase"); return; }
@@ -278,9 +297,9 @@ export function think(k) {
   }
   if (now % 10 === 0) k.load = carries(m);          // somebody on his shoulders: he only brings him to you
   if (now % 11 === 0 && (k.s === "chase" || (k.s === "stalk" && now >= k.stillTo))) sound(m, "step.gravel", 0.45 + Math.random() * 0.15, 0.7);          // the jaw over the ground: you hear him before you see him
-  if (k.s === "light") { swing(k, LIGHT, see, age); if (age >= LIGHT.end) { learn(k, "light"); k.lights = (k.lights ?? 0) + 1; k.waited = k.hitOne ? 60 : 30; to(k, "stalk"); } return; }          // blood: hungrier still
+  if (k.s === "light") { swing(k, LIGHT, see, age); if (age >= LIGHT.end) { learn(k, "light"); k.lights = (k.lights ?? 0) + 1; k.waited = k.hitOne ? 60 : 30; k.ticket = 0; k.struck = now; to(k, "stalk"); } return; }          // blood: hungrier still
   if (k.s === "up") { face(k, see.ux, see.uz, 14); const held = age - RAISE.end; if (falls(see, held, HEAVY) || held >= RAISE.wait) to(k, "down"); return; }          // you did not come: it falls all the same
-  if (k.s === "down") { swing(k, HEAVY, see, age); if (age >= HEAVY.end) { learn(k, "heavy"); k.lights = 0; k.waited = 0; to(k, "stalk"); } return; }
+  if (k.s === "down") { swing(k, HEAVY, see, age); if (age >= HEAVY.end) { learn(k, "heavy"); k.lights = 0; k.waited = 0; k.ticket = 0; k.struck = now; to(k, "stalk"); } return; }
   if (MOCKS[k.s]) {
     const R = roundOf(k), beat = age % R.end; face(k, see.ux, see.uz, 3);
     if (age && beat === 0) { if (gang(foe, m) > MOCK.free) to(k, another(k.s)); else enough(k); return; }          // and now something else
@@ -290,17 +309,22 @@ export function think(k) {
     if (age % 10 === 0 && gang(foe, m) <= MOCK.free) enough(k); return;
   }
   if (k.s === "rise") { if (age >= MOCK.rise) to(k, "chase"); return; }
-  if (!k.load && age % 10 === 5 && man(foe) && see.d <= MOCK.from && now >= (k.seriousTo ?? 0) && gang(foe, m) >= MOCK.gang && open(m, foe)) { to(k, another()); return; }
+  const S = squadOf(k), some = S.length > 1, laughing = some ? S.filter((o) => LAUGHS.has(o.s)).length : 0;
+  if (!(some && (laughing >= Math.max(1, S.length - 3) || k.ticket > now)) && !k.load && age % 10 === 5 && man(foe) && see.d <= MOCK.from && now >= (k.seriousTo ?? 0) && gang(foe, m) >= MOCK.gang && open(m, foe)) { to(k, another()); return; }
   if (k.s === "chase" && now % 20 === 0) { if (open(m, foe)) k.seen = now; else if (now - (k.seen ??= now) > LOST) { to(k, "calm"); return; } }          // behind walls for that long: you have got away
-  if (throwing && hot(m) && !k.load && age % 10 === 7 && (k.s === "chase" || k.s === "stalk") && m.getProperty("qol:kind") === 1 && armsOf(m) === 0 && now >= (k.blowAt ?? 0) && see.d >= BLOW.from && see.d <= BLOW.to && Math.random() < BLOW.odds && open(m, foe)) { to(k, "blow"); return; }
+  if (throwing && hot(m) && !k.load && age % 10 === 7 && (k.s === "chase" || k.s === "stalk") && m.getProperty("qol:kind") === 1 && armsOf(m) === 0 && now >= (k.blowAt ?? 0) && see.d >= BLOW.from && see.d <= BLOW.to && Math.random() < BLOW.odds && open(m, foe) && lane(S, k, foe)) { to(k, "blow"); return; }
   if (hot(m) && now % 9 === 0) spark(m.dimension, { x: m.location.x + Math.random() * 0.6 - 0.3, y: m.location.y + 0.4 + Math.random() * 1.5, z: m.location.z + Math.random() * 0.6 - 0.3 });
-  if (throwing && !k.load && age % 10 === 3 && (k.s === "chase" || k.s === "stalk") && armsOf(m) === 0 && hurls(see) && open(m, foe)) { to(k, "throw"); return; }
+  if (throwing && !k.load && age % 10 === 3 && (k.s === "chase" || k.s === "stalk") && armsOf(m) === 0 && hurls(see) && open(m, foe) && (!some || (now - (groups.get(foe.id)?.threw ?? -999) > SQUAD.gap && lane(S, k, foe)))) { if (some) groups.get(foe.id).threw = now; to(k, "throw"); return; }
   if (k.s === "chase") { if (see.d <= (k.load ? 3 : RING - 0.6) && Math.abs(see.up) < 2.5 && open(m, foe)) to(k, "stalk"); return; }
   // near: a few steps, a dead stop, a stare, and always towards you
   k.waited = (k.waited ?? 0) + 1;
   if (k.missed && now >= k.fade) { k.fade = now + FADE; for (const b in k.missed) k.missed[b] = Math.max(0, k.missed[b] - 1); }
   if (see.d > RING + 1.2 || (see.d > 4.2 && see.closing < -0.12 && age > 10) || Math.abs(see.up) > 2.5) { to(k, "chase"); return; }
-  if (!k.load && age >= 6 && now % 4 === 0 && now >= (k.restTo ?? 0)) { const j = judge(see, k, K); k.last = j; if (j.pick !== "wait" && open(m, foe) && !fellows(k).some((o) => (o.s === "light" || o.s === "down") && now - o.at < 8)) { k.waited = 0; to(k, j.pick === "heavy" ? "up" : "light"); return; } }
+  if (!k.load && age >= 6 && now % 4 === 0 && now >= (k.restTo ?? 0) && (!k.plan || k.ticket > now)) { const j = judge(see, k, K); k.last = j; if (j.pick !== "wait" && open(m, foe) && !fellows(k).some((o) => (o.s === "light" || o.s === "down") && now - o.at < 8)) { k.waited = 0; to(k, j.pick === "heavy" ? "up" : "light"); return; } }
+  if (k.plan && see.d < 7) {          // his place in the group: round you at a run, his eyes on you again when he is there
+    const w = way(k, see); if (w) { if (k.act !== ACT.chase) show(k, ACT.chase); k.stillTo = 0; k.moveTo = now + 8; face(k, w.far > 45 ? w.x : see.ux, w.far > 45 ? w.z : see.uz, 22); if (slide(m, w.x, w.z, k.kind === 3 ? SQUAD.crawl : SQUAD.pace)) return; k.plan = undefined; }
+    else { if (k.act === ACT.chase) { show(k, ACT.stalk); k.moveTo = now + 10; } if (!k.plan.turn && see.d <= k.plan.r + 0.3) { face(k, see.ux, see.uz, 12); if (k.act !== ACT.free) show(k, ACT.free); k.stillTo = now + 4; return; } }          // not his turn: he stands there and looks at you
+  }
   // two of them in one place: they spread round you, sideways, never back
   let side = 0; for (const o of fellows(k)) { const f = flat(o.m.location, m.location); if (f.d < 1.5 && Math.abs(o.m.location.y - m.location.y) < 1.5 && !mountOf(o.m)) { const t = (-f.x * see.uz + f.z * see.ux); side += (Math.abs(t) > 0.15 ? Math.sign(t) : m.id < o.m.id ? 1 : -1) * (1.6 - f.d); } }
   const tight = Math.abs(side) > 0.25, close = see.d < (k.load ? 1.5 : K.keep);
@@ -367,7 +391,7 @@ export function onWound(e) {
   const d = e.hurtEntity; if (!minds.size) return;
   try { if ((d.getComponent("minecraft:health")?.currentValue ?? 0) > 0) { if (wounded.size > 400) wounded.clear(); wounded.add(d.id); } } catch { /* */ }
 }
-export function notice(m, foe) { if (minds.has(m.id) || !valid(m) || exhibit(m) || isDancing(m) || !alive(foe, m)) return false; const k = { m, foe, dir: 1, waited: 0, stillTo: 0, moveTo: 0 }; minds.set(m.id, k); let act; try { act = m.getProperty("qol:act"); } catch { /* */ } to(k, isLegs(m) ? "idle" : act === ACT.heap ? "assemble" : mountOf(m) ? "perch" : armsOf(m) === 1 ? "tear" : "chase"); return true; }
+export function notice(m, foe) { if (minds.has(m.id) || !valid(m) || exhibit(m) || isDancing(m) || !alive(foe, m)) return false; const k = { m, foe, dir: 1, waited: 0, stillTo: 0, moveTo: 0 }; minds.set(m.id, k); if (!isLegs(m)) call(m, foe); let act; try { act = m.getProperty("qol:act"); } catch { /* */ } to(k, isLegs(m) ? "idle" : act === ACT.heap ? "assemble" : mountOf(m) ? "perch" : armsOf(m) === 1 ? "tear" : "chase"); return true; }
 /** A pile does not wake for everybody: you stand beside it, or you turn your back on it. */
 function stirs(m, p) { const f = flat(m.location, p.location); if (Math.abs(p.location.y - m.location.y) > 3 || f.d > HEAP.back) return false; if (f.d <= HEAP.near) return true; try { const w = p.getViewDirection(); return w.x * f.x + w.z * f.z > 0.5 * f.d; } catch { return false; } }
 /** The pair is born as one with a wish: here comes the other one. Once. */
@@ -375,7 +399,7 @@ function mate(m) {
   try { if (m.getProperty("qol:pair") !== true) return; m.setProperty("qol:pair", false); if (exhibit(m)) return; const r = m.dimension.spawnEntity(m.typeId, m.location, { spawnEvent: "qol:kind_3" }); if (!m.getComponent("minecraft:rideable")?.addRider(r)) warnOnce("skeleton-pair", "no seat"); else { r.triggerEvent("qol:lie"); r.setProperty("qol:act", ACT.perch); } } catch (e) { warnOnce("skeleton-pair", e); }
 }
 /** skeleton_gang.js tells: how near you must be before one who is busy with his own kind notices you, and who was left in the middle of a scene. */
-export const stage = { deaf: () => Infinity, lost: () => false };
+export const stage = { deaf: () => Infinity, lost: () => false, force: () => 1 };          // force: how hard he hits, x; the waves of the zoo (zoo_waves.js) raise it
 export function lookStep() {
   for (const p of world.getAllPlayers()) {
     if (system.currentTick % 100 === 0) try { for (const type of [THROWN, THROWN_HOT, ASH]) for (const e of p.dimension.getEntities({ type, location: p.location, maxDistance: 48 })) if (![...flying, ...ashes].some((f) => f.e.id === e.id)) e.remove(); } catch { /* */ }          // left over from before the world was shut
@@ -392,11 +416,11 @@ export function onHurt(e) {
   const k = minds.get(m.id); if (k && LEGGY.has(k.s) && k.s !== "boo" && man(by)) { k.foe = by; to(k, "boo"); return; } if (k && MOCKS[k.s] && man(by)) { k.foe = by; enough(k); }          // who hits him has time for him
 }
 export const mindOf = (m) => minds.get(m.id);
-export function skeletonReset() { minds.clear(); flying.length = splinters.length = ashes.length = 0; using.clear(); wounded.clear(); }
+export function skeletonReset() { minds.clear(); groups.clear(); calls.length = 0; flying.length = splinters.length = ashes.length = 0; using.clear(); wounded.clear(); }
 export function initEvilSkeleton() {
   world.afterEvents.entityHurt.subscribe((e) => { try { onWound(e); onHurt(e); } catch (err) { warnOnce("skeleton-hurt", err); } });
-  world.afterEvents.entityDie.subscribe((e) => { const m = e.deadEntity; try { onDeath(e); } catch (err) { warnOnce("skeleton-death", err); } try { if (ours(m)) { minds.delete(m.id); sound(m, "mob.skeleton.death", 0.55); if (hot(m)) crumble(m); } } catch { /* */ } });
+  world.afterEvents.entityDie.subscribe((e) => { const m = e.deadEntity; try { onDeath(e); } catch (err) { warnOnce("skeleton-death", err); } try { if (ours(m)) { fell(m); minds.delete(m.id); sound(m, "mob.skeleton.death", 0.55); if (hot(m)) crumble(m); } } catch { /* */ } });
   for (const [ev, on] of [["itemStartUse", true], ["itemStopUse", false], ["itemReleaseUse", false], ["itemCompleteUse", false]]) try { world.afterEvents[ev].subscribe((e) => { try { if (on && e.itemStack?.typeId !== "minecraft:shield") using.add(e.source.id); else using.delete(e.source.id); } catch { /* */ } }); } catch (err) { warnOnce("skeleton-use", err); }
   system.runInterval(timed("evil_skeleton", () => { try { lookStep(); } catch (e) { warnOnce("skeleton-look", e); } }), 10);
-  system.runInterval(timed("evil_skeleton", () => { for (const k of [...minds.values()]) try { think(k); } catch (e) { warnOnce("skeleton-think", e); } try { flyStep(); } catch (e) { warnOnce("skeleton-fly", e); } }), 1);
+  system.runInterval(timed("evil_skeleton", () => { const now = system.currentTick; try { callStep(); if (now % 5 === 0) squadStep(); } catch (e) { warnOnce("skeleton-squad", e); } for (const k of [...minds.values()]) try { think(k); } catch (e) { warnOnce("skeleton-think", e); } try { flyStep(); } catch (e) { warnOnce("skeleton-fly", e); } }), 1);
 }

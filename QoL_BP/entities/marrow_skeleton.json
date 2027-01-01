@@ -301,6 +301,9 @@
           "height": 1.7
         }
       },
+      "qol:stay": {
+        "minecraft:persistent": {}
+      },
       "qol:carrier": {
         "minecraft:rideable": {
           "seat_count": 1,
@@ -820,6 +823,13 @@
         "set_property": {
           "qol:kind": 0,
           "qol:pair": true
+        }
+      },
+      "qol:stay": {
+        "add": {
+          "component_groups": [
+            "qol:stay"
+          ]
         }
       },
       "qol:calm": {

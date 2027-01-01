@@ -66,10 +66,6 @@ def main():
     narrow("scorpion", 3, land=(DUNES, ["desert"], (0, 7)), caves=["desert", "mesa"])
     narrow("amblypygid", 3, caves=["jungle", "lush_caves", "dripstone_caves", "swamp"])
     narrow("uropygid", 3, caves=["mesa", "swamp", "savanna", "dripstone_caves"])
-    narrow("evil_skeleton", 8, land=(DUNES + ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:hardened_clay", "minecraft:stained_hardened_clay"], ["desert", "mesa", "savanna"], (0, 7)), caves=["monster"], herd=(2, 4), most=4)          # in small gangs: they stand about together (skeleton_gang.js); dry land in the dark, and any cave (tag `monster`, as the skeletons of the game); the Tower of Babel: scripts/babel_floors.js
-    # Marrow: the Nether, and caves below zero; there scripts/marrow_homes.js lets only those stay that have lava near them
-    hell = {"minecraft:spawns_on_surface": {}, "minecraft:spawns_underground": {}, "minecraft:weight": {"default": 12}, "minecraft:herd": {"min_size": 1, "max_size": 3}, "minecraft:density_limit": {"surface": 3, "underground": 3}, "minecraft:biome_filter": {"any_of": [tag("nether")]}, "minecraft:difficulty_filter": {"min": "easy", "max": "hard"}}
-    narrow("marrow_skeleton", 8, caves=["monster"], herd=(1, 3), most=3, more=[hell])
-    p = os.path.join(H, "spawn_rules", "marrow_skeleton.json"); d = json.load(open(p)); d["minecraft:spawn_rules"]["conditions"][0]["minecraft:height_filter"] = {"min": -64, "max": 0}; json.dump(d, open(p, "w"), indent=2)
+    # evil_skeleton, marrow_skeleton: no rule on purpose (the owner, 2027-01-01): only on set places, scripts/bone_homes.js and babel_floors.js
     print("spawn rules made")
 if __name__ == "__main__": main()
