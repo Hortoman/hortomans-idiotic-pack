@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: round 3, naked with the new mouth and hide, and **three steels to choose from**; waits for his pick. Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (2027-01-01, 00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: **only the naked body, round 4; no metal until he says it is done** (his word, 2027-01-01, 01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## His words (2027-01-01, 00:35), tidied
 
@@ -31,6 +31,23 @@ Not in the repository; their outline of the head lives on as numbers (`SKULLLINE
 2. **Head:** lump on the crown, drooping tip with **two points**, jaw that hooks up, **the nostril goes right through** from one side to the other, **tongue like a woodpecker's**: long, straight, barbed.
 3. **Armour, broad concept:** smooth spearhead with a short jagged mouth line, tall riveted sleeve over the arm, plates over one another behind; **head crack:** the steel opens and the real beak is inside.
 - **On my first skull (01:11):** it should "have these curves and not be so angular and discordant, one smooth shape". Rule for this head: no struts, no spikes, no cracks for show.
+
+## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
+
+- **Armour, for later:** completely **snug**, as little as possible beyond his outline, **chunky, not thin sheets**, **quite stiff**: what lies on a jaw moves with that jaw. More of Eva 01 in the idea. This throws out barracuda, pike and needle.
+- **Now: the naked body.** "You have to make all of the skin and muscles consistent, and you need to make the textures better. This is still not good enough, and I didn't want to start putting metal on it until we were done." **So: one body to the end first** (the pipeline says it too; I had run ahead).
+
+## Round 4, naked (2027-01-01)
+
+[Picture](../../../tools/ares/pictures/round_4_naked.jpg), same page. `python3 tools/ares/moves.py naked [write]`.
+
+- **The whole animal is one sculpt** (`MUSCLES`, `Flesh`): trunk, ribs, spine and 20 muscles melted together; the faces of every limb are pushed out to it (`skinned`), so shoulder, chest and arm share one surface.
+- **One hide for everything** (`hide_at`), worked out from the place on the body: folds follow a direction that melts from limb to limb (`grain`). Dark back, golden flank, rosy belly, red at the wounds.
+- What lies buried until a limb is lifted is painted from a sculpt of the trunk or the limbs alone, or it bakes black.
+- Folds thinner than a texel smear into bark: keep them above two.
+- 2809 faces (guide 2500), sheet 1024 x 1024. Small flaws left: a pale chip behind the shoulder, hairline slits on the back, two small holes in the armpit when both arms are up, straight upper edge of the belly skin.
+
+**Parked armour** (`armour.py`, [picture](../../../tools/ares/pictures/armour_parked.jpg)): blocks cast on the body's own surface, black undersuit in the gaps, jaws fixed to the jaws. Made before his second message, answers the first. Needs fitting to the new body, and 4475 faces are far too many.
 
 ## His remarks on round 2 (2027-01-01, 01:22 to 01:26)
 

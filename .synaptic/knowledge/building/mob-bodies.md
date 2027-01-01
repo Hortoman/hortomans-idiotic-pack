@@ -98,3 +98,7 @@ Learned on the pale hydra's head, 2026-12-30, drawn only ([`light.py`](../../../
 - Look at sculpt and bake side by side from eight angles, and measure with `faults`, **before** he sees it.
 
 - **Two tubes with different numbers of sides never meet exactly:** the crack shows the inside. Let one reach some units into the other. To find cracks and clipping, paint the inside loud and count its dots from all sides (`tools/hydra/poke.py`; hydra, 2026-12-31).
+
+## One sculpt under one hide (Ares, 2027-01-01, drawn only)
+
+Limbs made as tubes, each with its own paint, break at every joint, however good the paint. Melt trunk and muscles into **one** distance field on a grid, push the rings of each limb out to it, and ask **one** function for the colour of a point of the body (`Flesh`, `skinned`, `hide_at` in [`naked.py`](../../../tools/ares/naked.py)). Skin that only shows when a limb moves needs a sculpt without that limb. Quick: some 40 seconds for the whole animal.
