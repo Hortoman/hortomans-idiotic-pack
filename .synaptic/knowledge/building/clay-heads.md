@@ -61,3 +61,15 @@ A skull of 460 to 500 faces with teeth, some 240,000 texels at 6 a unit; about 5
 - He draws a side view: **trace it** (pixels to numbers), make a depth table of the line (`Trace`), and **swell** it into a cushion with a breadth for each place (`swollen`). Ridges he drew become soft additions to the breadth. Two tries with `beam` and `join` gave bars glued together; this gave his drawing at once.
 - **Lay the faces in rings along the line** (`rings_`), from a point of the upper edge to one of the lower. `thin` tears thin parts (beak tips, a bridge over a hole).
 - **A hole right through:** push the rings out to the solid shape, cut the hole in the paint only (`hole=True` for the faces next to it), and give it a **dark** wall. A pale wall is an eye.
+
+## One skin without edges (Ares, 2027-01-01)
+
+He saw "the textures cut off at the edges of boxes". Five causes, all cured by `dress(..., weld="near")` and what goes with it; use it for every new soft body:
+
+1. **The colour depended on the face.** Each face looked at the sculpt along its own direction. Now every point takes the nearest point of the sculpt (`weld="near"`; `weld=True` keeps the look for bodies with holes).
+2. **The relief light stopped at the rim of the picture.** The slope of the height is now measured on the sculpt itself (`lit(..., slope=)`).
+3. **The game gives each flat face one tone.** `plate(N, n)` paints exactly the opposite into it. Right at rest; a limb that turns far shows a little of it again. Round lofts: `paint.even = True`.
+4. **Where one part dives into another** both must show the common sculpt near the surface (`over=`), and no corner may follow the surface far past its own flesh (`near_to` in `skinned`), or it lies on the neighbour like a flap.
+5. **Fine dark lines:** the rim picks up the neighbour on the sheet. `bedrock.INSET = .04`. Slits of light: a twisted face must overlap more.
+
+Measure it, do not only look: the jump across a shared edge against the change over the same distance inside a face. `mesh.GAMELIGHT = True` gives pictures the light of the game.

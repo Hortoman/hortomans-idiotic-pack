@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: naked body, **round 6**, waits for his look; the living species: "looks great" (2027-01-01, 02:20). **The whole fight is told, below.** No metal until he says the naked one is done (01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body, **round 7** (one skin without edges), waits for his look; the living species: "looks great" (2027-01-01, 02:20). **The whole fight is told, below.** No metal until he says the naked one is done (01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
@@ -73,6 +73,10 @@ Built: [`species.py`](../../../tools/ares/species.py) on the same skull, trunk a
 ## Round 6, naked (2027-01-01)
 
 His word: "looks a bit like he's covered in chocolate or mud". Cause: brown shade on brown skin, brown blots, a wet shine. Now [a plucked bird](../../../tools/ares/pictures/round_6_naked.jpg): rose and cream, yellow fat, slate where the black feathers grew, **shade rose and violet, never brown**, raised goosebumps, dull.
+
+## Round 7, naked (2027-01-01)
+
+His word on round 6 (02:23): "skin looks much better, especially the goosebumps", but the textures were cut off at the edges of the boxes; he wants it smoothed out **completely, like a single continuous texture**. Now [one skin](../../../tools/ares/pictures/round_7_naked.jpg). Measured as the page shows it at rest: the colour jumps by 6.5 from face to face and by 6.7 over the same way inside one face (it was 12.7 against 6.2). 2485 faces. How: [clay-heads](../../knowledge/building/clay-heads.md), "One skin without edges". Still to see: the shoulder and the thigh keep a visible outline where the piece ends, because that is the shape, not the paint. Not opened in the game.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 

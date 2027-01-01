@@ -24,7 +24,8 @@ class Body:
                 L = math.hypot(x1 - x0, y1 - y0)
                 if L > .03: inn &= ((x1 - x0) * (T - y0) - (y1 - y0) * (U - x0)) / L > -max(grow, .22 / res)
             v = np.clip((T - (k[0][1] + k[1][1]) / 2) / max(1e-6, (k[2][1] + k[3][1]) / 2 - (k[0][1] + k[1][1]) / 2), 0, 1); xa, xb = k[0][0] + (k[3][0] - k[0][0]) * v, k[1][0] + (k[2][0] - k[1][0]) * v; u = np.clip((U - xa) / np.where(np.abs(xb - xa) < 1e-6, 1e-6, xb - xa), 0, 1)
-            P = mid + U[..., None] * w + T[..., None] * l; q = args(u, v); q.P, q.n = P, n; q.N = unit(q.N * .8 + n * .35); c = paint(q)
+            P = mid + U[..., None] * w + T[..., None] * l; q = args(u, v); q.P, q.n = P, n; ev = getattr(paint, "even", False); N0 = unit(q.N); q.N = N0 if ev else unit(q.N * .8 + n * .35); c = paint(q)
+            if ev: from clay import plate; c = c * plate(N0, n)[..., None]                       # soft round things: painted so that the flat light of the game does not show the faces
             if not getattr(paint, "raw", False): c = s.light(c, q)
             if s.last: c = s.last(c, q, s.hidden(P, q.N), bool(getattr(paint, "raw", False)), getattr(paint, "soil", 1.0))      # a last coat over everything: dirt, blood
             c = np.clip(c, 0, 255); c[~inn] = np.nan; return c.astype(np.float32)
@@ -102,6 +103,7 @@ class Body:
 # ---- the picture
 def look(yaw, pitch):
     a, b = math.radians(yaw), math.radians(pitch); Y = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]); X = np.array([[1, 0, 0], [0, math.cos(b), -math.sin(b)], [0, math.sin(b), math.cos(b)]]); return X @ Y
+GAMELIGHT = False                                                          # True: the pictures have the light of the game (fixed to the world) instead of a lamp beside the camera
 def draw(im, zb, quads, bones, cam, cx, cy, sc, up=0.0):
     """into im (H, W, 3) and zb; light as the game: each face by where it looks"""
     L = np.array((-.4, .8, .5)); L = L / np.linalg.norm(L); H, W = zb.shape; T = {b: (cam @ R, cam @ (t + np.array((0, up, 0)))) for b, (R, t) in bones.items()}
@@ -114,7 +116,7 @@ def draw(im, zb, quads, bones, cam, cx, cy, sc, up=0.0):
         if x0 >= x1 or y0 >= y1 or abs(E) < 1e-6: continue
         X = np.arange(x0, x1) + .5 - ox; Y = (np.arange(y0, y1) + .5 - oy)[:, None]; u = (X * by - Y * bx) / E; v = (Y * ax - X * ay) / E; d = o[2] * sc + u * a[2] * sc + v * b[2] * sc; k = (u >= 0) & (u < 1) & (v >= 0) & (v < 1); zz = zb[y0:y1, x0:x1]; k &= d > zz
         if not k.any(): continue
-        ni, nj = q.tex.shape[:2]; col = q.tex[(u[k] * ni).astype(int), (v[k] * nj).astype(int)]; ok = ~np.isnan(col[:, 0]); k[k] = ok; zz[k] = d[k]; im[y0:y1, x0:x1][k] = col[ok] * (.62 + .44 * max(0.0, float(n @ L)))
+        ni, nj = q.tex.shape[:2]; col = q.tex[(u[k] * ni).astype(int), (v[k] * nj).astype(int)]; ok = ~np.isnan(col[:, 0]); k[k] = ok; zz[k] = d[k]; im[y0:y1, x0:x1][k] = col[ok] * ((.62 + .44 * max(0.0, float(n @ L))) if not GAMELIGHT else .725 + .275 * (R @ q.n @ cam)[1] - .1 * (R @ q.n @ cam)[0] ** 2 + .1 * (R @ q.n @ cam)[2] ** 2)
 def seen(quads, bones, views, sc=7.0, N=620):
     """how many points of each face are ever visible, the best of all `bones` (poses) and `views` (yaw, pitch). What stays at 0 can be left out of the model"""
     best = np.zeros(len(quads), int)

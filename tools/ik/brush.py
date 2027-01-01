@@ -14,10 +14,10 @@ BONE = hx("0a0809", "211a1d", "463a39", "746358", "a5957e", "d2c6aa", "f1ebd6") 
 MEAT = hx("08060a", "17111a", "2c1c26", "472a30", "6d4a48", "a48c7c"); SLICK = hx("040509", "0b0f17", "161b28", "2a2c3c", "4a4452", "7a6a70", "b8a49c")      # flesh; and the hide of what lives in him: black with plum in it
 BELLY = hx("1a161e", "3a3240", "645860", "968880", "c6b8a2"); GRIS = hx("1a1a22", "43424a", "77736f", "aea797", "dcd6c2"); GOLD = hx("160c06", "3c240c", "70491a", "a87a2c", "d8ac50", "ffe9a4"); FIRE = hx("2a0604", "7c1a06", "d8560c", "ff9c26", "ffda74", "fffbe2"); TOOTH = hx("22140e", "553a22", "8c6a40", "c0a06c", "e2cc9c", "faf0d4")
 K_ = np.array((0, .80, -.36)); K_ = K_ / np.linalg.norm(K_)
-def lit(c, h, wet, N, U, V_, res, sss=1.0, k=.62):
-    """light from the height. U, V_: the directions of the two sides of the picture, h: units"""
+def lit(c, h, wet, N, U, V_, res, sss=1.0, k=.62, slope=None):
+    """light from the height. U, V_: the directions of the two sides of the picture, h: units. slope: the slope of the height in space, when it is known; then the light does not depend on the face"""
     gu = np.gradient(h, axis=0) * res if h.shape[0] > 1 else 0 * h; gv = np.gradient(h, axis=1) * res if h.shape[1] > 1 else 0 * h; gu, gv = np.clip(gu, -3, 3), np.clip(gv, -3, 3)
-    n = N - gu[..., None] * U * k - gv[..., None] * V_ * k; n = n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9); side = np.sign(N[..., 0]) * np.abs(N[..., 0]) * .5; L = K_ + np.stack((side, 0 * side, 0 * side), -1); L = L / np.linalg.norm(L, axis=-1, keepdims=True); lam = .5 + .5 * (n * L).sum(-1)
+    n = N - gu[..., None] * U * k - gv[..., None] * V_ * k if slope is None else N - slope * k; n = n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9); side = np.sign(N[..., 0]) * np.abs(N[..., 0]) * .5; L = K_ + np.stack((side, 0 * side, 0 * side), -1); L = L / np.linalg.norm(L, axis=-1, keepdims=True); lam = .5 + .5 * (n * L).sum(-1)
     c = c * (.40 + .82 * lam)[..., None]; r = np.clip((.60 - lam) * 1.7, 0, 1) * sss * .6; c = c * (1 - r[..., None] * np.array((-.06, .24, .20)))
     H = np.stack((np.sign(N[..., 0]) * .40, np.full(h.shape, .80), np.full(h.shape, -.45)), -1); H = H / np.linalg.norm(H, axis=-1, keepdims=True); s = np.clip((n * H).sum(-1), 0, 1); g = (s ** 26 * .20 + s ** 120 * .80) * wet; R = np.clip(1 - np.abs(n[..., 2]) - .45, 0, 1) * np.clip(-n[..., 1] + .4, 0, 1) * .10 * wet; return np.clip(c + g[..., None] * np.array((214, 226, 250)) * .74 + R[..., None] * np.array((120, 130, 190)), 0, 255)
 def paint_(f, res=5.0, soil=.4, sss=1.0, raw=False):
