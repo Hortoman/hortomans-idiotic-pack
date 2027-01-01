@@ -2,7 +2,9 @@
     python3 tools/release.py          -> dist/Hortomans_Idiotic_Pack.mcaddon and dist/notes.md
     python3 tools/release.py notes    -> only dist/notes.md, the text of the release page
 That text is the line of CHANGELOG.md, or for a big release what raise_version.py put into tools/ANNOUNCEMENT.md under its number.
-Needs the Babel structures: cd QoL_BP && python3 babel_gen.py"""
+Needs the Babel structures: cd QoL_BP && python3 babel_gen.py
+And for the packing (tools/light/one_sheet.py: one sheet for all coats; squeeze.py: same pictures, lighter clips): numpy, pillow and pyoxipng, whose ready-made files stop at some version of Python:
+    uv run --python 3.12 --with numpy --with pillow --with pyoxipng==9.1.1 python tools/release.py"""
 import hashlib, json, re, subprocess, sys, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "dist"; NAME = "Hortomans_Idiotic_Pack.mcaddon"
@@ -42,7 +44,8 @@ def shared(names):
 if __name__ == "__main__":
     v = version(); text = notes(v); OUT.mkdir(exist_ok=True); (OUT / "notes.md").write_text(text, encoding="utf-8")
     if sys.argv[1:] == ["notes"]: sys.exit()
-    names = files(); pack = shared(names)
+    sys.path.insert(0, str(ROOT / "tools/light")); from squeeze import squeeze; from one_sheet import one_sheet
+    names = files(); pack = shared(names); left = len(names) - len(pack); pack, coats = one_sheet(pack); pack, strays = squeeze(pack)
     with zipfile.ZipFile(OUT / NAME, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z: [z.writestr(n, b) for n, b in pack.items()]
-    print(f"{len(names) - len(pack)} copies left out")
+    print(f"{left} copies left out; one sheet for the coats of {len(coats)} animals, {sum(c[2] - c[3] for c in coats) / 1e6:.1f} MB of memory less; clips rounded: {sum(v is not None for v in strays.values())} of {len(strays)}")
     print(f"{v}: {len(zipfile.ZipFile(OUT / NAME).namelist())} files, {(OUT / NAME).stat().st_size / 1e6:.1f} MB")

@@ -2,7 +2,7 @@
 description: "The budget of one animal (bones, material, sheets first), what a phone measured, and how to count real frames"
 type: technique
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, performance, bedrock]
 ---
 
@@ -158,6 +158,29 @@ His question: excess bulk, irrelevant things, conflicts, redundance.
 - **Looks unused, is not:** dances (`animation.qol_dance.${clip}`), `humbaba_victim`, `menu/` signs, `hell_`/`tomb_` structures, `qol.gun.song*`: their names are put together in the scripts.
 - **Left, his to decide:** (1) 76 of the 120 recipe files are the second and third try of the same recipe (`_b`, `_c`, `make_recipes.py`), kept because nobody knows which form his game takes. (2) The large skins with 256 colours each: some 25 MB less, but purples and greens of Humbaba go dull; my advice is no. (3) 63 MB of old films under `tools/`, not in the download. (4) ten merged branches.
 - The poop worm (`worm.js`) and Nyarlathotep's worms (`nyar_worms.js`) are two scripts for one body, on purpose: one hunts for itself, the others obey the boss. They leave each other alone.
+- **Asked again 2027-01-01, by program, over every picture, sound, body, clip and controller:** nothing of ours is out of reach. 66 signs, 264 clips and 189 sounds are named nowhere whole, and each is put together in a script. So what is old goes only by choice, never by a search.
+
+## Packed tighter on its way out (2027-01-01)
+`tools/light/squeeze.py`, called by `tools/release.py` on its copies; the repository keeps the originals. Without scripts and structures the download goes from 110.3 to 96.0 MB. **Memory does not move:** a skin takes width x height x 4 however well it is packed, so only fewer or smaller sheets help there.
+
+| Kind | Before | After | How |
+|---|---|---|---|
+| skins | 57.5 | 47.9 | oxipng, without loss: read back and compared, the colour under see-through texels too. Pillow finds nearly nothing in the same files |
+| clips | 19.5 | 15.7 | turns with one decimal, places with two, while no corner of any bone strays .02 blocks |
+| menu pictures | 6.7 | 6.0 | as the skins |
+| bodies | 4.2 | 4.2 | no blanks or noughts; no digit goes |
+
+- **Why not one decimal for all:** a turn of .05 degrees at the hip is nothing at the knee and a lot at the end of a long limb. The tool puts every clip on every body that plays it, at its largest size, at every key and half way between. Bones with a long reach get a digit more. The bosses need it most.
+- *Never rounded:* times, sizes, formulas, and what is held in the hand or worn on the head.
+- *Keys that a straight line gives back:* only .02 MB more at the same limit, left out.
+- *Each clip alone:* two that play together may add up. Nobody has looked at it in the game.
+- Look at the figures: `uv run --python 3.12 --with pillow --with numpy --with pyoxipng==9.1.1 python tools/light/squeeze.py`; with `--prove`, a second program measures the clips again.
+- **`weight_test`** fails when a kind of file, or all together, grows by more than 3 MB, or the pictures in memory by more than 10. On purpose: `SAY=1`, commit `tools/check/weight.json`, and say it in the changelog.
+
+**One sheet for all coats** (`tools/light/one_sheet.py`, before the packing, also only on the copies). Coats of one animal share much paint: claws, teeth, eyes, holes. Each different piece goes once on a common sheet, and every coat gets a body that only reads elsewhere. Seven animals, 26.5 to 21.1 MB of memory and 1.4 MB of download; 62,922 faces read again, none shows another texel. Two coats win little (Canon 6 %), five win up to 41 %.
+- Not taken: the animals with several bodies (Diprotodon, echidna: their controller already picks a body), the old box animals (a tenth of a MB each), and the bosses and skeletons, which need the owner's word.
+- **Nobody has seen it in the game.** To look at: thin lines of a wrong colour along edges from afar, since pieces stand side by side.
+- `looks_test` and `sheets_test` read the repository, not the package: what proves the package is the tool itself, which stops the release at the first face that differs.
 
 ## The Pantheon
 
