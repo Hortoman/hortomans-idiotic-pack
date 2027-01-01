@@ -25,6 +25,7 @@ tags: [game, biomes, mobs]
 - Three days for each stage (a guess). Two logs of neighbouring squares are never alike: beside one that is lived in, the next is black earth already.
 - **Open it** (break its wood) and two workers and the jaw soldier are out for 40 seconds; the soldier drums. Then up to four holes are closed with packed mud. Hit one and the rest go in; kill one and nobody comes, nor does the log age, for ten days.
 - **What it leaves alone:** anything within 8 blocks of something built when it is laid; a log with something built, or a strange log, within 2 to 3 blocks when it should age; every block of it that somebody changed. Mostly taken away, it is given up with its marks. Never laid or aged before anybody's eyes; never with mob griefing off; 48 blocks from every anthill, raised or to come.
+- **How soon one comes** (`sh tests/run_tests.sh floor_find.mjs`, made-up hills and trees): walking on, half the walks have their first log within 10 seconds where trees are thin, a minute with 7 trees a chunk, and in the thickest wood (10) hardly ever. **It is the trees more than the slope;** both together are worst. So a walk without one is slow, not broken. The room it asks for was made smaller for that: no trunk within two blocks, no leaf that touches it. That found two to three times as many places.
 - A house built only of mossy cobblestone would pass for one of the boulders of this land.
 
 ## The grave, the second trade
@@ -86,6 +87,7 @@ In the record: `r.fire = [x, y, z, way, shown, day, marks]`, explained at the he
 | `on`, `off` | off forgets the record and clears our animals; what was laid stays as plain blocks |
 | `day N` | N days later, at once, even before your eyes |
 | `log` | takes you to the nearest log |
+| `log 1` to `log 5` | a log at that stage, a few steps before you and at once: sound, lived in, soft, black earth, young trees. One that lies within 48 blocks is brought to it |
 | `fire` | takes you to the nearest stretch of deep litter; smoke, then it burns within ten seconds |
 | `info` | the litter, the log and its stage, who rests |
 
