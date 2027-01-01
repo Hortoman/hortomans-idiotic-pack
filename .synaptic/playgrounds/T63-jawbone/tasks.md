@@ -40,13 +40,13 @@
 - [x] T63.21 (S14) · `gang.py`, `skeleton_gang.js` · Ranks; they are born in groups, gather, stand about together; many little scenes of two, three and four
 - [x] T63.20 (S13) The raid "Spooky scary" as a random event
 - [x] T63.13 (S7) "more places": he said a raid, T63.20
-- [ ] T63.22 (S15) Only in set places: abandoned camps and villages, monster rooms, Babel, fortresses of the Nether, the hell under Mars; no spawn rule any more
-- [ ] T63.23 (S15) Scenes only while somebody looks; the body baked onto few plates
-- [ ] T63.24 (S15) They fight as a group
-- [ ] T63.25 (S15) The endless waves at the arena post
+- [x] T63.22 (S15) Only in set places: abandoned camps and villages, monster rooms, Babel, fortresses of the Nether, the hell under Mars; no spawn rule any more · `bone_homes.js`, `bone_homes_test` (mock only)
+- [x] T63.23 (S15) Scenes only while somebody looks; the body baked onto few plates · `audience` in `skeleton_gang.js`; `tools/jawbone/plates.py` (mock only)
+- [x] T63.24 (S15) They fight as a group · `skeleton_squad.js`, `skeleton_squad_test` (mock only)
+- [x] T63.25 (S15) The endless waves at the arena post · `zoo_waves.js`, `zoo_waves_test` (mock only)
 - [ ] T63.4 He looks at the four and says go; then `hold/jawbone` goes into a version
 - [ ] T63.5 The official server: not tried, this session could not reach it
-- [ ] T63.6 He tests it in the game. Look at: do the eyes shine at night and reach you before the skull does; is the lunge as far as it looks; do his feet slide while he hauls himself; is 12 for the heavy one right; does the rider of a pair sit on the shoulders and not in the air; does the sulk turn without a jerk; do the eyes of the Legs grow; does the Legs stay on the floor at that speed
+- [ ] T63.6 He tests it in the game. Look at: do the eyes shine at night and reach you before the skull does; is the lunge as far as it looks; do his feet slide while he hauls himself; is 12 for the heavy one right; does the rider of a pair sit on the shoulders and not in the air; does the sulk turn without a jerk; do the eyes of the Legs grow; does the Legs stay on the floor at that speed; do camps, dead villages and monster rooms really have them (the names of the camp's blocks are read from the game's own list, nobody has seen it find one); do the ones who wait look right when they run round you; is the baked body as good on his phone; and in the waves **first of all: does his own equipment come back** (try it with things he can lose)
 
 ## How he thinks
 
@@ -89,3 +89,8 @@
 - L33 [2027-01-01] `theatre.py` welds six of them into one model for the live page, out of the files of the game: the only way to see a scene on a phone.
 - L34 [2027-01-01] My choices: 18 blocks of sight shrink to 12 when they stand about and 8 in a scene; two of the same rank do not play the games with a loser; the raid is at night and pays once; names of sounds are the game's own. His clip and his photo are not kept.
 - L35 [2027-01-01] His order: "Make an artifact introducing and explaining them". Made: https://claude.ai/artifact/S8horf5GhjvhvMsbWBenqV, private to him; source in `tools/jawbone/page/`. The data comes from `export.py` and is not kept. If a number, a clip or a model changes, the page does not know: run `export.py` again and check the text. Says itself that they are mock-tested and not in the pack.
+- L36 [2027-01-01] **Homes, my choices:** "etc." read as the portal room of a stronghold, Nether fortress and bastion, and the hell under Mars, where Marrow already was by his word. Spooky Scary stays: he ordered it as a raid. An abandoned camp is known by wool stairs or slabs with a fire, bed or chest beside them (in Bedrock since 26.40); a dead village by cobwebs with bed, bell or workshop and no door and no light within 20 blocks. Both sets come from `BlockTypes.getAll()`. Further than 30 blocks away they may appear in sight: over open land one walks straight at a camp and would never look away.
+- L37 [2027-01-01] **Baked body** (`plates.py`): 2,559 loose plates became 1,057, each bone by itself, so joints and clips did not change. Skull and teeth keep finer plates: at the first try the teeth were rags and the cracks in the forehead dots. Sheets a fifth to a third larger. By our own phone measurement faces cost little and bones and material a lot (performance.md), so the gain in frames is not known; 35 bones as before.
+- L38 [2027-01-01] **Group:** the first idea (everybody by himself keeps his distance) gave a heap in front of the player. Now places hang on the one he looks at, and turns are tickets. Mock: on one who stands still 26, 38, 36, 41 blows a minute with 2, 3, 4, 6 of them: more of them is more danger from all sides, not more blows.
+- L39 [2027-01-01] **Waves, my choices:** all numbers; bosses every fifth; who falls comes back next wave; no points and no shop. His own things go into two barrels in the sky over his head, from there into a structure kept by the world, are read back and compared, and only then taken from him. `keepInventory` and `mobGriefing` are borrowed and given back.
+- L40 [2027-01-01] The introduction page (L35) has become public. Its new text (homes, audience, group) and the baked bodies are in `tools/jawbone/page/`, NOT yet on the page: a public page is only changed on his word (`shared_live` public). Asked him.

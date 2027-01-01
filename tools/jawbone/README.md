@@ -18,7 +18,8 @@ One mob in five kinds, from his picture (2027-01-01): [task](../../.synaptic/pla
 | `gang.py` | eighteen scenes for one to four of them; `write` before `install.py` |
 | `theatre.py` | all scenes as one model for the live page |
 | `page/` | the introduction page: `index.html`, `bones.js` (plays models and clips on a web page), `export.py REPOSITORY FOLDER` makes the data for it |
+| `plates.py` | the finished bodies baked onto few plates: after `write`, before `install.py` |
 | `seams.py` | jumps between clips and sliding feet, measured in the files of the game |
-| `install.py` | all five into the pack as one mob. Run `tools/trim_sheets.py` after it |
+| `install.py` | all five into the pack as one mob. Run `plates.py` before and `tools/trim_sheets.py` after it |
 
 Needs `numpy`, `scipy`, `pillow`, `scikit-image`, `numba`. About four minutes for all.

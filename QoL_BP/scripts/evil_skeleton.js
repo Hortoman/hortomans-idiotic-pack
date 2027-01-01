@@ -371,7 +371,7 @@ export function impressed(dead, by, rnd = Math.random) {
   for (const k of [...minds.values()]) {
     try {
       const m = k.m, busy = k.s === "mock" ? (() => { const R = roundOf(k), b = (system.currentTick - k.at) % R.end; return b >= R.floor[0] - 6 && b < R.floor[1] + 14; })() : !["chase", "stalk", "dance"].includes(k.s);
-      if (busy || !valid(m) || isLegs(m) || carries(m) || dead.id === m.id || m.dimension.id !== dead.dimension.id) continue;
+      if (busy || !valid(m) || m.hasTag?.("qol_wave") || isLegs(m) || carries(m) || dead.id === m.id || m.dimension.id !== dead.dimension.id) continue;
       const f = flat(m.location, dead.location), y = m.getRotation().y * Math.PI / 180; if (f.d > QUIT.sees || Math.abs(dead.location.y - m.location.y) > 4) continue;
       if (f.d > 1 && Math.acos(clamp((f.x * -Math.sin(y) + f.z * Math.cos(y)) / f.d, -1, 1)) * 180 / Math.PI > QUIT.front) continue;
       if (!open(m, dead) || rnd() >= QUIT.chance) continue;
