@@ -30,6 +30,8 @@ One page over the notes on looks, so that mobs and bosses are painted by the sam
 
 One body, several sheets, chosen by a number the script sets (`qol:coat`): whole and bloody, tar that runs off in six pictures, bones that go to dust in eleven. Made by one rule over all texels ("gone when its moment is past"), so the edge runs over the whole body. A rim one texel wide in a pale colour makes it read as burning or crumbling. A sheet of 512 x 512 takes 1 MB in memory: some twelve are fine for a body that is there for seconds, not for a herd. A wound, a season, an age or a mud bath of an animal can use the same.
 
+**Cheaper than a sheet a stage** (2027-01-01, counted; not seen on a phone): *dissolving*, one common sheet and a body a stage ([how](lean-bodies.md#several-forms-of-one-being-one-sheet-a-body-a-form)): 39 % of the memory when an edge runs over the body, 93 % when spots open all over, so let it run as an edge. *Reddening*, `overlay_color` in the render controller with a formula for its strength: one sheet; under half strength, or the drawing fades. `color` does nothing on an add-on's animal ([bug](https://mojira.dev/MCPE-183985)). The ender dragon dissolves with two drawings (`entity_dissolve_layer0.skinning` with a mask, `entity_dissolve_layer1.skinning` with the skin, threshold in the alpha of `is_hurt_color`): whether an animal of ours may use it is not known.
+
 ## Check
 
 Small, black and still · front, side, below · beside the last thing he liked, same camera · bright ground behind the mouth · one frame of the widest move. **One thing, one look:** what appears on the creature, on the ground, as item and in the hand is painted from the same ramp.
