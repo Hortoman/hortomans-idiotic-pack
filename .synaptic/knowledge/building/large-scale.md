@@ -52,11 +52,11 @@ Only the first half is measured; of the rules, the number was tried afterwards (
 |---|---|---|
 | Lost or twice | 0 | 0 |
 | No body after he walked through, at 4 | 0 | 14 to 56 |
-| The same at 6 | 0, but up to 4 had strolled out of reach | 0 to 5 |
+| The same at 6 | 0; untied, up to 4 had strolled out of reach | 0 to 5 |
 | Script at each pass, 99th of 100 | 1 to 2 ms | 5 to 10 ms |
 
 - **How:** no `minecraft:despawn` in the file ([who stays and who leaves](spawns.md#who-stays-and-who-leaves)). Each awake animal gets the time written on it once a second, a tenth of the herd at a time. Time older than 30 seconds: it slept. Then it is put somewhere else round its home, only if the old and the new place are both out of sight; else it stays.
-- **Tie them to a home while they are awake. Not built yet.** At 6 some strolled to the edge of the awake land and fell asleep there, where the player does not come: alive, and gone for him. Three of three were found when looked for. To try first: `minecraft:home` with a `restriction_radius`, already in some of our files.
+- **Tie them to a home,** `minecraft:home` with a `restriction_radius`, **in the base of the file** ([why there](bedrock-traps.md)). Without it, at 6, some strolled to the edge of the awake land and fell asleep where the player does not come. With a rope of 24 none of 200 was missing in nine rounds with eight kills, and the cost stayed the same. Put them back inside the rope after an absence: whoever is beyond it comes back slowly or not at all.
 - **Store moments, not counters:** when it was born, when it ate. Age and hunger are then a subtraction and never have to be mended.
 - **Why the record leaves holes at 4:** awake land ends 64 to 80 blocks away and nothing may appear in front nearer than 64, so there is a second or two to place a body.
 - **If there is a record, the number is needed:** without it the 200 had 302 bodies after four rounds.
