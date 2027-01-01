@@ -32,6 +32,54 @@
         },
         {
           "eyeR": "query.property('qol:kind') != 4 || query.property('qol:act') == 16"
+        },
+        {
+          "weapon": "query.property('qol:arms') == 0"
+        },
+        {
+          "ribR": "query.property('qol:arms') < 2"
+        },
+        {
+          "ribL": "query.property('qol:arms') < 3"
+        },
+        {
+          "dagR": "query.property('qol:arms') >= 2"
+        },
+        {
+          "dagL": "query.property('qol:arms') >= 3"
+        },
+        {
+          "armL": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "foreL": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "handL": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "claw0": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "claw1": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "claw2": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "claw3": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "tip0": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "tip1": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "tip2": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "tip3": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
         }
       ],
       "materials": [

@@ -95,6 +95,7 @@ def turned_off(P, a):
     """a: 0 his eyes are on you, 1 he could not care less: the skull hangs and looks at the floor"""
     h = between(P.R["head"], P.R["chest"] @ rx(-26) @ rz(9), a); P.blend(("neck", "head"), h); P.turn("jaw", rx(-9)); [P.turn(x) for x in ("eyeL", "eyeR")]; return P
 def jolt(t, *at): return sum(math.exp(-((t - a) / .035) ** 2) if t < a else math.exp(-(t - a) / .10) for a in at)                 # a jerk: there at once, gone slowly
+TOOLS = {}
 def moves(S):
     def loop(sec, f): n = round(sec * FPS); return [f(i / n) for i in range(n)], sec, True
     def once(K, n): return keys(S, K, n + 1), n / FPS, False
@@ -131,6 +132,7 @@ def moves(S):
     THROWN = dict(hip=(.4, -2.4, -2), hipr=(8, 10, 0), trunk=(22, 14, 2), head=(30, 0, 10), jaw=34, wl=(-10, 50, -22), L=open_((-.05, .05, -1), (.2, -1, 0)), flat=1., point=1.)
     if KIND == "arm":                                                                 # he has one hand, and in it the other arm: he points with that
         pt = lambda y, z: dict(wr=(9.5, y, z), R=hold((-.22, .10, -1), (0, -1, -.1)), out=(1.3, -.6, .2)); LOOKAT, BENT, THROWN = {**LOOKAT, **pt(51, -19), "hipr": (-2, -6, 0), "trunk": (2, -10, 3)}, {**BENT, **pt(42, -26), "hipr": (-20, -4, 0), "trunk": (-34, -6, 5)}, {**THROWN, **pt(52, -14), "hipr": (8, -5, 0), "trunk": (22, -6, 2)}; two = plank; plank = lambda h, **k: two(h, **{**k, "wr": (4.5, 2.2, two(h)["wr"][2]) if h > 0 else 0, "R": hold((.75, -.03, -.66), (.66, -.02, .75))})
+    TOOLS.update(plank=plank, LOOKAT=LOOKAT, BENT=BENT, THROWN=THROWN)                  # mocks.py goes on with these
     HI, LO, REP, ONE = 27.5, 10.5, 12, 4; K = {0: {}, 7: LOOKAT, 20: {**LOOKAT, "head": (4, 0, 17)}, 27: BENT, 36: THROWN, 44: BENT, 53: THROWN, 60: {**BENT, "jaw": 12}, 68: plank(HI + 2, hip=(0, -20, 6), hipr=(-48, 0, 0), trunk=(-14, 0, 0), wl=(-12, 8, -24), wr=(12, 8, -22), fl=(-4, 3.5, 12), fr=(4, 3.5, 14), tl=30, tr=36, knee=(0, -.5, -1)), 76: plank(HI)}
     t = 76
     for i in range(6): K[t + 6] = plank(LO, jaw=3, head=(0, 0, 5 * (-1) ** i)); K[t + REP] = plank(HI, jaw=10); t += REP
@@ -173,7 +175,7 @@ def whole_sulk(S, m, walk=1.35):
 def vanish(out, n="jawbone"):
     """the thrown weapon is gone from his bones once it has landed: from there on a real bone lies on the ground"""
     import json
-    f = out / f"{n}.animation.json"; d = json.loads(f.read_text()); A = d["animations"]; A[f"animation.{n}.leave"]["bones"].setdefault("weapon", {})["scale"] = [0, 0, 0]; t = LAND / FPS; A[f"animation.{n}.quit"]["bones"]["weapon"]["scale"] = {"0.0": [1, 1, 1], f"{t:.4f}": [1, 1, 1], f"{t + .01:.4f}": [0, 0, 0]}; f.write_text(json.dumps(d, separators=(",", ":")))
+    f = out / f"{n}.animation.json"; d = json.loads(f.read_text()); A = d["animations"]; A[f"animation.{n}.leave"]["bones"].setdefault("weapon", {})["scale"] = [0, 0, 0]; t = LAND / FPS; A[f"animation.{n}.quit"]["bones"]["weapon"]["scale"] = {"0.0": [1, 1, 1], f"{t:.4f}": [1, 1, 1], f"{t + .01:.4f}": [0, 0, 0]}; t = .7; A[f"animation.{n}.throw"]["bones"].setdefault("weapon", {})["scale"] = {"0.0": [1, 1, 1], f"{t:.4f}": [1, 1, 1], f"{t + .01:.4f}": [0, 0, 0]}; f.write_text(json.dumps(d, separators=(",", ":")))          # .7 s: FREE in ribs.py
 def glow(out, n="jawbone", a=130):
     """the ring of the iris shines in the dark (entity_emissive_alpha: less alpha, more light); the rest of the ball stays dark"""
     import json
@@ -191,5 +193,5 @@ def write(quick=False):
     import bedrock
     S, B = J.build(); m = moves(S); print("faces", len(B.quads), "missed", {k: round(max(max(p.miss.values()) for p in v[0]), 1) for k, v in m.items()}, reach(S, m)); print("arms in the ribs", clip(S, m)); print("jaw to his own body", through_him(S, m))
     sheet(B, m, (("idle", 0, 205), ("walk", 4, 200), ("run", 3, 200), ("light", 10, 200), ("light", 12, 215), ("heavy_up", 10, 200), ("heavy_down", 8, 215), ("mock", 20, 205), ("mock", 36, 225), ("mock", 44, 225), ("mock", 76, 235), ("mock", 82, 235), ("mock", 88, 200), ("mock", 166, 225)), "/tmp/jb_moves.png", 5.0, 360, 480, (0, 34, -4))
-    import extras; extras.add(S, m, "jawbone")
+    import extras, mocks, ribs; mocks.add(S, m, "jawbone"); ribs.add(S, m, "jawbone"); mocks.ribbed(S, m, "jawbone"); extras.add(S, m, "jawbone"); print("ribs reach", ribs.reach(S, m))
     if not quick: out = J.HERE / "out"; size = bedrock.write(out, "jawbone", S, B, m); glow(out); vanish(out); print("sheet", size, "misread", bedrock.check(out, "jawbone", S, B, m))

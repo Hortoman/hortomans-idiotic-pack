@@ -103,7 +103,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | scorpion.js | grab, crush, sting, for scorpion, whip spider and whip scorpion |
 | whips.js | the whip scorpion's poison spray |
 | spitter.js | the spit and the frill |
-| evil_skeleton.js | the Evil Fucking Skeleton, five kinds in one mob (`KINDS`, `LEGS`): stalks, stops, weighs light against heavy (`judge`, pure); `gang`: mocks you when three others have you; `impressed`: after a kill with one blow he may throw the weapon away and leave, gone once nobody is `watched`ing; `HEAP`, `stirs`: born as a pile of bones; `RIDE`, `mate`: the pair; `leggy`: the head on legs |
+| evil_skeleton.js | the Evil Fucking Skeleton, five kinds in one mob (`KINDS`, `LEGS`): stalks, stops, weighs light against heavy (`judge`, pure); `gang`: mocks you when three others have you; `impressed`: after a kill with one blow he may throw the weapon away and leave, gone once nobody is `watched`ing; `HEAP`, `stirs`: born as a pile of bones; `RIDE`, `mate`: the pair; `leggy`: the head on legs; `hurls`, `hurl`, `flyStep`: the thrown weapon (`qol:evil_thrown`); `RIBS`, `armsOf`: with ribs as daggers; `MOCKS`: three ways to mock |
 | lurkers.js | the hit that throws you |
 | lurkerspawn.js | when an ambush appears |
 | birds.js | chest birds and the thieving seagull |

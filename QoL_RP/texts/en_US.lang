@@ -351,4 +351,5 @@ item.spawn_egg.entity.qol:soldier_ant.name=Soldier Ant Spawn Egg
 item.spawn_egg.entity.qol:tree_lurker.name=Tree Lurker Spawn Egg
 item.spawn_egg.entity.qol:worker_ant.name=Worker Ant Spawn Egg
 entity.qol:evil_skeleton.name=Evil Fucking Skeleton
+entity.qol:evil_thrown.name=His weapon
 item.spawn_egg.entity.qol:evil_skeleton.name=Spawn Evil Fucking Skeleton

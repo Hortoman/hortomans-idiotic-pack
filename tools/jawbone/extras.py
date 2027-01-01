@@ -82,12 +82,12 @@ def build_legs():
     for q in B.quads:
         if q.bone not in ("eyeR", "eyeL"): q.tex = (q.tex * np.array((1.03, .99, .93), np.float32)).astype(np.float32)
     k = [q for q in B.quads if q.two or q.tex.size]; n = len(B.quads); P = Pose(T); P.root("pelvis", np.eye(3), T["pelvis"]["head"]); Q = lpose(T, jaw=45, head=(0, 30, 0), fr=(4, 8, -14), fl=(-4, 12, 12)); c = J.seen(B.quads, [P.bones(), Q.bones()], [(y, p) for y in range(0, 360, 45) for p in (-25, 15, 55)], 11., 900); B.quads = [q for q, x in zip(B.quads, c) if x > (1 if q.bone in ("jaw", "eyeR", "eyeL") else 6)]; print("legs never seen", n - len(B.quads)); return T, B
-def lpose(S, y=0., z=0., x=0., tip=(0, 0, 0), head=(0, 0, 0), jaw=4., fr=(4.2, 3, 0), fl=(-4.2, 3, 0), tr=0., tl=0., yr=-10., yl=10., out=.12):
+def lpose(S, y=0., z=0., x=0., tip=(0, 0, 0), head=(0, 0, 0), jaw=4., fr=(4.2, 3, 0), fl=(-4.2, 3, 0), tr=0., tl=0., yr=-10., yl=10., out=.12, grip=0., pole=None):
     """y, z, x: the hips moved; tip: the hips leaned (skull with them); head: on top of that, world turn of the skull; fr, fl ankles; out: knees apart"""
     P = Pose(S); e = lambda a: ry(a[1]) @ rx(a[0]) @ rz(a[2]); P.root("pelvis", e(tip), S["pelvis"]["head"] + V(x, y, z)); P.turn("head", e(head)); P.turn("jaw", rx(-jaw)); [P.turn(n) for n in ("eyeR", "eyeL")]
-    for n, f, u, w, s in (("R", fr, tr, yr, 1), ("L", fl, tl, yl, -1)): f = (f[0], max(f[1], 3 + 4.8 * math.sin(math.radians(max(0, u)))), f[2]); P.limb(("thigh" + n, "shin" + n), V(*f), V(s * out, 0, -1)); P.world("foot" + n, ry(w) @ rx(-u))
+    for n, f, u, w, s in (("R", fr, tr, yr, 1), ("L", fl, tl, yl, -1)): f = f if grip > .3 else (f[0], max(f[1], 3 + 4.8 * math.sin(math.radians(max(0, u)))), f[2]); P.limb(("thigh" + n, "shin" + n), V(*f), V(s * out, 0, -1) if pole is None else V(s * pole[0], pole[1], pole[2])); g = ry(w) @ rx(-u); P.world("foot" + n, between(g, P.R["head"] @ hold((-s * .10, 1, .12), (-s, -.10, 0)), grip) if grip > .001 else g)          # grip: the foot is a hand, its sole on the cheek
     return P
-BOO, SKID = 40, 16
+BOO, SKID = 58, 16
 def leg_moves(S):
     def loop(n, f): return [f(i / n, i) for i in range(n)], n / FPS, True
     whirl = lambda u, r, c=(0, 0), s=1: (lambda a: (s * 4.4, 3 + c[1] + r * .62 * max(0., math.sin(a) + .35), c[0] + r * math.cos(a)))(2 * math.pi * u)
@@ -98,9 +98,12 @@ def leg_moves(S):
     def skid(t): a = sm_(t, 0, 3); b = sm_(t, 11, SKID); k = a * (1 - b); j = .5 * math.sin(t * 2.6) * k; return lpose(S, y=-3 - 11 * k + j, z=10 * k, tip=(26 * k, 6 * k, 0), head=(-12 * k, 0, 5 * math.sin(t * 1.9) * k), jaw=5 + 20 * k, fr=(4.8, 3, -17 * k), fl=(-4.8, 3, -13 * k + 1), tr=-20 * k, tl=-16 * k)
     def sleep(u, i): b = S1(u); return lpose(S, y=-25.5 + .7 * b, z=3, tip=(-3 + 2 * b, 0, 0), head=(-5 + 3 * b, 10, 16), jaw=5 + 11 * max(0, b) ** 1.5, fr=(8.0, 3, -7), fl=(-8.0, 3, -7), yr=-28, yl=28, out=1.0)
     def boo(t):
-        """stiff; up in the air with everything sticking out; he hangs there; down; the legs run before he does"""
-        up = sm_(t, 2, 5) * (1 - sm_(t, 17, 20)); shake = math.sin(t * 2.9) * sm_(t, 4, 6) * (1 - sm_(t, 16, 18)); sq = math.exp(-((t - 20.5) / 1.1) ** 2); go = sm_(t, 23, 26); u = t / 5.; legs_ = (whirl(u, 15, (-2, 2)), whirl(u + .5, 15, (-2, 2), -1)); air = ((12.5, 3 + 21 * up + 1.5 * shake, -9), (-12.5, 3 + 21 * up - 1.5 * shake, -7)); gnd = ((5, 3, 0), (-5, 3, 1)); m = lambda a, b, w: tuple(V(*a) * (1 - w) + V(*b) * w); f = [m(m(g, a, up), l, go) for g, a, l in zip(gnd, air, legs_)]
-        return lpose(S, y=-2 + 15 * up - 11 * sq - 5 * go, x=.9 * shake, tip=(9 * up - 16 * go, 0, 3.5 * shake), head=(8 * up + 6 * go, 0, 5 * shake), jaw=4 + 52 * up + 16 * go + 10 * sq, fr=f[0], fl=f[1], tr=30 * go + 18 * up, tl=30 * go + 18 * up, out=.12 + .9 * up)
+        """stiff; up in the air, and there both feet fly to its head like two hands; it comes down on its jaw and sits there, rocking, holding its face; lets go; the legs run before it does"""
+        up = sm_(t, 2, 5) * (1 - sm_(t, 10, 14)); g = sm_(t, 4, 7) * (1 - sm_(t, 37, 41)); sit = sm_(t, 10, 14) * (1 - sm_(t, 37, 42)); hitg = math.exp(-((t - 14.5) / 1.3) ** 2) if t > 12 else 0; go = sm_(t, 42, 45); u = t / 5.; rock = math.sin(2 * math.pi * (t - 14) / 9.) * sit * sm_(t, 15, 18); shake = math.sin(t * 2.9) * g * .6
+        y = -2 + 15 * up - 27.0 * sit - 2.0 * hitg - 5 * go; tip = (7 * up + 5 * sit - 16 * go, 0, 11 * rock + 2.5 * shake); head = (6 * up + 4 * sit + 6 * go, 0, 3 * rock + 3 * shake); x = 1.6 * rock + .5 * shake
+        P = lpose(S, y=y, x=x, tip=tip, head=head); legs_ = (whirl(u, 15, (-2, 2)), whirl(u + .5, 15, (-2, 2), -1)); gnd = ((5, 3, 0), (-5, 3, 1)); f = []
+        for i, s in enumerate((1, -1)): cheek = P.at("head", S["head"]["head"] + V(s * 8.6, 2.2, -2.6)); a, l = V(*gnd[i]), V(*legs_[i]); f.append(tuple((a * (1 - go) + l * go) * (1 - g) + cheek * g))
+        return lpose(S, y=y, x=x, tip=tip, head=head, jaw=4 + 44 * up + 20 * sit + 5 * abs(shake) * 3 + 16 * go, fr=f[0], fl=f[1], tr=30 * go + 18 * g * (1 - sit), tl=30 * go + 18 * g * (1 - sit), grip=g, pole=None if g < .02 else (.12 + 1.5 * g, .9 * g, -1 + .55 * g))
     def nod(t):
         """it falls asleep standing: sinks, catches itself, sinks for good, the feet slip apart"""
         d = .30 * sm_(t, 0, 7) - .22 * sm_(t, 8, 11) + .92 * sm_(t, 13, 23); f = sm_(t, 13, 24); b = sleep(0, 0); k = lambda a, c: a * (1 - d) + c * d; m = lambda a, c: tuple(V(*a) * (1 - f) + V(*c) * f)
@@ -112,8 +115,8 @@ def toon_scale(out):
     import json
     f = out / "legs.animation.json"; d = json.loads(f.read_text()); s = lambda t, *v: (f"{t / FPS:.4f}", list(v) if len(v) > 1 else [v[0]] * 3)
     for k, a in d["animations"].items():
-        for e in ("eyeR", "eyeL"): a["bones"].setdefault(e, {})["scale"] = dict([s(0, 0), s(2, 0), s(4, 2.1), s(6, 1.35), s(8, 1.75), s(10, 1.45), s(13, 1.7), s(17, 1.5), s(20, .9), s(22, 1.5), s(31, 1.25), s(34, 0), s(BOO, 0)]) if k.endswith(".boo") else [0, 0, 0]
-        if k.endswith(".boo"): a["bones"]["head"]["scale"] = dict([s(0, 1, 1, 1), s(2, 1.12, .86, 1.12), s(5, .82, 1.32, .86), s(8, 1.08, .95, 1.06), s(11, 1, 1, 1), s(17, .95, 1.08, .95), s(20, 1.28, .68, 1.22), s(23, .94, 1.1, .94), s(26, 1, 1, 1)])
+        for e in ("eyeR", "eyeL"): a["bones"].setdefault(e, {})["scale"] = dict([s(0, 0), s(2, 0), s(4, 2.1), s(6, 1.35), s(8, 1.75), s(10, 1.45), s(13, 1.7), s(15, 1.1), s(17, 1.9), s(20, 1.45), s(24, 1.7), s(28, 1.45), s(32, 1.7), s(36, 1.5), s(40, 1.3), s(46, 1.25), s(50, 0), s(BOO, 0)]) if k.endswith(".boo") else [0, 0, 0]
+        if k.endswith(".boo"): a["bones"]["head"]["scale"] = dict([s(0, 1, 1, 1), s(2, 1.12, .86, 1.12), s(5, .82, 1.32, .86), s(8, 1.08, .95, 1.06), s(10, 1, 1, 1), s(13, .95, 1.08, .95), s(15, 1.28, .70, 1.22), s(18, .94, 1.1, .94), s(21, 1, 1, 1), s(39, 1, 1, 1), s(42, .94, 1.1, .94), s(45, 1, 1, 1)])
     f.write_text(json.dumps(d, separators=(",", ":")))
 if __name__ == "__main__":
     from PIL import Image
@@ -123,6 +126,6 @@ if __name__ == "__main__":
     if sys.argv[1] == "write": out = J.HERE / "out" / "legs"; print(bedrock.write(out, "legs", S, B, m), bedrock.check(out, "legs", S, B, m)); toon_scale(out)
     else:
         fl = lambda x, z: np.stack([86 + 8 * ((np.floor(x / 16) + np.floor(z / 16)) % 2)] * 3, -1); O = []
-        for k, i, y in (("idle", 0, 205), ("idle", 15, 205), ("walk", 3, 235), ("run", 1, 245), ("run", 4, 215), ("skid", 6, 245), ("sleep", 20, 205), ("boo", 2, 205), ("boo", 5, 205), ("boo", 10, 205), ("boo", 21, 205), ("boo", 30, 235)):
-            T = m[k][0][i].bones(); q = B.quads if k == "boo" and 3 < i < 33 else [q for q in B.quads if q.bone not in ("eyeR", "eyeL")]; O.append(scene(q, T, y, 7, 6.0, 340, 440, (0, 28, -3), fl, 2, (96, 98, 98), fog=(80, 60)))
+        for k, i, y in (("idle", 0, 205), ("idle", 15, 205), ("walk", 3, 235), ("run", 1, 245), ("run", 4, 215), ("skid", 6, 245), ("sleep", 20, 205), ("boo", 5, 205), ("boo", 8, 205), ("boo", 15, 205), ("boo", 21, 180), ("boo", 48, 235)):
+            T = m[k][0][i].bones(); q = B.quads if k == "boo" and 3 < i < 50 else [q for q in B.quads if q.bone not in ("eyeR", "eyeL")]; O.append(scene(q, T, y, 7, 6.0, 340, 440, (0, 28, -3), fl, 2, (96, 98, 98), fog=(80, 60)))
         Image.fromarray(np.concatenate([np.concatenate(O[:6], 1), np.concatenate(O[6:], 1)], 0)).save("/tmp/extras.png")
