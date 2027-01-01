@@ -4,7 +4,7 @@
 It reads git only and changes no branch. What is held back stays held back: nothing of it goes into main, only onto the page."""
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
-HELD = ["hold/ares"]          # where a boss waits. Released: take it out. Another one: put it in
+HELD = []          # where a boss waits. Released: take it out. Another one: put it in
 R = Path(__file__).resolve().parents[2]; BOOK = R / "tools/arena/published.json"; OUT = Path(next((a for a in sys.argv[1:] if a[0] != "-"), "/tmp/arena")); git = lambda *a: subprocess.run(["git", "-C", str(R), *a], check=True, capture_output=True).stdout
 MINE = re.compile(r"QoL_BP/scripts/(util|ruler|boss_\w+|voice_data|humbaba\w*|hydra\w*|nyar\w*|ares\w*|phoenix\w*|evil_skeleton|skeleton_squad)\.js$|QoL_BP/entities/(evil|marrow)_skeleton|QoL_RP/(entity|models/entity|animations|animation_controllers|textures/entity)/(qol_)?(humbaba|hydra|nyar|ares|(black_)?phoenix|evil_|marrow_|rock_troll)|QoL_RP/sounds/sound_definitions\.json$|tools/(sound/(conductor\.js|standins\.py)|ik/live\.html)$")
 ARENA = re.compile(r"tools/arena/(?!published\.json|update\.py|odds|tune|practise)")

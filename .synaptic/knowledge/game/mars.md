@@ -2,7 +2,7 @@
 description: "Mars today: one flat map that wraps, the landing town and the temple of the black pharaoh, travel, and what he wants next"
 type: knowledge
 status: active
-updated: "2026-12-30"
+updated: "2027-01-02"
 tags: [game, mars]
 ---
 
@@ -43,7 +43,7 @@ tags: [game, mars]
 - **The clue:** observers are the carved faces; they look at the real way.
 - If `marsgeo.js` changes, run `babel_gen.py` again; `marsgeo_test` tells when the ground no longer fits.
 
-## Trails grown by a slime mould (T64, 2027-01-01, held back; mock-tested)
+## Trails grown by a slime mould (T64, 2.110.0, mock-tested)
 
 **His order:** "find a slime mold algorythm to populate mars with trails between areas with towns and other actual landmarks like the temple and factory as nodes of the network". [The net](../../../tools/ares/pictures/mars_trails.jpg).
 

@@ -5,6 +5,7 @@
 // Why not the game's own smithing recipe: Bedrock takes nothing but a netherite ingot as its third item, whatever tags another one has (MCPE-191386). Items, pictures: make_exo.py. NOT TESTED IN GAME.
 import { world, system, ItemStack, EnchantmentType, BlockPermutation } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 export const UPGRADE = "qol:tantalum_upgrade", INGOT = "qol:tantalum", MARK = "qol:tantalum", PIECES = { Head: "helmet", Chest: "chestplate", Legs: "leggings", Feet: "boots" };
 const EXO = /^qol:martian_exo_/, TAKES = /^minecraft:(diamond|netherite)_(helmet|chestplate|leggings|boots|sword|axe)$/, GUN = /^qol:(laser_(gun|shotgun|rifle)|postal_(shotgun|rifle)|nailgun)_/;
@@ -59,7 +60,7 @@ async function open(p) {
   const L = choices(p), c = box(p), say = (t) => { try { p.sendMessage(t); } catch {} }; if (!L.length) { say("§7The Tantalum Upgrade goes into §fdiamond or netherite armour, sword or axe§7, or into a §fgun that eats tantalum§7. You carry none."); return; }
   const f = new ActionFormData().title("Tantalum Upgrade").body(find(c, INGOT) < 0 ? "§cIt also takes one tantalum ingot." : "§7Costs the upgrade and one tantalum ingot. Enchantments stay. It burns in lava.");
   for (const { it, worn } of L) { const to = becomes(it); f.button(`${it.nameTag ?? pretty(it.typeId)}${worn ? " §8(worn)§r" : ""}\n§3${to === "gun" ? "better ability" : "→ " + pretty(to)}`); } f.button("Leave it");
-  const r = await f.show(p); if (r.canceled || r.selection === undefined || r.selection >= L.length) return; const s = forge(p, L[r.selection]); if (s === "poor") say("§cYou need the upgrade and one tantalum ingot."); else if (s === "moved") say("§7It is not where it was."); else { const t = becomes(L[r.selection].it); say(t === "gun" ? "§bIt hums differently." : `§b${pretty(t)}.`); }
+  const r = await askForm(p, f, "exo"); if (!r || r.canceled || r.selection === undefined || r.selection >= L.length) return; const s = forge(p, L[r.selection]); if (s === "poor") say("§cYou need the upgrade and one tantalum ingot."); else if (s === "moved") say("§7It is not where it was."); else { const t = becomes(L[r.selection].it); say(t === "gun" ? "§bIt hums differently." : `§b${pretty(t)}.`); }
 }
 /** a custom axe does not strip wood by itself */
 export function strip(block) { const id = block?.typeId ?? "", m = /^minecraft:(?!stripped_)(\w+_(?:log|wood|stem|hyphae)|bamboo_block)$/.exec(id); if (!m) return false; try { block.setPermutation(BlockPermutation.resolve(`minecraft:stripped_${m[1]}`, { pillar_axis: block.permutation.getState("pillar_axis") })); return true; } catch (e) { warnOnce("exo-strip", e); return false; } }

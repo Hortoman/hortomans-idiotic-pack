@@ -85,7 +85,7 @@ def main():
     for n in names: t["texture_data"][f"qol_{n}"] = {"textures": f"textures/items/qol_{n}"}
     wj(f"{RP}/textures/item_texture.json", t)
     L = open(f"{RP}/texts/en_US.lang", encoding="utf-8").read().splitlines(); L = [l for l in L if l.split("=")[0] not in {f"item.qol:{n}" for n in names}] + [f"item.qol:{n}={v}" for n, v in names.items()]; open(f"{RP}/texts/en_US.lang", "w", encoding="utf-8").write("\n".join(L) + "\n")
-    wj(f"{H}/recipes/qol_tantalum_upgrade_twice.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {"description": {"identifier": "qol:tantalum_upgrade_twice"}, "tags": ["crafting_table"], "pattern": ["TUT", "TIT", "TTT"], "key": {"T": {"item": "qol:tantalum"}, "U": {"item": "qol:tantalum_upgrade"}, "I": {"item": "minecraft:iron_block"}}, "result": {"item": "qol:tantalum_upgrade", "count": 2}, "unlock": [{"item": "qol:tantalum_upgrade"}]}})          # as the game does it with its own templates
+    wj(f"{H}/recipes/qol_tantalum_upgrade_twice.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {"description": {"identifier": "qol:tantalum_upgrade_twice"}, "tags": ["crafting_table"], "pattern": ["TUT", "TIT", "TTT"], "key": {"T": {"item": "qol:tantalum"}, "U": {"item": "qol:tantalum_upgrade"}, "I": {"item": "minecraft:iron_block"}}, "result": {"item": "qol:tantalum_upgrade", "count": 2}, "unlock": {"context": "AlwaysUnlocked"}}})          # as the game does it with its own templates
     if len(sys.argv) > 1: look(a, b, sys.argv[1])
 def look(a, b, path):
     """front and back of a man in it, put together from the faces"""

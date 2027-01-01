@@ -6,11 +6,9 @@ In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done wi
 
 ## Open
 
-Everything else that is built waits for his test: [waiting](waiting.md).
+Everything that is built waits for his test: [waiting](waiting.md). New rows: `| id | status | title | home | from | note | updated |`.
 
-| id | status | title | home | from | note | updated |
-|---|---|---|---|---|---|---|
-| T64 | [ ] | Ares, the war engine, last of the four bosses before the Demiurge: naked body, round 11, the iron hull of phase 1 with working pistons (his choice), the living species, and the whole fight as he told it, on the branch `hold/ares`, nothing on main until he says so; **phases 1 to 3 can be fought** (mocks, a private page, the boss arena) and he is tuned to the other three; **twice as big, with the gaits of rhino, hippo and bull, and he falls and slides**; **one bar for the iron, hollow fluted steel, all moves new: hinged scythe, sauropod stamps, tongue and chewing (11:04)**; **black keeled steel with real rust, his choice (16:33)**; **the factory on Mars with the molten ring, his chains and the lid stands (17:10), and iron that rusts**; moved to the cliff of Argyre (17:53) with a slime mould's trails over all Mars, footpaths to the caves, camps, huts and gibberish signs; folded up in a cocoon on three chains, new death, three relics (21:00); hangs from the walls and falls like a stone, his back splits, the Black Phoenix and its whole ending, Tantalum Upgrade with armour, weapons and guns (22:20, mocks and private page); **next: his look, then Pavonis Mons (nest, grown bird, egg, chick, mount)**, then the ending with the Black Phoenix and its polish, trimming the faces, songs | [fight](../playgrounds/T64-ares/fight.md) | him, 2027-01-01 | [boss pipeline](../knowledge/building/boss-pipeline.md) | 2027-01-01 |
+Nothing is open at the moment: what is built waits for his test.
 
 ## Postponed by him
 

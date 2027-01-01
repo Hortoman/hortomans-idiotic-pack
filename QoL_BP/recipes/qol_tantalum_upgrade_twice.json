@@ -27,10 +27,8 @@
       "item": "qol:tantalum_upgrade",
       "count": 2
     },
-    "unlock": [
-      {
-        "item": "qol:tantalum_upgrade"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

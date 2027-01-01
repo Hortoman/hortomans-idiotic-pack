@@ -20,6 +20,7 @@ world.getAllPlayers = () => [p]; globalThis.__tod = 15000;
 const beast = (typeId, families) => ({ id: typeId, typeId, families, isValid: true, dimension: dim, location: { x: 3, y: 64, z: 0 }, tame: false, hasTag: () => false, setProperty() {}, getProperty: () => 2,
   getComponent(k) { if (k === "minecraft:is_tamed") return this.tame ? {} : undefined; if (k === "minecraft:tameable") return { tame: () => true }; }, triggerEvent(e) { if (e === "qol:tamed") this.tame = true; } });
 for (const [id, def] of Object.entries(M.MOUNTS)) {
+  if (id === "qol:black_phoenix") continue;            // nobody tames it with food: it hatches or gives itself to whoever saved it (phoenix_egg.js, phoenix_nest.js)
   hand = id === "qol:scorpion" ? "minecraft:soul_lantern" : "minecraft:air"; head = def.calms === M.wearsHead ? new ItemStack(M.HEAD, 1) : undefined;
   const m = beast(id, familiesOf(id, "qol:wild")); ents = [m]; searches = []; let own = 0;
   for (let i = 0; i < M.FEEDS + 1; i++) { ents.push({ id: "i" + i, typeId: "minecraft:item", families: [], location: { x: 3, y: 64, z: 1 }, getComponent: () => ({ itemStack: new ItemStack([...def.food][0], 1) }), remove() { this.gone = true; } }); system.currentTick += M.FEED_GAP + 1; M.feedStep(); }

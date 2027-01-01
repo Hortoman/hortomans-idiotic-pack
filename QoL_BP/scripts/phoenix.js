@@ -4,6 +4,7 @@
 // The lid open: it looks up, shakes itself, looks at you, flies. In the middle of its flight a spark falls, and is a Phoenix Down when it touches the ground; and the Tantalum Upgrade with it.
 // One bird for the whole world. Grown, on its nest: phoenix_nest.js, which carries the table STAGE on. What it remembers: world property "qol:phoenix" { free: day, by: [ids of those who were there] }. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
+import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 import { BODIES } from "./ares_data.js";
 const ACTS = BODIES[4].acts, ID = BODIES[4].id, MEMORY = "qol:phoenix", DOWN = "qol:phoenix_down", TEMPLATE = "qol:tantalum_upgrade";
@@ -95,4 +96,4 @@ export function struck(b, by) {
 function away(b) { const by = people(b, 120).map((p) => p.id); try { world.setDynamicProperty(MEMORY, JSON.stringify({ free: world.getDay?.() ?? 0, by })); } catch (e) { warnOnce("phoenix-memory", e); } tell(b, "§6§oIt does not look back. It will know you."); tell(b, "§7§oIt flies north-west, to the three mountains, and the middle one of them: Pavonis."); b.gone = true; drop(b); b.o.gone?.(b); }
 export function step(b) { let ok = true; try { ok = b.e.isValid !== false; } catch { ok = false; } if (!ok) { const i = birds.indexOf(b); if (i >= 0) birds.splice(i, 1); b.o.lost?.(b); return; } b.n++; for (const e of ACTS[b.act].ev ?? []) if (e[0] === b.t) try { SAYS[e[1]]?.(b); } catch (x) { warnOnce("phoenix-says", x); } STAGE[b.stage](b); if (b.gone) return; b.t++; b.since++; const a = ACTS[b.act]; if (a.loop) b.t %= a.n; move(b); }
 export const tick = () => { for (const b of [...birds]) try { step(b); } catch (e) { warnOnce("phoenix-step", e); } if (sparks.length) falling(); };
-export function initPhoenix() { system.runInterval(tick, 1); world.afterEvents.entityHitEntity.subscribe((e) => { const b = birds.find((q) => q.e.id === e.hitEntity?.id); if (b) struck(b, e.damagingEntity); }); world.afterEvents.projectileHitEntity?.subscribe((e) => { const t = e.getEntityHit?.()?.entity, b = t && birds.find((q) => q.e.id === t.id); if (b) struck(b, e.source); }); }
+export function initPhoenix() { system.runInterval(timed("phoenix", tick), 1); world.afterEvents.entityHitEntity.subscribe((e) => { const b = birds.find((q) => q.e.id === e.hitEntity?.id); if (b) struck(b, e.damagingEntity); }); world.afterEvents.projectileHitEntity?.subscribe((e) => { const t = e.getEntityHit?.()?.entity, b = t && birds.find((q) => q.e.id === t.id); if (b) struck(b, e.source); }); }

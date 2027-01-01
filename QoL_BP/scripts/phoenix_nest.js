@@ -3,6 +3,7 @@
 // The egg gone, it rears where it stands, beats its wings and flies off; a few minutes later it is back. A new egg lies there EGG_DAYS days after the last was taken. What becomes of an egg: phoenix_egg.js.
 // The nest is laid in blocks the first time somebody comes near after the bird is free. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
+import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 import { BODIES } from "./ares_data.js";
 import { MARS_ID, isBuilt } from "./mars.js";
@@ -90,4 +91,4 @@ export function nestTick() {
   const first = gone < 0, w = Math.random() * 6.28, at = first ? { x: MID.x, y: NEST.y, z: MID.z + BROOD } : { x: MID.x + Math.cos(w) * 90, y: NEST.y + 46, z: MID.z + Math.sin(w) * 90 }; bird = hatch(d, at, first ? 180 : 0, { wild: true, off: (b) => go(b, "off", "fly") }, first ? "brood" : "glide"); if (!bird) return; bird.given = true; bird.cross = 0; try { bird.e.triggerEvent("qol:grow"); } catch (e) { warnOnce("phoenix-grow", e); } if (!first) { bird.from0 = w; bird.stage = "come"; tell({ dim: d, loc: MID }, "§7§oA shadow goes over the mountain."); }
 }
 export const nestBird = () => bird, nestReset = () => { bird = undefined; gone = -99999; laying = undefined; empty = 0; };
-export function initNest() { onNest(takes); onStruck(angered); system.runInterval(() => { try { nestTick(); } catch (e) { warnOnce("phoenix-nest-tick", e); } }, 20); }
+export function initNest() { onNest(takes); onStruck(angered); system.runInterval(timed("phoenix-nest", () => { try { nestTick(); } catch (e) { warnOnce("phoenix-nest-tick", e); } }), 20); }

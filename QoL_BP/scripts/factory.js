@@ -4,6 +4,7 @@
 //   the current lamp after lamp up the wall and the shaft, and the leaves draw apart: the way out for the Black Phoenix (phoenix.js). The lever comes to life when the bird, lying there, has begun to trust you and looks at it: arm(). People always have the ramp, beside the lid.
 // State, one for the world, in the property "qol:factory": hanging (lid open), fight (shut), bird (shut: he is dead and it is out), final (shut, the lever lives), open. Not tested in game.
 import { world, system } from "@minecraft/server";
+import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 import { MARS_ID, PAD } from "./mars.js";
 import { PITMID, ARENA, LID, CHAINS, LEVER, LAMP, LINE } from "./mars_factory_data.js";
@@ -60,4 +61,4 @@ export function factoryTick(tick) {
   if (s === "bird" || s === "final" || s === "open") { still(d); return; }
   if (s === "hanging" && /^qol:waxed/.test(block(d, [PITMID[0], PITMID[1] - 1, PITMID[2]])?.typeId ?? "")) hang(d);
 }
-export function initFactory() { let n = 0; system.runInterval(() => { try { factoryTick(n++); } catch (e) { warnOnce("factory", e); } }, 1); }
+export function initFactory() { let n = 0; system.runInterval(timed("factory", () => { try { factoryTick(n++); } catch (e) { warnOnce("factory", e); } }), 1); }

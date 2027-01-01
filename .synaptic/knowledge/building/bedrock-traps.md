@@ -8,7 +8,7 @@ tags: [building, bedrock]
 
 # Bedrock traps
 
-The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or newer. Mars and the pouch need game 26.50. Notes that say 1.17.0 are old.
+The pack uses `@minecraft/server` 2.6.0 (since 2.110.0) and `server-ui` 2.0.0, engine 1.26.10 or newer. Mars and the pouch need game 26.50. Notes that say 1.17.0 are old.
 
 **What is held in the hand (attachables), 2.99.0**
 - **Never name a bone like one of the player's** (`body`, `head`, `rightArm`, `leftItem`, `root`, `waist`...). The held model takes over the pose of the player's bone, as armour does, and is gone from the hand. All 15 guns had a `body` from 2.95.0 to 2.98.0 and he saw none of them; the last ones he had seen called it `kick`. *Strong suspicion, his test pending (T3.135).*

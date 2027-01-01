@@ -55,4 +55,4 @@ For whoever needs one. A boss with its own way keeps it.
 
 ## Found by another chat, for the owner of that boss
 
-- [ ] **Ares** (seen 2027-01-01 on `hold/ares`, 6a41627): the packing of a5b621c lost the last step of `tools/ares/install.py` (everything after `grown()`): `ares_engine` has no property `qol:dress`, no part visibility for the pistons and no `open_` gaits any more, which f32769a still had. In the game both states of the mouth would be drawn at once and the jaw would not hang when he walks. Run that step again. The arena hides the right pistons by itself.
+- [x] **Ares:** the packing had once lost the last step of `tools/ares/install.py` (pistons, hanging jaw). Run again; `qol:dress` and its part visibility are in 2.110.0.

@@ -2,14 +2,14 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.109.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.110.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
 ---
 
 ## 1. Mobs
-The bosses are with their places: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested). [Nyarlathotep](#nyarlathotep-21030-beta-untested) has no place yet.
+The bosses are with their places: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested). [Ares](#ares-and-the-black-phoenix-21100-untested) in his factory on Mars. [Nyarlathotep](#nyarlathotep-21030-beta-untested) has no place yet.
 
 Wild animals are **on by default** in the Overworld: change how many, or switch a family off, under **World & Cheats > Ecosystem & Spawns `[World]`**. Every one of them can be called with **World & Cheats > Spawn Mobs** or its egg. Every picture here is drawn from the bodies and coats that are in the pack now.
 
@@ -72,6 +72,18 @@ Both drop a **mantis head**, worn like a pumpkin: the female then leaves you alo
 From its egg only, beside the mantis, which stays as it is. A cousin of the crickets from the Triassic, as large as a horse: a long dead leaf until it opens its wings, almost 9 blocks from tip to tip. Two coats: bark, and lichen, whose blue shows only with open wings. 56 health, bite 12; young, teenage, adult. Wild and hungry it behaves like the mantis, and it is tamed the same way (mantis head, three raw meat).
 
 **Riding:** jump from high ground, then jump again in the air: the wings open and it glides. Look to steer; level it moves 10 blocks a second and loses 1.5, looking down it is faster and drops sooner. It never climbs. Getting off in the air is safe. Attack button: forelegs (12). Use button with the reins: it scrapes its wings, and spiders and small animals within 16 blocks keep still for 5 seconds (12 seconds between calls).
+
+#### The Black Phoenix (2.110.0, untested)
+![on its egg, bowing to whoever saved it, the threat for everybody else, gliding, a beat of the wings, the egg](images/f_phoenix.webp)
+
+What comes out of [Ares](#ares-and-the-black-phoenix-21100-untested), if you let it live. As big as he is, 260 health.
+
+* **The nest:** the highest point of the rim of **Pavonis Mons**, built after the bird is free. It knows who saved it: it backs away from the egg, bows, and lets you take it; the next one is laid after 8 Minecraft days. Everybody else is screamed at and blown back, without damage.
+* **The egg** has to lie warm: fire, lava, magma or a campfire within two blocks, for one Minecraft day, or half a day with two kinds of heat.
+* **Rearing:** one meal of meat lasts a day. Fed like that it is grown in about three days; stuffed every two minutes, in about 26 real minutes. Chick (40 health), fledgling (120), grown (260). It fights for you from the first day. Crouch and tap: wait or follow.
+* **Riding:** look to steer, like an elytra. **Jump = a beat of the wings;** each beat is two blows, together the push of one rocket. Hold it to keep beating.
+* **Use button (reins):** tap to bite, 28 damage. Hold to grab the first thing the beak meets, 1 damage, nothing above 260 health. It stays in the beak until you let go with another long press; tapping chews it, 12 damage each, and after the second time it slips away. Players can be grabbed too; **crouch to get free.**
+* *Cheats > Mars & Lasers:* Nest of the phoenix, Phoenix Egg, Hurry my phoenix, Black Phoenix.
 
 #### Mosasaur, elasmosaur, Jaekelopterus, Hatzegopteryx (2.31.0; the Hatzegopteryx works in the owner's test, 2026-12-30, the others untested)
 ![Mosasaur, elasmosaur, Hatzegopteryx, and Jaekelopterus in three coats](images/f_sea_mounts.webp)
@@ -502,6 +514,28 @@ The eye drops from [Humbaba](#humbaba-2900-rebuilt-in-2980-untested), once for e
 
 **Mars minerals:** one ore per terracotta colour: iron in red, gold in cream, redstone in dark brown, coltan in plain.
 
+### Phoenix Down and tantalum gear (2.110.0, untested)
+![Phoenix Down, necklace, Tantalum Upgrade, the four pieces of the suit, sword and axe](images/f_relics.webp)
+
+Both come from the Black Phoenix, which lets them fall as it leaves. **Needs Minecraft 26.10 or newer, like the whole pack since this version.**
+
+| Item | What it does |
+|---|---|
+| **Phoenix Down** | brings you back like a totem, held in either hand |
+| **Tantalum Upgrade** | hold it, tap a smithing table and choose. Costs the upgrade and 1 tantalum; enchantments, name and wear stay. Doubled with 7 tantalum and 1 iron block |
+| **Martian exo armour** | from diamond or netherite armour: protects like netherite, and each piece adds 1 damage to whatever you fight with |
+| **Tantalum sword, axe** | 2 more damage than netherite |
+| **Upgraded guns** | laser guns, Postal guns and the nailgun: the special attack is ready in 0.6 of the time, reaches farther and goes through three more bodies. Normal damage stays |
+
+None of it survives lava: that is what netherite is for.
+
+![the Martian exo armour, worn](images/f_exo.webp)
+
+### Iron that rusts (2.110.0, untested)
+![plating, rivets, grating and girder, from clean to corroded](images/f_iron.webp)
+
+Plating, riveted iron, grating and girder, in four ages: clean, stained, rusted, corroded. Stonecutter: one iron block gives eight. They rust by themselves, four times as fast beside water, four times as slowly on Mars. Honeycomb stops it, an axe takes the wax off, then the rust, one age at a time. Ordinary iron blocks never rust.
+
 ### Boogie Bomb (2.86.0, untested)
 ![solifuge, Baryonyx, Therizinosaurus and gun alien in the three dances](images/f_boogie.webp)
 
@@ -514,7 +548,7 @@ Throw it: everything alive within 8 blocks dances, except you; up to 40 at once.
 |---|---|---|
 | **Foreskin** | circumcise with shears (religion on): adult villager, enderman, another player, or yourself (sneak + shears in the air). **Always exactly 1.** | food; eating it restores your own |
 | **Foreskin Painting** | 8 sticks + 1 foreskin | click the side of a wall: 1 of 7 random pictures (3x4, 2.25x4, 4x4 or 4x3 blocks) |
-| **Foreskin Necklace** | 5 foreskin + 1 string | a real Totem of Undying. **Every totem looks like it.** Dying with one in your bag: +10 idiot points |
+| **Foreskin Necklace** | 5 foreskin + 1 string | brings you back like a Totem of Undying; an item of its own since 2.110.0, older ones have become totems. Dying with one in your bag: +10 idiot points |
 | **Kippa** | 5 white wool + 1 foreskin | head item, dyeable, repair with leather |
 | **Foreskin Regeneration Potion** | 1 foreskin + water bottle | restores the foreskin |
 | **Splash potion** | that potion + gunpowder | regrows everyone within 4 blocks |
@@ -537,15 +571,13 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 ![all item icons of the pack](images/item_icons.png)
 
 ## 3. Dimensions and places
-Each boss is with the place it lives in: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) on the Tower of Babel, the [Pale Hydra](#the-pale-hydra-2920-untested) in the cenote. Mars, a finished tower and a cenote greet you with their banner when you arrive (2.94.0, untested), not again for ten minutes if you only step out and in.
+Each boss is with the place it lives in: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) on the Tower of Babel, the [Pale Hydra](#the-pale-hydra-2920-untested) in the cenote, [Ares](#ares-and-the-black-phoenix-21100-untested) in his factory on Mars. Mars, a finished tower and a cenote greet you with their banner when you arrive (2.94.0, untested), not again for ten minutes if you only step out and in.
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
 ![the banner of Mars](QoL_RP/textures/ui/qol_banner_mars.png)
 
 **All of it on one sheet** (tap to enlarge): biomes, towns, roads and footpaths, crossroads, camps, miners' huts and every way down; below it the underworld at the same scale.
 ![all of Mars: the surface with biomes, 155 towns, trails, camps and cave entrances, and the green underworld beneath it with its lakes, forests, lava tubes and hell](images/mars_everything.jpg)
-
-*Coming with a later version, not in the download yet: the roads and footpaths, crossroad signs, camps, miners' huts and the factory of Ares. Everything else on the sheet is in the game today.*
 
 **From orbit:**
 ![Mars from orbit, with close-ups of the landing, Olympus, a red forest and broken land](images/mars_satellite.jpg)
@@ -602,6 +634,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * Underground (2.41.0, untested): solid down to bedrock, level sediment layers, ores set by depth and rare near the surface.
 * Caves (2.42.0, untested): long winding tunnels with rooms, opening mostly in cliffs and canyon walls.
 * Red weed and red forests (2.44.0, untested): far from the landing, in the low ground. A surprise.
+* **Roads, camps and huts (2.110.0, untested):** 426 roads and footpaths join all 155 towns, the landing, the factory, Olympus Mons, Hellas and 70 ways underground. Roads have lamps, footpaths to the caves do not. 199 signs at 104 crossroads, all gibberish; 23 camps of dead astronauts; 17 miners' huts with a chest. Only on ground nobody has visited yet.
 * Jump Boost II. Home: a Martian Beacon (see crafting), or the same Mars page > Come home.
 
 ### The zoo (2.57.0, untested)
@@ -781,6 +814,31 @@ The boss of the cenote, one for each cave. A pale, blind thing, made and not bor
 
 ![its spawn egg](images/f_hydra_egg.webp)
 
+#### Ares and the Black Phoenix (2.110.0, untested)
+![War Engine Ares, his mouth open, the Forgotten Abomination, the Black Phoenix](images/f_ares.webp)
+
+A weapon somebody forgot. He hangs by three chains at the bottom of an **abandoned factory** on the steep south wall of **Argyre**: a hall on the crest, a shaft with a ramp, and a round chamber with a ring of molten iron.
+
+![the factory on its cliff, the hall, Ares in his chains, the whole building cut in half](images/mars_factory.jpg)
+
+**One lever wakes him,** in the control room, or any redstone on it. It shuts the gate over the pit, the gate cuts his chain, and he falls. Nothing else wakes him. You are never locked in: the ramp passes beside the gate. If everybody dies or leaves, he hangs there again.
+
+1. **War Engine Ares (2130 health):** he only wants to run you over. Step aside: a wall costs him 7 % of his own health and leaves him dazed. That is the trick of the fight.
+2. **His mouth is open (the same bar, from half):** he has scraped off the pistons that held it shut. Now he bites too. From two thirds of this phase on, nothing stops him at the rim of the lava.
+3. **The lava:** he sinks. It is over. It is not over.
+4. **Forgotten Abomination (1030 health):** without the iron, faster, and in the end in a frenzy.
+5. **The Black Phoenix:** not a fight. It falls out of his back, finds the gate shut and lies there. Look at it and do not hit it: after about 15 seconds it trusts you. Then the lever once more. It leaves a Phoenix Down and a Tantalum Upgrade behind, and a [nest](#the-black-phoenix-21100-untested) is waiting on Pavonis Mons.
+
+| What he does | When | What to do |
+|---|---|---|
+| **Ram, headbutt** | always | to the side, late; best with a wall behind you |
+| **Scythes:** sweep, chop, backhand | always | away from the arm; they only reach the ground when he leans |
+| **Fists, both fists, leap, rearing up to stamp** | always | out from under him |
+| **Bite, tongue that reels you in** | mouth open | keep to his flank; chewed at 8 health or less, you are swallowed |
+| **Skewers you on a blade and throws you** | mouth open | stand close or far, not in between |
+
+*Try:* World & Cheats > Zoo & Worlds > **Boss Tests** > Ares, every phase one by one; or > Mars > **The factory**, which also hangs him up again.
+
 #### Nyarlathotep (2.103.0, beta, untested)
 ![his bodies](images/f_nyar.webp)
 
@@ -811,7 +869,7 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 | Nyarlathotep | 2, 3 | spew, haul, seize; roots, fall, offering |
 | Nyarlathotep | 4 | sweep, crush, gather |
 
-**What all three bosses share since 2.103.0 (untested):** no blow goes past armour, they hit harder instead; the best netherite feels a third to a half of it. Hit while you swing yourself: 35 to 40 % more. Step out of a great blow at close range and he hangs there panting, about three seconds in all; hydra and Nyarlathotep then take half as much again. While a blow is on its way they take half to two thirds. They learn which way you dodge, and lean there every second time. Each further player makes them tougher. They are late game: meant for the best netherite.
+**What the bosses share since 2.103.0 (untested):** no blow goes past armour, they hit harder instead; the best netherite feels a third to a half of it. Hit while you swing yourself: 35 to 40 % more. Step out of a great blow at close range and he hangs there panting, about three seconds in all; hydra and Nyarlathotep then take half as much again. While a blow is on its way they take half to two thirds. They learn which way you dodge, and lean there every second time. Each further player makes them tougher. They are late game: meant for the best netherite.
 
 ## 4. Events
 ![what the timer can bring; War of the Worlds comes at night](images/f_timer.webp)
