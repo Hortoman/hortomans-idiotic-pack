@@ -61,7 +61,7 @@ def tex(p, solid=False):
     return k
 def moves(k, clips): (OUT / f"m/a_{k}.json").write_text(z(clips))
 for f in sorted(RP.glob("entity/*.entity.json")):
-    if not re.match(r"(humbaba_(phase[0-4]|dying|erased|skin|torn)|hydra_([1-5rl]|goop)\.|nyar|ares|(black_)?phoenix)", f.name): continue
+    if not re.match(r"(humbaba_(phase[0-4]|dying|erased|skin|torn)|hydra_([1-5rl]|goop)\.|nyar|ares)", f.name): continue
     d = json.loads(f.read_text())["minecraft:client_entity"]["description"]; i = d["identifier"]; k = i.split(":")[1]; clips = {n[1:]: anims[a] for n, a in d["animations"].items() if re.fullmatch(r"a\d+", n) and a in anims}; coats = list(d["textures"].values()); s = d.get("scripts", {}).get("scale", "1"); more = {}
     if fits := {n[5:]: a for n, a in d["animations"].items() if n.startswith("lean_")}:          # into the bend, and (Ares) his weight thrown on: layers over the gaits, as strong as the script says
         clips |= {"lean" + next(n[1:] for n, b in d["animations"].items() if re.fullmatch(r"a\d+", n) and b.endswith("." + g)): anims[a] for g, a in fits.items()}
