@@ -4,7 +4,7 @@
 
 **Row:** T64 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
-## The cocoon, the death and the bird (his order, 2027-01-01, 20:04). Points 1, 2 and 5 done, 3 and 4 half
+## The cocoon, the death and the bird (his order, 2027-01-01, 20:04). Points 1 to 5 built, 6 (Pavonis Mons) not yet
 
 **His words, tidied:**
 1. **Map:** a complete map of Mars with everything, trails, biomes, underworld too, on the features page.
@@ -45,7 +45,17 @@
 
 **Built, 21:45 to 22:00** (`exo.js`, `make_exo.py`; mocks only): suit, sword and axe out of diamond or netherite, guns keep being themselves and get a mark. **Not through the game's own smithing screen:** Bedrock takes nothing but a netherite ingot there as third item (MCPE-191386). Instead: the Tantalum Upgrade in the hand, tap a smithing table, pick; costs the upgrade and one ingot; enchantments, name and wear stay. My choices: the upgrade can be doubled with seven ingots and an iron block; the ability is ready in 0.6 of the time, reaches, throws and pierces more, its damage stays; the chocolate hose (fed with poop, not tantalum) cannot be upgraded.
 
-**Still to do, in this order:** the back splits and the bird comes out (bud of wings, roar, first flight, the closed lid, the fall, the look at the lever) · shining particle that becomes the Phoenix Down, and the Tantalum Upgrade with its gear · Pavonis Mons: nest, grown bird, egg, chick, mount.
+**Built, 2027-01-01, 21:00 to 22:20** (mocks, pictures, the private page; never in the game):
+- **Hanging** (`fall.py`, `wall_chains.py`; [in the chamber](../../../tools/ares/pictures/hangs_from_the_walls.jpg)): 17 blocks over the floor, arms crossed, scythes in a V. Three chains a third of a round apart go to the walls: one body of their own (`qol:ares_5`), for a chain of blocks cannot run aslant; the old chains of blocks are gone from `mars_factory.py`.
+- **The fall** ([stone](../../../tools/ares/pictures/the_fall.jpg), [limp and awake](../../../tools/ares/pictures/limp_and_awake.jpg)): left, right, tail give way; 1 s of free fall without moving anything; strikes with the nape, goes over as a lump; then the neck runs out and the skull sags to the floor; 2.5 s of nothing; then the upper scythe comes up, over and into the iron, and he heaves himself up. `points.py` knows his outermost points, so that he lies on the floor and not above it. The long chains swing against the walls and stay there.
+- **The back opens** (`rip.py`): his hide is parted along the spine, three flaps a side, raw inside, a hollow with broken ribs. Clips `split` and `husk`; the carcass loses its health bar (`qol:dead`) and lies there until the bird has flown.
+- **The Black Phoenix** (`tools/ares/phoenix.py`, `scripts/phoenix.js`, `qol:ares_4`; [veiled](../../../tools/ares/pictures/phoenix_veil.jpg), [on its wrists](../../../tools/ares/pictures/phoenix_on_its_wrists.jpg)): newborn half his scale, grown (`qol:grown`) exactly his scale, the same skull and trunk. Comes out with its wings over its bowed head, tears them open with the roar; flight in blows (`thrown`), 28 blocks a second on the first; the lid; the fall; lies there; trust after 15 s of being looked at, 100 s if not; stands up on its wrists, looks at the lever, walks to it; struck: throws itself back, trust from nothing again (my choice). Lid open: shakes itself, flies, and lets a spark fall that becomes the **Phoenix Down**, and the **Tantalum Upgrade**.
+- The factory knows a state "bird" between fight and final; whoever leaves finds it lying there again.
+- Tests: `phoenix_test` 28, `exo_test` 29, `ares_test` 43, `factory_test` 20.
+- **Private page "Fight Ares":** buttons "0 In his chains" and "4 The end".
+- **To see in the game:** does the boss bar come with the spawn event, are the long chains drawn when one looks away from their middle, how the armour sits, whether `damage` may be raised in `beforeEvents.entityHurt`.
+
+**Still to do:** Pavonis Mons: nest, grown bird, take-off from the wild, egg, backing off the egg for who saved it, chick that fights along, own rideable phoenix · voices and songs · fewer faces · at the release: FEATURES.md, zoo list, guide.
 
 **His sketch** ([picture](../../../tools/ares/pictures/his_sketch_ending.jpg)), as I read it: stops (head sinks, legs fold) → spews blood (neck bowed, a pool) → falls on his belly → a long slit opens along the top of the back → from the front: his head on the floor, the split a V between the shoulders, in it the wings closed like a bud of three leaves → roar: the bird stands up out of the V, neck in an S, wings wide → tries to leave → fails. Box 1: the folded form.
 
