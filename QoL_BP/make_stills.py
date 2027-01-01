@@ -79,6 +79,10 @@ STILLS = {
     "astronaut_husk": {"reach": ([], {"rightArm": [-78, 8, 0], "leftArm": [-64, -8, 0], "head": [8, 0, 0], "rightLeg": [22, 0, 0], "leftLeg": [-22, 0, 0]}), "look": ([], {"head": [-28, 20, 0], "rightArm": [-150, 0, 14], "leftArm": [6, 0, -6]})},
     "astronaut_parched": {"sit": ([], {"rightLeg": [-84, 10, 0], "leftLeg": [-84, -10, 0], "head": [24, 0, 0], "rightArm": [-34, 0, 0], "leftArm": [-20, 0, -8]}), "walk": ([], {"rightArm": [-34, 0, 0], "leftArm": [30, 0, 0], "rightLeg": [28, 0, 0], "leftLeg": [-28, 0, 0], "head": [10, -18, 0]})},
     "idiot": {"stand": ([], {}), "fall": ([], {"body": {"rotation": [78, 0, 0], "position": [0, 5, 0]}}), "tilt": ([], {"body": [0, 0, 24]})},
+    "gigatitan": {"watch": ([("watch", 1)], {}), "strike": ([("strike", .4)], {}), "walk": ([W(.3)], {}), "glide": ([("glide", 1)], {})},
+    # the gods: one body each, the most telling; the skeletons: one pose for each of the five kinds, which is their coat. What the game hides of them (daggers, the arm he carries) is made small here as well
+    "nyarlathotep_phase3": {"loom": ([("a0", .5)], {})}, "hydra_1": {"coil": ([("a0", .5)], {})},
+    **{m: {k: ([(f"{k}_idle", .5)], {b: {"scale": [0, 0, 0]} for b in ("dagR", "dagL", *(["armL"] if k == "spare_arm" else []))}) for k in ("jawbone", "thighbone", "spare_arm", "legless", "legs")} for m in ("evil_skeleton", "marrow_skeleton")},
     "devils_horse": {"rear": ([("attack", .3)], {}), "walk": ([W(.2)], {})},
 }
 # ---- LIFE: what moves while it stands. A clip of its own (the difference from the frozen moment, so nothing counts twice), or one written here for who has none.
@@ -93,6 +97,7 @@ def twitch(bones, axis, much, at, long=.35): return lambda t, T: {b: ("rotation"
 def nod(bones, axis, much, at, long): return lambda t, T: {b: ("rotation", [much * sum(math.sin(math.pi * min(1, max(0, (t - a) / long))) for a in at) * (j == axis) for j in range(3)]) for b in bones}
 N = lambda n, k="neck": [f"{k}{i}" for i in range(n)]
 HEAD = ["head"]
+NAMED = {"nyarlathotep_phase3": "nyarlathotep_1"}          # a phase has no name of its own
 LIFE = {
     # the first bodies of the big ones: each its own way of looking
     "therizinosaurus": (11, [look(N(5) + HEAD, [(0, 0, 0), (1.6, 24, -4), (4.1, 24, 8), (5.4, -20, 0), (8.2, -6, -8)], .45), sway(N(5, "tail"), 1, 2.2, 2), sway(["body0"], 0, .5, 4)]),
@@ -129,6 +134,8 @@ LIFE = {
     "astronaut_parched": (11, [look(HEAD, [(0, 0, 0), (3, 12, 10), (7, -16, 4)], 1.2), sway(["rightArm", "leftArm"], 0, 2, 2, 1.5)]),
     "devils_horse": (5, [twitch(["wing0", "wing1", "wing1_copy", "wing0_copy"], 2, 5, [.6, .8, 1, 3.1, 3.3], .12), sway(["tail"], 0, 2, 2)]),
     "ant_larva": ("walk", .3),                                                                                                     # (its own clip, how fast)
+    "gigatitan": ("watch", 1), "nyarlathotep_phase3": ("a0", .8, r"^(neck|sun|n\d\d|maw|skull|jaw)"), "hydra_1": ("a0", .8, r"^(nk|hd|jw|tg|tl)"),      # (and only these bones: three gods stand before one visitor)
+    **{m: (6, [look(["neck", "head"], [(0, 0, 0), (1, 16, 0), (2.6, -18, 4), (4.4, -4, -6)], .25), nod(["jaw"], 0, 14, [.5, .9, 1.3, 3.2, 3.5], .3), sway(["foreR", "foreL"], 0, 3, 3, 1.1)]) for m in ("evil_skeleton", "marrow_skeleton")},
 }
 # its own clips over any pose, for who has them; idiot: a flat card, it stays as it is
 OWN = ["idle", "life", "eyes"]
@@ -144,10 +151,11 @@ SHOW = {
     "look_humbaba_phase4": [["walk", 3]], "microraptor": [["air", 2], ["walk", 3]], "sharovipteryx": [["air", 2], ["walk", 3]], "pelican": [["walk", 2], ["fly", 2]], "frigatebird": [["fly", 2], ["walk", 2]], "seagull": [["walk", 3], ["fly", 3]], "hatzegopteryx": [["walk", 2], ["air", 2]],
     "shrew": [["walk", 4], ["attack", 2]], "jaekelopterus": [["walk", 1], ["attack", 2]], "mixopterus": [["attack", 2], ["walk", 2]], "amblypygid": [["attack", 2], ["walk", 2]], "alien_cat": [["walk", 3]], "devils_horse": [["walk", 2], ["attack", 2]],
     **{m: [["walk", 1], "attack"] for m in ("therizinosaurus", "baryonyx", "deinocheirus", "gigantoraptor", "saurophaganax", "maip", "chupacabra")},
+    "gigatitan": [["strike", 2], ["call", 2]], "nyarlathotep_phase3": ["a13"], "hydra_1": ["a7"], "evil_skeleton": ["jawbone_dance"], "marrow_skeleton": ["jawbone_dance"],
     "tree_lurker": "poses", "rock_troll": "poses", "astronaut_husk": "poses", "astronaut_parched": "poses", "idiot": "poses", "ant_larva": "poses",
 }
 NEAR = (12, 18)                                                 # blocks from the eye: all of the motion, none of it
-LEGS = re.compile(r"^(leg|shin|foot|feet|thigh|meta|toe|tibia|tarsus|t[ai]\d|hind|rightLeg|leftLeg|sail)", re.I)
+LEGS = re.compile(r"^(leg|shin|foot|feet|thigh|meta|toe|tibia|tarsus|t[ai]\d|hind|lg\d|ar\d|l[0-5]\d$|rightLeg|leftLeg|sail)", re.I)
 def tree(mob):
     try: g = mob_raster.geometry(next(iter(client(mob)["geometry"].values())))["bones"]
     except KeyError: return {}                                     # a body of the game itself
@@ -208,7 +216,7 @@ def life(mob, poses):
     """{name of a clip: clip}, and for each pose the names it plays"""
     up = tree(mob); free = set(up) - planted(up) if up else {"head", "rightArm", "leftArm"}; M = moves(mob) if up else {}; clips, plays = {}, {}
     base = []
-    if mob in LIFE and isinstance(LIFE[mob][0], str): base = ["live"]; clips["live"] = own(mob, LIFE[mob][0], poses["lie"][0][0][1], free, LIFE[mob][1])
+    if mob in LIFE and isinstance(LIFE[mob][0], str): base = ["live"]; n, pace, *only = LIFE[mob]; some = {b for b in free if re.match(only[0], b)} if only else free; clips["live"] = own(mob, n, next((t for ps, _ in poses.values() for m, t, *_ in ps if m == n), next(iter(poses.values()))[0][0][1]), some, pace)
     elif mob in LIFE: base = ["live"]; clips["live"] = made(*LIFE[mob], free, up)
     else:
         for n in OWN:
@@ -253,7 +261,7 @@ def build(mob, poses):
     new = []
     for r in rcn:
         if r not in rcs: new.append(r); continue
-        t = json.dumps(rcs[r], separators=(",", ":")); t = re.sub(r"(?:query|q)\.variant|(?:query|q)\.property\('qol:look_coat'\)", "query.property('qol:coat')", t); t = re.sub(r"(?:query|q)\.property\('(?!qol:coat)[^']+'\)", "0.0", t); m = f"controller.render.qol_{n}" + (f"_{len(new)}" if new else ""); new.append(m); dump(f"{RP}/render_controllers/{n}{'_' + str(len(new) - 1) if len(new) > 1 else ''}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {m: json.loads(t)}})
+        t = json.dumps(rcs[r], separators=(",", ":")); t = re.sub(r"(?:query|q)\.variant|(?:query|q)\.property\('qol:(?:look_coat|kind|dress)'\)", "query.property('qol:coat')", t); t = re.sub(r"(?:query|q)\.property\('(?!qol:coat)[^']+'\)", "0.0", t); m = f"controller.render.qol_{n}" + (f"_{len(new)}" if new else ""); new.append(m); dump(f"{RP}/render_controllers/{n}{'_' + str(len(new) - 1) if len(new) > 1 else ''}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {m: json.loads(t)}})
     an, short = {}, {}; add = lambda k, a: (an.__setitem__(f"animation.qol_{n}.{k}", a), short.__setitem__(k, f"animation.qol_{n}.{k}"))
     for k, (parts, extra) in poses.items(): add(k, {"loop": True, "animation_length": 1.0, "bones": {b: v for b, v in bake(mob, parts, extra).items() if v}})
     clips, plays = life(mob, poses); acts = show(mob, poses)
@@ -270,7 +278,7 @@ def build(mob, poses):
     if "scale" in c.get("scripts", {}): v["scripts"]["scale"] = c["scripts"]["scale"]
     dump(f"{RP}/entity/{n}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": v}})
     return {"poses": names, "coats": coats, "ages": list(ages), "show": [q for *_, q in acts], "tone": tones(mob, coats), "w": size["width"], "h": size["height"]}
-GROUNDS = "snow calcite diorite smooth_sandstone packed_ice grass_block podzol moss_block coarse_dirt dirt dirt_with_roots mud packed_mud sand red_sand red_sandstone gravel clay stone tuff andesite cobbled_deepslate green_concrete green_terracotta lime_terracotta brown_terracotta red_terracotta orange_terracotta yellow_terracotta cyan_terracotta gray_terracotta light_gray_terracotta white_terracotta blue_terracotta light_blue_terracotta pink_terracotta hardened_clay black_concrete gray_concrete light_gray_concrete brown_concrete blue_concrete light_blue_concrete orange_concrete sandstone smooth_sandstone smooth_stone".split()
+GROUNDS = "snow calcite diorite smooth_sandstone packed_ice grass_block podzol moss_block coarse_dirt dirt dirt_with_roots mud packed_mud sand red_sand red_sandstone gravel clay stone tuff andesite cobbled_deepslate green_concrete green_terracotta lime_terracotta brown_terracotta red_terracotta orange_terracotta yellow_terracotta cyan_terracotta gray_terracotta light_gray_terracotta white_terracotta blue_terracotta light_blue_terracotta pink_terracotta hardened_clay black_concrete gray_concrete light_gray_concrete brown_concrete blue_concrete light_blue_concrete orange_concrete sandstone smooth_sandstone smooth_stone blackstone netherrack soul_soil crimson_nylium basalt".split()
 def lab(c):
     c = np.array(c, float) / 255; c = np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92) @ np.array([[.4124, .2126, .0193], [.3576, .7152, .1192], [.1805, .0722, .9505]]) / (.9505, 1, 1.089); f = np.where(c > .008856, np.cbrt(c), 7.787 * c + 16 / 116); return [round(float(x)) for x in (116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2]))]
 def tones(mob, coats):
@@ -289,6 +297,6 @@ if __name__ == "__main__":
     from zoo_common import color
     out = {m: build(m, p) for m, p in STILLS.items()}
     open(f"{H}/scripts/zoo_stills.js", "w").write("// GENERATED by make_stills.py. Do not edit. What each still can do: its poses in order, how many coats, its ages, its size, how long its moves take, its colour (CIELAB).\nexport const STILLS = {\n" + ",\n".join(f" {json.dumps(k)}: {json.dumps(v)}" for k, v in out.items()) + "\n};\n// the colour of the blocks that lie under and behind them\nexport const TONES = " + json.dumps({b: lab(color(b)) for b in GROUNDS}) + ";\n")
-    p = f"{RP}/texts/en_US.lang"; t = open(p, encoding="utf-8").read(); keep = [l for l in t.split("\n") if not l.startswith("entity.qol:still_")]; name = {m: next((l.split("=", 1)[1] for l in keep if l.startswith(f"entity.qol:{m}.name=")), m) for m in STILLS}
+    p = f"{RP}/texts/en_US.lang"; t = open(p, encoding="utf-8").read(); keep = [l for l in t.split("\n") if not l.startswith("entity.qol:still_")]; name = {m: next((l.split("=", 1)[1] for l in keep if l.startswith(f"entity.qol:{NAMED.get(m, m)}.name=")), m) for m in STILLS}
     while keep and not keep[-1].strip(): keep.pop()
     open(p, "w", encoding="utf-8").write("\n".join(keep + [f"entity.qol:still_{m}.name={v.strip()}, still" for m, v in name.items()]) + "\n"); print(len(out), "stills,", sum(len(v["poses"]) for v in out.values()), "poses")
