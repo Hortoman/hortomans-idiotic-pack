@@ -36,7 +36,7 @@ def pose(S, **k):
         if n == "L" and k.get("slack") is not None: a = k["slack"]; w = P.seat("armL") + 26.0 * unit(V(-.10 + a[0], -1, a[1]))
         po = V(s * k["out"][0], k["out"][1], k["out"][2])
         if n == "L" and k.get("slack") is not None: po = V(-.95, -.1, .8)                 # a hanging arm bends backwards, it does not stand on the hip
-        if n == "R" and k.get("arc"): w, r, po = sweep(P.seat("armR"), w, r, *k["arc"])
+        if n == "R" and k.get("arc"): w, r, p2 = sweep(P.seat("armR"), w, r, *k["arc"]); po = po * (1 - k["arc"][0]) + p2 * k["arc"][0]          # the elbow comes along as gradually as the hand, or the forearm twists 88 degrees in one picture
         P.limb(("arm" + n, "fore" + n), w, po); P.world("hand" + n, r)
     for n, f, u, y in (("R", k["fr"], k["tr"], k["yr"]), ("L", k["fl"], k["tl"], k["yl"])): f = (f[0], max(f[1], 3 + 4.8 * math.sin(math.radians(max(0, u)))), f[2]); P.limb(("thigh" + n, "shin" + n), V(*f), V(.12 if n == "R" else -.12, 0, 0) + V(*k["knee"])); P.world("foot" + n, ry(y) @ rx(-u))
     for i in range(4): c = 1 - k["flat"] if i == 0 or not k["point"] else 0; b = k["point"] * (i > 0); P.turn(f"claw{i}", rz((6 + 7 * (i % 2)) * c + 78 * b)); P.turn(f"tip{i}", rz((20 + 9 * ((i * 2) % 3)) * c + 84 * b))
@@ -77,17 +77,25 @@ def through_him(S, m):
                 if d < best[0]: best = (d, (i, b))
         out[k] = (round(best[0], 1), best[1])
     return out
-QUIT, THROW, LAND = 56, 27, 42                                                          # ticks: the whole sulk, when the weapon leaves the hand, when it lies on the ground (scripts/evil_skeleton.js lets a real bone fall there)
-def thrown(S, poses, v=(2.3, 2.6, 1.9), spin_=(.5, .2, 1.)):
-    """the weapon is a bone of the hand, so once thrown it gets its own way through the air, and lies still where it lands"""
+# the sulk, after a clip he filmed of himself (2027-01-01): hand up beside the face, elbow out, chin up; the whole arm slapped down ("bah"); that swing takes him round: head, shoulders, feet, and off. Times are the clip's.
+QUIT, THROW, LAND, TURN, AWAY = 42, 23, 33, (24, 38), 165.                              # ticks: all of it, the weapon leaves the hand, it lies on the ground, the feet turn; degrees to his right. scripts/evil_skeleton.js turns him and lets a real bone fall
+ease = lambda t, a, b: float(sm_(t, a, b))
+feet_ = lambda t: AWAY * ease(t, *TURN)                                                # the script does this one; the clip only holds what runs ahead of it
+ahead_ = lambda t: (-(AWAY * ease(t, 21, 33) - feet_(t)), -(AWAY * ease(t, 22.5, 36) - feet_(t)))          # how far the skull, and the shoulders, are in front of the feet
+def thrown(S, poses, v=(2.9, .7, -1.3), spin_=(1., .2, .4)):
+    """the weapon is a bone of the hand, so once thrown it gets its own way through the air, and lies still where it lands, although he turns. -> how far to his right and in front of him that is, in blocks"""
     from ik import spin
-    p0 = poses[THROW]; h, r = p0.H["weapon"].copy(), p0.R["weapon"].copy(); g = 2 * (h[1] - 2.5 + v[1] * (LAND - THROW)) / (LAND - THROW) ** 2
-    for i in range(THROW, len(poses)): t = min(i, LAND) - THROW; poses[i].H["weapon"] = h + V(v[0] * t, v[1] * t - g * t * t / 2, v[2] * t); poses[i].R["weapon"] = spin(V(*spin_), -27 * t) @ r
-    return poses
+    p0 = poses[THROW]; h, r = p0.H["weapon"].copy(), p0.R["weapon"].copy(); n = LAND - THROW; flat_ = hold((.75, -.02, -.66), (.66, -.01, .75)); g = 2 * (h[1] - 2.2 + v[1] * n) / n ** 2
+    for i in range(THROW, len(poses)): t = min(i, LAND) - THROW; U = ry(feet_(i)); poses[i].H["weapon"] = U @ (h + V(v[0] * t, v[1] * t - g * t * t / 2, v[2] * t)); poses[i].R["weapon"] = U @ between(spin(V(*spin_), -34 * t) @ r, flat_, max(0., (t - n * .45) / (n * .55)) ** 1.5)
+    for i in range(THROW + 1, len(poses)):                                              # however low he throws, it bounces along on the floor and not through it
+        H, Q = poses[i].H["weapon"], poses[i].R["weapon"]; low = min((H + Q @ V(*e))[1] for e in ((0, 0, -21), (0, -11, -20), (0, -6, -18), (0, 0, 7))) - .6
+        if low < 0: poses[i].H["weapon"] = H - V(0, low, 0)
+    return round((h[0] + v[0] * n) * SCALE / 16, 2), round(-(h[2] + v[2] * n) * SCALE / 16, 2)
 def turned_off(P, a):
     """a: 0 his eyes are on you, 1 he could not care less: the skull hangs and looks at the floor"""
     h = between(P.R["head"], P.R["chest"] @ rx(-26) @ rz(9), a); P.blend(("neck", "head"), h); P.turn("jaw", rx(-9)); [P.turn(x) for x in ("eyeL", "eyeR")]; return P
 def jolt(t, *at): return sum(math.exp(-((t - a) / .035) ** 2) if t < a else math.exp(-(t - a) / .10) for a in at)                 # a jerk: there at once, gone slowly
+TOOLS = {}
 def moves(S):
     def loop(sec, f): n = round(sec * FPS); return [f(i / n) for i in range(n)], sec, True
     def once(K, n): return keys(S, K, n + 1), n / FPS, False
@@ -124,6 +132,7 @@ def moves(S):
     THROWN = dict(hip=(.4, -2.4, -2), hipr=(8, 10, 0), trunk=(22, 14, 2), head=(30, 0, 10), jaw=34, wl=(-10, 50, -22), L=open_((-.05, .05, -1), (.2, -1, 0)), flat=1., point=1.)
     if KIND == "arm":                                                                 # he has one hand, and in it the other arm: he points with that
         pt = lambda y, z: dict(wr=(9.5, y, z), R=hold((-.22, .10, -1), (0, -1, -.1)), out=(1.3, -.6, .2)); LOOKAT, BENT, THROWN = {**LOOKAT, **pt(51, -19), "hipr": (-2, -6, 0), "trunk": (2, -10, 3)}, {**BENT, **pt(42, -26), "hipr": (-20, -4, 0), "trunk": (-34, -6, 5)}, {**THROWN, **pt(52, -14), "hipr": (8, -5, 0), "trunk": (22, -6, 2)}; two = plank; plank = lambda h, **k: two(h, **{**k, "wr": (4.5, 2.2, two(h)["wr"][2]) if h > 0 else 0, "R": hold((.75, -.03, -.66), (.66, -.02, .75))})
+    TOOLS.update(plank=plank, LOOKAT=LOOKAT, BENT=BENT, THROWN=THROWN)                  # mocks.py goes on with these
     HI, LO, REP, ONE = 27.5, 10.5, 12, 4; K = {0: {}, 7: LOOKAT, 20: {**LOOKAT, "head": (4, 0, 17)}, 27: BENT, 36: THROWN, 44: BENT, 53: THROWN, 60: {**BENT, "jaw": 12}, 68: plank(HI + 2, hip=(0, -20, 6), hipr=(-48, 0, 0), trunk=(-14, 0, 0), wl=(-12, 8, -24), wr=(12, 8, -22), fl=(-4, 3.5, 12), fr=(4, 3.5, 14), tl=30, tr=36, knee=(0, -.5, -1)), 76: plank(HI)}
     t = 76
     for i in range(6): K[t + 6] = plank(LO, jaw=3, head=(0, 0, 5 * (-1) ** i)); K[t + REP] = plank(HI, jaw=10); t += REP
@@ -140,13 +149,13 @@ def moves(S):
         if i > t + 6: k["R"] = getup((i - t - 6) / 20., k)
         return k
     mock = (keys(S, K, END, giggle), END / FPS, True); rise = (keys(S, {0: plank(HI - 6), 7: {**K[68]}, 16: {**REST}}, 17, lambda i, k: {**k, "R": getup(i / 16., k)}), 16 / FPS, False); assert END == MOCK_END, END
-    # the sulk: you have just killed something with one blow before his eyes. He looks at it, at you. Pfff. The weapon goes over his shoulder, a hand waves you off
-    OFF = dict(hip=(.6, -2.6, 1), hipr=(-4, 6, 0), trunk=(-26, 8, 3), head=(-20, 8, -6), jaw=8, wr=(12.5, 24.5, -7)); far = KIND == "arm"
-    wave = (lambda y, z, d: dict(wr=(13.5, y, z), R=open_hand(d))) if far else (lambda y, z, d: dict(wl=(-12.5, y, z), L=open_((-.25, d, -1), (0, -1, d)), flat=1.)); open_hand = lambda d: hold((.3, -1, d * .2), (0, -d, -1))
-    q = keys(S, {0: {}, 5: dict(head=(-6, -16, 2), jaw=3, trunk=(-14, -10, -6)), 10: dict(head=(0, 0, -12), jaw=2), 13: dict(hip=(.8, -1.6, 1), hipr=(2, -6, 0), trunk=(4, -8, -4), head=(13, 4, 9), jaw=4), 17: dict(hip=(.8, -4.2, 1), hipr=(-7, -6, -2), trunk=(-30, -8, -6), head=(-11, 5, 12), jaw=21), 21: dict(jaw=11, wr=(15, 24, -3), R=hold((.4, -.5, -.75), (0, -.83, .55)), trunk=(-20, 6, -4)),
-        THROW: dict(hip=(.6, -2.2, 1), trunk=(-2, -26, -6), wr=(18, 54, 8), R=hold((.35, .75, .55), (.2, -.6, .75)), head=(-4, 10, 8), jaw=6), 31: dict(wr=(15, 40, 6), trunk=(-10, -14, -4)), 35: {**OFF, **wave(47, -19, .5), "trunk": (-12, 10, 2), "head": (2, 6, -8)}, 38: dict(**wave(43, -22, -.75)), 41: dict(**wave(47, -19, .5)), 44: dict(**wave(42, -22, -.8), jaw=14), 50: {**OFF, **(dict(wr=(12.5, 24.5, -7)) if far else dict(wl=(-10.5, 26, -9), L=LIMP, flat=0.))}, QUIT: OFF}, QUIT + 1)
-    for i, P in enumerate(q): turned_off(P, sm_(i, 43, QUIT))
-    quit_ = (thrown(S, q), QUIT / FPS, False)
+    # the sulk
+    up_h = dict(wr=(15.0, 63.5, -8.5), R=hold((.55, .65, .5), (-.35, -.35, -.85)), out=(1.3, -1.1, -.1))
+    q = keys(S, {0: {}, 5: dict(head=(0, 0, -10), jaw=2), 8: dict(hip=(.7, -2.2, 0), trunk=(-12, -10, -5), wr=(15.5, 34, -7), R=hold((.5, -.1, .85), (-.1, -.9, -.3))), 13: {**up_h, "hip": (.6, -1.6, 1.0), "hipr": (1, -10, 0), "trunk": (2, -12, 3), "head": (11, 7, -15), "jaw": 5}, 17: dict(wr=(15.8, 63.0, -6.5), head=(13, 8, -17), jaw=9), 20: dict(wr=(15.4, 65.0, -7.5), R=hold((.45, .75, .5), (-.3, -.3, -.9)), head=(14, 8, -17), jaw=11),
+        22: dict(hip=(.4, -2.8, -1.0), trunk=(-13, 4, -3), wr=(16.5, 52, -25.5), R=hold((.3, .55, -.8), (-.1, -.85, -.5)), out=(1.1, -1., .1), jaw=19, head=(6, 4, -6)), THROW: dict(wr=(18.5, 37, -23), R=hold((.3, -.3, -.9), (0, -.9, .3)), trunk=(-18, 8, -5), out=(1.3, -.6, .2)), 25: dict(hip=(.2, -3.8, -.5), wr=(23.5, 27.5, -9), out=(.9, -1, .3), jaw=14), 28: dict(wr=(23.0, 29.5, 7), R=LIMPR, head=(0, 0, 0), trunk=(-14, 0, -4)), 33: dict(hip=(.4, -3.0, 0), trunk=(-20, 0, -3), wr=(15.5, 27, 0), jaw=8), QUIT: dict(hip=(.6, -3.2, 0), hipr=(-7, 0, 0), trunk=(-15, 0, -3), wr=(12.5, 25.5, -7), fl=(-4.2, 3, -3), fr=(4.4, 3, 3))}, QUIT + 1,
+        lambda i, k: {**k, "head": (k["head"][0], k["head"][1] + ahead_(i)[0], k["head"][2]), "trunk": (k["trunk"][0], k["trunk"][1] + ahead_(i)[1], k["trunk"][2]), "slack": (.05 + .10 * ease(i, 21, 25) * (1 - ease(i, 30, 40)), -.04 - .30 * ease(i, 22, 27) * (1 - ease(i, 31, 41))), "fl": tuple(V(*k["fl"]) + V(0, 4.0 * math.sin(math.pi * ease(i, 24, 31)), 0)), "fr": tuple(V(*k["fr"]) + V(0, 4.0 * math.sin(math.pi * ease(i, 30, 38)), 0))})
+    for i, P in enumerate(q): turned_off(P, ease(i, 32, QUIT))
+    LANDS["at"] = thrown(S, q); quit_ = (q, QUIT / FPS, False)
     # and off he goes: the same legs, nothing to drag, both arms ropes, the skull on his chest
     off = drag(1.1, 28, .62, .60, 3.4, -3.4, -22, 0., 12, 0.); n = len(off[0])
     for i, P in enumerate(off[0]): u = i / n; sh = P.seat("armR"); P.limb(("armR", "foreR"), sh + 26.3 * unit(V(.10, -1, -.06 - .17 * S1(u, .08))), V(.7, -.1, .8)); P.world("handR", LIMPR); P.turn("weapon"); turned_off(P, 1)
@@ -154,10 +163,19 @@ def moves(S):
 def reach(S, m):
     """how far in front of his middle the jaw really is when it lands, in blocks of the game"""
     o = S["weapon"]["head"]; f = lambda k, i: round(float(max(-m[k][0][i].at("weapon", o + p)[2] for p in PTS)) * SCALE / 16, 2); g = lambda k, i: round(float(min(m[k][0][i].at("weapon", o + p)[1] for p in PTS)), 1); return dict(light=[f("light", i) for i in (9, 10, 11)], heavy=f("heavy_down", 7), lowest={k: min(g(k, i) for i in range(len(v[0]))) for k, v in m.items()})
+LANDS = {}
+def whole_sulk(S, m, walk=1.35):
+    """only to look at, never for the game: the sulk WITH the turn that the script does, and then his way out. walk: blocks"""
+    from copy import deepcopy
+    A, B = m["quit"][0], m["leave"][0]; P = [deepcopy(p) for p in A] + [deepcopy(B[i % len(B)]) for i in range(len(B) * 3)]
+    for i, p in enumerate(P):
+        a = -feet_(min(i, QUIT)); U = ry(a); go = V(0, 0, -1.) * max(0, i - QUIT) * walk * 16 / SCALE / len(B)
+        for n in p.H: p.H[n] = U @ (p.H[n] + go); p.R[n] = U @ p.R[n]
+    return P, (len(P) - 1) / FPS, False
 def vanish(out, n="jawbone"):
     """the thrown weapon is gone from his bones once it has landed: from there on a real bone lies on the ground"""
     import json
-    f = out / f"{n}.animation.json"; d = json.loads(f.read_text()); A = d["animations"]; A[f"animation.{n}.leave"]["bones"].setdefault("weapon", {})["scale"] = [0, 0, 0]; t = LAND / FPS; A[f"animation.{n}.quit"]["bones"]["weapon"]["scale"] = {"0.0": [1, 1, 1], f"{t:.4f}": [1, 1, 1], f"{t + .01:.4f}": [0, 0, 0]}; f.write_text(json.dumps(d, separators=(",", ":")))
+    f = out / f"{n}.animation.json"; d = json.loads(f.read_text()); A = d["animations"]; A[f"animation.{n}.leave"]["bones"].setdefault("weapon", {})["scale"] = [0, 0, 0]; t = LAND / FPS; A[f"animation.{n}.quit"]["bones"]["weapon"]["scale"] = {"0.0": [1, 1, 1], f"{t:.4f}": [1, 1, 1], f"{t + .01:.4f}": [0, 0, 0]}; t = .7; A[f"animation.{n}.throw"]["bones"].setdefault("weapon", {})["scale"] = {"0.0": [1, 1, 1], f"{t:.4f}": [1, 1, 1], f"{t + .01:.4f}": [0, 0, 0]}; f.write_text(json.dumps(d, separators=(",", ":")))          # .7 s: FREE in ribs.py
 def glow(out, n="jawbone", a=130):
     """the ring of the iris shines in the dark (entity_emissive_alpha: less alpha, more light); the rest of the ball stays dark"""
     import json
@@ -175,4 +193,5 @@ def write(quick=False):
     import bedrock
     S, B = J.build(); m = moves(S); print("faces", len(B.quads), "missed", {k: round(max(max(p.miss.values()) for p in v[0]), 1) for k, v in m.items()}, reach(S, m)); print("arms in the ribs", clip(S, m)); print("jaw to his own body", through_him(S, m))
     sheet(B, m, (("idle", 0, 205), ("walk", 4, 200), ("run", 3, 200), ("light", 10, 200), ("light", 12, 215), ("heavy_up", 10, 200), ("heavy_down", 8, 215), ("mock", 20, 205), ("mock", 36, 225), ("mock", 44, 225), ("mock", 76, 235), ("mock", 82, 235), ("mock", 88, 200), ("mock", 166, 225)), "/tmp/jb_moves.png", 5.0, 360, 480, (0, 34, -4))
+    import extras, mocks, ribs; mocks.add(S, m, "jawbone"); ribs.add(S, m, "jawbone"); mocks.ribbed(S, m, "jawbone"); extras.add(S, m, "jawbone"); print("ribs reach", ribs.reach(S, m))
     if not quick: out = J.HERE / "out"; size = bedrock.write(out, "jawbone", S, B, m); glow(out); vanish(out); print("sheet", size, "misread", bedrock.check(out, "jawbone", S, B, m))

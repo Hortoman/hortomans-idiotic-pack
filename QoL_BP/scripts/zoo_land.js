@@ -11,7 +11,7 @@
 // All four wings are open (2026-12-29). Which animal goes where: WHERE below, from hall and family in tools/roster.json. No upper limit here.
 import { exhibitGroups } from "./zoo_catalog.js";
 import { safari, safariPlan } from "./zoo_safari.js";
-import { DIORAMAS, cast, cell, stage, backdrop } from "./zoo_dioramas.js";
+import { DIORAMAS, cast, cell, stage, staged, backdrop } from "./zoo_dioramas.js";
 import * as O from "./zoo_outdoors.js";
 import { housePlan, insectHouse } from "./zoo_bugs.js";
 export const FLOOR = 64;
@@ -59,6 +59,8 @@ function spread(members, x0, x1, z0, z1, y) {
     spot: { x: Math.floor(x0 + ((x1 - x0) * ((i % cols) + 1)) / (cols + 1)) + 0.5, z: Math.floor(z0 + ((z1 - z0) * (Math.floor(i / cols) + 1)) / (rows + 1)) + 0.5 } }));
 }
 const facing = (dx, dz) => (dz < 0 ? 2 : dz > 0 ? 3 : dx < 0 ? 4 : 5);
+/** The pedestal before a room: one block of quartz with the plaque on its front and the button on top, so low that one looks over it. In the glass of a sea or of the living it is two high, the button under the plaque. (x, z) = before the front, (px, pz) = in it. */
+const pedestal = (title, still, y, x, z, px, pz) => (still && !DIORAMAS[title].sea ? { sign: { x, y: y + 1, z }, button: { x: px, y: y + 2, z: pz, top: true } } : { sign: { x, y: y + 2, z }, button: { x, y: y + 1, z } });
 /** Where every exhibit goes: the wing by family, the floor by size, the side by whichever is shorter. */
 export function plan(data, wings = WINGS) {
   const groups = exhibitGroups(data.mobs), has = (w) => (wings.includes(w) ? w : wings[0]);
@@ -75,11 +77,11 @@ export function plan(data, wings = WINGS) {
       const at = sides[1].end < sides[0].end ? sides[1] : sides[0], side = at.side, u0 = at.end, u1 = u0 + LENGTH[g.hall], front = FRONT[floor], y = floor ? UP : F;
       at.end = u1;
       const r = rect(wing, u0, u1, side * front, side * BACK), mid = Math.floor((u0 + u1) / 2);
-      const [sx, sz] = TURN[wing](mid, side * (front - 1)), [dx, dz] = TURN[wing](0, -side);
+      const [sx, sz] = TURN[wing](mid, side * (front - 1)), [px, pz] = TURN[wing](mid, side * front), [dx, dz] = TURN[wing](0, -side);
       const inner = rect(wing, u0 + 1, u1 - 1, side * (front + 2), side * 16);
       // a diorama shows stills in place of its animals; where they live now: zoo_safari.js
       const scene = cast({ title: g.title, wing, side, floor, u0, u1, y }, front), mine = scene?.map((m) => ({ ...m, x0: r.x0, x1: r.x1 + 1, z0: r.z0, z1: r.z1 + 1 })) ?? spread(g.members, inner.x0, inner.x1 + 1, inner.z0, inner.z1 + 1, y + 1);
-      exhibits.push({ ...g, shows: g.members.map((m) => m.id), still: !!scene, water: g.water && !scene, members: mine, side, u0, u1, mid, ...r, y, sign: { x: sx, y: y + 2, z: sz }, button: { x: sx, y: y + 1, z: sz }, face: facing(dx, dz) });
+      exhibits.push({ ...g, shows: g.members.map((m) => m.id), still: !!scene, water: g.water && !scene, members: mine, side, u0, u1, mid, ...r, y, ...pedestal(g.title, scene, y, sx, sz, px, pz), face: facing(dx, dz) });
       boxes.push(...mine);
       ends[wing] = Math.max(ends[wing], u1);
     }
@@ -87,7 +89,7 @@ export function plan(data, wings = WINGS) {
   groups.filter((g) => g.basement).forEach((g, i) => {
     const x0 = -32 + i * ROOM, scene = cast({ title: g.title, wing: "basement", side: 1, floor: -1, u0: x0, u1: x0 + ROOM, y: F - 9 }, 16);
     const mine = scene?.map((m) => ({ ...m, x0, x1: x0 + ROOM + 1, z0: 16, z1: 29 })) ?? spread(g.members, x0 + 1, x0 + ROOM, 19, 27, F - 8);
-    exhibits.push({ ...g, shows: g.members.map((m) => m.id), still: !!scene, water: g.water && !scene, side: 1, u0: x0, u1: x0 + ROOM, wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, sign: { x: x0 + 4, y: F - 7, z: 15 }, button: { x: x0 + 4, y: F - 8, z: 15 }, face: 2 });
+    exhibits.push({ ...g, shows: g.members.map((m) => m.id), still: !!scene, water: g.water && !scene, side: 1, u0: x0, u1: x0 + ROOM, wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, ...pedestal(g.title, scene, F - 9, x0 + 4, 15, x0 + 4, 16), face: 2 });
     boxes.push(...mine);
   });
   const wild = safariPlan(data);
@@ -281,8 +283,10 @@ const BIOMES = {
 const VIEW = { meadow: ["day", "hills"], forest: ["day", "forest"], jungle: ["dawn", "jungle"], savanna: ["evening", "mesa"], desert: ["day", "dunes"], swamp: ["storm", "jungle"], shore: ["day", "sea"], sea: ["night", "sea"], cave: ["storm", "hills"], mars: ["evening", "mesa"] };
 const sign = (box, e) => {
   box(e.sign.x, e.sign.y, e.sign.z, e.sign.x, e.sign.y, e.sign.z, `wall_sign ["facing_direction"=${e.face}]`);
-  box(e.button.x, e.button.y, e.button.z, e.button.x, e.button.y, e.button.z, `stone_button ["facing_direction"=${e.face}]`);
+  box(e.button.x, e.button.y, e.button.z, e.button.x, e.button.y, e.button.z, `stone_button ["facing_direction"=${e.button.top ? 1 : e.face}]`);
 };
+const DAYLESS = /^(night|cavern)$/;                                                             // the scenes without a day
+const EDGE = slab("deepslate_tile", false);                                                   // half a block: one sees over it, and can step over it
 function museum(p, box) {
   const leaf = (t) => `${t} ["persistent_bit"=true]`;
   for (const e of p.exhibits.filter((x) => x.wing !== "basement")) {
@@ -292,20 +296,28 @@ function museum(p, box) {
     part(u0, u1, s * front, s * (BACK - 1), y, y, firm(b.floor));
     for (let u = u0 + 1; u < u1; u++) for (let v = front + 1; v <= BACK - 2; v++) if (noise(u * s, v + floor) % 6 === 0) at(u, v, y, y, firm(b.patch));
     const V = VIEW[e.biome], back = wingPart(box, e.wing);                              // the painted distance on the back wall
-    backdrop((i, y0, y1, t) => back(u0 + i, u0 + i, s * (BACK - 1), s * (BACK - 1), y + y0, y + y1, t), u1 - u0 + 1, top - y, ...(e.still ? [DIORAMAS[e.title].sky, DIORAMAS[e.title].far] : V), u0 + floor);
+    backdrop((i, y0, y1, t) => back(u0 + i, u0 + i, s * (BACK - 1), s * (BACK - 1), y + y0, y + y1, t), u1 - u0 + 1, top - y, ...(e.still ? [DIORAMAS[e.title].sky, DIORAMAS[e.title].far] : V), u0 + floor, e.still && staged(DIORAMAS[e.title]).pale);
     if (e.water) for (let v = front + 1; v < BACK - 1; v++) part(u0 + 1, u1 - 1, s * v, s * v, y + 1, y + (floor ? 3 : 6), "water");
     else if (b.pool && !floor) part(u0 + 2, u1 - 2, s * 12, s * 15, y, y, "water");
-    for (const u of [u0, u1]) part(u, u, s * front, s * (BACK - 2), y + 1, top, b.wall);
-    if (floor) part(u0, u1, s * front, s * (BACK - 1), top + 1, top + 1, "glass");          // a lid, so fliers stay in
-    part(u0 + 1, u1 - 1, s * front, s * front, y + 1, top - 1, "glass");
+    for (const u of [u0, u1]) {                                                            // two rooms share a wall. Between scenes it is painted as well: pale mist over low hills, calm, lighter than any coat; between two dark ones moonlight
+      const next = p.exhibits.find((x) => x !== e && x.wing === e.wing && x.side === s && x.floor === floor && (x.u0 === u || x.u1 === u)), airy = [e, next].filter((x) => x?.still && !DIORAMAS[x.title].sea);
+      if (!airy.length) { part(u, u, s * front, s * (BACK - 2), y + 1, top, b.wall); continue; }
+      const dark = airy.every((x) => DAYLESS.test(DIORAMAS[x.title].sky)); part(u, u, s * front, s * (BACK - 2), y + 1, top, dark ? "light_blue_terracotta" : "clay");
+      for (const [from, to, high] of [[BACK - 4, BACK - 2, 3], [front + 3, BACK - 5, 2], [front, front + 2, 1]]) part(u, u, s * from, s * to, y + 1, y + high, dark ? "cyan_terracotta" : "andesite");
+    }
+    // glass only where it holds something in: the living (and a lid over them upstairs, for the fliers), and the water of a sea. A still scene is open, with a low edge
+    const sea = e.still && DIORAMAS[e.title].sea;
+    if (floor && !e.still) part(u0, u1, s * front, s * (BACK - 1), top + 1, top + 1, "glass");
+    if (e.still && !sea) part(u0 + 1, u1 - 1, s * front, s * front, y + 1, y + 1, EDGE);
+    else part(u0 + 1, u1 - 1, s * front, s * front, y + 1, sea ? y + Math.min(sea, top - y - 1) : top - 1, "glass");
     part(u0, u1, s * front, s * front, top, top, BUFF);                                   // the lintel, its corners rounded
     for (const [u, towards] of [[u0 + 1, -1], [u1 - 1, 1]]) at(u, front, top - 1, top - 1, stair(BUFF, dirOf(e.wing, towards, 0), true));
     for (const u of [u0, u1]) at(u, front, y + 1, top, BUFF);
-    at(mid, front, y + 1, y + 2, "smooth_quartz");                                        // what the sign and button hang on
+    at(mid, front, y + 1, e.button.top ? y + 1 : y + 2, "smooth_quartz");                // the pedestal
     if (e.still) {
       const at = cell(e, front), turned = (t) => (e.wing === "east" || e.wing === "west" ? t : t.replace('"pillar_axis"="x"', '"pillar_axis"="z"'));
       stage(e.title, (x, v, x2, v2, y0, y1, t) => { const [ax, az] = at(x, v), [bx, bz] = at(x2, v2); box(Math.min(ax, bx), y + y0, Math.min(az, bz), Math.max(ax, bx), y + y1, Math.max(az, bz), firm(turned(t))); }, u1 - u0 - 1, BACK - 2 - front, top - y);
-      if (DIORAMAS[e.title].sea) for (let u = u0 + 2; u < u1; u += 3) for (let v = front + 2; v < BACK - 1; v += 3) { part(u, u, s * v, s * v, top - 1, top - 1, "sea_lantern"); const g = y + Math.max(0, DIORAMAS[e.title].ground(0, v - front - 1)); part(u, u, s * v, s * v, g, g, "sea_lantern"); }   // light from above, as from the surface, and between the sand
+      if (DIORAMAS[e.title].sea) for (let u = u0 + 2; u < u1; u += 3) for (let v = front + 2; v < BACK - 1; v += 3) { part(u, u, s * v, s * v, top - 1, top - 1, "sea_lantern"); const g = y + Math.max(0, staged(DIORAMAS[e.title]).ground(0, v - front - 1)); part(u, u, s * v, s * v, g, g, "sea_lantern"); }   // light from above, as from the surface, and between the sand
     } else if (!e.water) {
       const tree = (u, v, high) => { at(u, v, y + 1, y + high, b.trunk); if (b.leaves) { part(u - 1, u + 1, s * (v - 1), s * (v + 1), y + high, y + high, leaf(b.leaves)); at(u, v, y + high + 1, y + high + 1, leaf(b.leaves)); } };
       if (b.trunk) { tree(u0 + 2, 16, floor ? 3 : 5); if (e.size !== "small") tree(u1 - 2, 17, floor ? 2 : 4); }
@@ -339,14 +351,14 @@ function basement(p, box) {
     box(e.x0 + 1, F - 9, 17, e.x1 - 1, F - 9, 28, b.floor);
     box(e.x0 + 1, F - 8, 17, e.x1 - 1, F - 2, 28, "air");
     box(e.x0 + 1, F - 4, 22, e.x1 - 1, F - 4, 22, "light_block_15");
-    box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "glass");
+    if (e.still) { box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "air"); box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 8, 16, slab("stone_brick", false)); } else box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "glass");
     if (e.still) {
       const D = DIORAMAS[e.title], y = F - 9, at = cell(e, 16);
-      backdrop((i, y0, y1, t) => box(e.x0 + 1 + i, y + y0, 28, e.x0 + 1 + i, y + y1, 28, t), ROOM - 1, 7, D.sky, D.far, i0++);
+      backdrop((i, y0, y1, t) => box(e.x0 + 1 + i, y + y0, 28, e.x0 + 1 + i, y + y1, 28, t), ROOM - 1, 7, D.sky, D.far, i0++, staged(D).pale);
       stage(e.title, (x, v, x2, v2, y0, y1, t) => { const [ax, az] = at(x, v), [bx, bz] = at(x2, v2); box(Math.min(ax, bx), y + y0, Math.min(az, bz), Math.max(ax, bx), y + y1, Math.max(az, bz), t); }, ROOM - 1, 11, 8);
       for (const x of [e.x0 + 2, e.x1 - 2]) box(x, F - 2, 18, x, F - 2, 18, "sea_lantern");
     } else box(e.x0 + 1, F - 8, 28, e.x1 - 1, F - 2, 28, b.sky);
-    box(e.x0 + 4, F - 8, 16, e.x0 + 4, F - 7, 16, "smooth_quartz");
+    box(e.x0 + 4, F - 8, 16, e.x0 + 4, e.button.top ? F - 8 : F - 7, 16, "smooth_quartz");
     if (!e.still) for (const x of [e.x0 + 2, e.x1 - 2]) box(x, F - 9, 24, x, F - 9, 24, "sea_lantern");
     sign(box, e);
   }

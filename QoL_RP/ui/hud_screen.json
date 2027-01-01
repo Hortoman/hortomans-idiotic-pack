@@ -34168,7 +34168,8 @@
   },
   "hud_actionbar_text": {
     "$atext": "$actionbar_text",
-    "visible": "((not (('%.9s' * $atext) = '\u00a7q\u00a7j\u00a7r')) and (not ($atext = '')) and (not ($atext = '\u00a7q\u00a7r')))"
+    "$ahead": "('%.6s' * $atext)",
+    "visible": "((not ($atext = '\u00a7q\u00a7j\u00a7j')) and (not ($ahead = '\u00a7q\u00a7j')))"
   },
   "root_panel": {
     "modifications": [

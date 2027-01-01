@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.107.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.109.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -23,7 +23,7 @@ Diprotodon, Megatherium, Thylacoleo, Whollydooleya, Palorchestes, giant pangolin
 #### The kings: Therizinosaurus and Baryonyx (2.81.1, look and walk work in the owner's test, 2026-12-30)
 ![The Therizinosaurus in its two coats, and three other looks; Baryonyx in three coats, and the one after the fossils](images/f_kings.webp)
 
-The Therizinosaurus stands 4.5 blocks tall, the Baryonyx 3.7. The first comes in two coats, with three sets of claws, two tails and three bills mixed by chance; the second in three coats. Three more looks of the first (cassowary, condor, crane) are only in Spawn Mobs. The Baryonyx after the fossils keeps its real size. **The wild Therizinosaurus defends itself:** 90 health, and it starts nothing. Within 14 blocks it stands and warns for 3 seconds; step back and it turns its face away. Stay, or hit it, and it comes at about 5 blocks a second, slower than a sprint: 14 damage when its claws come down, 1.75 seconds into the blow, so there is time to step out. It gives up when you are 28 blocks away, or after 20 seconds without reaching you. It has five calls: calm, warning, offended, tender and hurt. While it warns or fights, a tap does not change its move. Tried on the official server, not seen in the game. The Baryonyx and the three guests are harmless for now, like the megafauna. The first, fighting versions of both are under [Clawed mobs](#clawed-mobs-2310-works-in-the-owners-test-2026-12-30).
+The Therizinosaurus stands 4.5 blocks tall, the Baryonyx 3.7. The first comes in two coats, with three sets of claws, two tails and three bills mixed by chance; the second in three coats. Three more looks of the first (cassowary, condor, crane) are only in Spawn Mobs. The Baryonyx after the fossils keeps its real size. **The wild Therizinosaurus defends itself:** 90 health, and it starts nothing. Within 14 blocks it stands and warns for 3 seconds; step back and it turns its face away. Stay, or hit it, and it comes. **The first contact is a shove:** 1 heart at most, and you fly about 7 blocks; near a drop, lava or fire only a nudge. Then the heavy blow, 1.75 seconds from its first sign to the claws: 3 hearts on Easy, 5 on Normal, 7 on Hard, never a kill from full health. After it you have 2 seconds to get away; whoever comes straight back sometimes gets a slap of half a heart. On flat ground it runs 6.2 blocks a second, a little faster than your sprint; uphill 2 at most, so climb. It gives up when you are 28 blocks away, or after 20 seconds without reaching you. It has five calls: calm, warning, offended, tender and hurt. While it warns or fights, a tap does not change its move. Hearts, paces and shove measured on the official server, not seen in the game. The Baryonyx and the three guests are harmless for now, like the megafauna. The first, fighting versions of both are under [Clawed mobs](#clawed-mobs-2310-works-in-the-owners-test-2026-12-30).
 
 #### Beetles and termites (2.55.0, untested in game)
 ![dung beetle, rhinoceros beetles, a grub, and the five kinds of termite](images/f_insects.webp)
@@ -115,6 +115,66 @@ Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it 
 ![Komodo dragon and Spitter](images/f_lizards.webp)
 
 Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds. Both attack on sight.
+
+#### The Evil Fucking Skeleton (2.108.0, untested in game)
+![four of the five kinds, one row each: with the jaw of a donkey, with a snapped femur, with his own arm, without legs](images/f_evil_skeleton.webp)
+
+One mob, five kinds, by chance: of 64 born, 39 walk about, 13 lie there as a pile of bones, 7 are a head on legs and 5 are a pair. Tall, in the colours of old bone, half of each eye under the brow from wherever you look. **Never born wild in caves or at night: only on set places** (below). Nothing in him feels pain: he never guards, flinches or steps back. He hauls himself near, stops dead, stares, and strikes the moment a blow would land. Drops 1 to 3 bones.
+
+| kind | health | light blow | heavy blow | how to deal with it |
+|---|---|---|---|---|
+| Jawbone, drags the jaw of a donkey | 36 | 5, a wide sweep | 12, from over the skull | step aside as the heavy one falls |
+| Thighbone, a snapped femur as a spear | 30 | 6, a stab, far and narrow | 13, throws himself on the point | one step to the side |
+| Spare Arm, hits you with his own torn-off arm | 30 | 3, very wide, throws you back | 9 | keep off the edge |
+| Legless, hauls himself along with the jaw | 22 | 4, mows your ankles, slowness for 2.5 s | 10, rears up and falls on you | jump over the sweep |
+| Legs, a skull on two legs | 14 | none | none | there is nothing to deal with |
+
+* **Light** comes about half a second after the first sign and a shield stops it. **Heavy** hangs over him for up to 1.3 s until you are in reach; half of it goes through a shield, and after it he is down for over a second and a half.
+* He learns: a blow that keeps missing you comes less often for a while, after a few light ones he wants the heavy one, and there is no fixed beat. Several of them fight as a group (below). Twelve seconds of walls between you and he gives up.
+* **Three or more others have you** within 6 blocks: he points and laughs, and then one of three, in turns: push-ups, a hip dance with the weapon held in front of his hips (with ribs: hands on his chest), or he turns round and moons you, bobbing at the knees. Until at most one of them is left, or until you hit him. The Spare Arm does his push-ups on his only arm, points at you with it, hangs in the air for a moment, falls flat on his face and gets up ashamed.
+* **You kill something (8 health or more) with one blow in front of him:** three times in ten he has had enough. he lifts the hand beside his face, slaps the whole arm down, "pfff, fuck this", the weapon goes with it, the swing takes him round and he leaves. Nothing brings him back, and once nobody is looking he is gone.
+* **He throws his weapon,** once, from 4.5 to 13 blocks: mostly when you run away, draw a bow or stand where he cannot reach you. Jawbone 7, Thighbone 9, Spare Arm 5, Legless 6; step aside, or a shield stops it. Then he tears out his own ribs and stabs with them: 4 and 4 in one go, or both from above for 10 (8 with one rib). Jawbone and Thighbone take two, the other two have only one hand for it. It lies there for ten seconds.
+* **The pile:** any kind but the Legs can be born as a heap of bones with the skull on top. Come within 4.5 blocks, turn your back on it within 10, or hit it, and it puts itself together in 1.4 s.
+* **The pair:** a Legless on the shoulders of a Jawbone. The lower one only carries; the upper one hits for 6, every three seconds or so. Kill the lower one and the upper one goes on crawling.
+* **The Legs** hurt nobody. They go off in any direction at 11 blocks a second (you sprint at 5.6), slide to a stop, stand about, sleep. Come from behind or while they sleep, within 3.5 blocks, and the eyes they do not have pop out of the skull, they drop on the floor and hold their head with both feet, then they are gone.
+
+![nine of the scenes: the slap, the skull on backwards, the xylophone, the eye socket, the handshake, the hat, the stool, the fright, the bite](images/f_skeleton_gang.webp)
+
+* **They have ranks** (Marrow over all others; whole ones over one arm, over no legs, over a head on legs), stand about together where they live and when they meet. **While somebody is looking at them** (within 40 blocks, in the middle of the picture, nothing in between) they play one of **eighteen little scenes** every 5 to 16 seconds; look away for three seconds and it is over, and unwatched they stand still and cost next to nothing: the ring game and the slap that knocks the skull off, ribs as a xylophone, a finger in the nose and then in somebody's eye socket (an ant larva lives there), a handshake that takes the arm off, a Legless as a stool, a head on legs as a hat or a football, a fright that makes all bones fall, knucklebones, an itch, a smoke lit at Marrow, a whisper, a skull spun on a finger, a tune on his own ribs, a bow, swapped skulls, a conga, and one who will not let go of an ankle. In the middle of a scene they notice you only from 8 blocks (otherwise 18), and then all of them do.
+
+* **Where they are,** each place once, and never appearing near you in plain sight:
+
+| place | who and where on it |
+|---|---|
+| abandoned camp of the game | 2 or 3 round the fire, a pile beside the straw bed, one by the chest, now and then a head on legs |
+| abandoned village (cobwebs, no door, no light) | 3 or 4 round the bell, piles beside beds and workshops |
+| monster room | 2 piles in the corners, one on his feet; deep down with lava within 10 blocks they are Marrow's |
+| portal room of a stronghold | a pair and two others before the portal |
+| Tower of Babel | in the rooms of every floor; above floor 27 Marrow |
+| Nether fortress, bastion | 2 or 3 of Marrow's round the spawner or the gilded blackstone, and a pile |
+| hell under the temple of Mars | Marrow, up to three in the corners of every 34 blocks |
+
+* **As a group** (two or more after you): with two one may strike at a time, with three to five two, from six on three. The others run round you, to the sides and behind you, and wait; whoever has your back needs no turn. The spear stabs past the others from a step further out. Knocked back by the Spare Arm, held by the Legless or hit by a thrown weapon, the two nearest strike at once, and heavily. The highest sends the others first; if he falls the rest go wild for six seconds. One throws at a time, never through a friend. One who sees you calls the others within 11 blocks; piles get up last, when you are busy.
+
+#### Marrow (2.108.0, untested in game)
+![the burnt one with his small prisoner, the one with his own arm, the head on legs](images/f_marrow.webp)
+
+The same five kinds, burnt to chalk, with the fire still glowing in the cracks. Everything above holds for him too, but his blows are half as hard again and set you on fire for 3 to 5 seconds, fire and lava do nothing to him, and he falls apart into embers when he dies. Health 60, 50, 50, 38 and 24.
+
+* Instead of the jaw: **a small head on legs, held by one ankle.** It kicks and shouts in everything he does.
+* Instead of the femur: **a burnt femur, hollow.** From 4 to 13 blocks, every nine seconds at most, he sets it to his mouth and blows three burning splinters: 2 each, and 4 seconds of fire.
+* Where he lives: the table above. Drops bones and sometimes blaze powder.
+
+#### Endless waves (2.108.0, untested in game)
+![a wave on its way: Marrow in the middle with his arm raised, the others round him](images/f_endless_waves.webp)
+
+At the **arena post** of the zoo, for one or more players. Nobody can win; the wave you reach is the score, and the record is kept.
+
+* Your own things are stored in the world first and come back when it ends, when you leave, or when you return after the game was shut. If they cannot be stored safely, it does not start.
+* **Equipment:** something better every other wave: wooden sword (1), stone, bow and leather (3), iron sword and shield (5), iron armour and golden apples (7), enchanted (9), laser gun (11), diamond sword (13), diamond armour (15), laser shotgun (17), netherite (19), chainsword (21), Protection IV and a totem (23), better guns (25). After that two more hearts every other wave, up to twenty.
+* **Who comes:** husks, spiders and the skeletons at first; later solifuge, amblypygid, uropygid, vindicator, scorpion, rock troll, Marrow (11), mantis (16), Therizinosaurus (21). 8 in the first wave, 2 more each wave, 48 at most; up to 12 at once for one player. Waves ending in 7 are skeletons only. Health and harm grow for ever: health x1.7 at wave 10, x3.4 at 20, x6.7 at 30.
+* **Boss every fifth wave,** round and round: Ravager, Elder Marrow with his gang, Warden, Pale Hydra, Wither, Humbaba. The second time round there are two of each but the hydra and Humbaba.
+* Who falls is back with the next wave while somebody else still stands. Twelve seconds of rest, healed, food and ammunition partly refilled. Now and then a kill drops *Full ammo*, *Kaboom* (everything but a boss dies), *One blow is enough* (20 seconds) or *All healed, all mended*.
 
 #### Clawed mobs (2.31.0, works in the owner's test, 2026-12-30)
 ![the seven clawed mobs, each in three coats](images/f_claws.webp)
@@ -268,6 +328,7 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Gigantoraptor | plains, savanna | light | 1 | 1 |
 | Hatzegopteryx | plains, savanna | light | 2 | 1-2 |
 | Jaekelopterus | ocean, river, swamp | any | 2 | 1 |
+| Evil Fucking Skeleton | badlands, desert, savanna, and any cave; Babel | dark | 8 | 1 |
 | Kangaroo | badlands, desert, savanna | light | 8 | 1-3 |
 | Komodo dragon | jungle, savanna | any | 8 | 1 |
 | Maip | cold biomes, savanna, taiga | light | 1 | 1 |
@@ -310,7 +371,7 @@ Crafting table recipes.
 ### Tome (2.50.0, works in the owner's test, 2026-12-30)
 ![the Tome, and nine of its portraits](images/f_tome.webp)
 
-Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King fichas (switching between the new Therizinosaurus and Baryonyx looks) and the 35-animal Field Guide, blank until seen (within 24 blocks, in front of you). Animals that cannot be tamed are complete at once. For the 14 tameable ones press **Investigate**, then crouch with the tome in hand near one: about 10 s within 3 blocks, 20 s at 10, 60 s at 20. A hit from it stops progress for 3 s; leaving drains it over 20 s.
+Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King fichas (switching between the new Therizinosaurus and Baryonyx looks) and the 35-animal Field Guide, blank until seen (within 24 blocks, in front of you). **Inside the zoo every page is open** (untested in game): that is the museum's copy, and your own book stays as it was. A page whose animal has a room shows **Go to Its Room**, in the zoo and anywhere in creative. Animals that cannot be tamed are complete at once. For the 14 tameable ones press **Investigate**, then crouch with the tome in hand near one: about 10 s within 3 blocks, 20 s at 10, 60 s at 20. A hit from it stops progress for 3 s; leaving drains it over 20 s.
 
 ### Mount whistle (2.49.0, untested)
 ![copper and gold whistle, and the reins](images/f_whistle.webp)
@@ -481,6 +542,11 @@ Each boss is with the place it lives in: [Humbaba](#humbaba-2900-rebuilt-in-2980
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
 ![the banner of Mars](QoL_RP/textures/ui/qol_banner_mars.png)
 
+**All of it on one sheet** (tap to enlarge): biomes, towns, roads and footpaths, crossroads, camps, miners' huts and every way down; below it the underworld at the same scale.
+![all of Mars: the surface with biomes, 155 towns, trails, camps and cave entrances, and the green underworld beneath it with its lakes, forests, lava tubes and hell](images/mars_everything.jpg)
+
+*Coming with a later version, not in the download yet: the roads and footpaths, crossroad signs, camps, miners' huts and the factory of Ares. Everything else on the sheet is in the game today.*
+
 **From orbit:**
 ![Mars from orbit, with close-ups of the landing, Olympus, a red forest and broken land](images/mars_satellite.jpg)
 
@@ -555,13 +621,15 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![the whole zoo dimension: its four lands, a cut from west to east, the island, both museum floors, basement, sewer and safari](images/zoo_map.png)
 
-**The map on the wall (untested).** In the hub, on the front of the north wing, hangs a map of the whole island with its hills, woods and buildings, and beside it a portrait of everyone who lives in each wing, the basement and the safari. Tap the table under it, choose an animal or a place, and the star on your minimap leads you there and says when you have arrived. The same list is in Menu > Zoo. The line under the minimap now names the place you stand in: the animal behind the nearest glass, a room of the safari, the lake.
+**The map on the wall (untested).** In the hub, on the front of the north wing, hangs a map of the whole island with its hills, woods and buildings, and beside it a portrait of everyone who lives in each wing, the basement and the safari. Tap the table under it, choose an animal or a place, and **it takes you there**, on your feet and facing it. Animals are listed by kind (Dinosaurs & Lizards, Mammals, Fliers, Sea, Insects & Spiders, Monsters & People). The same list is **Zoo Map** in the quick wheel while you are in the zoo (the Creaturepedia is then in the Full Menu). The line under the minimap now names the place you stand in: the animal behind the nearest glass, a room of the safari, the lake.
 
 ![the map on the wall of the hub](images/zoo_mural.png)
 
-**The museum (2.69.0, untested).** A Victorian hall of stone, iron and glass with **two floors**. Four wings leave the hub: **east** kings and claws, **north** the sea, **south** crawlers, **west** giants and small wings. Large animals live downstairs in tall rooms; upstairs are walkways with bridges, open down the middle so you can look down, mostly for the small ones. At the hub two staircases go up to a gallery, under a hanging skeleton and a stained-glass skylight. Each species has one diorama behind glass, side by side with its family. Since 2.82.0 a distance is painted on every back wall, the halls have patterned floors and plants, and beds and hedges run along the walls outside. **The figures appear only when you come near and leave when you go**, to spare the phone. Under each **sign**, a **button** gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). The wings grow longer as animals are added. **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
+**The museum (2.69.0, untested).** A Victorian hall of stone, iron and glass with **two floors**. Four wings leave the hub: **east** kings and claws, **north** the sea, **south** crawlers, **west** giants and small wings. Large animals live downstairs in tall rooms; upstairs are walkways with bridges, open down the middle so you can look down, mostly for the small ones. At the hub two staircases go up to a gallery, under a hanging skeleton and a stained-glass skylight. Each species has one diorama behind glass, side by side with its family. Since 2.82.0 a distance is painted on every back wall, the halls have patterned floors and plants, and beds and hedges run along the walls outside. **The figures appear only when you come near and leave when you go**, to spare the phone. The **button** before each room opens the animal's page; **Tame One** there gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). The wings grow longer as animals are added. **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
 
-**The dioramas (every wing and the basement since 2.84.0, untested).** They replace the old exhibits: **46 frozen scenes, one per species**, with figures in mid-action, every age among them, and now and then a guest from another scene. A Therizinosaurus stands between her young and a Maip; an Anomalocaris turns a trilobite over; a scorpion wins with her young on her back; two whip spiders measure their arms; leafcutters carry leaves past their queen; echidnas walk in a train; a marsupial lion drops from a branch; Humbaba receives two Idiots. The sea scenes stand full of water. The button under the sign gives you a living one. Other designs of a species (Therizinosaurus, Baryonyx, Humbaba) no longer have a room of their own; they are in Cheats > Spawn Mobs.
+**The dioramas (every wing and the basement since 2.84.0; alive since 2.109.0, untested in game).** **46 scenes, one per species**, with figures in mid-action, every age among them, and now and then a guest from another scene. **The animals live:** they breathe, look round, swim or dig, each on its own clock. They have no mind: they cannot leave, be hurt or hurt you, so the rooms have no glass any more, only a low edge with plants. Glass stays where there is water or something really alive. An Anomalocaris turns a trilobite over; a scorpion wins with her young on her back; two whip spiders measure their arms; leafcutters carry leaves past their queen; echidnas walk in a train; Humbaba receives two Idiots. Six rooms are places of their own: a snowy river for the Therizinosaurus, an island shore for the Hatzegopteryx, a salt lake for the Diprotodon, a cave for the Thylacoleo, a waterhole for the Kangaroo, a misty lake for the Microraptor.
+
+**The button on the low pedestal** (untested in game) opens the animal's page in the Creaturepedia, with **See It Move** (its best one to three moves, then it rests again), **Tame One** and **Back**. Seventeen rooms have no page yet: there a small plaque gives the same buttons. Other designs of a species (Baryonyx, Humbaba) have no room of their own; they are in Cheats > Spawn Mobs.
 
 ![twelve of the scenes, larger](images/zoo_dioramas_2.jpg)
 
@@ -569,7 +637,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![every diorama of the zoo with its name](images/zoo_dioramas.jpg)
 
-**The insect house (untested).** South of the museum, across the road: a low house of wood and glass with a beetle in the window over its door. It holds the whole branch of the bugs, while every one of them also keeps its hall in the museum. Six rooms along the walk: whip spiders, whip scorpions, mantises, scorpions, camel spiders, rhinoceros beetles. Across the far end sit the ant queen with her soldiers, the termites and the dung beetles. The figures are still ones, there only while you are near, and the button under each sign gives you a living one at the museum's centre. The map on the hub's wall and Menu > Zoo lead you there (Outside > Insect House). Snails have no body yet, so they have no room.
+**The insect house (untested).** South of the museum, across the road: a low house of wood and glass with a beetle in the window over its door. It holds the whole branch of the bugs, while every one of them also keeps its hall in the museum. Six rooms along the walk: whip spiders, whip scorpions, mantises, scorpions, camel spiders, rhinoceros beetles. Across the far end sit the ant queen with her soldiers, the termites and the dung beetles. The figures move and have buttons like those of the museum, and are there only while you are near. The map on the hub's wall and Menu > Zoo lead you there (Outside > Insect House). Snails have no body yet, so they have no room.
 
 ![the insect house: from the path, from the door, from above, and three of its nine rooms](images/zoo_insect_house.webp)
 
@@ -592,7 +660,8 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 **The fighting arena (2.62.0, untested).** A court that fills the whole inside of the race track (77 x 35 since 2.92.0) with a red and a blue half. Tap the **bell**, right beside the race clock at the start line: tap up to four picks in the pictured list (1 and 3 red, 2 and 4 blue), then start. They are set on each other at once and fight **for real**: the game's own attacks, shots and health. Pick only one and it waits on the red half until you step onto the blue one, by the bell, then goes for you. **Bosses too:** Humbaba (he hangs at the far end of his own half, facing the other one, and begins with his whole summoning, lightning and all; the others come when he is off his post), the **Pale Hydra** (2.93.1), Wither, Warden, Elder Guardian, Ravager and the iron golem. Nothing on the court breaks. Winners stay standing; 3 minutes without a winner is a draw.
 
-**The performance hall (2.71.0, works on Android).** South-east corner, beside the platforms, with a green, yellow and red bar over the door. Tap the **performance post**, or from anywhere `/qol:diag` > **Performance** > **Run the Performance Test**: it takes you there and starts by itself.
+**The test hall (performance 2.71.0, works on Android; mechanics 2.109.0, untested in game).** South-east corner, beside the platforms, with a green, yellow and red bar over the door. Tap the **post** (Zoo Map > Outside > Test Hall takes you there), or, for performance, from anywhere `/qol:diag` > **Performance** > **Run the Performance Test**: it takes you there and starts by itself.
+- **Play Every Scene**, about 3 minutes: ten short scenes of things that are slow or dangerous to find in the wild, and after each you press Good, Odd or Skip. Six are the Therizinosaurus's heavy blow, its shove and slap, its run on the flat and uphill, its moves and coats, a log that grows old and a small grave. Four are the Evil Fucking Skeletons: two blows with the jawbone, the throw and the ribs, four round you, all kinds twice. Each can be played alone. At the end one screen with a QR code is the whole report. Health, hunger, armour, game mode and difficulty are given back. A second person standing in the pen can be hit too, and everybody notices the difficulty change for some seconds.
 - **Automatic Test** (untested in game), about 9 minutes, all by itself. Start it with the device cool and off the charger, put it down with the screen on (longest screen timeout) and do not touch it; at the sound, one picture of the board is enough. Fourteen rows, in tenths of a millisecond a frame. Each asks one question and has four columns: the thing as it is, changed, changed, as it is again, so that the heat of the device weighs the same on both sides. A made-up body with more faces, boxes, bones, bones that hold still, holes, backs not drawn, a big sheet; how the cost grows with 0, 10, 20 and 40 of them; the lighter body for far away, things with next to no body, Diprotodons drawn in groups or standing as figures, the map on, and animals that arrive one by one or all at once.
 - **One animal, more and more:** 5, 10, 20 and 40 of an animal you choose, by family; the last one is the first button. **By hand:** any animal, 1 to 40, with live figures.
 - **The board** shows the frames a second of **your own device** for every step, 99 at most. They are not stored anywhere: walk out or start another test and they are gone.
@@ -747,7 +816,7 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 ## 4. Events
 ![what the timer can bring; War of the Worlds comes at night](images/f_timer.webp)
 
-**One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, My ANTagonist (by day), War of the Worlds and Arack Attack (both at night). Overworld only.
+**One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, My ANTagonist (by day), War of the Worlds, Arack Attack and Spooky Scary (all three at night). Overworld only.
 
 ### Arack Attack (untested)
 ![whip spider, whip scorpion, solifuge and scorpion: the raid](images/f_arack.webp)
@@ -756,6 +825,11 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 * A new wave comes when one is left of the last, or after 30 s.
 * **The last one leaves what tames the others:** glow berries, fermented spider eyes and spider eyes, three of each. The rest drop what wild ones drop. When it ends, or you leave, what is left of them goes; one you tamed stays.
 * **To try it:** the Trigger Events page of the menu, best at night (by day the game's own spiders stay calm). Its switch is with the other events.
+
+### Spooky Scary (2.108.0, untested in game)
+![a pile of bones puts itself together](images/f_spooky.webp)
+
+A night raid of [Evil Fucking Skeletons](#the-evil-fucking-skeleton-21080-untested-in-game) in five waves, 19 in all, at most 7 at once: some come walking, some lie there as piles and get up, the last two waves bring a pair, and heads on legs run about in between and count for nothing. The last one leaves 6 bone blocks, a skeleton skull, a carved pumpkin and 8 bottles of experience. It ends after eight minutes at the latest.
 
 ### War of the Worlds (works in the owner's test, 2026-12-30)
 ![the saucer, its beam and the aliens that ride down it](images/f_war.webp)
@@ -845,7 +919,7 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 ![the quick wheel](images/f_wheel.webp)
 
 * **Quick wheel (untested on a phone in this shape):** six keys round, a grid of four in the middle and a round **hub** in the very middle, always one step out: `Close` in the first wheel, `Back` in the others, which also have an `×` in the title bar to leave at once. The title bar says the way you came and one line of state. No place is ever empty and nothing is in two wheels, but the minimap switch and the Full Map. The second line of a key is its state: green `ON` (and the key lit), red `OFF`, blue the choice you are on, grey a word of help. The upper left key is always the whole page of the subject.
-  * **Quick Wheel:** `World & Cheats`, `Map Options`, `Full Map`/`Close Map`, `Creaturepedia` (`Your Mount` while riding, `Bayonet` with a gun in the hand), `Gear & Tools`, `Full Menu`; in the grid `Minimap`, `Night`, `Waypoint`, `Sort`.
+  * **Quick Wheel:** `World & Cheats`, `Map Options`, `Full Map`/`Close Map`, `Creaturepedia` (`Zoo Map` in the zoo, `Your Mount` while riding, `Bayonet` with a gun in the hand), `Gear & Tools`, `Full Menu`; in the grid `Minimap`, `Night`, `Waypoint`, `Sort`.
   * **Map Options:** `Auto` (the surface outside, `Cave View` by itself under a roof), `Surface` (the next taps swap 2.5D and Rei 2D), `Cave View`, `Full Map`, `Legend`, `More`; in the grid `Minimap`, `Zoom` (`Size` in the cave view, which is always 1x), `Shape`, and `Corner`, whose picture shows the corner.
   * **Gear & Tools:** `Dump Chests`, `Health bars`, `Area tools`, `Controls & HUD` (`Pin Menu` when you have the item), `Presets`, `More`; in the grid `Auto tool`, `Refill`, `Trees`, `Veins`.
   * **World & Cheats:** `Go to Zoo`/`Leave Zoo`, `Zoo Grounds`, `Go to Mars`/`Come Home`, `Babel Menu`, `Anthills` (`Zoo Map` in the zoo), `More`; in the grid `Spawn`, `Events`, `Items`, `Religion`.
@@ -876,7 +950,7 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 | Auto refill | refills the held slot, food and broken tools |
 | Chest organiser (off) | sneak + empty hand stores what the chest already holds |
 | Fill tools (on since 2.20.0) | 3 corners, up to 32 per side / 8192 volume |
-| Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (aliens and lurkers included since 2.11.0; not lasers, idiots, the saucer or paintings) |
+| Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (aliens and lurkers included since 2.11.0; not lasers, idiots, the saucer or paintings); it leaves the head of an animal that could kill a player near it, so that the death message shows its real name |
 | Maps | [minimap](#minimap-2640-untested-in-game), full-screen map, side view (crouch), sonar with ping, death trail, death coordinates |
 | See yourself from behind (2.92.0, untested) | third person by itself on anything you ride (boats and horses too), in the grip of Humbaba, the Pale Hydra, a scorpion, whip spider or whip scorpion, and in the saucer's beam. Off the mount: back at once. After a grab: when your feet touch the ground, 1.5 s at most. Back means the view of your own Minecraft settings, normally first person. The perspective button does nothing meanwhile. The camera stands 8 blocks behind on mosasaur, elasmosaur and Hatzegopteryx, about 4 on the rest. Switch: Settings > Controls & HUD |
 | Night vision (on), crossbow swap, durability warning, creeper leap (Beta) | |

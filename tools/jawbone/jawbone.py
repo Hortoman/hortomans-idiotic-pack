@@ -102,7 +102,17 @@ def skeleton():
         m = V(s, 1, 1); S.add("eye" + n, "head", HEAD + EYE * m, HEAD + EYE * m + V(0, 0, -1.6), (0, 1, 0)); S.add("collar" + n, "chest", V(1.2, 51.0, -2.6) * m, SHO * m); S.add("arm" + n, "collar" + n, SHO * m, ELB * m, (0, 0, -1)); S.add("fore" + n, "arm" + n, ELB * m, WRI * m, (0, 0, -1)); S.add("hand" + n, "fore" + n, WRI * m, PALM * m, (-s, 0, 0))
         S.add("thigh" + n, "pelvis", HIP * m, KNEE * m); S.add("shin" + n, "thigh" + n, KNEE * m, ANK * m); S.add("foot" + n, "shin" + n, ANK * m, TOE * m, (0, 1, 0))
     for i in range(4): a = V(-10.6, PY, -3.0 + 1.25 * i); S.add(f"claw{i}", "handL", a, a + V(.1, -2.6, -.1), (1, 0, 0)); S.add(f"tip{i}", f"claw{i}", a + V(.1, -2.6, -.1), a + V(.5, -5.0, -.1), (1, 0, 0))
-    S.add("weapon", "handR", PALM + V(0, -.6, 0), PALM + V(0, -.6, -12), (0, 1, 0)); return S
+    S.add("weapon", "handR", PALM + V(0, -.6, 0), PALM + V(0, -.6, -12), (0, 1, 0))
+    for s, n in ((1, "R"), (-1, "L")): m = V(s, 1, 1); S.add("rib" + n, "chest", V(1.5, 44.2, 2.6) * m, V(6.0, 42.5, -1.0) * m, (0, 1, 0)); S.add("dag" + n, "hand" + n, (PALM + V(0, -.6, 0)) * m, (PALM + V(0, -.6, -12)) * m, (0, 1, 0))          # the rib he tears out, and the same rib in his fist
+    return S
+RIB = 5
+def daggers(hands="RL"):
+    """a rib as a dagger: held by its thick end, still wet there, split to a point where it broke. Not painted with the rest: the weapon it takes the place of would hide it"""
+    D = Body((-16, 10, -18), (16, 34, 8), .55); p = boned(.5); wet = sinew_()
+    for n in hands:
+        o = S0["weapon"]["head"] * V(1 if n == "R" else -1, 1, 1); s = 1 if n == "R" else -1; at = lambda x, y, z: o + V(s * x, y, -z)
+        D.loft("dag" + n, [at(.3, .2, -3.4), at(0, 0, -1), at(-.5, .1, 4), at(-.4, .5, 8), at(.5, 1.2, 11.5), at(1.5, 2.0, 14)], [1.5, 1.15, 1.25, 1.2, .9, .12], p, [1.0, .9, .85, .75, .5, .1], sides=4, solid=False); D.loft("dag" + n, [at(.3, .2, -3.2), at(.5, -1.0, -4.0), at(.2, -2.6, -3.8)], [.9, .5, .1], wet, sides=3, solid=False)
+    D.paint(); return D.quads
 def limb_(B, bone, a, b, w, P, flat=1., sides=5, knob=1.55):
     """a long bone: thin in the middle, two knuckles at each end"""
     a, b = V(*a), V(*b); t = lambda k: a + (b - a) * k; B.loft(bone, [t(0), t(.10), t(.30), t(.70), t(.90), t(1)], [w * knob * .8, w * knob, w, w * .92, w * knob * .95, w * knob * .75], P, [w * knob * .7 * flat, w * knob * .8 * flat, w * .95, w * .9, w * knob * .8 * flat, w * knob * .6 * flat], sides=sides, dome=(.5, .5), solid=True)
@@ -117,7 +127,7 @@ def body(B, G):
             y = 50.6 - 1.28 * i; w = (4.0, 5.0, 5.6, 5.9, 6.0, 5.9, 5.5, 4.9, 4.1)[i]; f = (3.3, 4.2, 4.8, 5.2, 5.4, 5.3, 4.6, 3.0, 1.0)[i]; d = .9 + .30 * i; u = np.linspace(.06, 1, 7) if not (s < 0 and i == 4) else np.linspace(.06, .60, 6)
             X = [V(s * (w * math.sin(min(t, .93) * 2.72 + .05)), y + .7 * math.sin(t * 3.1) - d * t ** 1.3 * 1.25, 2.9 - (2.9 + f) * (1 - math.cos(t * 2.95)) / 2) for t in u]
             if i < 7 and len(u) == 7: X[-1] = V(s * .9, 48.9 - 1.05 * i, -f + .1)
-            B.loft("chest", X, [.95] + [.72] * (len(u) - 2) + [.95], pale if i < 5 else bp, [1.05] + [1.15] * (len(u) - 2) + [.8], sides=4, solid=i % 2 == 0)
+            B.loft("chest" if i != RIB else "ribR" if s > 0 else "ribL", X, [.95] + [.72] * (len(u) - 2) + [.95], pale if i < 5 else bp, [1.05] + [1.15] * (len(u) - 2) + [.8], sides=4, solid=i % 2 == 0)
     B.loft("chest", [(0, 50.8, -3.0), (0, 49, -3.9), (0, 45.5, -5.0), (0, 42.6, -5.4), (0, 41.2, -5.3)], [2.9, 1.9, 1.7, 1.8, .7], pale, [.9, .8, .8, .8, .5], sides=6, dome=(.3, .2))
     B.loft("chest", [(0, 49.5, .4), (0, 46, .2), (0, 42, .0), (0, 39.6, .6)], [5.0, 7.2, 7.0, 3.0], mat(lambda q: ramp(CHAR, .04 + .30 * (fb(q.P * (1, .4, 1), 1.3, 391, 3) - .32)), 4, True), [4.2, 6.4, 6.2, 3.0], sides=8, dome=(.3, .5))                       # what is left inside: burnt
     for s, n in ((1, "R"), (-1, "L")):
@@ -167,9 +177,10 @@ def shrink(S, B):
 def unseen(S, B):
     """faces nobody ever sees, in several poses from all around"""
     P = Pose(S); P.root("pelvis", np.eye(3), S["pelvis"]["head"]); gaze(P); Q = Pose(S); Q.root("pelvis", np.eye(3), S["pelvis"]["head"]); Q.turn("chest", rx(-25) @ ry(30)); gaze(Q, 0, 30, jaw=-22); [Q.turn(b, rx(70)) for b in ("armR", "armL", "thighR")]; [Q.turn(b, rx(-50)) for b in ("shinR", "shinL", "foreR") if b in S.b]
-    n = seen(B.quads, [P.bones(), Q.bones()], [(y, pi) for y in range(0, 360, 45) for pi in (-25, 15, 55)], 11., 900); k = [q for q, c in zip(B.quads, n) if c > (1 if q.bone in ("head", "jaw", "eyeR", "eyeL") else 26)]; d = len(B.quads) - len(k); B.quads = k; return d
+    held, B.quads = [q for q in B.quads if q.bone[:3] == "dag"], [q for q in B.quads if q.bone[:3] != "dag"]          # where the weapon is now
+    n = seen(B.quads, [P.bones(), Q.bones()], [(y, pi) for y in range(0, 360, 45) for pi in (-25, 15, 55)], 11., 900); k = [q for q, c in zip(B.quads, n) if c > (1 if q.bone in ("head", "jaw", "eyeR", "eyeL") else 26)]; d = len(B.quads) - len(k); B.quads = k + held; return d
 def build():
-    S = skeleton(); B = Body((-18, -3, -28), (18, 76, 14), .55); G = Body((-12, -3, -12), (12, 42, 8), .55); head(B); body(B, G); weapon(B); B.prune(); G.prune(); B.paint(); G.paint(); shrink(S, B); lift(S, B); B.quads += G.quads; print("never seen", unseen(S, B)); return S, B
+    S = skeleton(); B = Body((-18, -3, -28), (18, 76, 14), .55); G = Body((-12, -3, -12), (12, 42, 8), .55); head(B); body(B, G); weapon(B); B.prune(); G.prune(); B.paint(); G.paint(); B.quads += daggers(); shrink(S, B); lift(S, B); B.quads += G.quads; print("never seen", unseen(S, B)); return S, B
 def gaze(P, bow=BOW, yaw=0., roll=0., up=None, side=0., jaw=0.):
     """the head bows by `bow`; the eyes are built looking up by as much"""
     P.turn("head", ry(yaw) @ rx(-bow) @ rz(roll)); P.turn("jaw", rx(jaw)); [P.turn(e, ry(side)) for e in ("eyeL", "eyeR")]

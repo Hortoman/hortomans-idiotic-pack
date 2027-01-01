@@ -10,10 +10,10 @@ const log = (kind) => `${kind}_log ["pillar_axis"="x"]`;
 export const SCENES = {
   // west side, from the door inwards
   "Whip Spiders": { side: 1, at: 0, skin: ["stone", "tuff", "gravel"], ground: rise(8, 10, 1),
-    cast: [["amblypygid", "walk", "adult", 1, 4, 4.8, 0, 0], ["amblypygid", "walk", "young", 1, 1.8, 8.4, 60, 0], ["amblypygid", "grab", "young", 0, 6.4, 8.6, -40, 0]],
+    cast: [["amblypygid", "walk", "adult", 1, 3.1, 4.9, 90, 0], ["amblypygid", "walk", "young", 1, 1.7, 9.1, 60, 0], ["amblypygid", "grab", "young", 0, 6.8, 9, -40, 0]],
     dress(t) { for (const [x, v, h] of [[0, 9, 3], [7, 9, 4], [6, 9, 2]]) t.at(x, v, x, v, t.g(x, v) + 1, t.g(x, v) + h, "dripstone_block"); strew(t, 6, 51, ["brown_mushroom", "red_mushroom"]); } },
   "Whip Scorpions": { side: 1, at: 1, skin: ["podzol", "moss_block", "dirt_with_roots"], ground: rise(8, 10, 1),
-    cast: [["uropygid", "walk", "adult", 0, 4, 5, 50, 0], ["uropygid", "grab", "young", 2, 6.6, 2, -70, 0]],
+    cast: [["uropygid", "walk", "adult", 0, 3.7, 4.8, 25, 0], ["uropygid", "grab", "young", 2, 6.6, 2, -70, 0]],
     dress(t) { t.at(0, 9, 3, 9, t.g(1, 9) + 1, t.g(1, 9) + 1, log("jungle")); fernTree(t, 7, 9, 3); strew(t, 16, 52, ["fern", "brown_mushroom", "short_grass"]); } },
   // she keeps still, he comes from behind
   "Praying Mantises": { side: 1, at: 2, skin: ["moss_block", "grass_block", "podzol"], ground: rise(8, 10, 1),
@@ -21,7 +21,7 @@ export const SCENES = {
     dress(t) { fernTree(t, 0, 9, 4); strew(t, 18, 53, ["fern", "short_grass", "oxeye_daisy", "poppy"]); } },
   // east side
   "Giant Scorpions": { side: -1, at: 0, skin: ["sand", "red_sand", "sand"], ground: rise(8, 10, 1),
-    cast: [["scorpion", "threat", "adult", 1, 4, 5.4, 30, 0], ["scorpion", "walk", "young", 1, 6.8, 1.8, 40, 0], ["scorpion", "walk", "young", 1, 6.6, 8.6, -20, 0]],
+    cast: [["scorpion", "threat", "adult", 1, 3.6, 5.8, 30, 0], ["scorpion", "walk", "young", 1, 6.9, 1.5, 40, 0], ["scorpion", "walk", "young", 1, 6.6, 8.6, -20, 0]],
     dress(t) { rock(t, 1, 9, 1, 2, "red_sandstone"); strew(t, 6, 54, ["deadbush"]); } },
   "Camel Spiders": { side: -1, at: 1, skin: ["sand", "coarse_dirt", "red_sand"], ground: rise(8, 10, 1),
     cast: [["solifuge", "bite", "adult", 0, 4, 4.8, 40, 0], ["solifuge", "run", "young", 0, 6.6, 1.8, 70, 0]],
@@ -101,8 +101,8 @@ export function insectHouse({ box, stair, slab, F }) {
   for (const e of housePlan(F)) {
     const s = SCENES[e.title], end = !!s.end, W = e.u1 - e.u0 - 1, D = e.back - e.front - 1, where = cell(e, e.front), wood = (t) => (end ? t : t.replace('"pillar_axis"="x"', '"pillar_axis"="z"'));
     for (const u of [e.u0, e.u1]) if (end) at(u, u, GLASS, H.z1 - 1, 1, 5, PLANK); else if (u > H.z0) at(-s.side * FRONT, -s.side * (H.half - 1), u, u, 1, 5, PLANK);
-    if (end) { at(e.u0 + 1, e.u1 - 1, GLASS, GLASS, 1, 4, "glass"); at(e.u0, e.u1, GLASS, GLASS, 5, 5, FRAME + ' ["pillar_axis"="x"]'); for (const u of [e.u0, e.u1]) at(u, u, GLASS, GLASS, 1, 4, FRAME); }
-    else { const f = -s.side * FRONT; at(f, f, e.u0 + 1, e.u1 - 1, 1, 4, "glass"); at(f, f, e.u0, e.u1, 5, 5, FRAME + ' ["pillar_axis"="z"]'); for (const u of [e.u0, e.u1]) at(f, f, u, u, 1, 4, FRAME); }
+    if (end) { at(e.u0 + 1, e.u1 - 1, GLASS, GLASS, 1, 1, slab("dark_oak", false)); at(e.u0, e.u1, GLASS, GLASS, 5, 5, FRAME + ' ["pillar_axis"="x"]'); for (const u of [e.u0, e.u1]) at(u, u, GLASS, GLASS, 1, 4, FRAME); }
+    else { const f = -s.side * FRONT; at(f, f, e.u0 + 1, e.u1 - 1, 1, 1, slab("dark_oak", false)); at(f, f, e.u0, e.u1, 5, 5, FRAME + ' ["pillar_axis"="z"]'); for (const u of [e.u0, e.u1]) at(f, f, u, u, 1, 4, FRAME); }
     const put = (x, v, x2, v2, y0, y1, t) => { const [ax, az] = where(x, v), [bx, bz] = where(x2, v2); box(X + Math.min(ax, bx), F + y0, Math.min(az, bz), X + Math.max(ax, bx), F + y1, Math.max(az, bz), wood(t)); };
     stage(e.title, put, W, D, 6, s);
     put(W >> 1, 1, W >> 1, 1, 0, 0, LAMP); put(W >> 1, 1, W >> 1, 1, 1, 1, "air"); for (let v = 2; v < D; v += 4) put(1, v, W - 2, v, WALL - 1, WALL - 1, "light_block_15");      // seen by nobody, as in the museum

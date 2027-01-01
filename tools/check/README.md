@@ -11,6 +11,7 @@ They read the pack and change nothing. What the game itself does with it, none o
 | `uv run --with numpy python tools/check/draw_audit.py` | view boxes too small or too large, work off screen, clips always on, materials | numpy, half a minute | 10 animals at full scale with a view box smaller than their body: below |
 | `uv run --with numpy --with pillow python tools/check/repainted.py NAME` | where a repaint landed, bone by bone; `--only` fails if it landed elsewhere | numpy, pillow | how to use it: [colour by regions](../../.synaptic/knowledge/building/colour-regions.md) |
 | `bash tools/check/server.sh <pack.mcaddon>` | does the official server load the pack and summon every creature | **Docker**, 2 to 3 minutes | not run in this form: below |
+| `king_harm.js`, a probe | what a script's blow takes on each difficulty, how far a shove throws, the king's real pace flat and uphill | **Docker** | run 2027-01-01: below |
 
 Where there is no `uv`: `pip install` the library and call `python3`.
 
@@ -31,3 +32,10 @@ Where there is no `uv`: `pip install` the library and call `python3`.
 ## The server check
 
 It takes the finished `.mcaddon`, summons all that is marked `is_summonable`, and ends with 1 when one is missing. Read its lines to the last: "Cannot place block outside of the world" is the script itself, asking with its first block whether the land is there yet; any other is news. The commands come from runs that worked here; **this script as it stands was only tried with a stand-in for Docker.** Whether a cloud session has Docker is not known: without it, the way in [Bedrock traps](../../.synaptic/knowledge/building/bedrock-traps.md), "The official server runs here".
+
+## The blow of the king
+
+`king_harm.js` is the script of a small pack of its own, loaded beside ours on the official server (`@minecraft/server` and `@minecraft/server-gametest`, both "beta", Beta APIs on). `scriptevent probe:king`, a minute and a half, or `probe:king shove` and `probe:king race` for one part, lines that begin with `KING`.
+- **Damage:** if Easy, Normal and Hard take the same from `asked 10`, the game does not change a script's blow with the difficulty: in `claws.js` set `GAME_SCALES = false`. One word, nothing else. As it stands (`true`) it expects 6, 10 and 15: **so it was.** The heavy blow asks 10, 10 and 9.34 and takes 3, 5 and 7 hearts.
+- **Shove:** the first should be near 7 blocks and lose nothing. Force 1 threw only 2 blocks, so `KING_PUSH.far` became 3.5.
+- **Race:** flat between 5.7 and 6.6 blocks a second (a sprint is 5.6), uphill under 2.2. Read: flat 6.2, one up in 1 or 2 blocks 1.4, one up in 3 blocks 2.1. If not: `chase` and `hill` in `tools/looks_to_zoo.py`.

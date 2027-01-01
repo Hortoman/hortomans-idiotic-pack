@@ -11,7 +11,7 @@ Music and air for bosses and places, played on a real guitar, bass and kit that 
 | `make.py <name> [sound ...]` | makes and checks: blows in their tick, no click at the seam, not flat, audible on a phone. Into `out/`, which git does not keep |
 | `look.py <name>` | pictures of the sounds, for me: I cannot hear |
 | `dissect.py SONG OUT.json NAME` | the song section by section, and `match`, the desk that lays its colour over a mix |
-| `fetch.sh` | brings the real things (below) into `~/lab`, 700 MB, never into this repository. **Run it first** |
+| `fetch.sh` | brings the real things (below) into `~/lab`, 700 MB, never into this repository. **Run it first**; for music alone `sh fetch.sh music`, without the voices (an hour less) |
 | `real.py` | the strings, the amps (Neural Amp Modeler files, read here), the speakers, the drums |
 | `audition.py` | which amp and speaker comes nearest to a song |
 | `metal.py` | the band: guitars through one amplifier, bass, drummer, squeals, thunder; riffs written as words |
@@ -23,6 +23,8 @@ Music and air for bosses and places, played on a real guitar, bass and kit that 
 | `cries.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
 | `throat.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
 | `words.py` | what Humbaba says: see boss-voices.md |
+| `forward.py SOUND...`, `theme.py` | does a mix stand in front or behind a blanket; is the hydra's theme still heard |
+| `conductor_hydra.js`, `fight_hydra.mjs [seed] [player] [lazy]`, `page_hydra.py`, `page_hydra.html` | the same for the pale hydra: who plays when, a whole fight on the real scripts (`7 late` is the one on the page), its listening page |
 | `fight.mjs [seed] [player]` | four gifts, waking, fight and death on the real scripts with the conductor listening, then crowds in the tower |
 | `whole.py`, `walk.mjs` | everything end to end as two mp3: the ritual and fight, one walk up the tower |
 | `page.py`, `page.html` | the listening page (`make.py babel`, `make.py humbaba`, `fight.mjs 1` first) |

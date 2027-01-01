@@ -16,16 +16,24 @@
 | Clip | Seconds | Who plays it today |
 |---|---|---|
 | `idle`, `walk` | 12, 2.4 | by itself. The walk goes by the ground covered: 1.82 blocks a turn, so the feet hold at any speed |
-| `run` | .9 | when he comes for you, and by hand. 4.36 blocks a turn, 4.84 blocks a second: `chase` in `looks_to_zoo.py` gives that pace |
+| `run` | .9 | when he comes for you, and by hand. 4.36 blocks a turn. It goes by the ground covered, so the feet hold on the flat and uphill: `run=` in `looks_to_zoo.py` is that length |
 | `warn`, `attack` | 5, 3.8 | when he defends himself, and by hand. The claws come down at 1.75 and 2.30 s; one blow hurts each victim once |
-| `slash` | 1.2 | the hand only. Meant to take the place of `attack` under a rider; he cannot be ridden yet |
+| `slash` | 1.2 | the quick slap after a heavy blow, and by hand. Also meant for under a rider; he cannot be ridden yet |
 | `snub` | 8 | when you step back from his warning, and by hand |
 | `soft`, `comb`, `wind` | 5.8, 4, 5 | the hand only |
 | `turn`, `turnr`, `turnl` | 14.4, 1.2, 1.2 | the hand only. The last two are for a body the game turns 87 degrees a second; nothing tells the controller so yet |
 
 **At scale 1 the eye is shut and the pouch full.** Lids, `wattle` and `puff` work by scale, so every new clip, dance or still must write them. `make_stills.py` and `make_dances.py` do; a clip by hand must too.
 
-**How he defends himself:** `QoL_BP/scripts/claws.js`, from `KING` on; its test is in `claws_test.mjs`. The script decides and lands the blow; the groups `qol:hold`, `qol:chase` and `qol:chase_player` of his file only stand, run and look for you, and end by their own clock. Written by `guard()` in `tools/looks_to_zoo.py`: any other look gets it with `chase=` and `health=`, but the script knows only this one.
+**How he defends himself:** `QoL_BP/scripts/claws.js`, from `KING` on; its test is `king_fight_test.mjs`. He starts nothing. In this order:
+1. **Warning,** on the spot. Step back and he turns his face away.
+2. **The shove.** Stay or hit him and he runs at you; the first touch throws you about 7 blocks and takes a heart at most. With a drop, lava or fire behind you it is only a nudge. Then he stands 3 seconds with his claws up.
+3. **The heavy blow** for who is still there or hits again, when the claws come down. Hearts lost without armour: 3 on Easy, 5 on Normal, 7 on Hard (`KING_TAKES`).
+4. **Two seconds** in which he does nothing: the way out. Who steps back and comes straight in again before his face gets, one time in two, a slap of half a heart, half a second after its first sign.
+
+On the flat he is a little faster than a sprint (6.2 blocks a second against 5.6), uphill slower than who climbs (1.4 to 2.1 against 2.2): read on the official server with `tools/check/king_harm.js`, as the law in [mob motion](../../.synaptic/knowledge/building/mob-motion.md) foretold. The script decides and lands the blows; the groups `qol:hold`, `qol:chase` and `qol:chase_player` of his file only stand, run and look for you, and end by their own clock; `qol:flat` and `qol:hill` hold his pace, never both. Written by `guard()` in `tools/looks_to_zoo.py`: any other look gets it with `chase=`, `hill=`, `run=` and `health=`, but the script knows only this one. An animal of the zoo never defends itself, unless it also carries the tag `qolzoo_wild`.
+
+**A clip he lacks:** a shove of his own (chest and forearms forward, half a second). Today the end of `run` and then `warn` stand in for it.
 
 **His voice,** five calls made from public-domain recordings of real animals (among them a lion, alligators and a grizzly bear), closed by ear before they came in; not heard in the game yet. `calm`, `warn`, `snub` and `soft` are called by their clips (`sound_effects`), so they fit the jaw; `hurt` comes from `claws.js`. The calm call hangs on the idle, which turns every 12 seconds: `sound_definitions.json` lists it twice, four parts in five at volume 0, so that it is heard about once a minute.
 

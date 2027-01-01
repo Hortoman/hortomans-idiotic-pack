@@ -45,7 +45,7 @@ export function registerDiagHud(lineFn, forgetFn) {
 //     buttons: §d§[1-7]     (which HUD buttons show and which key each presses, see hud_buttons.js) · §d§c compass on the map button
 //              §d§d mount, §d§e zoo: the sign of the third button
 const JADE_MARK = "\u00a7q\u00a7j\u00a7r"; // zero-width; hud_screen.json moves lines that start with it to the top-center pill
-const JADE_CLEAR = "\u00a7q\u00a7r"; // non-empty zero-width clear so Android spawns/replaces the factory cleanly
+const JADE_CLEAR = "\u00a7q\u00a7j\u00a7j"; // non-empty zero-width clear so Android spawns/replaces the factory cleanly; begins like the mark, so that one question hides both below
 const ARROW_CODES = "0123456789abcdefg";
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
 const HUGE = { cols: 81, rows: 61, giant: true };

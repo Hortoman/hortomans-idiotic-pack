@@ -1,40 +1,31 @@
-# 2.107.1
-**Fewer wild Therizinosaurus, and the whole of 2.107 told properly.** Bosses with voices and music, a home for the big bugs, a giant insect that glides. Not tried in the game yet: tell us what looks wrong.
+# 2.109.0
+**The zoo's museum has come to life, and its test hall now plays short scenes for you.** The animals move and you can walk right up to them. Nobody has seen it on a phone yet: tell us if it runs badly.
 
-## New since 2.107.0
-- **Fewer Therizinosaurus** · Alfaro. Only in forests and taigas, a third as often. *Try:* a plain, then a taiga.
-
-## The big things of 2.107
-- **Bosses with voices and music** · Hortoman. Real screams, Humbaba talks, and the music follows the fight. *Try:* the Tower of Babel.
-- **Bosses that chain their blows** · Hortoman. The hydra and Nyarlathotep no longer pause between two; his last body is a skull that bites and grows. *Try:* World & Cheats > Zoo & Worlds > Boss Tests.
-- **A Therizinosaurus that defends itself** · Alfaro. New body and voice. It warns for three seconds: step back. *Try:* survival, within 14 blocks.
-- **Gigatitan** · Alfaro. A giant insect to tame, ride and glide on. *Try:* its spawn egg.
-- **Bugs with a home** · Alfaro. Big arachnids leave the meadows, guard monster rooms, raid at night. *Try:* World & Cheats > Trigger Events > Arack Attack.
+## The big things
+- **Living museum** · Alfaro. The animals breathe and look round. No more glass except for water and living animals; six rooms are new places. *Try:* the button before a room, See It Move.
+- **The book in the zoo** · Alfaro. That button opens the animal's page. Inside the zoo every page is open; outside, your own book is as you left it. *Try:* Go to Its Room, on a page.
+- **A map that takes you there** · Alfaro. *Try:* in the zoo, quick wheel > Zoo Map.
+- **Test hall** · Alfaro. Ten scenes, four with Hortoman's skeletons. Answer Good, Odd or Skip. *Try:* Zoo Map > Outside > Test Hall, tap the post.
+- **A fairer Therizinosaurus** · Alfaro. It shoves you first; no blow kills from full health. Run uphill.
 
 ## Smaller things
-- **New anthills** · Alfaro. Coloured crumbs show which room comes next, workers carry meat to the larvae, and a larder keeps the iron in a chest.
-- **Insect house** · Alfaro. Nine rooms beside the zoo's museum. The zoo builds itself again on your next visit.
-- **Map of dungeons** · Alfaro. Inside an anthill the map shows its storeys, with a page of signs.
-- **Floor of the redwoods** · Alfaro. Off by default: `/scriptevent qol:floor on` in a giant taiga. Logs turn into earth, small animals into rings of ferns, and a quiet fire burns low.
-- **Music switch** · Hortoman. Settings > Controls & HUD > Music of Babel & Humbaba: ours, the four old songs (with the separate music pack), or none.
-- **Names** · Alfaro. Eleven spawn eggs show a name instead of a code.
-- **Lighter animals** · Alfaro. Fewer moving bones and a cheaper skin material, same looks.
+- **Waypoints** · Alfaro. They show on the minimap under a roof.
+- **Names** · Alfaro. 43 animals have their real names on the health bar and when they kill you.
+- **Fallen logs** · Alfaro. They turn up sooner on slopes.
 
 ## Good to know
-- In creative the Therizinosaurus ignores you. Its cassowary, condor and crane looks come only from Spawn Mobs and stay peaceful.
-- Anthills that already stand do not change.
-- Nyarlathotep is still in beta: only from Boss Tests, not on Mars.
-- The download is about 109 MB, 25 more than 2.106.1, for the music and voices.
+- **An old zoo makes itself again** on your next visit, in about four minutes.
+- In the zoo the map takes the Creaturepedia's place in the quick wheel; the book is in the full menu.
+- The health bar leaves an animal's head while it could kill somebody near it.
+- Seventeen rooms have no page yet: they show a small plaque with the same buttons.
+- In the skeleton scenes a second player standing in the pen can be hit too.
 
 ## Technical details
 **Tested, and how**
-- Fewer Therizinosaurus: in 30,000 simulated picks of the pack's own helper, 695 in the woods by day where there were 1,995, and none in plains, savanna, swamp, jungle or meadow. The game's spawn rule went from weight 6 to 2. How many you really meet is not measured. On the official server this version loads, 205 of 205 creatures appear, and it does not complain about the new rule. 106 of 107 mock tests pass on a Mac; the other is `nyar_test`, below.
-- 2.107.0: 105 of 106 mock tests passed on x64; the last needed a Python that machine lacked and passed on a Mac. On the official server 205 of 205 creatures appeared. For the bosses that only says that they load.
-- In the game: nothing.
+- Mock tests: 119 of 120 files pass; `nyar_test` fails only on our ARM Mac. Official server: 210 of 210 creatures load; an old zoo rebuilt itself; all 55 rooms answer their button; the ten scenes play and give everything back; blow, pace and shove measured. In the game: nothing.
+- Not proven: what 13 moving figures in one view cost a phone.
 
 **If you work on the pack, you may run into this**
-- *Spawns:* `spawns.js`, `make_spawns.py` and the Therizinosaurus's spawn rule changed. It left the green pool for `NARROW`, which now knows `green` and `share`. Its neighbours gain a little: from about 6.7 to 7.0 % of the picks each.
-- *Animals:* portrait, radar, crowd and food come from `tools/roster.json`. A new animal needs its row there, and `roster_test` names the file that lacks one.
-- *Therizinosaurus:* its defence is in `claws.js`. Its five calls stand beside the bosses' in `sound_definitions.json`.
-- *Bosses:* `make_arena.py` run today adds fighting groups to the hydra's egg. Look at the diff before you keep it.
-- *Tests:* `nyar_test` fails on a Mac with ARM and passes on x64. That is the processor, not your change.
+- Zoo layout 23. The figures' moves come from `make_stills.py` (`LIFE`, `SHOW`), what the button opens from `zoo_pedestal.js`, and the book's two views from `view()` in `tome.js`.
+- A new scene of the test hall is one row in `lab_scenes.js`.
+- `applyKnockback` gives only 0.4 of its horizontal force as speed; the test mocks now do the same.

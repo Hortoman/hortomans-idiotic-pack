@@ -42,11 +42,14 @@ def main(which, only=()):
     M = importlib.import_module(f"scores.{which}"); out = OUT / which; out.mkdir(parents=True, exist_ok=True); f = out / "score.json"; J = json.loads(f.read_text()) if f.exists() else {}; S = J.get("sounds", {}); wrong = 0
     for n in [*M.BEDS, *M.SCENES]:
         if only and n not in only: continue
-        import metal; metal.DEEP[0] = .72 if n in M.BEDS and n in getattr(M, "LIKE", {}) and n not in ("grove2", "grove3", "sky_calm") else .85 if n in M.BEDS else 1.
+        import metal; metal.DEEP[0] = .72 if n in M.BEDS and not hasattr(M, "finish") and n in getattr(M, "LIKE", {}) and n not in ("grove2", "grove3", "sky_calm") else .85 if n in M.BEDS and not hasattr(M, "finish") else 1.
         if n in M.BEDS: x = M.BEDS[n](); info = {"loop": True, "ticks": x.shape[1] // k.TICK}; aim = getattr(M, "AIM", {}).get(n, -26 if n == getattr(M, "PLACE", None) else -17)
         else: s = M.SCENES[n](); x = s.out(); info = {"ticks": s.n, "marks": sorted(s.marks)}; aim = getattr(M, "AIM", {}).get(n, -15)
+        if hasattr(M, "finish"): x = M.finish(n, x, "loop" in info)          # a score that has its own desk
         if n in getattr(M, "DESK", {}): import dissect; x = dissect.match(x, *M.DESK[n], loop="loop" in info)
-        p = out / f"{n}.ogg"; save(p, x * .8); lu, _ = loud(p); g = 10 ** ((aim - lu) / 20) * .8; y = x * g; y = np.where(np.abs(y) > .6, np.sign(y) * (.6 + .3 * np.tanh((np.abs(y) - .6) / .3)), y); save(p, y); info["lufs"], info["peak"] = loud(p); info["seconds"] = round(x.shape[1] / k.SR, 2); info["kb"] = p.stat().st_size // 1024
+        p = out / f"{n}.ogg"; save(p, x * .8); lu, _ = loud(p); g = 10 ** ((aim - lu) / 20) * .8; y = x * g; y = np.where(np.abs(y) > .6, np.sign(y) * (.6 + .3 * np.tanh((np.abs(y) - .6) / .3)), y); save(p, y); info["lufs"], info["peak"] = loud(p);
+        if info["peak"] > -.2: save(p, y * 10 ** (-(info["peak"] + .5) / 20)); info["lufs"], info["peak"] = loud(p)          # the coder makes dense music a little taller than it was
+        info["seconds"] = round(x.shape[1] / k.SR, 2); info["kb"] = p.stat().st_size // 1024
         bad = check(n, load(p), info); wrong += len(bad); S[n] = info; print(("ok   " if not bad else "LOOK ") + f"{n:10} {info['seconds']:6.1f} s {info['kb']:5} KB {info['lufs']:6.1f} LUFS, phone {info['phone']}, punch {info['punch']}" + (f", seam {info['seam']}" if "seam" in info else "") + "".join("\n       " + q for q in bad), flush=True)
     if getattr(M, "LIKE", None): like(M, out, [n for n in M.LIKE if not only or n in only])
     f.write_text(json.dumps({"score": which, "when": M.WHEN, "place": getattr(M, "PLACE", None), "sounds": S}, indent=1) + "\n"); print(sum(v["kb"] for v in S.values()), "KB together;", "all as it should be" if not wrong else f"{wrong} to look at"); return wrong

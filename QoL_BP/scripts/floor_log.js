@@ -4,7 +4,7 @@
 import { world, system } from "@minecraft/server";
 import { mayEnter } from "./ecosystem.js";
 import { warnOnce } from "./util.js";
-import { SQUARE, SIGN, TAG, squareOf, recordOf, records, touch, changed, today, luck, resting, rest, floorOn, overworld, around, isWood, wild, free, crowns, logsIn, carpentry, farFromMounds, watched, groundAt, sortOf, sign, put, strew, sprout, later, soon, save, unloaded } from "./floor.js";
+import { SQUARE, SIGN, TAG, squareOf, recordOf, records, touch, changed, today, luck, resting, rest, floorOn, overworld, around, isWood, wild, free, crowns, trunks, logsIn, carpentry, farFromMounds, watched, groundAt, sortOf, sign, put, strew, sprout, later, soon, save, unloaded } from "./floor.js";
 import { inStretch } from "./floor_fire.js";
 
 export const SOUND = 1, LIVED = 2, SOFTENED = 3, EARTH = 4, TREES = 5;
@@ -96,7 +96,7 @@ const after = (f) => Array.from({ length: PARTS - 1 }, (_, k) => () => f(k + 1))
 const firstStage = (sx, sz) => { const rare = luck(sx, sz, 11) < 0.25; return (sx + sz) % 2 ? (rare ? EARTH : TREES) : rare ? SOUND : LIVED; };
 const heightOf = (dim, x, z) => { const b = dim.getTopmostBlock({ x, z }), s = sortOf(b.typeId); return s.soft ? b.location.y : s.ground ? b.location.y + 1 : undefined; };
 /** The height of the ground, if there is some with no crown right over it. */
-function clearing(dim, x, z) { const y = heightOf(dim, x, z); return y === undefined || crowns(dim, { x: x - 3, y, z: z - 3 }, { x: x + 3, y: y + 4, z: z + 3 }) ? undefined : y; }
+function clearing(dim, x, z) { const y = heightOf(dim, x, z); return y === undefined || crowns(dim, { x: x - 2, y, z: z - 2 }, { x: x + 2, y: y + 3, z: z + 2 }) ? undefined : y; }
 /** The ways a log could lie at this spot, as records: along x for turn 0 and 1, along z for 2 and 3. None on a slope. Throws where land is not loaded, like all that follows. */
 export function ways(dim, x, y, z, turn, stage, day) {
   if (!isWood(dim, x, y, z)) return [];
@@ -111,8 +111,8 @@ export function ways(dim, x, y, z, turn, stage, day) {
     return true;
   });
 }
-/** Is there room, with no crown near? Whoever fells trees with one stroke must never take the log along. */
-export const roomy = (dim, log) => free(dim, ...span(log, 0, -1, 4)) && !crowns(dim, ...span(log, 2, 0, 5));
+/** Is there room? No trunk within two blocks and no leaf that touches it, not even by a corner: whoever fells trees with one stroke must never take the log along. In a dense wood more room than that is hardly ever found (tests/floor_find.mjs). */
+export const roomy = (dim, log) => free(dim, ...span(log, 0, -1, 4)) && !crowns(dim, ...span(log, 1, 0, 4)) && !trunks(dim, ...span(log, 2, 0, 5));
 /** Nothing built within 8 blocks? */
 export const lonely = (dim, log) => { const wide = span(log, 8, 4, 12); return wild(dim, ...wide) && !carpentry(dim, ...wide, log[4] + 1); };
 /** Lays a log that fits, part by part: first the earth under it. */
@@ -121,6 +121,11 @@ export function lay(dim, log, part) {
   return change(dim, log, 0, log[0], part);
 }
 shapes[0] = new Map();
+/** For the scene of the zoo's hall (lab_scenes.js), on any ground: brings a log of no record to a stage, the way it ages in the woods. Returns how much of it stands there, from 0 to 1. */
+export function logStage(dim, log, stage) {
+  for (let k = 0; k < PARTS; k++) if (log[0]) change(dim, log, log[0], stage, k); else lay(dim, [stage, ...log.slice(1)], k);
+  log[0] = stage; const all = cells(shape(stage)); return all.filter(([, u, v, h, spec]) => ours(dim.getBlock(at(log, u, v, h)), spec)).length / all.length;
+}
 const inner = (v) => { const a = v - squareOf(v) * SQUARE; return a >= EDGE && a < SQUARE - EDGE; };
 /** Many spots at random, cheap questions first: most land here is slope or trees. Only a few questions for each tick. */
 function layNear(c) { for (let n = 0; n < TURNS; n++) later(() => seek(c)); }
@@ -142,6 +147,24 @@ function seek(c) {
     later(() => lie(side)); later(() => lie((side + 2) % 4));
     return;
   }
+}
+/** The ring of spots round a player, the nearest first and those before his eyes before the others. */
+function* spotsRound(player, from, to) { const { x, z } = player.location, v = player.getViewDirection(), ahead = Math.atan2(v.z, v.x); for (let d = from; d <= to; d += 2) for (let n = 0; n < 16; n++) { const a = ahead + Math.ceil(n / 2) * (n % 2 ? 1 : -1) * Math.PI / 8; yield [Math.floor(x + Math.cos(a) * d), Math.floor(z + Math.sin(a) * d)]; } }
+/** For whoever tests: a log at this stage near the player, at once and before his eyes. One that lies near is brought to it; else the first place that is good. All that asks for wild land still holds. */
+function logNow(player, stage) {
+  const dim = player.dimension, a = player.location; if (dim.id !== "minecraft:overworld") return "§7Logs lie in the giant taiga of the overworld.";
+  const close = Object.entries(records()).filter(([k, r]) => r.log && !open.has(k)).map(([, r]) => [Math.hypot(r.log[3] - a.x, r.log[5] - a.z), r]).filter(([d]) => d < SQUARE / 2).sort((p, q) => p[0] - q[0])[0]?.[1];
+  const say = (log) => `§6A log§f: ${NAMES[stage]}, ${Math.round(Math.hypot(log[3] - a.x, log[5] - a.z))} blocks away, at ${log[3]} ${log[4]} ${log[5]}.`;
+  if (close) { const was = close.log[0]; for (let k = 0; k < PARTS; k++) change(dim, close.log, was, stage, k); close.log.splice(0, 3, stage, stage, today()); save(); soon(...litterRound(dim, close)); return say(close.log); }
+  let wood = false;
+  for (const [x, z] of spotsRound(player, 7, 40)) try {
+    const i = squareOf(x), j = squareOf(z); if (!inner(x) || !inner(z) || recordOf(i, j)?.log || !dim.isChunkLoaded({ x, y: a.y, z }) || inStretch(x, z)) continue;
+    const y = clearing(dim, x, z); if (y === undefined) { wood ||= isWood(dim, x, a.y, z); continue; }
+    wood ||= isWood(dim, x, y, z);
+    const log = [0, 2].flatMap((q) => ways(dim, x, y, z, q, stage, today())).find((l) => roomy(dim, l)); if (!log || !lonely(dim, log) || !farFromMounds(x, z)) continue;
+    const r = touch(i, j); for (let k = 0; k < PARTS; k++) lay(dim, log, k); r.log = log; save(); soon(...litterRound(dim, r)); return say(log);
+  } catch (e) { if (!unloaded(e)) throw e; }
+  return wood ? "§7No room here: too many trees, too steep, or something built. Go on for a few steps and ask again." : "§7Logs lie in the giant taiga only: §f/locate biome minecraft:mega_taiga";
 }
 
 // ---- days
@@ -231,6 +254,7 @@ export const LOG = {
     const [s, w, t, x, y, z] = r.log;
     return `Log at ${x} ${y} ${z}: ${NAMES[s]}, ${now - t} days${w > s ? `, will be ${NAMES[w]} when nobody looks` : ""}${resting(r, "log", now) ? `, no termites until day ${r.q.log}` : ""}.`;
   },
+  now: logNow,
   goTo(player) {
     const a = player.location, all = player.dimension.id === "minecraft:overworld" ? Object.values(records()).filter((r) => r.log).map((r) => r.log) : [];
     const log = all.sort((p, q) => Math.hypot(p[3] - a.x, p[5] - a.z) - Math.hypot(q[3] - a.x, q[5] - a.z))[0];

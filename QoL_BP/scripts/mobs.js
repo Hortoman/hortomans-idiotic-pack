@@ -5,6 +5,7 @@ import { RADAR } from "./map_atlas.js";
 import { insideShape, clampToShape } from "./map.js";
 import { setCell, tileCell } from "./map_relief.js";
 import { ZOO } from "./zoo_data.js";
+import { prettyName } from "./util.js";
 
 const BODIES = [
   [/^(chicken|rabbit|bat|silverfish|endermite|bee|parrot|cat|ocelot|fox|tadpole|cod|salmon|tropicalfish|pufferfish|axolotl|frog|allay|cave_spider|magma_cube|slime|vex|turtle|armadillo)$/, 1, 1, 1],
@@ -24,6 +25,9 @@ const cache = new Map();
 
 // The pack's animals say how the radar shows them in their row of tools/roster.json; the patterns are for the game's own.
 const RADAR_OF = new Map(ZOO.mobs.map((m) => [m.id, m.radar]));
+const NAME_OF = new Map(ZOO.mobs.map((m) => [m.id, m.name]));
+/** The name an animal goes by in the game; for those that are not ours, made from the identifier. */
+export const mobName = (id) => NAME_OF.get(id) ?? prettyName(id);
 const KINGS_BOSSES = /(warden|ender_dragon|^wither$|ravager|ghast|iron_golem)/;
 const AQUATIC = /(squid|cod|salmon|fish|dolphin|turtle|axolotl|guardian)/;
 const ARTHROPOD = /(spider|silverfish|endermite)/;

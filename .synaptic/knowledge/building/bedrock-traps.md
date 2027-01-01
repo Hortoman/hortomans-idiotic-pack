@@ -17,7 +17,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 
 **API 2.x**
 - `isValid` is a property, not a function.
-- `applyKnockback({x, z}, vertical)`: two arguments, not four.
+- `applyKnockback({x, z}, vertical)`: two arguments, not four. **Of the horizontal force only 0.4 becomes speed** (official server, 2027-01-01, a simulated player and a cow): force 1 with 0.4 up throws 2 blocks, 2 throws 4, 3.5 throws 7. `applyImpulse` takes the whole: 1 throws 4.8. A mock that takes the force as speed is wrong by more than three times. A phone is not measured.
 - `world.playSound` no longer exists. `player.playSound` stays where it started; music that follows the player is `playMusic`.
 - Forms (`ModalFormData`) take option objects.
 - **Nothing may touch `world` while the pack loads**, or the whole pack dies. `tests/load_test.mjs` watches it.

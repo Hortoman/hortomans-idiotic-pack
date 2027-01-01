@@ -2,7 +2,7 @@
 description: "The one place for everything about sound: music, voices, ambience, effects, and the tools tried (Walzer, Earshot). How music for a boss or a place is made here, from his songs to the game: stations with gates, the real guitar, amps and drums, the conductors, his words and every mistake already paid for"
 type: playbook
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, sound, music, bosses]
 ---
 
@@ -49,6 +49,8 @@ Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat
 | Blood and Thunder | 184 to 199, felt 92 | a wall: 1.5 dB between loud and soft, half its energy under 150 Hz, always back to the lowest string, minor thirds and tritones | the decrepit one (half speed, beats missing, sagging), Babel 1 to 11 |
 | Repulsive in Its Splendid Beauty | 123 to 136, felt 65 | the widest of all, chords held up to a second, root, half tone, fifth, slows and pulls | the sinister one |
 | Through Silver in Blood | 116, 129, then 108 | drums alone, five minutes from nothing to everything, 60 to 75 % bass, a half tone rubbing on the root, breaks down into a slow end | ritual (a gift is a minute of it), the mad one, the crippled one, Babel 27 to 35 |
+| Yekteniya V | 120 | half a minute of men alone, then a wall that moves only 1 dB; notes creep a half tone and a tone over the lowest string; voices on top | the hydra asleep, four-way mouth, twins |
+| Rebirth | 72, surges at 115 | wide as a cave, notes held 1 to 2 s; twice it falls away to one note of 7 s; one grinder with 72 % under 150 Hz | the hydra whole, two heads, open chest, the climb |
 
 ## A guitar that is a guitar
 
@@ -63,6 +65,8 @@ Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat
 - **Leads, squeals, sirens, risers, feedback** are the same string bent or picked faster, a cymbal backwards. A pure sweeping tone is an arcade machine.
 - **Bass** real (Pastabass, picked), its low half clean, its dirt on top. **Drums** real (Big Rusty Drums, CC0): close and overhead microphones mixed, eight strokes a drum in turn; the 22 inch tom carries the ritual. The beater is lifted at 2.5 to 7 kHz or guitars swallow it.
 - **Choir, creaking strings and screams** are guitars too: strokes without their beginnings laid over each other (`hold`, `swell`, `bow`, `howl`).
+- **A chant without singers** (`chant` in `scores/hydra.py`): held strings pushed a little, then through the shape of a mouth, a new vowel on each syllable, every man a little late, two more who stay on one low note. Waits for his ears.
+- **A blast is not a bounce:** the snare after every foot at half strength melts into a surface. Waits for his ears.
 - **Hands:** now and then the left one slides into a chord from two half tones below, it shakes what it holds, a hard stroke starts a little sharp; the drummer is heavier on the beat.
 - Still made of sums: music box, thunder, wind, breath, bones, deep booms. **First suspects if something still sounds fake.**
 
@@ -78,11 +82,27 @@ It was measurable each time (`make.py` shows it beside the song):
 | nothing lies still | `drone()` under every loop, `lead()` for lines that slide |
 | drums 15 dB over the middle, his songs 11 to 13 | `DEEP` sinks the kit in loops |
 
+## The blanket, and what cures it
+
+His word for the first hydra (2027-01-01, 17:07): **"too ambience ... muted ... a cursed background drone"**; he wants **"an overwhelming onslaught"**. The cure below waits for his ears. Measure: `forward.py`, clear strikes a second between 1.5 and 6 kHz. Rebirth 3.6 to 6.8, my loops 1, and louder did not help: a wall sawn without a gap measured .4.
+
+| Cause | Cure |
+|---|---|
+| the desk copies the colour of an old, dark record | half of it, then forward by hand: up 4 to 6 dB at 1.4 to 5 kHz, down at 200 to 400 (`NEAR`) |
+| drums go through the same saturation as the guitars | a bus of their own, closest; guitars step aside for 45 ms after each blow, deep above 1 kHz, little below (`Stage`) |
+| an amp of high gain holds every pick equally loud | half the gain, and each stroke falls away after the amp (`strike`) |
+| held chords are the picture | they are the wall behind; in front the same chord is struck again and again. Never muted gallops: see the bounce |
+| one room for all | far (choir, large room), band (almost dry), drums (closest): depth is that difference |
+| hissing cymbals fill the gaps | half as loud |
+
+Then look again: more layers hid the theme (`theme.py`: 1 of 8). Let the choir sing it with the guitars, and nothing else on top.
+
 ## Time
 
 - A tick is 2205 samples. **A bar is a whole number of ticks, the beat need not be:** 26 (184), 28 (171), 36 (133), 37 (130), 41 (117), 44 (109), 52 (92).
 - **The game can neither start a sound in its middle nor lay two exactly on each other.** So: a moment is one sound as long as its clip; a loop begins where it ends; strengths of a place share speed and bar.
 - **Scene:** asks the clip itself when things happen (`s.at("roar")`). A move drawn again: make the sound again and it fits.
+- **A change must peak, not stop** (his word, 2027-01-01): "every change and climax halts the inertia". Open: T58.14. Until it is solved, doubt the next line.
 - **A hole of 2 to 6 ticks before the greatest blow** doubles it. Longer ones after a death.
 - Things one sees running out are heard running out: the beat doubles.
 - **Place with enemies** (`tower`): first enemy at once with one bar of its own, up at the end of the bar, down after four seconds and one step at a time, last one dead: a chord that rings, then quiet. Evoker counts more than a spider.
@@ -93,9 +113,13 @@ It was measurable each time (`make.py` shows it beside the song):
 - Compare with the ticks the script really produced. That found a way of ending without music, and a test that was itself three ticks wrong.
 - A loop: what rings over the end lies over the beginning (`Bus`); an amped part is already playing three seconds before the start, and its continuation is blended over the first 15 ms, or it clicks.
 
+- **The body can write the theme:** cut it, deal it out, give each half its own (the hydra). He then hears which phase it is. Check it by machine: read the pitch of each note and which side is louder.
+- **Leave the warnings of the fight alone:** what the player must hear to dodge (chattering teeth) is kept out of the music.
+- **A roar inside a scene belongs to the scene:** else the next loop answers it with a riff in its first tick.
+
 ## Loudness
 
-Fights -15.5 to -17.5 LUFS, few enemies -20, places without beat -26 to -30, moments about -15, ritual from -30 up 3 with each gift. My raw mixes had too much bass, half the brightness, half the width of the records. A horde has more blows a second than the songs, on purpose.
+Fights -15.5 to -17.5 LUFS (the hydra since its second version -13 to -14.5: against the blows and voices of the game not tried), few enemies -20, places without beat -26 to -30, moments about -15, ritual from -30 up 3 with each gift. My raw mixes had too much bass, half the brightness, half the width of the records. A horde has more blows a second than the songs, on purpose.
 
 ## What may be shipped
 
@@ -112,7 +136,7 @@ How late `playMusic` begins, whether its loops have a gap, whether 13 MB are too
 
 ## Tools for me
 
-`fetch.sh` real band, 700 MB outside the repository · `dissect.py`, `listen.py` songs · `audition.py` amps · `real.py`, `metal.py`, `kit.py` instruments · `score.py`, `scores/` · `make.py` make and check · `look.py` pictures · `conductor.js` · `fight.mjs`, `walk.mjs` · `whole.py`, `page.py`. All sounds take some 15 minutes on two cores; give names to make only a few.
+`fetch.sh` real band, 700 MB outside the repository · `dissect.py`, `listen.py` songs · `audition.py` amps · `real.py`, `metal.py`, `kit.py` instruments · `score.py`, `scores/` · `make.py` make and check · `look.py` pictures · `forward.py` near or muted · `theme.py` is the hydra's theme heard · `conductor.js`, `conductor_hydra.js` · `fight_hydra.mjs`, `fight.mjs`, `walk.mjs` · `whole.py`, `page.py`, `page_hydra.py` (one page for one boss: copy this one; no loop may bear the name of the whole track). All sounds take some 15 minutes on two cores; give names to make only a few.
 
 ## Tools we have tried, and where each fits
 

@@ -1,6 +1,6 @@
 import { tileCell, overlay } from "./map_relief.js";
 import { samplePlane, forgetPlane } from "./map_work.js";
-import { miniView, bearingText, stampPlayer, maskShape, insideShape, shapeName, otherPlayersInDim, radarMobs, gridToText } from "./map.js";
+import { miniView, bearingText, stampPlayer, maskShape, insideShape, shapeName, otherPlayersInDim, radarMobs, gridToText, drawWaypoints, underPointer } from "./map.js";
 import { drawMobIcons, countHostiles } from "./mobs.js";
 import { isPassThrough, warnOnce } from "./util.js";
 import { SONAR } from "./map_atlas.js";
@@ -388,6 +388,8 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle", others
   caveHint(player);
   const grid = overlay(picture.grid, picture.text);
 
+  const reserved = underPointer(cfg);
+  drawWaypoints(grid, player, cfg, hc, hr, activeShape, 1, null, reserved, px, pz);
   stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
   const mobs = entityStyle > 0 || needCount
@@ -404,6 +406,7 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle", others
       use2x2: cols >= 45 && rows >= 45,
       shape: activeShape,
       edgeTrack: cfg.mapEdgeTrack !== false,
+      reserved: reserved.cells,
       pointer: cfg.mapPointer ?? 2,
     });
   }

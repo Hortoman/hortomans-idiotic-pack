@@ -38,8 +38,9 @@ const S = await import("./scripts/zoo_sewer.js");
   let dug = 0; for (let x = R.x0; x <= R.x1; x++) for (let z = R.z0; z <= R.z1; z++) for (let y = R.y0; y <= R.y1; y++) { const t = at(only, x, y, z); if (t === "air" || t === "water") dug++; } ok(!dug && O.every((o) => o[3] < R.x0), "and neither sewer nor lake nor river touches it: " + (R.x0 - Math.max(...O.map((o) => o[3]))) + " blocks between");
   ok(O.every(([, , c, , y, f]) => c > L.CORRIDOR + 4 || f < -L.CORRIDOR - 4 || y < F - 4), "under the west wing's corridor the sewer stays below its foundations, however long it grows"); }
 // all together
+const TWO = /^(large_fern|tall_grass|kelp)$/;                     // these stand on themselves
 const all = lay(L.design(p), ids, only.slice()); let float = 0, loose = 0, f0 = "";
-for (let x = -H; x < H; x++) for (let z = -H; z < H; z++) for (let y = F + 1; y < Y0 + HI; y++) { const t = at(all, x, y, z); if (t === "air") continue; const u = at(all, x, y - 1, z); if (PLANT.test(t) && t !== "waterlily" && (SOFT.test(u) || PLANT.test(u) || /leaves|fence|lantern/.test(u))) { float++; f0 = `${t} ${x},${y},${z} on ${u}`; } if (/^(sand|red_sand|gravel)$/.test(t) && u === "air") loose++; }
+for (let x = -H; x < H; x++) for (let z = -H; z < H; z++) for (let y = F + 1; y < Y0 + HI; y++) { const t = at(all, x, y, z); if (t === "air") continue; const u = at(all, x, y - 1, z); if (PLANT.test(t) && t !== "waterlily" && (SOFT.test(u) || (PLANT.test(u) && !(t === u && TWO.test(t))) || /leaves|fence|lantern/.test(u))) { float++; f0 = `${t} ${x},${y},${z} on ${u}`; } if (/^(sand|red_sand|gravel)$/.test(t) && u === "air") loose++; }
 ok(!float && !loose, "plants have ground under them, nothing loose hangs " + f0 + " " + loose);
 for (let x = 0; x < 1; x++) { const logs = []; for (const [a, b, c, d, e, f, t] of land) if (/_log$|_stem$/.test(t) && b > F && a === d && c === f) { const u = at(all, a, b - 1, c); if (SOFT.test(u) || PLANT.test(u)) logs.push(`${a},${b},${c} ${u}`); } ok(!logs.length, "every trunk stands on the ground " + logs.slice(0, 4)); }
 // on foot

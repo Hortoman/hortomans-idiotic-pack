@@ -88,7 +88,8 @@ export const wild = (dim, a, b, also = []) => !dim.containsBlock(box(a, b), { ex
 /** Only air and small plants? */
 export const free = (dim, a, b) => !dim.containsBlock(box(a, b), { excludeTypes: ids().plants });
 export const crowns = (dim, a, b) => dim.containsBlock(box(a, b), { includeTypes: ids().crown });
-export const logsIn = (dim, a, b) => (dim.containsBlock(box(a, b), { includeTypes: ids().logs }) ? [...dim.getBlocks(box(a, b), { includeTypes: ids().logs }).getBlockLocationIterator()] : []);
+export const trunks = (dim, a, b) => dim.containsBlock(box(a, b), { includeTypes: ids().logs });
+export const logsIn = (dim, a, b) => (trunks(dim, a, b) ? [...dim.getBlocks(box(a, b), { includeTypes: ids().logs }).getBlockLocationIterator()] : []);
 /** A log that lies, or three trunks in a row at this height: somebody built it. Trees here stand on one log or on two by two. */
 export function carpentry(dim, a, b, y) {
   if (dim.containsBlock(box(a, b), { includePermutations: ids().lying })) return true;
@@ -197,6 +198,7 @@ export function floorCommand(text, player) {
   if (!floorOn()) return say("§7The floor of the woods is switched off: §f/scriptevent qol:floor on");
   if (word === "day" && /^\d{1,3}$/.test(n ?? "")) { skipDays(Number(n)); return say(`§6${n} days later§f: day ${today()}.`); }
   if (!player) return say(`${Object.keys(records()).length} squares known, day ${today()}`);
+  if (word === "log" && /^[1-5]$/.test(n ?? "")) return say(LOG.now(player, Number(n)));
   if (word === "log") return say(LOG.goTo(player));
   if (word === "fire") return say(FIRE.goTo(player));
   say(tellFloor(player));

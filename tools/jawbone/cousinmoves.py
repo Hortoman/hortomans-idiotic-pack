@@ -23,6 +23,7 @@ def flop(S, m):
     """forearm and hand of the torn-off arm: a rope with two knots, that lies down where there is ground"""
     for P, *_ in m.values(): [p.turn("armL") for p in P]                              # where the weapon is now, thrown or not
     for k, (P, sec, loop) in m.items(): Strands(S, [["foreL", "handL"]], (.05, .01), .84, .55, floor=2.6).run(P, loop, warm=2)
+    if "heavy_up" in m: up, down = m["heavy_up"][0], m["heavy_down"][0]; Strands(S, [["foreL", "handL"]], (.05, .01), .84, .55, floor=2.6).run(up[:-1] + down, False, warm=2)          # the second half of a blow begins with the rope as the first one left it
     for P, *_ in m.values():
         for p in P:
             for i in range(4): p.turn(f"claw{i}", rz(10 + 6 * (i % 2))); p.turn(f"tip{i}", rz(18 + 8 * ((i * 2) % 3)))          # after the rope: the fingers hang on the hand where it is NOW
@@ -78,13 +79,15 @@ def crawler(S):
     home = lambda u, k: between(k["R"], M.scrape(k["wr"], 153 + 33 * min(1, u)), sm_(k["wr"][1], 2.2, 4.5))
     def giggle(i, k): a = sm_(i, 5, 10) * sm_(i, 62, 56); b = sm_(i, 76, 82) * sm_(i, t + 8, t + 2); k = dict(k); k["jaw"] = max(0, k["jaw"] + (10 * a + 6 * b) * S1(i / 4.)); k["sh"] += .7 * a * S1(i / 4.); k["head"] = tuple(x + y for x, y in zip(k["head"], (2.5 * a * S1(i / 4.), 0, 2 * a * S1(i / 4., .2)))); k["R"] = home((i - t - 6) / 20., k) if i > t + 6 else between(flat["R"], M.scrape(k["wr"], 196 - 43 * (i - 60) / 16.), sm_(k["wr"][1], 2.2, 4.5)) if 60 < i < 76 else k["R"]; return k
     mock = (lkeys(S, K, END, giggle), END / FPS, True); rise = once({0: {**hi, "sh": 17}, 8: {**lo, "sh": 13}, 16: {**CREST}}, 16, lambda i, k: {**k, "R": home(i / 16., k)})
-    # the sulk, lying down: pfff, the jaw slid away over the floor, a wave, and he claws himself off
-    OFF = dict(sh=11.5, arch=8, yaw=6, head=(-14, 6, -6), jaw=8, wr=(11, 3.4, -15), R=hold((.3, .1, -1), (0, -1, -.1))); up_ = lambda y, d: dict(wl=(-10, y, -30), L=open_((-.2, d, -1), (0, -1, d)), poll=(-1.2, -.2, .4))
-    q = lkeys(S, {0: {}, 5: dict(head=(-4, -16, 2), jaw=3), 10: dict(head=(0, 0, -14), jaw=2, sh=15), 13: dict(sh=19, arch=18, head=(13, 4, 9), jaw=4), 17: dict(sh=11, arch=6, head=(-10, 5, 12), jaw=21, st=(-14, 10)), 21: dict(wr=(6, 9.5, -16), R=M.scrape((6, 9.5, -16), 196), yaw=14, jaw=9), M.THROW: dict(sh=14, wr=(19, 12, -14), yaw=-16, R=hold((.9, .15, -.3), (.1, -.97, -.1)), jaw=6, head=(-4, 10, 8)), 35: {**OFF, **up_(25, .5), "sh": 15}, 38: dict(**up_(20, -.7)), 41: dict(**up_(25, .5)), 44: dict(**up_(19, -.8), jaw=14), 50: {**OFF, "wl": CREST["wl"], "L": CREST["L"], "poll": CREST["poll"]}, M.QUIT: OFF}, M.QUIT + 1)
-    for i, P in enumerate(q): M.turned_off(P, .8 * sm_(i, 43, M.QUIT))
+    # the sulk, lying down: the same arm, slapped on the floor; he claws himself round after it
+    OFF = dict(sh=11.5, arch=8, head=(0, 0, 0), jaw=8, wr=(11, 3.4, -15), R=hold((.3, .1, -1), (0, -1, -.1)))
+    q = lkeys(S, {0: {}, 5: dict(head=(0, 0, -10), jaw=2), 8: dict(sh=16, wr=(16, 17, -18), R=hold((.5, -.1, .85), (-.1, -.9, -.3))), 13: dict(sh=18, arch=16, yaw=-8, wr=(15, 29, -19), R=hold((.55, .65, .5), (-.35, -.35, -.85)), polr=(1.4, -.9, 0), head=(11, 7, -15), jaw=5), 17: dict(wr=(15.8, 28.5, -17), head=(13, 8, -17), jaw=9), 20: dict(wr=(15.4, 30, -18), R=hold((.45, .75, .5), (-.3, -.3, -.9)), head=(14, 8, -17), jaw=11), 22: dict(sh=14, yaw=4, wr=(14, 20, -28), R=hold((.35, .5, -.8), (-.1, -.85, -.5)), jaw=19, head=(6, 4, -6)), M.THROW: dict(sh=12.5, wr=(14, 9, -27), R=hold((.3, .05, -.9), (0, -.95, -.1)), polr=(1.3, .6, .4)), 26: dict(wr=(18, 3.6, -18), jaw=14, head=(0, 0, 0), R=OFF["R"]), 31: dict(wr=(15, 7, -14), yaw=0), 37: OFF, M.QUIT: OFF}, M.QUIT + 1,
+        lambda i, k: {**k, "head": (k["head"][0], k["head"][1] + M.ahead_(i)[0], k["head"][2]), "yaw": k["yaw"] + M.ahead_(i)[1], "wl": tuple(V(*k["wl"]) + V(0, 4 * math.sin(math.pi * M.ease(i, 26, 34)), 0)), "st": (16 * M.ease(i, 22, 27) * (1 - M.ease(i, 32, 40)), -12 * M.ease(i, 24, 30) * (1 - M.ease(i, 34, 41)))})
+    for i, P in enumerate(q): M.turned_off(P, .8 * M.ease(i, 32, M.QUIT))
+    M.LANDS["at"] = M.thrown(S, q)
     off = haul(1.0, 24, .60, 7, 12.5, 11, .3); G = Gait(24, R=Limb((11, 0, -17.), 0., .6, 7.2, 7), L=Limb((-10.5, 0, -18.), .5, .6, 7.2, 5.6)); n = len(off[0])
     for i, P in enumerate(off[0]): w = G.foot("R", i / n)[0]; P.limb(("armR", "foreR"), w + V(0, 3.4, 0), V(1.3, .8, .5)); P.world("handR", OFF["R"]); P.turn("weapon"); M.turned_off(P, .8)
-    return dict(quit=(M.thrown(S, q, (2.6, .5, .4), (0, 1., 0)), M.QUIT / FPS, False), leave=off, mock=mock, rise=rise, idle=loop(6., idle), walk=haul(1.0, 24, .60, 7, 14, 10, .3), run=haul(.6, 34, .50, 10, 16, 15, .35), stalk=haul(1.1, 20, .64, 5, 11.5, 9, .3), light=light, heavy_up=hu, heavy_down=hd)
+    return dict(quit=(q, M.QUIT / FPS, False), leave=off, mock=mock, rise=rise, idle=loop(6., idle), walk=haul(1.0, 24, .60, 7, 14, 10, .3), run=haul(.6, 34, .50, 10, 16, 15, .35), stalk=haul(1.1, 20, .64, 5, 11.5, 9, .3), light=light, heavy_up=hu, heavy_down=hd)
 def moves(S, kind):
     setkind(kind)
     if kind == "legless": return crawler(S)
@@ -102,4 +105,5 @@ def write(kind, quick=False):
     import bedrock
     S, B = C.build(kind); m = moves(S, kind); print(kind, "faces", len(B.quads), "bones", len(S.names()), "missed", {k: round(max(max(p.miss.values(), default=0) for p in v[0]), 1) for k, v in m.items()}, reach(S, m, kind)); print("  arms in the ribs", {k: v for k, v in M.clip(S, m).items() if v[0] > .2}, "weapon in himself", {k: v for k, v in M.through_him(S, m).items() if v[0] < 1} if kind != "spare_arm" else "")
     M.sheet(B, m, VIEW, f"/tmp/{kind}.png", 4.4, 330, 400, (0, 14 if kind == "legless" else 33, -10))
+    import extras, mocks, ribs; mocks.add(S, m, kind); ribs.add(S, m, kind); mocks.ribbed(S, m, kind); extras.add(S, m, kind); print("  ribs reach", ribs.reach(S, m))
     if not quick: out = J.HERE / "out" / kind; size = bedrock.write(out, kind, S, B, m); M.glow(out, kind); M.vanish(out, kind); print("  sheet", size, "misread", bedrock.check(out, kind, S, B, m))

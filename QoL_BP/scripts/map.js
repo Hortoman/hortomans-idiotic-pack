@@ -730,11 +730,11 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
     if (hostileCount > 0) parts.push(`§c!${hostileCount}`);
     const dimId = player.dimension?.id;
     let marker = "";
-    if (detector && detector.name) {
+    const goal = dimId === "qol:zoo" ? goalOf(player.id) : null;   // asked for just now, so before anything else
+    if (!goal && detector && detector.name) {
       marker = `${detector.color}${detector.icon} ${detector.name} ${detector.dist}m ${detector.dir}${detector.vArrow}${detector.dy ? Math.abs(detector.dy) : ""}`;
     } else {
       let bestD = Infinity;
-      const goal = dimId === "qol:zoo" ? goalOf(player.id) : null;   // asked for just now, so before anything else
       if (goal) { const b = bearingText(px, pz, goal.x, goal.z); bestD = -1; marker = `§b★ §f${goal.title.slice(0, 14)} §b${b.dist}m ${b.dir}${dyTag(goal.y, py)}`; }
       const death = getDeath(player);
       if (cfg?.deathCoords && death && death.dim === dimId && deathFresh(death)) {
@@ -772,7 +772,8 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
   return lines.join("\n");
 }
 
-function drawWaypoints(grid, player, cfg, hc, hr, shape, zoom, lifts, reserved, px, pz) {
+/** His pin, the zoo's star, spawn and death: every view that looks from above draws them, or they are gone as soon as he stands under a roof. */
+export function drawWaypoints(grid, player, cfg, hc, hr, shape, zoom, lifts, reserved, px, pz) {
   const dim = player.dimension;
   if (cfg.mapSpawn) {
     try {
@@ -798,6 +799,9 @@ function snap(pos, zoom) {
   return Math.floor((Math.floor(pos) + (zoom - 1) / 2) / zoom) * zoom;
 }
 
+/** The cells the arrow in the middle covers, and those a pin has taken. */
+export const underPointer = (cfg) => ({ cells: [], radius: (cfg.mapPointer ?? 2) >= 2 ? 2.6 : cfg.mapPointer === 1 ? 1 : 0 });
+
 export function renderMapHud(player, cfg, view, shape = "circle", others, needCount = true) {
   const dim = player.dimension;
   const at = player.location;
@@ -811,10 +815,7 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
   const engine = resolveSurfaceEngine(cfg, dim.id);
   const { grid: picture, text, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, engine.id, player.id, activeShape);
   const grid = overlay(picture, text);
-  const reserved = {
-    cells: [],
-    radius: (cfg.mapPointer ?? 2) >= 2 ? 2.6 : cfg.mapPointer === 1 ? 1 : 0,
-  };
+  const reserved = underPointer(cfg);
   drawWaypoints(grid, player, cfg, hc, hr, activeShape, zoom, lifts, reserved, px, pz);
   stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
 

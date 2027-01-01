@@ -962,9 +962,9 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   ok(!hud.qol_jade_pill &&
      hud["qol_jade_pill@hud.hud_actionbar_text"]?.visible?.includes("§q§j§r") &&
      JSON.stringify(hud.qol_jade_area?.bindings).includes("qolmapHRh") &&
-     hud.hud_actionbar_text?.visible?.includes("§q§j§r") &&
-     hud.hud_actionbar_text?.visible?.includes("§q§r"),
-    "UI Lab: qol_jade_area factory host & hud_actionbar_text §q§j§r / §q§r guard wired cleanly");
+     hud.hud_actionbar_text?.$ahead === "('%.6s' * $atext)" && !hud.hud_actionbar_text.visible.includes("%") &&
+     hud.hud_actionbar_text.visible.includes("(not ($ahead = '§q§j'))") && hud.hud_actionbar_text.visible.includes("(not ($atext = '§q§j§j'))"),
+    "UI Lab: qol_jade_area factory host & hud_actionbar_text §q§j§r / §q§j§j guard wired cleanly");
 
   // server_form.json multi-zone tabs, dock, semantic overlays, anims, wheel & codex
   const hasVarInArray = (node) => {
@@ -1272,17 +1272,17 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   ok(emptyHasBtn && !dirtHasBtn && menuHasBtn && removedHasBtn,
     `UI Lab v2.2: §d§1 emitted when Slot 9 holds qol:mod_menu or is empty (${emptyHasBtn},${dirtHasBtn},${menuHasBtn},${removedHasBtn})`);
 
-  // 3. Event banner clears active Jade pill with §q§r & suppresses it; losing target sends §q§r once; gesturesV2 migration
+  // 3. Event banner clears active Jade pill with §q§j§j & suppresses it; losing target sends §q§j§j once; gesturesV2 migration
   const bnActions = [];
   jp.onScreenDisplay = { ...jp.onScreenDisplay, setTitle() {}, setActionBar(t) { bnActions.push(String(t)); } };
   system.currentTick += 2;
   if ((system.currentTick & 1) !== 0) system.currentTick++;
   EV.showBanner(jp.id, system.currentTick, 0);
   HUD.hudTick(jp, system.currentTick, [jp]);
-  ok(bnActions.includes("§q§r") && !bnActions.some((t) => t.startsWith("§q§j§r")),
-    `Round 2: active event banner clears active Jade pill with §q§r & suppresses it (${JSON.stringify(bnActions)})`);
+  ok(bnActions.includes("§q§j§j") && !bnActions.some((t) => t.startsWith("§q§j§r")),
+    `Round 2: active event banner clears active Jade pill with §q§j§j & suppresses it (${JSON.stringify(bnActions)})`);
 
-  // Losing target (e.g. hit adds qol_bar) clears active Jade pill once with §q§r
+  // Losing target (e.g. hit adds qol_bar) clears active Jade pill once with §q§j§j
   let mobVisible = true;
   const jvP = mkPlayer("jade_vanish", jw, 0.5, 0.5);
   jvP.location = { x: 0.5, y: 65, z: 0.5 };
@@ -1298,10 +1298,10 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   HUD.hudTick(jvP, system.currentTick, [jvP]);
   HUD.hudTick(jvP, system.currentTick + 2, [jvP]); // unchanged inside 20t -> throttled
   mobVisible = false;
-  HUD.hudTick(jvP, system.currentTick + 4, [jvP]); // target vanished -> sends §q§r once
+  HUD.hudTick(jvP, system.currentTick + 4, [jvP]); // target vanished -> sends §q§j§j once
   HUD.hudTick(jvP, system.currentTick + 6, [jvP]); // already cleared -> silent
-  ok(jvActions.length === 2 && jvActions[0].startsWith("§q§j§r") && jvActions[1] === "§q§r",
-    `Round 2: Jade throttles unchanged text & clears vanished target once with §q§r (${JSON.stringify(jvActions)})`);
+  ok(jvActions.length === 2 && jvActions[0].startsWith("§q§j§r") && jvActions[1] === "§q§j§j",
+    `Round 2: Jade throttles unchanged text & clears vanished target once with §q§j§j (${JSON.stringify(jvActions)})`);
 
   // One-time gesturesV2 migration flips saved 2.66.0 gestures:false -> true, keeps explicit post-V2 false
   const migOld = mkPlayer("mig_old", ww, 0, 0);

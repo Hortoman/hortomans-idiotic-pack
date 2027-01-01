@@ -8,7 +8,7 @@ tags: [building, bosses, animation, code]
 
 # The combat system
 
-Principles of FromSoftware's bosses, no copies (his order, 2026-12-30), and **where each one lives in our kit**. **[S]** found in a source below, **[M]** my choice, to be tuned by play. How to build a boss with it: [pipeline](boss-pipeline.md); a shot he sees coming: [shooting and flying](piece-shoot-fly.md). Mock-tested on Humbaba; released in 2.90.0, his word on how it plays is still to come.
+Principles of FromSoftware's bosses, no copies (his order, 2026-12-30), and **where each one lives in our kit**. **[S]** found in a source below, **[M]** my choice, to be tuned by play. How to build a boss with it: [pipeline](boss-pipeline.md); an ordinary enemy, and several at once: [enemy behaviour](enemy-behaviour.md); a shot he sees coming: [shooting and flying](piece-shoot-fly.md). Mock-tested on Humbaba; released in 2.90.0, his word on how it plays is still to come.
 
 **In one breath:** he shows which blow, holds, strikes with the limb itself, hangs there, and is yours. Which blow is drawn by lot, but the lot knows where you stand. Every habit of yours has an answer that comes late and not always.
 

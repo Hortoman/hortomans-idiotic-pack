@@ -14,8 +14,9 @@ W, H, F, HALF, Y0, Y1 = 1280, 720, 64, 224, 38, 150
 FONT = {**FONT, "J": "00111 00010 00010 00010 00010 10010 01100", "Q": "01110 10001 10001 10001 10101 10010 01101", "6": "01110 10000 10000 11110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00001 01110",
         ",": "00000 00000 00000 00000 00100 00100 01000", ".": "00000 00000 00000 00000 00000 01100 01100", ":": "00000 01100 01100 00000 01100 01100 00000", "?": "01110 10001 00001 00110 00100 00000 00100", "-": "00000 00000 00000 01110 00000 00000 00000"}
 CREAM, BRASS, BOARD = (240, 232, 208), (206, 168, 92), (22, 32, 40)
-WINGS = {"east": ("EAST WING: KINGS AND CLAWS", (232, 104, 62)), "west": ("WEST WING: GIANTS AND FLIERS", (240, 190, 60)), "north": ("NORTH WING: THE SEA", (74, 170, 240)), "south": ("SOUTH WING: ARTHROPODS", (150, 214, 70)), "basement": ("BASEMENT: MONSTERS AND PEOPLE", (206, 130, 240))}
-SAFARI = ("SAFARI, DEEPER STILL: ", (245, 150, 90))
+WINGS = {"east": ("EAST", (232, 104, 62)), "west": ("WEST", (240, 190, 60)), "north": ("NORTH", (74, 170, 240)), "south": ("SOUTH", (150, 214, 70)), "basement": ("BASEMENT", (206, 130, 240))}
+KINDS = [(232, 104, 62), (240, 190, 60), (120, 200, 230), (74, 140, 240), (150, 214, 70), (206, 130, 240)]      # a colour for each shelf, in the order of byKind in zoo_catalog.js
+SAFARI = ("LIVING ANIMALS: ", (245, 150, 90))
 # name, x, z, size of the letters, colour
 PLACES = [("RACE TRACK", 78, 72, 1), ("ARENA", 78, 56, 1), ("RESIDENCE", 81, -50, 1), ("CLIFFS", 83, -100, 1), ("MOUNTAIN", 88, -160, 1), ("WOODS", -84, -84, 1), ("LAKE", -84, 82, 1), ("RUINS", 62, 104, 1), ("TEST HALL", 116, 128, 1), ("INSECT HOUSE", 56, 198, 1),
           ("OVERWORLD", -168, -206, 2), ("MARS", 190, -206, 2), ("NETHER", -180, 208, 2), ("THE END", 178, 208, 2)]
@@ -77,23 +78,25 @@ def main():
     for r, c in ((11, (20, 20, 24)), (9, CREAM), (6, (222, 40, 40))): im.paste(c, (hx - r, hz - r, hx + r, hz + r), disc(r))
     write(im, hx, hz + 24, "YOU ARE HERE", CREAM, 2, True, (16, 20, 24))
     # who lives where
-    x0, y, step = 720, 22, 54
-    write(im, x0, y, "THE ZOO", BRASS, 4); write(im, x0 + 196, y + 14, "TAP THE TABLE TO BE GUIDED", CREAM, 2); y += 42
-    def shelf(title, rgb, ids):
+    x0, y, step = 720, 22, 52
+    write(im, x0, y, "THE ZOO", BRASS, 4); write(im, x0 + 196, y + 14, "TAP THE TABLE TO GO THERE", CREAM, 2); y += 42
+    def shelf(title, rgb, ids, wings=()):
         nonlocal y
         im.paste(rgb, (x0, y, x0 + 10, y + 14)); write(im, x0 + 18, y, title, rgb, 2); y += 20
+        mark = lambda i, a: wings and write(im, a[0] + step - 15, a[1] + step - 19, wings[i][0].upper(), WINGS[wings[i]][1], 2, edge=(20, 30, 38))      # the letter on the plan
         for i, one in enumerate(ids):
             if i and i % 10 == 0: y += step
             a = (x0 + i % 10 * step, y); im.paste((38, 52, 62), (a[0], a[1], a[0] + step - 4, a[1] + step - 4))
-            if "icon" not in mobs[one]: write(im, a[0] + 25, a[1] + 25, "?", rgb, 4, True); continue      # no portrait yet
+            if "icon" not in mobs[one]: write(im, a[0] + 25, a[1] + 25, "?", rgb, 4, True); mark(i, a); continue      # no portrait yet
             pic = Image.open(f"{RP}/{mobs[one]['icon']}.png").convert("RGBA"); pic = pic.crop(pic.getchannel("A").point(lambda v: 255 * (v > 40)).getbbox()); k = (step - 6) / max(pic.size); pic = pic.resize([max(1, round(v * k)) for v in pic.size], Image.LANCZOS); im.paste(pic, (a[0] + (step - 4 - pic.width) // 2, a[1] + (step - 4 - pic.height) // 2), pic)
+            mark(i, a)
         y += step + 10
     shown = {}
-    for wing, (title, rgb) in WINGS.items():
-        es = sorted((e for e in p["exhibits"] if e["wing"] == wing), key=lambda e: (e["floor"], e.get("u0", e["x0"]), e["side"])); shown[wing] = [e["title"] for e in es]; shelf(title, rgb, [owner(e, mobs) for e in es])
+    for kind, rgb in zip(d["kinds"], KINDS, strict=True):
+        es = kind["list"]; shown[kind["title"]] = [e["title"] for e in es]; shelf(kind["title"].upper().replace("&", "AND"), rgb, [owner(e, mobs) for e in es], [e["wing"] for e in es])
     for r in p["safari"]:
         if r["members"]: ids = list(dict.fromkeys(m.get("alive", m["id"]) for m in r["members"])); shelf(SAFARI[0] + r["title"].split("\n")[0].split("§")[0].upper(), SAFARI[1], ids); shown["safari"] = ids
-    write(im, x0, y + 4, "1 TO 8: GROUND KEPT FOR WHAT COMES", (150, 162, 160), 2)
+    write(im, x0, y + 4, "N E S W: WING. B: BASEMENT. 1 TO 8: FREE", (150, 162, 160), 2)
     print("ends at", y, "of", H, {k: len(v) for k, v in shown.items()})
     assert y + 18 < H - 8, "the shelves run off the picture"
     im.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(f"{RP}/textures/entity/zoo_mural.png", optimize=True); files(shown)

@@ -166,7 +166,7 @@ sheet = Image.new("RGB", (W, height), (24, 26, 34)); s = ImageDraw.Draw(sheet); 
 for t, im in parts:
     s.text((20, y + 40), t, font=font(40), anchor="lm", fill="white"); y += 80
     if im: sheet.paste(im, ((W - im.width) // 2, y)); y += im.height; continue
-    for i, e in enumerate(order): s.text((30 + (i // per) * (W // cols), y + (i % per) * 36), f"{num[e['title']]}  {e['title']}", font=font(28, False), fill=hue(e))
+    for i, e in enumerate(order): s.text((30 + (i // per) * (W // cols), y + (i % per) * 36), f"{num[e['title']]}  {e['title'].removeprefix('New ')}", font=font(28, False), fill=hue(e))
     y += list_h
 sheet.save(os.path.join(ROOT, "images", "zoo_map.png"), optimize=True)
 print(sheet.size, len(up), "exhibits up,", len(down), "below")

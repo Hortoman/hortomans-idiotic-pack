@@ -4,6 +4,7 @@ import { chocolateEvent } from "./chocolate.js";
 import { baalEvent } from "./baal.js";
 import { ufoEvent } from "./ufo.js";
 import { arackEvent } from "./arack.js";
+import { spookyEvent } from "./spooky.js";
 import { getCfg } from "./config.js";
 import { warnOnce } from "./util.js";
 import { flash } from "./screenfx.js";
@@ -91,6 +92,11 @@ EVENTS.war_of_the_worlds = {
 // Arack Attack (arack.js): the ant raid's twin, at night, when the game's own spiders are in the mood.
 EVENTS.arack_attack = {
   title: "Arack Attack", custom: arackEvent, testNote: "20 arachnids in 5 waves. Best at night: by day the game's own spiders stay calm",
+  allowed: (p) => p.dimension.id === "minecraft:overworld" && world.getTimeOfDay() >= 13000 && world.getTimeOfDay() < 23000, cooldown: 36000, chance: 0.03,
+};
+// Spooky Scary (spooky.js, his answer 2027-01-01): a night raid of Evil Fucking Skeletons in five waves.
+EVENTS.spooky_scary = {
+  title: "Spooky Scary", custom: spookyEvent, testNote: "5 waves of Evil Fucking Skeletons: piles that get up, a pair, heads on legs",
   allowed: (p) => p.dimension.id === "minecraft:overworld" && world.getTimeOfDay() >= 13000 && world.getTimeOfDay() < 23000, cooldown: 36000, chance: 0.03,
 };
 export const EVENT_IDS = Object.keys(EVENTS);

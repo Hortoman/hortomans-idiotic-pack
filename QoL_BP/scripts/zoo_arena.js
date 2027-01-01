@@ -33,6 +33,8 @@ const MID = (COURT.x0 + COURT.x1 + 1) / 2, APART = 14;          // the animals l
 const spot = (team, i, many) => ({ x: MID + (team ? -APART : APART), y: FLOOR + 1, z: (COURT.z0 + COURT.z1 + 1) / 2 + (many > 1 ? (i ? 3.5 : -3.5) : 0) });
 
 let bout = null, loop = null;
+/** The endless waves (zoo_waves.js) hang themselves in here, so that the two share the post and the court and never run at once. */
+export const endless = { on: () => false, label: () => "Endless waves", use() {}, lost() {}, stop() {} };
 const boss = kit.fights;
 export const boutState = () => bout;
 /** Up to four picks in order: 1 and 3 are red, 2 and 4 blue. */
@@ -40,7 +42,7 @@ export const picked = () => {
   let ids = []; try { ids = JSON.parse(world.getDynamicProperty(PICK) ?? "[]"); } catch {}
   const known = fighters(); return ids.filter((id, i) => { const m = known.find((q) => q.id === id); return m && (!m.boss || i === ids.indexOf(id)); }).slice(0, 4);          // there is only one of each boss
 };
-export function choose(ids) { clearBout(); world.setDynamicProperty(PICK, JSON.stringify(ids.filter(Boolean).slice(0, 4))); }
+export function choose(ids) { if (!endless.on()) clearBout(); world.setDynamicProperty(PICK, JSON.stringify(ids.filter(Boolean).slice(0, 4))); }
 const sidesOf = (ids) => [0, 1].map((team) => ids.filter((_, i) => i % 2 === team));
 
 /** While the Wither or a ravager is here nothing on the court is broken; what the world's rule was is written down. */
@@ -109,6 +111,7 @@ function gnaw() {
 
 export function startBout(player) {
   const dim = zoo(), ids = picked();
+  if (endless.on()) { say(player, "§7The waves have the court. Wait until nobody stands any more."); return false; }
   if (!dim || player.dimension.id !== ZOO_ID) { say(player, "§7Fights are held on the zoo's court."); return false; }
   const sides = sidesOf(ids), solo = ids.length === 1;   // one picked: it waits for a player
   if (!ids.length) { say(player, "§7Choose the fighters first."); return false; }
@@ -183,23 +186,25 @@ export function chooseForm(player) {
     .then(() => openPost(player)).catch((e) => warnOnce("arena-choose", e));
 }
 export function openPost(player) {
-  if (!bout) clearBout();          // the world was closed in the middle of a fight
+  endless.lost(player);          // his own things, if a game of waves was cut short
+  if (!bout && !endless.on()) clearBout();          // the world was closed in the middle of a fight
   const ids = picked(), name = (id) => fighters().find((m) => m.id === id)?.name;
   const [red, blue] = sidesOf(ids).map((s) => s.map(name).join(" and "));
   const f = new ActionFormData().title("Arena post")
     .body(ids.length === 1 ? `${red} against whoever steps into the other half.` : `Red: ${red || "nobody"}\nBlue: ${blue || "nobody"}`)
-    .button(bout ? "Rematch" : "Start fight").button("Choose fighters").button("Clear the court");
+    .button(bout ? "Rematch" : "Start fight").button("Choose fighters").button("Clear the court").button(endless.on() ? `${endless.label()}\n§rJoin, or give up` : endless.label());
   return askForm(player, f, "arena").then((r) => {
     if (r.canceled) return;
     if (r.selection === 0) { if (!ids.length) chooseForm(player); else startBout(player); }
     else if (r.selection === 1) chooseForm(player);
-    else clearBout();
+    else if (r.selection === 3) endless.use(player);
+    else if (!endless.on()) clearBout();
   }).catch((e) => warnOnce("arena-post", e));
 }
 
 export function initArena() {
-  system.runTimeout(() => { if (!bout) peace(false); }, 60);
-  try { world.beforeEvents.explosion.subscribe((e) => { try { if (bout && e.dimension.id === ZOO_ID) e.setImpactedBlocks([]); } catch (x) { warnOnce("arena-boom", x); } }); } catch (x) { warnOnce("arena-noboom", x); }          // a Wither's birth and its skulls break nothing here
+  system.runTimeout(() => { if (!bout && !endless.on()) peace(false); }, 60);
+  try { world.beforeEvents.explosion.subscribe((e) => { try { if ((bout || endless.on()) && e.dimension.id === ZOO_ID) e.setImpactedBlocks([]); } catch (x) { warnOnce("arena-boom", x); } }); } catch (x) { warnOnce("arena-noboom", x); }          // a Wither's birth and its skulls break nothing here
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
     try {
       if (e.block.typeId !== POST) return;
@@ -210,3 +215,11 @@ export function initArena() {
     } catch (err) { warnOnce("arena-use", err); }
   });
 }
+/** The bosses of the court for the endless waves: raised as for one who picked them alone, so they go for the players. */
+export const courtBoss = {
+  clear: clearBout, peace, drop: clearBout, won: (f) => !!(f.boss.won || f.boss.home?.won), alive: (f) => alive(f),
+  raise(id) { clearBout(); const dim = zoo(), tags = [TAG, TEAM_TAG[0]], f = { mob: fighters().find((m) => m.id === id), team: 0 }; f.boss = id === HYDRA ? hydra(dim, 1, tags, undefined, true) : humbaba(dim, 1, tags, undefined); return f; },
+  stir(f) { if (isHydra(f) && f.boss.stage === "sleep") Hydra.wake(f.boss); },
+  /** A beast of the game that has not seen him yet: a blow in his name that takes no health. */
+  goad(e, foe) { try { const h = e.getComponent("minecraft:health"), was = h.currentValue; if (was <= 2) return; e.applyDamage(1, { cause: "entityAttack", damagingEntity: foe }); system.run(() => { try { if (h.currentValue > 0 && h.currentValue < was) h.setCurrentValue(Math.min(was, h.currentValue + 1)); } catch {} }); } catch (x) { warnOnce("arena-goad", x); } },
+};

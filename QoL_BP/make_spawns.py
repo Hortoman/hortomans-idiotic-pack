@@ -38,14 +38,15 @@ def kings_latest():
     rule("look_baryonyx_concept", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp", "jungle"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
     rule("look_baryonyx_fossil_mix", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp"]], 4, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
 DUNES = ["minecraft:sand", "minecraft:red_sand", "minecraft:sandstone"]
-def narrow(name, weight, caves, land=None):
+def narrow(name, weight, caves, land=None, herd=(1, 1), most=1, more=()):
     """The big arachnids (owner, 2026-12-31): their own biome, caves, dungeons (scripts/guards.js) and events, never the open land of everywhere.
     A rule with both `spawns_on_surface` and `spawns_underground` would mean anywhere, so each place is a condition of its own."""
     def cond(where, biomes, light, extra):
         return {where: {}, **extra, "minecraft:brightness_filter": {"min": light[0], "max": light[1], "adjust_for_weather": True}, "minecraft:weight": {"default": weight},
-                "minecraft:herd": {"min_size": 1, "max_size": 1}, "minecraft:biome_filter": {"any_of": [tag(b) for b in biomes]}, "minecraft:difficulty_filter": {"min": "easy", "max": "hard"}}
-    out = [cond("minecraft:spawns_underground", caves, (0, 7), {"minecraft:density_limit": {"underground": 1}})]
-    if land: out.insert(0, cond("minecraft:spawns_on_surface", land[1], land[2], {"minecraft:spawns_on_block_filter": land[0], "minecraft:density_limit": {"surface": 1}}))
+                "minecraft:herd": {"min_size": herd[0], "max_size": herd[1]}, "minecraft:biome_filter": {"any_of": [tag(b) for b in biomes]}, "minecraft:difficulty_filter": {"min": "easy", "max": "hard"}}
+    out = [cond("minecraft:spawns_underground", caves, (0, 7), {"minecraft:density_limit": {"underground": most}})]
+    if land: out.insert(0, cond("minecraft:spawns_on_surface", land[1], land[2], {"minecraft:spawns_on_block_filter": land[0], "minecraft:density_limit": {"surface": most}}))
+    out += list(more)
     d = {"format_version": "1.8.0", "minecraft:spawn_rules": {"description": {"identifier": f"qol:{name}", "population_control": "monster"}, "conditions": out}}
     json.dump(d, open(os.path.join(H, "spawn_rules", f"{name}.json"), "w"), indent=2)
 def main():
@@ -65,5 +66,6 @@ def main():
     narrow("scorpion", 3, land=(DUNES, ["desert"], (0, 7)), caves=["desert", "mesa"])
     narrow("amblypygid", 3, caves=["jungle", "lush_caves", "dripstone_caves", "swamp"])
     narrow("uropygid", 3, caves=["mesa", "swamp", "savanna", "dripstone_caves"])
+    # evil_skeleton, marrow_skeleton: no rule on purpose (the owner, 2027-01-01): only on set places, scripts/bone_homes.js and babel_floors.js
     print("spawn rules made")
 if __name__ == "__main__": main()

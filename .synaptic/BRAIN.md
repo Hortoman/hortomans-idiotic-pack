@@ -25,6 +25,7 @@ One row, one note; the note names the next one if it is needed. Not here: [knowl
 | Job | Open |
 |---|---|
 | New animal | [mob recipe](knowledge/building/mob-recipe.md): seven steps, each names its note |
+| New enemy, a class of them, or how one fights | [enemy class pipeline](knowledge/building/enemy-pipeline.md), then [enemy behaviour](knowledge/building/enemy-behaviour.md) |
 | New boss, or a change to one | [boss pipeline](knowledge/building/boss-pipeline.md); who is on which, and where a discovery goes: [the board](knowledge/building/boss-board.md) |
 | Repaint one region, new coat | [colour by regions](knowledge/building/colour-regions.md); a whole paint: [its order](knowledge/building/paint-order.md) |
 | Moves | [motion](knowledge/building/mob-motion.md); one that jumps or does not play: [a move looks wrong](knowledge/building/move-faults.md) |
