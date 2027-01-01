@@ -19,8 +19,8 @@ def march(grid, o, dirs, steps, solid=None):
         live = live[~(hit | out)]
     return vid > 0, t, ax, vid
 
-def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), haze=520, steps=900, sky=SKY, ambient=0.46, direct=0.62, glow=None):
-    """Underground: sky = the colour of the haze, small ambient and direct, glow = glow_of(grid, lamps). Palette entries of lamps shine by themselves."""
+def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), haze=520, steps=900, sky=SKY, ambient=0.46, direct=0.62, glow=None, tex=None):
+    """tex: {id: 16 x 16 x 4 picture}: these blocks are drawn with their own paint, and what is clear in it is a hole. Underground: sky = the colour of the haze, small ambient and direct, glow = glow_of(grid, lamps). Palette entries of lamps shine by themselves."""
     pal = np.array(pal, np.float32); solid = pal[:, 3] > 0; solid[0] = False; opaque = pal[:, 3] >= 1; opaque[0] = False
     eye = np.array(eye, np.float64); f = np.array(look, float) - eye; f /= np.linalg.norm(f)
     r = np.cross(f, (0, 1, 0)); r /= np.linalg.norm(r); u = np.cross(r, f); k = np.tan(np.radians(fov / 2))
@@ -29,7 +29,7 @@ def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), ha
     o = np.tile(eye, (len(d), 1)); col = np.zeros((len(d), 3), np.float32); left = np.ones(len(d), np.float32)
     S = np.array(sun, float); S /= np.linalg.norm(S)
     todo = np.arange(len(d)); mask = solid
-    for _ in range(2):                                     # what you see, then what is behind water or glass
+    for _ in range(2 if not tex else 7):                                     # what you see, then what is behind water or glass
         hit, t, ax, v = march(grid, o[todo], d[todo], steps, mask); i = todo[hit]; t, ax, v = t[hit], ax[hit], v[hit]
         p = o[i] + d[i] * t[:, None]; nrm = np.zeros_like(p); nrm[np.arange(len(i)), ax] = -np.sign(d[i, ax])
         lit = nrm @ S; s = np.tile(S, (len(i), 1)); sh = np.zeros(len(i), bool); up = lit > 0
@@ -40,9 +40,13 @@ def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), ha
         fr = np.abs(p - np.round(p)); fr[np.arange(len(i)), ax] = 1
         edge = np.where((fr.min(1) < 0.03) & (t < 90), 0.9, 1.0)
         c = np.floor(p - nrm * 0.5).astype(int); grain = 0.94 + 0.12 * (((c[:, 0] * 73 ^ c[:, 1] * 19 ^ c[:, 2] * 83) & 7) / 7)
-        fog = np.exp(-(t / haze) ** 2)[:, None]; a = pal[v, 3]
-        col[i] += (left[i] * a)[:, None] * (pal[v, :3] * light * (edge * grain)[:, None] * fog + sky * (1 - fog)); left[i] *= 1 - a
-        see = a < 1; todo = i[see]; o[todo] = p[see] - nrm[see] * 0.01; mask = opaque
+        fog = np.exp(-(t / haze) ** 2)[:, None]; a = pal[v, 3]; paint = pal[v, :3]
+        for k in (tex or ()):
+            m = v == k
+            if not m.any(): continue
+            q = p[m] - np.floor(p[m]); ax_ = ax[m]; U = np.where(ax_ == 0, q[:, 2], q[:, 0]); V = np.where(ax_ == 1, q[:, 2], 1 - q[:, 1]); px_ = tex[k][np.clip((V * 16).astype(int), 0, 15), np.clip((U * 16).astype(int), 0, 15)]; paint[m] = px_[:, :3]; a[m] = px_[:, 3] / 255
+        col[i] += (left[i] * a)[:, None] * (paint * light * (edge * grain)[:, None] * fog + sky * (1 - fog)); left[i] *= 1 - a
+        see = a < 1; todo = i[see]; o[todo] = p[see] - nrm[see] * 0.01; mask = opaque if not tex else solid
         if not len(todo): break
     col += left[:, None] * np.array(sky, np.float32)
     return Image.fromarray(np.clip(col, 0, 255).reshape(h, w, 3).astype(np.uint8))
