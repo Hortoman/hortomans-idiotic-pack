@@ -180,7 +180,7 @@ def scare(S, T):
 SQUAT = dict(hip=(0, -21.5, 6), hipr=(-10, 0, 0), trunk=(-26, 0, 0), head=(-8, 0, 4), fl=(-8, 4, -5), fr=(8, 4, -4), tl=24, tr=24, knee=(0, 0, -1), wl=(-9, 21, -14), wr=(9, 21, -14), L=open_((.3, -.7, -.5), (.6, 0, -.3)), R=R_((-.3, -.7, -.5), (-.4, .2, -1)), out=(1.5, 0, .4))
 def dice(S, T):
     """knucklebones, his own"""
-    n = 220; a = Actor(0, 0, 0); R = 30.; w = [Actor(R * .98 * math.sin(math.radians(g)), -R + R * math.cos(math.radians(g)), g) for g in (120, 240, 180)]
+    n = 220; a = Actor(0, 0, 0); R = 30.; w = [Actor(R * .98 * math.sin(math.radians(g)), -R + R * math.cos(math.radians(g)), g) for g in (180, 90, 270)]
     def th(i, k): k = dict(k); u = pulse(i, 24, 28, 52, 55); k["wr"] = tuple(np.array(k["wr"]) + np.array((0, 1.8 * u * S1(i / 5.), 0))); v = pulse(i, 98, 103, 150, 158); add(k, "hip", (0, 5 * v * abs(S1(i / 16.)), 0)); ha(i, k, 98, 156, 1.); return k
     A = clip(S, {16: SQUAT, 26: dict(wr=(11, 58, -6), R=R_((-.2, .8, -.3), (-.3, .2, 1)), head=(0, -22, 12)), 50: dict(head=(4, -26, 14)), 58: dict(wr=(4, 14, -26), R=R_((-.2, -.4, -.9), (-1, 0, .2)), head=(-24, 0, 4), trunk=(-36, 0, 0)), 70: dict(wr=(9, 18, -16), head=(-34, 0, 6)), 92: dict(head=(-38, 0, 2)), 102: {**SQUAT, "hip": (0, -12, 4), "trunk": (2, 0, 0), "wl": (-15, 64, -8), "wr": (15, 64, -8), "L": open_((-.2, .9, -.4), (0, -.4, -.9)), "R": R_((.2, .9, -.4), (-.9, .2, .2)), "jaw": 36, "head": (12, 0, 4)}, 150: dict(jaw=24), 168: SQUAT, 180: dict(wr=(2, 13, -25), head=(-30, 0, 4)), 192: SQUAT, 206: {**STAND}}, n, th)
     def wa(i, k): k = dict(k); u = pulse(i, 106, 112, 150, 158); add(k, "head", (0, 20 * u * S1(i / 12.), 0)); add(k, "trunk", (1.5 * S1(i / 40.), 0, 2 * S1(i / 52.))); return k
@@ -236,9 +236,68 @@ def greet(S, T):
     n = 80; a, b = Actor(0, 0, 0), Actor(0, -34, 180)
     A = clip(S, {16: dict(trunk=(6, 0, 0), head=(4, 0, 4)), 30: dict(hip=(0, -3, 7), hipr=(-24, 0, 0), trunk=(-52, 0, 0), head=(-60, 0, 0), wr=(-1, 36, -14), R=R_((-.8, .2, .4), (0, 1, .1)), wl=(-20, 44, 4)), 52: dict(head=(-56, 0, 0)), 66: {**STAND}}, n); B = clip(S, {18: dict(head=(14, 0, 4)), 36: dict(head=(16, 20, 8), wr=(13, 52, -15), R=R_((.2, .8, -.5), (-.9, .1, -.2))), 44: dict(wr=(18, 54, -12)), 52: dict(wr=(13, 52, -15)), 66: {**STAND}}, n)
     return [("greet_low", a, A), ("greet_high", b, B)]
-ACTS = {r: 30 + i for i, r in enumerate(("circle_hi", "circle_lo", "xylo_victim", "xylo_arms", "xylo_legs", "xylo_play", "nose_pick", "nose_eye", "shake_off", "shake_pull", "stool_under", "stool_sit", "lift_up", "lift_head", "scare_fall", "scare_boo", "dice_throw", "dice_watch", "scratch_boss", "scratch_low", "smoke_low", "smoke_hot", "whisper_a", "whisper_b", "spin", "harp", "greet_low", "greet_high"))}
-WHO = {**{r: "w" for r in ACTS}, **{r: "wa" for r in ("circle_hi", "xylo_victim", "nose_eye", "shake_pull", "stool_sit", "scare_fall", "scare_boo", "dice_throw", "dice_watch", "smoke_hot", "whisper_a", "whisper_b", "harp", "greet_low", "greet_high", "smoke_low")}, "stool_under": "l", "lift_head": "h"}
-SCENES = (circle, xylo, nose, shake, stool, lift, scare, dice, scratch, smoke, whisper, spin, harp, greet)
+def football(S, T):
+    """the head on legs has made itself round. That was a mistake"""
+    n = 250; a, b, h = Actor(0, 0, 0), Actor(0, -86, 180), Actor(0, -43, 0); KICK = [(34, 0), (66, 1), (98, 0), (130, 1), (162, 0)]; C0 = T["head"]["head"] + V(0, 5, -2) - T["pelvis"]["head"]
+    def boot(who):
+        K = {}
+        for t, w in KICK:
+            if w == who: K.update({t - 9: dict(fr=(4.6, 9, 13), tr=35, trunk=(-4, 8, 0), head=(-20, 0, 4)), t: dict(fr=(4.0, 6, -16), tr=-10, trunk=(-12, -10, 0), jaw=14), t + 5: dict(fr=(4.0, 17, -22), tr=-25, trunk=(4, -10, 0), wl=(-16, 40, -10), wr=(16, 38, 2)), t + 15: dict(fr=(4.6, 3, 1), tr=0, trunk=(-9, 0, 0), wl=(-12, 30, -6), wr=(12, 30, -6), jaw=6)})
+        return K
+    A = clip(S, {12: dict(head=(-26, 0, 4)), **boot(0), 186: dict(wl=(-14, 62, -6), wr=(14, 62, -6), jaw=26, head=(8, 0, 4)), 214: dict(wl=(-9, 30, -13), wr=(9, 30, -13), trunk=(-26, 0, 0)), 236: {**STAND}}, n, lambda i, k: ha(i, dict(k), 196, 236, 1.2))
+    def ow(i, k): k = dict(k); u = pulse(i, 200, 203, 230, 236); add(k, "hip", (0, 3.2 * u * abs(S1(i / 11.)), 0)); return k
+    B = clip(S, {12: dict(head=(-20, 0, 4)), **boot(1), 176: dict(head=(-36, 0, 4)), 196: dict(head=(-40, 0, 4), jaw=4), 201: dict(fr=(3, 22, -13), tr=10, hip=(-1.5, -3, 1), trunk=(-34, 0, 0), wr=(7, 24, -14), wl=(-2, 22, -15), head=(6, 0, 6), jaw=42), 228: dict(fr=(3, 22, -13), jaw=30), 238: {**STAND}}, n, ow)
+    far = [(0, V(0, 46, 0)), (14, V(0, 46, 0)), (22, V(4, 7.5, 22)), (34, V(4, 7.5, 25)), (60, V(-3, 7.5, -25)), (66, V(-4, 7.5, -25)), (92, V(3, 7.5, 25)), (98, V(4, 7.5, 25)), (124, V(-3, 7.5, -25)), (130, V(-4, 7.5, -25)), (156, V(3, 7.5, 25)), (162, V(4, 7.5, 25)), (182, V(-2, 7.5, -13)), (192, V(-2, 43, -13)), (199, V(-2, 24, -22)), (206, V(-2, 43, -12)), (n - 8, V(0, 46, 0)), (n, V(0, 46, 0))]; H, ang, last = [], 0., None
+    for i in range(n + 1):
+        j = max(x for x in range(len(far)) if far[x][0] <= i); (t0, p0), (t1, p1) = far[j], far[min(j + 1, len(far) - 1)]; u = 0 if t1 == t0 else (i - t0) / (t1 - t0); rolling = 34 <= i <= 182 and abs(p1[2] - p0[2]) > 20; u = 1 - (1 - u) ** 1.6 if rolling else u * u * (3 - 2 * u); W = p0 * (1 - u) + p1 * u + V(0, 9 * abs(math.sin(math.pi * u * 2)) * (1 - u) if rolling else 0, 0); g = pulse(i, 14, 21, 182, 189)
+        if last is not None and g > .5: ang += math.degrees((W[2] - last[2]) / 7.)
+        last = W; end = round(ang / 360) * 360; an = ang if i < 182 else ang + (end - ang) * ease(i, 182, 190); bite = bump(i, 199, 3); R = rx(an) @ rx(-38 * bite); w_ = pulse(i, 192, 196, n - 14, n - 8) * (1 - bite); o = W - R @ C0 - T["pelvis"]["head"]; dizzy = 10 * w_ * S1(i / 15.); cheek = lambda s: W + R @ V(s * 8.0, -2.5, -1.0); step = lambda s, ph: V(s * 4.4 + W[0], 3 + 3.5 * w_ * max(0, S1(i / 10. + ph)), W[2])
+        H.append(E.lpose(T, x=o[0], y=o[1], z=o[2], tip=(an - 38 * bite, 0, 0), head=(0, 0, dizzy), jaw=5 + 20 * bump(i, 195, 3) + 14 * g * abs(S1(i / 9.)), fr=tuple(step(1, 0) * (1 - g) + cheek(1) * g), fl=tuple(step(-1, .5) * (1 - g) + cheek(-1) * g), grip=g, pole=None if g < .02 else (.3 + g, -.2 * g, -1 + .4 * g)))
+    return [("foot_a", a, A), ("foot_b", b, B), ("foot_ball", h, H)]
+def swap(S, T):
+    """let me see how I look from over there"""
+    n = 230; a, b = Actor(0, 0, 0), Actor(0, -35, 180); TAKE = dict(wl=(-7, 63, -6), wr=(7, 63, -6)); MID = dict(wl=(-7, 54, -17), wr=(7, 54, -17))
+    K = {14: TAKE, 30: MID, 46: TAKE, 58: dict(wl=(-13, 38, -10), wr=(13, 38, -10)), 74: dict(head=(-44, 0, 4)), 92: dict(head=(0, 0, 14), wr=(5, 48, -15)), 108: dict(head=(0, 0, -10), jaw=20), 136: dict(wl=(-9, 30, -12), wr=(9, 30, -12), head=(0, 0, 4), trunk=(-20, 0, 0)), 152: {**TAKE, "trunk": (-9, 0, 0), "jaw": 5}, 168: MID, 184: TAKE, 200: {**STAND}}
+    A, B = clip(S, K, n, lambda i, k: ha(i, dict(k), 108, 142, 1.1)), clip(S, {**K, 74: dict(head=(0, 40, 4)), 84: dict(head=(0, -40, 4)), 92: dict(head=(-40, 0, 4))}, n, lambda i, k: ha(i, dict(k), 110, 144, 1.1)); out = {}
+    for me, he, P, Q, nm, sx in ((a, b, A, B, "a", 3.5), (b, a, B, A, "b", 3.5)):
+        for i in range(n + 1):
+            go = ease(i, 15, 45) * (1 - ease(i, 153, 183)); own, oR = P[i].H["head"].copy(), P[i].R["head"].copy(); there, tR = me.to(he.out(Q[i].H["neck"] * 0 + Q[i].at("neck", S["neck"]["tail"]))), me.U.T @ he.U @ (Q[i].R["chest"] @ rx(-J.BOW) if True else 0)
+            H = own * (1 - go) + there * go + V(sx * math.sin(math.pi * go), 5 * math.sin(math.pi * go) ** .7, 0); R = between(oR, tR @ rx(8), go) if go not in (0., 1.) or True else tR; out[(nm, i)] = (H, R, go)
+    for me, he, P, nm, ot in ((a, b, A, "a", "b"), (b, a, B, "b", "a")):
+        for i, p in enumerate(P):
+            H, R, go = out[(nm, i)]; H2 = me.to(he.out(out[(ot, i)][0])); tgt = H if go < .5 else H2; u = pulse(i, 11, 16, 44, 50) + pulse(i, 148, 154, 182, 188)
+            for s, h in ((1, "R"), (-1, "L")): hand(p, h, tgt + V(s * 6.2, .5, 2.0), None, (s * 1.4, -.5, .3), min(1, u))
+            if go > .002: skull(p, H, R, 6 + 12 * pulse(i, 108, 114, 136, 142) * (1 + S1(i / 4.)) * .6)
+    return [("swap_a", a, A), ("swap_b", b, B)]
+def conga(S, T):
+    """one, two, three, and"""
+    n = 240; gap = 27.; w = [Actor(0, gap * i, 0) for i in range(4)]
+    def groove(lead):
+        def f(i, k):
+            k = dict(k); u = pulse(i, 18, 28, 212, 222); t = i / 20.; add(k, "hip", (3.6 * u * S1(t), u * (-3 + 1.6 * abs(S1(t))), 0)); add(k, "hipr", (0, 0, -9 * u * S1(t))); add(k, "trunk", (0, 5 * u * S1(t), 12 * u * S1(t, -.05))); add(k, "head", (0, 0, -7 * u * S1(t, -.1))); k["jaw"] += u * (7 + 7 * S1(i / 10.)); x = i % 80
+            for s, m, q in ((1, "fr", 60), (-1, "fl", 20)): z = bump(x, q, 4.5) * u; add(k, m, (s * 15 * z, 11 * z + 2.2 * u * max(0, s * S1(t)) * (1 - z), 0))
+            if lead: e = S1(i / 10.) * u; k["wr"] = tuple(np.array(k["wr"]) + np.array((0, 3 * e, 3 * e))); k["wl"] = tuple(np.array(k["wl"]) + np.array((0, -3 * e, -3 * e)))
+            return k
+        return f
+    A = clip(S, {20: dict(wr=(13, 42, -12), wl=(-13, 42, -12), R=R_((-.2, .3, -1), (-.9, .2, .2)), L=open_((.2, .3, -1), (.9, -.2, 0)), head=(4, 0, 4)), 214: {}, 230: {**STAND}}, n, groove(True)); B = clip(S, {20: dict(wr=(8, 58, -22), wl=(-8, 58, -22), R=R_((-.05, -.3, -1), (-1, 0, 0)), L=open_((.05, -.3, -1), (0, -1, .3)), flat=.6, head=(4, 0, 4)), 214: {}, 230: {**STAND}}, n, groove(False))
+    for i, P in enumerate(B):
+        for s, h in ((1, "R"), (-1, "L")): hand(P, h, A[i].at("arm" + h, S["arm" + h]["head"]) + V(-s * 1.5, 2.4, 4.5 - gap), None, (s * 1.4, -.5, .3), pulse(i, 16, 24, 212, 220))
+    return [("conga_lead", w[0], A)] + [("conga_tail", w[i], B) for i in (1, 2, 3)]
+def tug(S, T):
+    """he will not let go"""
+    n = 210; a, l = Actor(0, 0, 0), Actor(5, -31, 180)
+    def leg(i, k): k = dict(k); u = pulse(i, 44, 50, 74, 80); add(k, "fr", (3.5 * u * S1(i / 7.), 7 * u + 1.5 * u * S1(i / 5.), -4 * u)); add(k, "hip", (-2.5 * u, 0, 1.5 * u)); add(k, "trunk", (3 * u * S1(i / 7.), 0, 0)); d = pulse(i, 104, 112, 138, 146); add(k, "fr", (0, 2.5 * d * max(0, S1((i - 104) / 17.)), 4.0 * d * S1((i - 104) / 17., -.25))); add(k, "trunk", (-5 * d, 0, 0)); return k
+    A = clip(S, {22: dict(head=(0, 0, 4)), 30: dict(head=(-46, -12, 4), trunk=(-16, -6, 0)), 46: dict(jaw=18, wl=(-18, 46, -6), wr=(18, 44, -2), head=(-40, -12, 4)), 78: dict(jaw=6, wl=(-12, 32, -6), wr=(13, 38, -3), R=R_((-.9, -.3, .1), (-.2, .3, -1))), 96: dict(head=(10, 30, 8), trunk=(-6, 0, 0)), 110: dict(head=(0, 0, 4)), 146: dict(head=(-46, -12, 4), trunk=(-20, -6, 0)), 156: dict(wr=(13, 58, -4), trunk=(-12, 0, 0), R=STAND["R"]), 162: dict(hip=(0, -12, 2), trunk=(-52, -6, 0), wr=(7, 23, -25), jaw=14), 172: dict(hip=(0, -2.4, 0), trunk=(-9, 0, 0), wr=(12, 34, -8), head=(-36, -12, 4), jaw=5), 190: {**STAND}}, n, leg)
+    if T is None or "footR" in T.b: return [("tug_leg", a, A), ("tug_low", l, A)]
+    C0 = dict(N.CREST); HUG = dict(sh=13, arch=6, pz=8, head=(-4, 40, 12), wl=(-4, 6, -22), wr=(6, 9, -24), jaw=6)
+    def drg(i, k): k = dict(k); u = pulse(i, 44, 50, 74, 80); k["px"] += -3.5 * u * S1(i / 7.); k["sh"] += 3 * u; k["roll"] += 9 * u * S1(i / 7., .1); add(k, "head", (0, 8 * u * S1(i / 7.), 0)); k["jaw"] += 14 * u; return k
+    L = N.lkeys(T, {0: C0, 20: HUG, 44: HUG, 82: HUG, 100: {**HUG, "head": (4, 30, 20)}, 150: HUG, 161: {**HUG, "head": (10, 0, 4), "jaw": 10}, 163: dict(sh=8.6, arch=3, head=(-16, 0, -6), jaw=34, wl=(-10, 2.4, -19), wr=C0["wr"]), 176: dict(jaw=10, wl=(-4, 17, -15), L=open_((.3, .5, .7), (.8, -.2, -.3)), sh=10.5), 192: dict(wl=(-4, 17, -15)), n: C0}, n + 1, drg)
+    for i, P in enumerate(L):
+        f = l.to(a.out(A[i].H["footR"])); u = pulse(i, 14, 21, 160, 164); hand(P, "L", f + V(-1.5, 4, 2.5), None, (-1.3, .6, .4), u); hand(P, "R", f + V(4, 8.5, 1), None, (1.3, .6, .4), u); hand(P, "L", P.H["handL"] + V(1.5 * S1(i / 8.), 0, 1.2 * S1(i / 8., .25)), None, None, pulse(i, 176, 180, 190, 196)); P.turn("weapon"); lay(P, pulse(i, 0, 14, n - 9, n), (17, 2.2, -4))
+    return [("tug_leg", a, A), ("tug_low", l, L)]
+ACTS = {r: 30 + i for i, r in enumerate(("circle_hi", "circle_lo", "xylo_victim", "xylo_arms", "xylo_legs", "xylo_play", "nose_pick", "nose_eye", "shake_off", "shake_pull", "stool_under", "stool_sit", "lift_up", "lift_head", "scare_fall", "scare_boo", "dice_throw", "dice_watch", "scratch_boss", "scratch_low", "smoke_low", "smoke_hot", "whisper_a", "whisper_b", "spin", "harp", "greet_low", "greet_high", "foot_a", "foot_b", "foot_ball", "swap_a", "swap_b", "conga_lead", "conga_tail", "tug_leg", "tug_low"))}
+WHO = {**{r: "w" for r in ACTS}, **{r: "wa" for r in ("circle_hi", "xylo_victim", "nose_eye", "shake_pull", "stool_sit", "scare_fall", "scare_boo", "dice_throw", "dice_watch", "smoke_hot", "whisper_a", "whisper_b", "harp", "greet_low", "greet_high", "smoke_low")}, "foot_a": "wa", "foot_b": "wa", "conga_lead": "wa", "tug_leg": "wa", "stool_under": "l", "tug_low": "l", "lift_head": "h", "foot_ball": "h"}
+SCENES = (circle, xylo, nose, shake, stool, lift, scare, dice, scratch, smoke, whisper, spin, harp, greet, football, swap, conga, tug)
 def body(kind):
     """a finished body, kept in the temporary folder for a day of work: making one takes minutes"""
     import os, pickle, tempfile, time; f = os.path.join(tempfile.gettempdir(), f"bones_{kind}.pickle")
@@ -256,7 +315,7 @@ def write():
     for letter, S in (("w", W), ("a", A)):
         M.KIND = "jaw" if letter == "w" else "arm"
         for f in SCENES:
-            R = f(S, L if f is stool else H)
+            R = f(S, L if f in (stool, tug) else H)
             if letter == "w": data.append(dict(id=f.__name__, n=max(len(P) for _, _, P in R) - 1, roles=[dict(act=ACTS[r], who=WHO[r], x=round(a.at[0] * M.SCALE / 16, 3), z=round(a.at[1] * M.SCALE / 16, 3), yaw=a.at[2], name=r) for r, a, _ in R])); print(data[-1]["id"], data[-1]["n"])
             for r, a, P in R:
                 k = WHO[r][0] if WHO[r] in "lh" else letter
@@ -266,25 +325,25 @@ def write():
     (O / "data.json").write_text(json.dumps(dict(scenes=data, worm=worm, tune=[[t, b] for t, _, b in TUNE]), separators=(",", ":"))); print({k: (len(v), len(json.dumps(v)) // 1024) for k, v in out.items()})
 LOOK = dict(circle=((10, 20, 29, 42, 56, 72, 82, 87, 91, 96, 102, 109, 116, 124), (134, 142, 150, 160, 168, 176, 180, 183, 188, 196, 206, 216, 230, 250)), xylo=((8, 14, 20, 30, 44, 50, 57), (100, 140, 196, 205, 210, 224, 240)), nose=((12, 24, 40, 56, 66, 78, 86, 96), (104, 109, 120, 133, 146, 156, 170, 196)),
     shake=((16, 30, 44, 58, 63, 70, 82, 98), (106, 120, 136, 150, 160, 168, 175, 200)), stool=((10, 18, 24, 40, 60, 74), (82, 100, 116, 146, 176, 190)), lift=((12, 22, 32, 42, 60, 84, 98, 110), (124, 140, 160, 170, 182, 192, 200, 215)), scare=((20, 38, 42, 46, 50, 56, 62, 75), (95, 108, 114, 122, 130, 136, 150, 165)),
-    dice=((16, 30, 50, 58), (80, 100, 125, 150)), scratch=((14, 30, 42, 52, 62, 72, 90), (110, 140, 160, 170, 178, 186, 196)), smoke=((16, 30, 50, 70, 92, 110), (120, 130, 146, 154, 170, 182)), whisper=((10, 22, 44, 70, 84, 94), (100, 110, 120, 136, 150, 165)), spin=((10, 16, 22, 30, 42, 52, 64), (80, 100, 116, 126, 134, 144, 154)), harp=((14, 22, 32, 40, 50, 100, 110),), greet=((10, 20, 30, 42, 52, 66),))
-VIEW = dict(circle=(205, 0), xylo=(70, 10), nose=(290, -14), shake=(285, 0), stool=(215, 0), lift=(290, 0), scare=(230, 0), dice=(215, 0), scratch=(250, 0), smoke=(285, 0), greet=(285, 0))
+    dice=((16, 30, 50, 58), (80, 100, 125, 150)), scratch=((14, 30, 42, 52, 62, 72, 90), (110, 140, 160, 170, 178, 186, 196)), smoke=((16, 30, 50, 70, 92, 110), (120, 130, 146, 154, 170, 182)), whisper=((10, 22, 44, 70, 84, 94), (100, 110, 120, 136, 150, 165)), spin=((10, 16, 22, 30, 42, 52, 64), (80, 100, 116, 126, 134, 144, 154)), harp=((14, 22, 32, 40, 50, 100, 110),), greet=((10, 20, 30, 42, 52, 66),), football=((10, 20, 28, 34, 40, 50), (66, 98, 150, 182, 192, 200)), swap=((14, 24, 31, 38, 46, 60, 74), (92, 120, 146, 160, 168, 178, 200)), conga=((14, 30, 40, 50, 60, 70),), tug=((12, 24, 34, 50, 56, 62, 80), (98, 112, 130, 156, 163, 170, 186)))
+VIEW = dict(circle=(205, 0), xylo=(70, 10), nose=(290, -14), shake=(285, 0), stool=(215, 0), lift=(290, 0), scare=(230, 0), dice=(215, 0), scratch=(250, 0), smoke=(285, 0), greet=(285, 0), football=(280, 0), swap=(285, 0), conga=(245, 0), tug=(250, 0))
 if __name__ == "__main__" and sys.argv[1:] == ["write"]: write()
 elif __name__ == "__main__":
     import cousins as C, ribs
     from mesh import scene as draw; from PIL import Image
     SF = {}; M.KIND = "jaw"; M.PTS = N.JAWPTS; S, B = body("jawbone"); BODY = dict(w=(S, B)); T = None
     want = sys.argv[1:] or list(LOOK)
-    if "lift" in want: T = BODY["h"] = body("legs")
-    if "stool" in want: BODY["l"] = body("legless")
+    if {"lift", "football"} & set(want): T = BODY["h"] = body("legs")
+    if {"stool", "tug"} & set(want): BODY["l"] = body("legless")
     fl = lambda x, z: np.stack([86 + 8 * ((np.floor(x / 16) + np.floor(z / 16)) % 2)] * 3, -1)
     for w in want:
-        R = globals()[w](S, BODY["l"][0] if w == "stool" else T and T[0]); yaw, zc = VIEW.get(w, (205, 0)); rows = []
+        R = globals()[w](S, BODY["l"][0] if w in ("stool", "tug") else T and T[0]); yaw, zc = VIEW.get(w, (205, 0)); rows = []
         for row in LOOK[w]:
             pics = []
             for i in row:
                 X = []
                 for role, a, P in R:
-                    k = "h" if role in ("lift_head",) else "l" if role == "stool_under" else "w"; q = [x for x in ribs.shown(BODY[k][1].quads, 3 if role in ("xylo_play", "smoke_low") else 0, "jawbone") if not (k == "h" and x.bone[:3] == "eye")]; X.append((q, {n: (a.U @ r, a.U @ t + a.p) for n, (r, t) in P[min(i, len(P) - 1)].bones().items()}))
-                wide = 260 if len(row) > 10 else 430 if w in ("xylo", "dice") else 330; pics.append(draw(X[0][0], X[0][1], yaw, 9, 3.3 if len(row) > 10 else 2.9 if w in ("xylo", "dice") else 3.6, wide, 330, (V(0, 0, 0) + sum(a.p for _, a, _ in R) / len(R)) * (1, 0, 1) + V(0, 34, 0), fl, 2, (96, 98, 98), X[1:], fog=(120, 60)))
+                    k = "h" if role in ("lift_head", "foot_ball") else "l" if role in ("stool_under", "tug_low") else "w"; q = [x for x in ribs.shown(BODY[k][1].quads, 3 if role in ("xylo_play", "smoke_low") else 0, "jawbone") if not (k == "h" and x.bone[:3] == "eye")]; X.append((q, {n: (a.U @ r, a.U @ t + a.p) for n, (r, t) in P[min(i, len(P) - 1)].bones().items()}))
+                wide = 260 if len(row) > 10 else 430 if w in ("xylo", "dice", "football", "conga") else 330; pics.append(draw(X[0][0], X[0][1], yaw, 9, 3.3 if len(row) > 10 else 2.9 if w in ("xylo", "dice", "football", "conga") else 3.6, wide, 330, (V(0, 0, 0) + sum(a.p for _, a, _ in R) / len(R)) * (1, 0, 1) + V(0, 34, 0), fl, 2, (96, 98, 98), X[1:], fog=(120, 60)))
             rows.append(np.concatenate(pics, 1))
         m = max(r.shape[1] for r in rows); Image.fromarray(np.concatenate([np.pad(r, ((0, 0), (0, m - r.shape[1]), (0, 0))) for r in rows], 0)).save(f"/tmp/gang_{w}.png"); print(w, {r: len(P) - 1 for r, _, P in R}, "missed", {r: round(max(max(p.miss.values(), default=0) for p in P), 1) for r, _, P in R})

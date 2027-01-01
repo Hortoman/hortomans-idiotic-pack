@@ -142,6 +142,27 @@
             },
             {
               "greet_high": "query.property('qol:act') == 57"
+            },
+            {
+              "foot_a": "query.property('qol:act') == 58"
+            },
+            {
+              "foot_b": "query.property('qol:act') == 59"
+            },
+            {
+              "swap_a": "query.property('qol:act') == 61"
+            },
+            {
+              "swap_b": "query.property('qol:act') == 62"
+            },
+            {
+              "conga_lead": "query.property('qol:act') == 63"
+            },
+            {
+              "conga_tail": "query.property('qol:act') == 64"
+            },
+            {
+              "tug_leg": "query.property('qol:act') == 65"
             }
           ],
           "blend_transition": 0.18
@@ -1262,6 +1283,83 @@
             }
           ],
           "blend_transition": 0.16
+        },
+        "foot_a": {
+          "animations": [
+            "jawbone_foot_a"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 58"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "foot_b": {
+          "animations": [
+            "jawbone_foot_b"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 59"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "swap_a": {
+          "animations": [
+            "jawbone_swap_a"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 61"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "swap_b": {
+          "animations": [
+            "jawbone_swap_b"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 62"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "conga_lead": {
+          "animations": [
+            "jawbone_conga_lead"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 63"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "conga_tail": {
+          "animations": [
+            "jawbone_conga_tail"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 64"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "tug_leg": {
+          "animations": [
+            "jawbone_tug_leg"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 65"
+            }
+          ],
+          "blend_transition": 0.16
         }
       }
     },
@@ -1406,6 +1504,27 @@
             },
             {
               "greet_high": "query.property('qol:act') == 57"
+            },
+            {
+              "foot_a": "query.property('qol:act') == 58"
+            },
+            {
+              "foot_b": "query.property('qol:act') == 59"
+            },
+            {
+              "swap_a": "query.property('qol:act') == 61"
+            },
+            {
+              "swap_b": "query.property('qol:act') == 62"
+            },
+            {
+              "conga_lead": "query.property('qol:act') == 63"
+            },
+            {
+              "conga_tail": "query.property('qol:act') == 64"
+            },
+            {
+              "tug_leg": "query.property('qol:act') == 65"
             }
           ],
           "blend_transition": 0.18
@@ -2526,6 +2645,83 @@
             }
           ],
           "blend_transition": 0.16
+        },
+        "foot_a": {
+          "animations": [
+            "thighbone_foot_a"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 58"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "foot_b": {
+          "animations": [
+            "thighbone_foot_b"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 59"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "swap_a": {
+          "animations": [
+            "thighbone_swap_a"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 61"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "swap_b": {
+          "animations": [
+            "thighbone_swap_b"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 62"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "conga_lead": {
+          "animations": [
+            "thighbone_conga_lead"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 63"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "conga_tail": {
+          "animations": [
+            "thighbone_conga_tail"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 64"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "tug_leg": {
+          "animations": [
+            "thighbone_tug_leg"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 65"
+            }
+          ],
+          "blend_transition": 0.16
         }
       }
     },
@@ -2640,6 +2836,18 @@
             },
             {
               "greet_high": "query.property('qol:act') == 57"
+            },
+            {
+              "foot_a": "query.property('qol:act') == 58"
+            },
+            {
+              "foot_b": "query.property('qol:act') == 59"
+            },
+            {
+              "conga_lead": "query.property('qol:act') == 63"
+            },
+            {
+              "tug_leg": "query.property('qol:act') == 65"
             }
           ],
           "blend_transition": 0.18
@@ -3650,6 +3858,50 @@
             }
           ],
           "blend_transition": 0.16
+        },
+        "foot_a": {
+          "animations": [
+            "spare_arm_foot_a"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 58"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "foot_b": {
+          "animations": [
+            "spare_arm_foot_b"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 59"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "conga_lead": {
+          "animations": [
+            "spare_arm_conga_lead"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 63"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "tug_leg": {
+          "animations": [
+            "spare_arm_tug_leg"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 65"
+            }
+          ],
+          "blend_transition": 0.16
         }
       }
     },
@@ -3725,6 +3977,9 @@
             },
             {
               "stool_under": "query.property('qol:act') == 40"
+            },
+            {
+              "tug_low": "query.property('qol:act') == 66"
             }
           ],
           "blend_transition": 0.18
@@ -4778,6 +5033,17 @@
             }
           ],
           "blend_transition": 0.16
+        },
+        "tug_low": {
+          "animations": [
+            "legless_tug_low"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 66"
+            }
+          ],
+          "blend_transition": 0.16
         }
       }
     },
@@ -4814,6 +5080,9 @@
             },
             {
               "lift_head": "query.property('qol:act') == 43"
+            },
+            {
+              "foot_ball": "query.property('qol:act') == 60"
             }
           ],
           "blend_transition": 0.18
@@ -4986,6 +5255,17 @@
           "transitions": [
             {
               "free": "query.property('qol:act') != 43"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "foot_ball": {
+          "animations": [
+            "legs_foot_ball"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 60"
             }
           ],
           "blend_transition": 0.16
