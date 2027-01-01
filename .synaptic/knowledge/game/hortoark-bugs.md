@@ -2,7 +2,7 @@
 description: "The bugs of Hortoark: one great family of insects, arachnids and other small life, usable outside it, with narrow places, one switch for what is invented, six families, and today's big five in quarantine"
 type: design
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [game, mobs, biomes]
 ---
 
@@ -118,7 +118,7 @@ Built on the game's bee so that it uses the same things of the world: flowers, h
 
 ## Museum
 
-**Built, his yes of 2026-12-31:** an insect house on the zoo's plot 4, for the whole branch, even if a bug shows up again in its family's hall. Nine rooms along one walk, low, wood and glass, 30 statues (`zoo_bugs.js`). The museum did not move one block and no animal left its hall. Counted: 27,777 faces at the house's heaviest spot, 55,792 at the museum's. **Missing:** a snail, for no snail has a body yet. Counted before the house: solifuge, whip spider, scorpion and whip scorpion are 34 % of the faces at the museum's heaviest spot.
+**Built, his yes of 2026-12-31:** an insect house on the zoo's plot 4, for the whole branch (`zoo_bugs.js`). **Since layout 24 (waits for his yes) every bug stands here and only here:** six rooms along the walk, five in a cellar; the Devils Horse and the Gigatitan have rooms too ([three houses](museum-v2.md#three-houses)). **Missing:** a snail, for no snail has a body yet. Counted before the house: solifuge, whip spider, scorpion and whip scorpion are 34 % of the faces at the museum's heaviest spot.
 
 ## Facts
 

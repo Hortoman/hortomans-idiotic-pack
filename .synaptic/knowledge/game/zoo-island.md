@@ -2,7 +2,7 @@
 description: "The zoo's island since T40: size, land, road, avenues, the eight plots, what is sacred and how to add an amenity"
 type: note
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [zoo, island]
 ---
 
@@ -20,7 +20,7 @@ Hub at 0 0, four wings with their corridors of 28 to each side, every amenity at
 - **Real land:** hills, a snowy mountain behind the cliffs, a lake with jetty and islet, two streams, woods by district (oak, birch, spruce; cherry in the south-east).
 - **It grows into its neighbours:** the last 50 blocks turn to nether ground, end stone or red sand, ragged; on the Mars side the land also climbs to the height Mars really has there (`marsAt`). A gate of that land's stone in each corner.
 - **A road** all round, level, through the mountain by a tunnel. **Four avenues** from the wings' far doors to the edge.
-- **Eight plots** (`PLOTS`), 40 x 40, level, lit at the corners.
+- **Eight plots** (`PLOTS`), 40 x 40, level, lit at the corners. Taken: 4 (insect house), 5 (gods and monsters).
 
 ## One bedrock, one height (second round, his order and answers 2026-12-30)
 Every land keeps its own terrain, has its bedrock at y -64 and meets the island at y 64. `zoo_terrain.js` says how; in short:
