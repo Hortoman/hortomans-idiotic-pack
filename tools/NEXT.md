@@ -1,1 +1,2 @@
 # What the next version brings, for players. raise_version.py puts it into CHANGELOG.md. A big release: its whole text below a line ---, see .synaptic/knowledge/building/release-text.md
+**Alien settlers stay near their houses and go home at night** (Mars and its towns in the zoo). They strayed before and none came back to bed. Only those that appear from now on: settlers already living in your world stay as they were. Tried on the official server with their own files, untested in game.
