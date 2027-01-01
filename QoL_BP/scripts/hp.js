@@ -1,6 +1,8 @@
 import { world, system } from "@minecraft/server";
 import { getCfg } from "./config.js";
-import { prettyName, warnOnce } from "./util.js";
+import { isCreative, warnOnce } from "./util.js";
+import { mobName } from "./mobs.js";
+import { ZOO } from "./zoo_data.js";
 
 const SHOW_TICKS = 80; // overhead bar stays for 4 s after the last hit
 const bars = new Map(); // entityId -> { until, entity }
@@ -68,7 +70,7 @@ function hpText(entity, info = true) {
   const h = health(entity);
   if (!h) return undefined;
   const tags = info ? animalTags(entity) : "";
-  return `§f${entity.nameTag || prettyName(entity.typeId)} ${hpBar(h.cur, h.max)} §f${Math.ceil(h.cur)}/${Math.ceil(h.max)}${tags ? ` ${tags}` : ""}`;
+  return `§f${entity.nameTag || mobName(entity.typeId)} ${hpBar(h.cur, h.max)} §f${Math.ceil(h.cur)}/${Math.ceil(h.max)}${tags ? ` ${tags}` : ""}`;
 }
 
 // The mob you are looking at (or undefined).
@@ -98,10 +100,34 @@ function restore(entity) {
   } catch {}
 }
 
+// The game's death message reads the name tag, and scripts cannot step in before a blow lands. So the bar leaves the head of whoever
+// could kill a player with its next blow: the plate at the top shows it meanwhile (targetText skips only what carries the tag).
+const BLOW = 12, NEAR = 16;                                    // health one blow may take on Hard, from any animal not named here; how near it must be
+const HARD_BLOW = { "minecraft:warden": [45, 20], "minecraft:iron_golem": [32, 5], "minecraft:ravager": [18, 8], "minecraft:vindicator": [20, 5], "minecraft:piglin_brute": [20, 5], "minecraft:creeper": [43, 5] };
+const BITES = new Map(ZOO.mobs.map((m) => [m.id, m.bite]));
+const HARMLESS = /^minecraft:(cow|mooshroom|sheep|pig|chicken|rabbit|horse|donkey|mule|villager|villager_v2|wandering_trader|cat|ocelot|parrot|squid|glow_squid|bat|turtle|strider|camel|sniffer|armadillo|frog|tadpole|axolotl|allay|cod|salmon|tropicalfish|snow_golem)$/;
+function couldKill(entity) {
+  const id = entity.typeId, bite = BITES.get(id);             // 0 for those whose blow is a script's, so it says nothing about the harmless
+  if (HARMLESS.test(id)) return false;
+  const [most, near] = HARD_BLOW[id] ?? [Math.max(BLOW, (bite ?? 0) * 1.5), NEAR], a = entity.location;
+  return world.getAllPlayers().some((p) => {
+    if (p.dimension.id !== entity.dimension.id || isCreative(p)) return false;
+    const b = p.location; if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > near) return false;
+    const hp = p.getComponent("minecraft:health")?.currentValue; return hp > 0 && hp <= most;
+  });
+}
+/** Its own name back at once: for a script, right before a blow of its own that may kill. */
+export function bareName(entity) { try { if (entity.hasTag("qol_bar")) restore(entity); } catch {} }
+
 // Writes the name tag from the ORIGINAL name + the current bar (only when it changed).
 function draw(entity, info) {
   const h = health(entity);
   if (!h) return false;
+  if (couldKill(entity)) { bareName(entity); return true; }
+  if (!entity.hasTag("qol_bar") || typeof entity.getDynamicProperty("qol:orig") !== "string") {
+    entity.setDynamicProperty("qol:orig", stripBar(entity.nameTag));
+    entity.addTag("qol_bar");
+  }
   const orig = stripBar(entity.getDynamicProperty("qol:orig")); // stripped again in case an old version stored a bar
   const tags = info ? animalTags(entity) : "";
   const bar = `${hpBar(h.cur, h.max)} §f${Math.ceil(h.cur)}/${Math.ceil(h.max)}${tags ? ` ${tags}` : ""}`;
@@ -113,11 +139,6 @@ function draw(entity, info) {
 function showOverhead(entity, info = true) {
   const h = health(entity);
   if (!h) return;
-  const stored = entity.getDynamicProperty("qol:orig");
-  if (!entity.hasTag("qol_bar") || typeof stored !== "string") {
-    entity.setDynamicProperty("qol:orig", stripBar(entity.nameTag));
-    entity.addTag("qol_bar");
-  }
   draw(entity, info);
   bars.set(entity.id, { until: system.currentTick + SHOW_TICKS, entity, info });
 }
