@@ -1,6 +1,6 @@
 // FOR CLAUDE: the abandoned factory on Mars (T64; his order, 2027-01-01, 17:10). The build is made by ../mars_factory.py (one structure per chunk, placed by mars.js); this is what lives in it:
 // - Two seals made by those who caught him: the chains, and the lid over the shaft. He hangs limp and nothing but the lever on the console wakes him (his word, 2027-01-01).
-// - One lever, a real circuit: any redstone that lights the console's lamp counts. First pull: the chains let go of him and the two leaves of the lid draw shut over the pit. While he lives it does nothing. When the last phase has come, the next pull sends
+// - One lever, a real circuit: any redstone that lights the console's lamp counts. First pull: the two leaves of the lid draw shut over the pit, and the last of them cuts the main chain, which runs from his tail through the lid to the beam under the roof; the two at his sides cannot hold him alone (his word, 22:24). While he lives it does nothing. When the last phase has come, the next pull sends
 //   the current lamp after lamp up the wall and the shaft, and the leaves draw apart: the way out for the Black Phoenix (phoenix.js). The lever comes to life when the bird, lying there, has begun to trust you and looks at it: arm(). People always have the ramp, beside the lid.
 // State, one for the world, in the property "qol:factory": hanging (lid open), fight (shut), bird (shut: he is dead and it is out), final (shut, the lever lives), open. Not tested in game.
 import { world, system } from "@minecraft/server";
@@ -27,7 +27,7 @@ export const rows = (r = LID.r) => { const out = []; for (let s = 0; s <= r; s++
 const leaf = (d, r, t) => { for (const [a, b] of r) fill(d, at(a), at(b), t); }, grind = (d, pitch) => { const l = at([LID.x, LID.y, LID.z]); sound(d, "tile.piston.out", l, pitch, 5); sound(d, "mob.irongolem.repair", l, 0.5, 3); return l; };
 const apart = (d) => rows().forEach((r) => leaf(d, r, "air"));
 let work;          // what the lid is doing: { n, lit, open } drawing apart, { n, shut } drawing shut
-function shutting(d) { if (work.n % 5) return; const all = rows(), i = all.length - 1 - work.shut++; leaf(d, all[i], i % 4 ? "qol:waxed_rusted_iron_plating" : "qol:waxed_rusted_riveted_iron"); const l = grind(d, 0.4); if (i) return; sound(d, "random.anvil_land", l, 0.4, 6); work = undefined; tell("§7§oThe lid is shut. It was never meant to keep you out."); }
+function shutting(d) { if (work.n % 5) return; const all = rows(), i = all.length - 1 - work.shut++; leaf(d, all[i], i % 4 ? "qol:waxed_rusted_iron_plating" : "qol:waxed_rusted_riveted_iron"); const l = grind(d, 0.4); if (i) return; sound(d, "random.anvil_land", l, 0.4, 6); work = undefined; const f = fight(); if (f?.stage === "sleep") { sound(d, "random.anvil_break", { x: l.x, y: mid.y + 40, z: l.z }, 0.35, 6); for (let k = 0; k < 14; k++) puff(d, "minecraft:lava_particle", { x: l.x + Math.random() - 0.5, y: l.y - 0.4, z: l.z + Math.random() - 0.5 }); wake(f); tell("§7§oThe gate has closed through the main chain."); } }
 function current(d) {
   if (!work) return; work.n++; if (work.shut !== undefined) { shutting(d); return; }
   if (work.lit < LINE.length) { if (work.n % 5) return; const [lamp, feed] = LINE[work.lit++]; try { block(d, feed)?.setType("minecraft:redstone_block"); } catch (e) { warnOnce("factory-line", e); } sound(d, "random.click", at(lamp), 0.6 + work.lit * 0.04); return; }
@@ -41,7 +41,7 @@ let was;          // how the current stood when last looked at; not known yet: t
 function lever(d) {
   const b = block(d, LAMP); if (!b) return; let on = false; try { on = (b.getRedstonePower() ?? 0) > 0; } catch {} if (was === undefined) { was = on; return; } if (on === was) return; was = on;
   if (openPit(d)) return; if (state() === "open" || work) return;          // in the last phase any move of the lever counts: it was left pulled down at the first
-  if (!on) return; const f = fight(); if (state() === "hanging" && f?.stage === "sleep") { wake(f); work = { n: 0, shut: 0 }; return; } sound(d, "random.anvil_land", at(LEVER), 0.5, 1); tell("§7§oThe lever moves. The seal holds.");
+  if (!on) return; const f = fight(); if (state() === "hanging" && f?.stage === "sleep") { work = { n: 0, shut: 0 }; tell("§7§oHigh above, the gate begins to close."); return; } sound(d, "random.anvil_land", at(LEVER), 0.5, 1); tell("§7§oThe lever moves. The seal holds.");
 }
 // ---- him
 function hang(d) {

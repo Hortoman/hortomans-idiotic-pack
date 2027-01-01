@@ -333,14 +333,12 @@ def ways():
                 step(x, PIT + 5 - k, z, (s, 0), "polished_blackstone_brick") if 5 - k > 0 else fe(x, PIT, z, "iron_grating", .1)
                 if 5 - k > 1: fe(x, PIT + 4 - k, z, "iron_grating", .1)
 def furnish():
-    """five stumps for him to run into, the beam he hangs from, the console, the line of lamps up to the lid"""
+    """five stumps for him to run into, the chain he hangs from, the console, the line of lamps up to the lid"""
     for i, (a, r) in enumerate(((20, 19), (95, 17), (160, 20), (232, 18), (300, 20))):
         x, z = CX + round(r * math.cos(math.radians(a))), CZ + round(r * math.sin(math.radians(a))); h = (6, 4, 7, 5, 6)[i]
         for p in (0, 1):
             for q in (0, 1): feb(x + p, PIT + 1, z + q, x + p, PIT + h - (p + q > 1), z + q, "riveted_iron" if i % 2 else "iron_plating", .25)
-    for s in (-2, 0, 2):
-        feb(CX + s, DOME + 1, CZ - SH - 1, CX + s, DOME + 1, CZ + SH + 1, "riveted_iron", .05); feb(CX + s, DOME + 2, CZ - SH - 1, CX + s, DOME + 2, CZ + SH + 1, "iron_girder", .05)
-    for a, b, y in CHAIN: box(CX + a, y, CZ + b, CX + a, DOME, CZ + b, "iron_chain", pillar_axis="y")
+    box(CX, TOP - 1, CZ, CX, TOP + 19, CZ, "iron_chain", pillar_axis="y")          # the main chain: what is above the gate, up to the beam under the roof. Below the gate it is drawn (qol:ares_5), and the gate cuts it there (his word, 2027-01-01, 22:24)
     x, z = CX + 20, CZ + 20          # the console: a lever that closes a real circuit
     feb(x - 1, PIT + 1, z, x + 1, PIT + 1, z, "riveted_iron", -.2); feb(x - 1, PIT + 2, z, x + 1, PIT + 2, z, "iron_plating", -.3); one(x, PIT + 3, z, "redstone_lamp"); one(x, PIT + 2, z - 1, "lever", lever_direction="north", open_bit=False); T.sites["console"] = [x, PIT + 1, z - 2]
     line = []

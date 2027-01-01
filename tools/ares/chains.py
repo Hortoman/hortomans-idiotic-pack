@@ -19,7 +19,7 @@ def links(S, B):
             P = [c + up_ * h * y + w * b * x for y, x in ((-1, 0), (-.55, 1), (.55, 1), (1, 0), (.55, -1), (-.55, -1))]; loop = P + [P[0] + (P[1] - P[0]) * .05]
             if k == N_ - 1: loop = [P[2] + up_ * 1.1 + w * .9, P[1], P[0], P[5], P[4] * .6 + P[5] * .4]                        # the last one: torn open
             B.loft(bn, loop, [BAR] * len(loop), iron(.43, 5), sides=4, F=e1 if k % 2 == 0 else e2, solid=False)
-OUTWARD = {"l": V(0.856, 0.298, -0.422), "r": V(-0.851, 0.3, -0.431), "t": V(-0.0, 0.06, 0.998)}          # from his stumps to the walls (his word, 21:56): three ways, a third of a round apart. wall_chains.py goes on from there
+OUTWARD = {"l": V(0.856, 0.298, -0.422), "r": V(-0.851, 0.3, -0.431), "t": V(0., 1., 0.)}          # from his stumps to the walls (his word, 21:56), and from his tail up the shaft (22:24). wall_chains.py goes on from there
 import fall as FALL
 def hang(S, moves, skin=1.3):
     """moves: name -> (frames, seconds, loops). skin: how far beyond his hide the iron lies"""
