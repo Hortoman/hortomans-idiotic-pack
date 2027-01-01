@@ -16,7 +16,8 @@
 - [x] T63.3 (S1) Two blows and a mind that weighs them, in the pack's files: entity, script, spawn, egg, dance, portrait · on the branch **`hold/jawbone`**, `jawbone_test` (29 ok, mock only)
 - [x] T63.7 (S3) Round 2: lid over half the iris, 7.7 heads, the jaw's colours, every move and the script done again · `tools/jawbone/`, `jawbone_test`
 - [x] T63.8 (S4) Round 3: ribs a fifth narrower, elbows out, mockery · `jawmoves.py` (`mock`, `rise`, `clip`), `gang` in the script, `jawbone_test`
-- [ ] T63.4 He looks at round 3 and says go; then `hold/jawbone` goes into a version
+- [x] T63.9 His word (2027-01-01): "The light attack is fucked still". Done again from nothing, as a sweep with a long arm · `sweep`, `through_him` in `jawmoves.py`
+- [ ] T63.4 He looks at round 4 and says go; then `hold/jawbone` goes into a version
 - [ ] T63.5 The official server: not tried, this session could not reach it
 - [ ] T63.6 He tests it in the game. Look at: do the eyes shine at night and reach you before the skull does; is the lunge as far as it looks; do his feet slide while he hauls himself; is 12 for the heavy one right
 
@@ -37,3 +38,4 @@
 - L9 [2027-01-01] 2,510 faces, 31 bones, sheet 512 x 512 (1 MB): the smaller head made him lighter. 2.3 blocks tall upright, he stoops to about 2.1. Reach measured in the clips: 1.4 and 1.8 blocks.
 - L10 [2027-01-01] **Arms in the ribs, measured:** `clip` sees the ribs as an egg in the frame of the chest. Round 2 stood 2.6 units deep in the light blow, a little in walk, run and stalk; round 3 in none. The shoulders stayed where they were.
 - L11 [2027-01-01] My choices for the mockery: three others within 6 blocks start it, one or none ends it, he watches from up to 12 blocks, eight seconds of earnest before the next time; who hits him ends it at once. A laughing Jawbone does not count as one of the gang, so of four at least one laughs and the rest work. His laugh is the witch's, an octave down. In the game to look at: does `target` tell who the others are after.
+- L12 [2027-01-01] **What was wrong with the light blow,** seen only when every second picture was laid side by side from three sides: the arm folded like a wing at hip height, the left hand on the hip, the jaw through his own thigh on the way back. The check of the arms said "0" and was right, and the blow was still bad. So: **look at the whole strip of a blow before showing it,** numbers only after. Now the path is written as angles round the shoulder (arm, and the jaw trailing behind it), not as points for the wrist; the jaw goes back the way it came, round the front.

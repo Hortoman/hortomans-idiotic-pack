@@ -146,6 +146,10 @@ Put a fault in on purpose and see it caught. Numbers do not replace the eye: loo
 
 **Things that let go, three limbs, carried bodies, tentacles:** [motion of bosses](boss-motion.md).
 
+## A swing is written as angles, not as points
+
+Jawbone, 2027-01-01, after he called the same blow bad twice. Keys for the wrist in the world fold the arm between them. Give the angle of the arm round the shoulder, its height, and the angle of the weapon, which **trails** in the swing and overtakes at the end (`sweep` in `tools/jawbone/jawmoves.py`); the arm stays long by itself. The weapon goes home round the body, never the short way through it: `through_him` measures that. And lay every second picture of a blow side by side, from three sides, before showing it: a check finds only the fault it was made for.
+
 ## The dead do not move like people
 
 Learned on the Jawbone (2027-01-01), after his word that the first moves were "quite human". Drawn and read back, not seen in the game.
