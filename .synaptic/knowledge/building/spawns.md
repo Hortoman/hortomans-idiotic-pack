@@ -75,7 +75,7 @@ Measured on the official server 1.26.71 on 2027-01-01: flat land, simulation dis
 
 - **Distance,** one round, the player standing still: at 28 blocks all stay, at 36 they go one by one within two minutes, from 44 on within 20 seconds.
 - **While nobody is there its time stands still:** an effect lost 21 ticks in 1,123. Hunger, growth or healing has to be worked out on arrival.
-- **To keep one of ours:** `minecraft:persistent` in the group it gets when it is tamed or matters, as the `qol:tamed` of the pelican does. The name alone is not enough.
+- **To keep one of ours:** `minecraft:persistent` in the group it gets when it is tamed or matters, as the `qol:tamed` of the pelican does. The name alone is not enough. `spawnEntity` also takes `{ initialPersistence: true }`, which by its description keeps an animal from despawning (read in the types of 2.5.0, not tried).
 - **Whoever has no `minecraft:despawn` never leaves by itself.** Read in our files: the wild seagull, pelican, frigatebird and kangaroo. Their `density_limit` of 2 or 3 holds back new births, but those already born stay in the save. Whether they pile up in a long game has not been looked at.
 - **The zoo counts on the name** (the comment over `populate` in `zoo.js`). It hardly shows, because the boxes near a visitor are filled again; the tame one from the button, for a kind that cannot be tamed, may be lost. Read in the code, not tried.
 
