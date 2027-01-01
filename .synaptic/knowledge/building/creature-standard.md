@@ -19,7 +19,7 @@ An animal passes when its outline names it, its face has presence, it moves as i
 
 ## The order
 
-1. **Outline**, in one scale, laid over a published skeleton at the same hip and ground. Bony features only this species has go in here. Feathered or furry: the bare body first, the coat on top.
+1. **Outline**, in one scale, laid over a published skeleton at the same hip and ground. Bony features only this species has go in here. Feathered or furry: the bare body first, the coat on top. After its yes the shape is frozen in a file, and a script compares it at each round of paint.
 2. **One piece to the bar, the head first:** [faces](mob-faces.md), [eyes](mob-eyes.md), [mouth](mob-mouths.md). The [body](mob-bodies.md) waits for its yes.
 3. **Paint before boxes:** [order of paint](paint-order.md). A box only where the outline is wrong.
 4. **Move it:** [motion](mob-motion.md). Trunk, then the head over it, then gestures. The showy part waits for its moment.
@@ -40,7 +40,7 @@ An animal passes when its outline names it, its face has presence, it moves as i
 
 ## Checks that found what numbers missed
 
-- **The worst picture, not the average:** an ankle came apart with a mean error of .29 units and a worst of 4.56.
+- **The worst picture, not the average:** an ankle came apart with a mean error of .29 units and a worst of 4.56. A bone follows its main box; a piece that the drawing stretches (a toe held on the ground) must not lead it.
 - **Same camera, before and after,** and against **the last close-up that was praised**: teeth and lips were lost once and nobody noticed. Compare from the same ground: set down by their boxes, cut plates lift an animal.
 - **Every old pose after changing a head:** eat, lie, sleep, dive. Hands went through the new head in five of seven animals.
 - **Holes on magenta.** Pale fur hides them on grey. A prop can lie too: a tree covered a head that was inside it.
@@ -48,6 +48,9 @@ An animal passes when its outline names it, its face has presence, it moves as i
 - **From the pack's own files, with the clips that run together.** Wounds all shown at once and eyes without lids appear there, not in the drawing.
 - **Judge a technique on the whole animal.** Approved on a loose piece, it was lost on the body more than once.
 - **Liking how a drawing solves a thing is not asking for that thing.** Show it on one picture before it replaces a face already accepted.
-- To lose boxes: paint each its own colour, draw many poses from all around, and take out those with the fewest dots.
+- To lose boxes: paint each its own colour, draw many poses from all around, and take out those with the fewest dots. Then look close at every joint in several poses, and at the coat with least hair.
+- **Our outline against the published one in numbers, part by part.** The picture alone hides one or two units.
+- **"At least as strong as before" holds for what names the animal,** not for every piece: two animals came back with paws like brushes.
+- **Before closing,** look from below, from behind, and at the armpit with the arm up: holes there never show in the usual views. To know which box shows in a crack, give each its own flat colour and read the dot.
 
-Keep every state as a file, so that a trait dropped on the way can be asked back. **Several animals at once:** two pilots first, then the recipe and the shared pieces, then the rest; one owner for each file.
+Keep every state as a file, so that a trait dropped on the way can be asked back. **Several animals at once:** two pilots first, then the recipe and the shared pieces, then the rest; one owner for each file. **Forms and young:** leave out of the sheet a form that nobody will wire, its paint is paid from the first day; write the young at grown size and let the entity make it small, so that every clip fits.

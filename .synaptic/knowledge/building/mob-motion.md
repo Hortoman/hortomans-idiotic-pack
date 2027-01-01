@@ -30,17 +30,21 @@ The numbers should fall towards the head. How much of it, by animal: almost none
 
 - **Everything takes its beat from the feet;** neck, arms and tail follow, each stretch a little later than the one before.
 - **A trunk that rolls and swerves surfs, it does not run.**
-- **The thigh drives:** with a heavy tail it sweeps some 44° a step, without one a hen sweeps 15. The foot stays down until it is far behind, the heel peels off, the toes leave last.
+- **The thigh drives:** with a heavy tail it sweeps some 44° a step, without one a hen sweeps 15. Ours swept 18 and looked weak; now 38 to 48, the ankle 139° on landing and 152 on leaving. The foot of the first walk never went behind the hip (1 unit); now 20. The foot stays down until it is far behind, the heel peels off, the toes leave last.
 - **The weight goes over the leg that carries before the other one lifts.** In a blow the feet step, brace or leave the ground; the hand is last.
-- An animal with great claws walks on its knuckles, claws folded in.
+- An animal with great claws walks on its knuckles, claws folded in. Licence for a theropod; anteaters do it.
+- Toes stay level with the ground when the trunk leans, or the claws sink. They are two halves: spread and flat on landing, bent as the heel rises, last to leave, curled in the air.
+- Despair is heaves, stumbles and turns of the whole body, not a shaken head. The head looks into a turn before the body goes.
 - A film where only one part moves is not understood.
 
 ## The head is the soul
 
-- It keeps its aim in the world: nothing in its tilt comes from the step.
+- It keeps its aim in the world: nothing in its tilt comes from the step. The neck takes the bounce: the head goes up and down less than the body, and a little later.
 - **It has its own beat,** not the feet's: every second or two it darts to a new look in about 4 pictures, goes a little past, and **holds**.
 - Each look says something: it looks ahead; it finds you and the pupil shuts to a needle; it leans to see you better; it comes closer with the mouth ajar.
-- The neck carries and does not lead: it gives from its base like a spring, each hinge above gives less. If one watches the neck and not the eye, take movement out of the neck. The idea comes from hens, whose head keeps its place while the body walks on under it: a hint of it, never the literal hen.
+- The neck carries and does not lead: it gives from its base like a spring, each hinge above gives less. If one watches the neck and not the eye, take movement out of the neck. It slows, catches up, passes its place a little and settles: no dead stop. The idea comes from hens, whose head keeps its place while the body walks on under it: a hint of it, never the literal hen. One more hinge inside the chest helps: in the game one more bone, not tried. A **folded** neck needs the beat played further out, or the head sinks into the throat. Blend the beat in and out at the ends of a clip.
+- **Do not solve the neck from the head backwards:** it bends at the top. `spring` and `flex` in `cadence.py` bend it from the chest up.
+- **Side eyes look with the side:** turned to face you, the head hides them. Work out the turn that puts the eye square to you (.9 or more of its face while it stares). Eyes first, 3 pictures; the head after, 10.
 
 ## Blows and gestures
 
@@ -48,7 +52,21 @@ The numbers should fall towards the head. How much of it, by animal: almost none
 - **One gesture at a time, with rests.** A twitch that comes at the same second of every loop is a clock: put it in a clip of its own, or in a length that does not divide into the idle (11 and 13 seconds).
 - **Life is a clip of its own:** breath, blink, gaze, one ear.
 - What dangles moves by sines, each piece later than the one above, and comes to rest late.
-- Keep the showy part for its moment: white eyes, red throat, raised arms.
+- Keep the showy part for its moment: white eyes, red throat, raised arms. Carry the mouth clear of the arms. Loose gestures for a runner: a side bite with a leaning head, a feint that stretches and does not bite, a gulp, two snaps at the air.
+- **Before drawing moves, turn each joint once by itself** and look which way it goes: one sign the other way round, and the wings of one animal drooped in every clip.
+- **Wings that open: the legs draw in after,** not at once; snapped together they read as a machine.
+- A shake at 9 Hz blurs away at 20 pictures a second; 5 Hz reads.
+
+## Two legs and a long neck: walk, run, turn
+
+Learned on the Therizinosaurus, 2026-12-31. **Judged on drawings and films, not seen in the game.** By eye: nobody measured how far shoulders, hips and tail should swing.
+
+- **Feet first, the hips hung from them;** trunk and thigh then move by themselves. Count every plate of the foot against the floor, toes too.
+- **A walk comes alive** with the shoulders against the hips and the tail late behind, without touching the stride.
+- **A run has weight** when the trunk drops and levels, the neck reaches, and the head floats at half of what the trunk moves. Hanging fringe lies back with the air, or it looks glued on.
+- **Turning on the spot:** head, trunk, tail last; the chest twists over the hips, the feet planted. The speed of the clip matches the ground it covers.
+- **A gesture is a function with a side:** mirrored, it gives a second beat for nothing. Each eye has its own lids: one open eye turned to you says more than the whole body.
+- **A plate over a hinge of a long neck** needs a bone that turns half of it, or a deep look back shows steps. Each new stretch opens some slit: look from near, at three quarters.
 
 ## Legs: the faults that make a move look rough
 
@@ -56,9 +74,9 @@ The numbers should fall towards the head. How much of it, by animal: almost none
 - **Turns of 179 to -179 between two keys** are a full spin in the game. Look for jumps in the written file, not in the drawing.
 - **On the ground the foot commands, in the air the joints do,** on one smooth curve. Each bone takes its front from the plane of the leg, never from a fixed "forward": a shin that points forward has none left and spins.
 - Knee, ankle and toes are hinges: a bone that turns about its own length more than 15 to 25° looks broken.
-- A planted foot stays (under 1 unit of slide). A clip on the spot brings its feet home by steps, never by sliding.
+- A planted foot stays (under 1 unit of slide). Ours went from 15.6 to .6. A clip on the spot brings its feet home by steps, never by sliding.
 - A quick stride (.5 s) lifts its first foot sooner, or it slides while the blend is still going. A finer or coarser `idle` moves the feet of every change: run the check of the arrows again.
-- **Between two postures** (standing, crouched, lying) put a clip, not a blend. Inside one posture a blend of .1 to .15 s is enough.
+- **Between two postures** (standing, crouched, lying) put a clip, not a blend. Inside one posture a blend of .1 to .15 s is enough. A walk stops by halts made for each part of the stride; a blend drags the feet.
 - A state that waits for a clip to end needs a way out by time, and never waits beside a longer clip.
 
 Ready: the whole engine in [`quad.py`](../../../tools/remodel/pieces/README.md) (footholds first, legs worked out from them), with its check; the older legs in `tools/megafauna/source/legs.py`; the head's beat, `look` and `spring` in [`cadence.py`](../../../tools/remodel/pieces/README.md).
@@ -91,12 +109,15 @@ Learned on the Megatherium and the giant pangolin. **Tried on the stand-in only.
 
 Learned on the seven megafauna. In their files; one of them has been reported from a phone.
 
-- A heavy animal folds its front legs back under the chest; stretched forward they go through a low head. A hunter rests its chin on its hands. Soles down.
-- In a walk: the hind foot, then the front one of the same side (bear, read; marsupials, from a summary only).
+- A heavy animal folds its front legs back under the chest; stretched forward they go through a low head. A hunter rests its chin on its hands. Soles down. Eating can start from there: hands flat, raise the neck, lean the head, cut with the side teeth.
+- In a walk: the hind foot, then the front one of the same side (bear, read; marsupials, from a summary only). Each end of the trunk rides on its own legs; feet first, trunk second, ears and tail last.
 - **Short accents belong to head and neck.** Planted hands pay for every sway of the chest: one scream went from 1,458 keys to 1,193.
 - A held bone reads when the paw keeps one end down and the teeth lever up the other. Hanging from the mouth it floats.
 - A long tail goes down with a little turn at every joint; one joint alone opens a notch, and no check sees it.
 - Tongue: the head clear of the ground first, the tongue after, or it lifts the head.
+- The face is the dearest part of a dig: keep one blink, spend the keys on claws and tongue.
+- **A hand that walks on its edge is solved once** (rolled 32°, heel up 18, each claw folded until its tip clears) and kept: it costs no keys.
+- Find the ground by paint, not by box: the empty corner of a cut plate reaches lower.
 - **Ask where it will be played.** In a museum a charge that covers ground is a mock charge on the spot.
 - When a part gets longer or shorter, tune its angles again; the old ones tear it.
 

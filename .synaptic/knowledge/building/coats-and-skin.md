@@ -32,16 +32,16 @@ Mixing works well: short fur on the body, broad filaments on the tail.
 3. **No strip one texel wide from root to end.** It reads as spaghetti. Closed near the root, open only at the tip.
 4. **Hide the root** in the layers. A dark root on pale skin looks stuck on.
 5. **Three tones, not one:** lock by lock, the back darker than the sides.
-6. **Let it thin out until skin shows** at hip, flank, thigh and inside of the arm, then **stop cleanly**, with a shadow on the skin below the edge. Loose hairs past the edge look as if they came through the body.
-7. **Fine curved strokes are for bare skin only** (whiskers). In a coat they turn into drips and stitches. To make it finer, raise the density first.
-8. **Short fur on few texels:** lanes one hair wide, dark root to light tip, within some 20° of the length of the box. On dark fur the light goes into the tone, not over it.
+6. **Let it thin out until skin shows** at hip, flank, thigh and inside of the arm, then **stop cleanly**, with a shadow on the skin below the edge. Loose hairs past the edge look as if they came through the body. In code the cover goes clearly **below zero** where there is no hair; clipped at zero, later noise paints loose hairs there.
+7. **Fine curved strokes are for bare skin only** (whiskers). In a coat they turn into drips and stitches. To make it finer, raise the density first. Compare at that same density. End a long coat in broad closed locks, and a tail in a taper of them.
+8. **Short fur on few texels:** lanes one hair wide, dark root to light tip, within some 20° of the length of the box. On dark fur the light goes into the tone, not over it. Stripes follow the angle round the body, not x and y, or the steps cut them into a chessboard.
 9. **A flat feather seen edge-on is a needle.** In a fan, turn each about its own length by 1.7 times its opening to the side. **Three things make a coat read as feathers by mistake:** even rows, a pale midline, ends that stand up.
 
 ## Scales and skin
 
 - Five or six texels for each scale. Smaller is noise; larger with dark seams is a stone wall.
 - Each scale a low dome with a soft seam, neighbours almost the same tone.
-- **Folds do more than scales:** knee, elbow, wrist, ankle, flank.
+- **Folds do more than scales:** knee, elbow, wrist, ankle, flank. They are painted on the ends of the boxes too.
 - **Paint light and shade on top,** or it looks flat: kneecap and shin light; behind the knee, ankle, inner side and line of the belly dark.
 - Broad scales on top of fingers and toes, small ones elsewhere.
 - Soft wide shades need ramps without steps, or they are camouflage. The ends of slices are painted as folds, in the shade, or a lit throat turns into a ladder.
