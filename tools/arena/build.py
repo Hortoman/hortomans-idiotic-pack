@@ -30,22 +30,26 @@ else: (OUT / "scores.js").write_text("export const ON = " + json.dumps(on, separ
 BOSS = dict(humbaba="humbaba humbaba_data humbaba_summit", hydra="hydra hydra_data", nyar="nyarlathotep nyarlathotep_data nyar_blood nyar_worms nyar_worms_data", ares="ares ares_data")          # first its own script; one that is not in this pack yet (held back) is left out
 BOSS = {k: v.split() for k, v in BOSS.items() if (SC / f"{v.split()[0]}.js").exists()}; REAL = "util ruler boss_voice voice_data boss_kit boss_habit boss_brain boss_flow evil_skeleton skeleton_squad".split() + sum(BOSS.values(), [])
 STAND = dict(thirdview="export function gripped() {}", lasers="export const BODIES_OF_LIMBS = new Set();", gun_melee="export function bayonet() {}", chainsword="export const bigTargets = [];", boogie="export const isDancing = () => false;", babel="export const babelSites = () => [];", babel_rooms="export const ARENA_Y = 287;", stink="export const M = { fling: 1 }; export function stink(e) { e.addEffect('slowness', 60, { amplifier: 0 }); }", gloom="import { system } from '../mc.js'; export function gloom(e, n = 1) { e.addEffect('slowness', 160, { amplifier: 0 }); for (let i = 1; i < 5; i++) system.runTimeout(() => { try { e.applyDamage(1, { cause: 'wither' }); } catch {} }, i * 40); }")
-for n in REAL:
+for n in REAL:          # the list grows while it is read: what a boss's script newly brings along comes too
+    for more in re.findall(r'from "\./(\w+)\.js"', (SC / f"{n}.js").read_text()):
+        if more not in REAL and more not in STAND: REAL.append(more); print("brought along:", more)
     s = (SC / f"{n}.js").read_text().replace('"@minecraft/server"', '"../mc.js"'); miss = set(re.findall(r'from "\./(\w+)\.js"', s)) - set(REAL) - set(STAND); assert not miss, (n, miss); (OUT / f"scripts/{n}.js").write_text(s)
 for n, s in STAND.items(): (OUT / f"scripts/{n}.js").write_text(s + "\n")
-(OUT / "kits.js").write_text("// written by build.py: the bosses whose scripts are in the pack\n" + "".join(f'import * as {k} from "./scripts/{v[0]}.js";\n' for k, v in BOSS.items()) + "export const MODS = { " + ", ".join(BOSS) + " };\n")
+KITS = BOSS | ({"phoenix": ["phoenix"]} if "phoenix" in REAL else {})          # the Black Phoenix: no boss, comes out of Ares at the end (sim.js: nest)
+(OUT / "kits.js").write_text("// written by build.py: the bosses whose scripts are in the pack\n" + "".join(f'import * as {k} from "./scripts/{v[0]}.js";\n' for k, v in KITS.items()) + "export const MODS = { " + ", ".join(KITS) + " };\n")
 # How a fight begins, as far as it is built: any boss script with arenaOpening(dim, base, o); and the three that had theirs before (Humbaba's ritual is played by sim.js out of humbaba_summit.js)
 START = dict(humbaba=("humbaba_summit", "export"), hydra=("hydra", "export function layAsleep"), ares=("ares", "export function hangHere")); has = lambda f, q: (SC / f"{f}.js").exists() and q in (SC / f"{f}.js").read_text()
 OPENS = {k: 1 for k, v in BOSS.items() if has(v[0], "export function arenaOpening") or k in START and has(*START[k])}; (OUT / "opens.js").write_text(f"// written by build.py\nexport const HERE = {json.dumps(list(BOSS))}, OPENS = {json.dumps(OPENS)};\n")
 def health(m): g = json.loads((R / f"QoL_BP/entities/{m}.json").read_text())["minecraft:entity"]["component_groups"]; return [g[f"qol:body_{i}"]["minecraft:health"]["value"] for i in range(5)]
 (OUT / "evil.js").write_text("// written by build.py: health of the skeletons by kind, out of their files\nexport const HP = " + json.dumps(dict(evil=health("evil_skeleton"), marrow=health("marrow_skeleton"))) + ";\n")
+if os.environ.get("QUICK"): print("scripts only"); sys.exit()
 # ---- models
 z = lambda o: json.dumps({"z": base64.b64encode(gzip.compress(json.dumps(o, separators=(",", ":")).encode(), 9, mtime=0)).decode()}); INDEX, done = {}, {}
 geos, anims = {}, {}
 for f in RP.glob("models/entity/*.geo.json"):
-    if re.match(r"(humbaba|hydra|nyar|ares|evil_|marrow_|" + "|".join(figures.PACK) + ")", f.name): [geos.__setitem__(g["description"]["identifier"], g) for g in json.loads(f.read_text())["minecraft:geometry"]]
+    if re.match(r"(humbaba|hydra|nyar|ares|(black_)?phoenix|evil_|marrow_|" + "|".join(figures.PACK) + ")", f.name): [geos.__setitem__(g["description"]["identifier"], g) for g in json.loads(f.read_text())["minecraft:geometry"]]
 for f in RP.glob("animations/*.json"):
-    if re.match(r"(humbaba|hydra|nyar|ares|qol_|evil_|marrow_|" + "|".join(figures.PACK) + ")", f.name): anims |= {k: v for k, v in json.loads(f.read_text())["animations"].items()}
+    if re.match(r"(humbaba|hydra|nyar|ares|(black_)?phoenix|qol_|evil_|marrow_|" + "|".join(figures.PACK) + ")", f.name): anims |= {k: v for k, v in json.loads(f.read_text())["animations"].items()}
 def geo(i):
     k = "g_" + i.split(".")[-1].replace("qol_", "")
     if k not in done: g = geos[i]; done[k] = 1; d = g["description"]; (OUT / f"m/{k}.json").write_text(z(dict(w=d["texture_width"], h=d["texture_height"], bones=g["bones"])))
@@ -57,7 +61,7 @@ def tex(p, solid=False):
     return k
 def moves(k, clips): (OUT / f"m/a_{k}.json").write_text(z(clips))
 for f in sorted(RP.glob("entity/*.entity.json")):
-    if not re.match(r"(humbaba_(phase[0-4]|dying|erased|skin|torn)|hydra_([1-5rl]|goop)\.|nyar|ares)", f.name): continue
+    if not re.match(r"(humbaba_(phase[0-4]|dying|erased|skin|torn)|hydra_([1-5rl]|goop)\.|nyar|ares|(black_)?phoenix)", f.name): continue
     d = json.loads(f.read_text())["minecraft:client_entity"]["description"]; i = d["identifier"]; k = i.split(":")[1]; clips = {n[1:]: anims[a] for n, a in d["animations"].items() if re.fullmatch(r"a\d+", n) and a in anims}; coats = list(d["textures"].values()); s = d.get("scripts", {}).get("scale", "1"); more = {}
     if fits := {n[5:]: a for n, a in d["animations"].items() if n.startswith("lean_")}:          # into the bend, and (Ares) his weight thrown on: layers over the gaits, as strong as the script says
         clips |= {"lean" + next(n[1:] for n, b in d["animations"].items() if re.fullmatch(r"a\d+", n) and b.endswith("." + g)): anims[a] for g, a in fits.items()}
@@ -88,7 +92,7 @@ for m in figures.PACK:
 for k, (g, A, s) in figures.figures().items(): (OUT / f"m/g_{k}.json").write_text(z(g)); moves(k, A); INDEX[k] = dict(g=["g_" + k], a="a_" + k, t=["figures"], s=s)
 figures.sheet().save(OUT / "t/figures.png"); im = Image.open(OUT / "t/figures.png"); im.save(OUT / "t/figures.webp", "WEBP", lossless=True); (OUT / "t/figures.png").unlink()
 # ---- a few packs instead of 150 small files: a pack is fetched when the first of its bodies walks in
-def home(i): k = i.split(":")[-1]; return "humbaba_limbs" if re.match(r"humbaba_4[a-d]", k) else "humbaba_end" if re.match(r"humbaba_[a-z]", k) else "hydra" if k.startswith("hydra") else "ares" if k.startswith("ares") else "evil" if re.match(r"(throw_)?evil_", k) else "marrow" if re.match(r"(throw_)?marrow_|ash_", k) else k if re.match(r"humbaba|nyar", k) else "mobs"
+def home(i): k = i.split(":")[-1]; return "humbaba_limbs" if re.match(r"humbaba_4[a-d]", k) else "humbaba_end" if re.match(r"humbaba_[a-z]", k) else "hydra" if k.startswith("hydra") else "phoenix" if "phoenix" in k else "ares" if k.startswith("ares") else "evil" if re.match(r"(throw_)?evil_", k) else "marrow" if re.match(r"(throw_)?marrow_|ash_", k) else k if re.match(r"humbaba|nyar", k) else "mobs"
 packs, where = {}, {}
 for i, d in INDEX.items():
     for f in [f"m/{q}.json" for q in [d["a"], *d["g"]]] + [f"t/{q}.webp" for q in d["t"]]:
