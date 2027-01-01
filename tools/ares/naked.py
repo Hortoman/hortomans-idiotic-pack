@@ -21,9 +21,28 @@ def folds_(Q, per, seed, w=.085):
     a = np.abs(vn(Q / per, 1.0, seed) * .8 + vn(Q / per + 17, .55, seed + 1) * .2 - .5) * 2; return sm(a, w, .0), sm(a, 0, .42)
 def soft(p): p.even = True; return p                                                          # round things: painted so that the flat light of the game does not show the faces
 def leather(*a, res=4.6, **k): f = paint_(lambda q: hide_at(q.P, q.N, 0., .1), res, .5); f.even = True; return f
+OXIDE = hx("0e0c0c", "1b1413", "2e1f1b", "462c21", "633c28", "86502f", "a86a3a", "bd8c5c")
+def traps(q):
+    """where water stays on this face: along its lower rim, and in the seam it comes out of; and how far below its upper rim a place lies (that is where streaks begin)"""
+    y = q.P[..., 1]; lo, hi = float(y.min()), float(y.max()); steep = np.clip(1.2 - 1.3 * np.abs(q.N[..., 1]), 0, 1); d = np.minimum(np.minimum(q.u, 1 - q.u) * q.W, np.minimum(q.v, 1 - q.v) * q.L); return sm(y - lo, 2.6, .1) * steep * (hi - lo > 1.5), sm(d, .9, .05), hi - y, steep
+def oxide(c, h, P, wet=0., q=None, amount=1.):
+    """rust as it really grows (his word, 2027-01-01, 16:33: "3, but with better rusting, investigate on rust"). What the sources say: it lies in layers, dark grey to black below (goethite, magnetite), orange outside (lepidocrocite, the young one); it is spotty; it begins at edges, in crevices and where water stays, and holds more water once it is there; it takes more room than the iron, so it stands up and flakes; water carries it down in streaks. So: one field says how far a place has gone, and the colours follow from that alone: clean, ochre breath, orange rim, brown scale, black heart. wet: 0 to 1, where the water stays"""
+    low = seam_ = top = 0.; steep = 0.
+    if q is not None: low, seam_, top, steep = traps(q)
+    wob = np.stack((fb(P, 2.6, 741, 3), fb(P, 2.6, 743, 3), fb(P, 2.6, 745, 3)), -1) - .5; Q = P + 3.2 * wob; big = fb(Q, 8.5, 747, 4); mid = fb(Q, 2.3, 749, 3); fine = fb(P, .75, 751, 2) - .5; speck = vn(P, .62, 753)
+    m = .70 * big + .34 * mid - .060 + .34 * (np.asarray(wet) - .35) + .13 * low + .05 * seam_ + .05 * fine + .16 * (amount - 1)          # how far it has gone
+    breath, rim, scale, heart = sm(m, .42, .53), sm(m, .535, .575), sm(m, .570, .605), sm(m, .655, .74)
+    c = mix(c, c * np.array((.98, .80, .62)) + np.array((20, 10, 2)), breath * .62); c = mix(c, ramp(OXIDE, .72 + .30 * (mid - .5) + .34 * fine), breath * sm(speck, .74, .88) * .55)          # first a brown breath over the steel, and in it single points
+    c = mix(c, ramp(OXIDE, .68 + .50 * fine + .5 * (fb(P, 3.1, 767, 2) - .5)), rim * (.35 + .55 * sm(fb(P, 4.5, 769, 2), .40, .62)))                                                                                     # the young rust at the front: orange
+    c = mix(c, ramp(OXIDE, .44 + .42 * fine + .55 * (fb(Q, 1.5, 755, 3) - .5)), scale * .94)                                                                     # behind it thick brown scale, never of one colour
+    c = mix(c, ramp(OXIDE, .13 + .28 * fine), heart * .90)                                                                                                     # its oldest part is nearly black
+    pit = sm(vn(P, 1.05, 757), .74, .90) * scale; c = mix(c, (20, 13, 12), pit * .72)
+    cell = fb(Q, 1.25, 759, 2); off = sm(cell, .60, .66) * scale; edge_ = sm(np.abs(cell - .60), .035, .004) * scale; c = mix(c, ramp(OXIDE, .62 + .5 * fine), off * (1 - .55 * heart) * .55); c = mix(c, (12, 8, 8), edge_ * .55)          # where a flake has fallen it is fresh again, and its edge throws a shadow
+    lane = fb(P * (1., .05, 1.), .95, 761, 2) + .30 * (fb(P * (1., .25, 1.), 2.2, 763, 2) - .5); long_ = np.clip(1 - np.asarray(top) / (3.5 + 11 * fb(P * (1, .02, 1), 1.7, 765, 2)), 0, 1) if q is not None else 0.; run = sm(lane, .52, .66) * long_ * steep * (1 - scale) * amount; c = mix(c, ramp(OXIDE, .56 + .30 * long_ + .2 * fine), run * .78)          # and what the rain has washed out of the seam above
+    h = h + .05 * rim * (1 + 2 * fine) + .42 * scale + .30 * fine * scale - .34 * off - .55 * pit + .10 * heart; return c, h, np.clip(breath * .35 + rim * .5 + scale * .4, 0, 1)
 def iron(tone=.46, res=4.5, rust=.5, groove=False):
     def f(q):
-        P = loc(q); ham = vn(P, 1.5, 331) - .5; big = fb(P, 4, 333, 3) - .5; scr = sm(vein(P * (1, .22, 1), 1.3, 335), .02, .002); c = ramp(IRON, tone + .05 + .20 * ham + .34 * big); e = np.clip(np.minimum(q.v, 1 - q.v) * 9, 0, 1); ru = sm(fb(P, 3.6, 337, 4) + .12 * (1 - e), .48, .72); c = mix(c, ramp(hx("1c0b06", "3c1d10", "5e3219", "84522e"), .5 + 1.2 * ham), ru * .72); c = mix(c, (196, 200, 196), scr * .18 * (1 - ru)); return c, .16 * ham + .2 * big - .12 * scr - .1 * ru, .50 * (1 - ru)
+        P = loc(q); ham = vn(P, 1.5, 331) - .5; big = fb(P, 4, 333, 3) - .5; scr = sm(vein(P * (1, .22, 1), 1.3, 335), .02, .002); c = ramp(IRON, tone - .02 + .20 * ham + .34 * big); e = np.clip(np.minimum(q.v, 1 - q.v) * 9, 0, 1); c = mix(c, (196, 200, 196), scr * .18); c, h, ru = oxide(c, .16 * ham + .2 * big - .12 * scr, P, .50 + .20 * (1 - e)); return c, h, .50 * (1 - ru)
     return soft(paint_(f, res, .4, .15))
 def ballhide(): f = paint_(lambda q: hide_at(q.P, q.N, .05, .15), 3.0, .5); return soft(f)
 def bronze(tone=.5, res=5.):

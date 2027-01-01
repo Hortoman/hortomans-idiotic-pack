@@ -5,7 +5,7 @@ WHOLE, BLOWN = ("jwc_", "jwr_"), ("jbc_", "jbr_", "jbo_", "jbj_"); HANG = un(V(.
 def scorched(tone=.60, end=None, far=6., rim=False):
     """iron that burst: clean above, black and blue from the heat towards the torn end (end: that point). rim: the torn lip, bright bare steel where it ripped"""
     def f(q):
-        P = q.P; n = fb(P, 1.4, 811, 3) - .5; c, h, w = rusted(ramp(COLD, tone + .22 * n), .1 * n, P); k = sm(np.linalg.norm(P - end, axis=-1) + 2.4 * n, far, far * .25); c = mix(c, (34, 30, 31), k * .72); c = mix(c, (70, 78, 120), sm(np.abs(np.linalg.norm(P - end, axis=-1) + 1.5 * n - far * .8), 1.2, .2) * .45); c = mix(c, (150, 92, 48), sm(np.abs(np.linalg.norm(P - end, axis=-1) + 1.5 * n - far * 1.05), 1.0, .2) * .35)
+        P = q.P; n = fb(P, 1.4, 811, 3) - .5; c, h, w = (rusted if LOOK[0] != 3 else oxide)(ramp(COLD, tone + .22 * n), .1 * n, P); k = sm(np.linalg.norm(P - end, axis=-1) + 2.4 * n, far, far * .25); c = mix(c, (34, 30, 31), k * .72); c = mix(c, (70, 78, 120), sm(np.abs(np.linalg.norm(P - end, axis=-1) + 1.5 * n - far * .8), 1.2, .2) * .45); c = mix(c, (150, 92, 48), sm(np.abs(np.linalg.norm(P - end, axis=-1) + 1.5 * n - far * 1.05), 1.0, .2) * .35)
         if rim: e = sm(q.v + .35 * n, .58, .86); c = mix(c, ramp(hx("2a2e33", "6b747c", "b9c2c7", "eef2f3"), .55 + .7 * n), e); w = w + .6 * e
         return c, h, w
     return paint_(f, 5.5, .15)

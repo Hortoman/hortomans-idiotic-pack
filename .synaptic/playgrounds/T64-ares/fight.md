@@ -4,6 +4,17 @@
 
 **Row:** T64 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
+## Steel 3, and real rust (2027-01-01, 16:33)
+
+**His words, tidied:** "I like 3 but with better rusting, investigate on rust".
+
+- **What real rust does** (studies of rust layers on steel, notes of inspectors and of model painters): it lies in layers, grey to black inside (goethite, magnetite), orange outside (lepidocrocite); it is spotty; it sits at lower rims, edges and crevices, and where it is it holds water and goes on; it flakes; water carries it down in streaks; some steel stays clean.
+- **How it is painted** (`naked.oxide`, `naked.traps`): ONE field says how far a place has gone, and all colours follow from it: clean steel, brown breath with single points, thin orange front, thick brown scale with pits and fallen flakes, black heart. Hollows, lower rims and seams go further, ridges stay bare and bright, streaks begin under the seams.
+- The same rust is now on everything he has of iron, in both forms: fists, caps, chains, pistons. The helm is darker, to go with the body.
+- Steels 1 and 2 are gone from the page; their shapes are still in the code (`armour.LOOK` 1 and 2).
+- **Quick trial:** without hide and skull the hull draws in 15 seconds instead of 6 minutes: replace `naked.onehide`, `lining`, `sleeve`, `head_`, `legs_` and `armour.beak_` by nothing, then `exo.hull()`, paint, `shot`.
+- Both pages show it. 3884 faces, sheet 2.5 MB: still to be trimmed. Never in the game.
+
 ## The end of the tail, and three versions of the steel (2027-01-01, 15:47)
 
 **His words, tidied:** the end of the tail does not look the same; in both forms it has to be burned or capped in iron · the armour looks better, but try three versions, in case one is better still.
@@ -12,7 +23,7 @@
 - **Three steels** (`armour.LOOK`, `exo.shell`): **1 deep folds** (every second corner nearly twice as deep), **2 spikes** (each piece has a waist and opens like a bell, the points stand free), **3 black keels** (few sharp ridges, a real hollow of two faces between them, darker, bright edges; my recommendation). Shoulder, hump and cheeks are hollowed in all three. 3774, 3882 and 3864 faces.
 - Draw one: `LOOK=1 python3 moves.py hull write` writes `models/game/hull_1`. The pack model `hull` is version 3 until he chooses; then copy the chosen one to `hull`, set `LOOK`, run `install.py 1:`, remove the others and the row of buttons in `tools/ares/arena/build.mjs`.
 - **To see:** the private page "Fight Ares" has a button for each; picture `tools/ares/pictures/ares_steel_versions.png`. The public arena still shows the steel and tail of this morning until he has chosen.
-- **Waiting for him:** which steel, 1, 2 or 3.
+- He chose 3 (16:33, above).
 
 ## New moves, one bar for the iron, hollow steel (2027-01-01, 11:04 to 11:50, he was asleep for most of it)
 
