@@ -82,6 +82,21 @@ It was measurable each time (`make.py` shows it beside the song):
 | nothing lies still | `drone()` under every loop, `lead()` for lines that slide |
 | drums 15 dB over the middle, his songs 11 to 13 | `DEEP` sinks the kit in loops |
 
+## The blanket, and what cures it
+
+His word for the first hydra (2027-01-01, 17:07): **"too ambience ... muted ... a cursed background drone"**; he wants **"an overwhelming onslaught"**. The cure below waits for his ears. Measure: `forward.py`, clear strikes a second between 1.5 and 6 kHz. Rebirth 3.6 to 6.8, my loops 1, and louder did not help: a wall sawn without a gap measured .4.
+
+| Cause | Cure |
+|---|---|
+| the desk copies the colour of an old, dark record | half of it, then forward by hand: up 4 to 6 dB at 1.4 to 5 kHz, down at 200 to 400 (`NEAR`) |
+| drums go through the same saturation as the guitars | a bus of their own, closest; guitars step aside for 45 ms after each blow, deep above 1 kHz, little below (`Stage`) |
+| an amp of high gain holds every pick equally loud | half the gain, and each stroke falls away after the amp (`strike`) |
+| held chords are the picture | they are the wall behind; in front the same chord is struck again and again. Never muted gallops: see the bounce |
+| one room for all | far (choir, large room), band (almost dry), drums (closest): depth is that difference |
+| hissing cymbals fill the gaps | half as loud |
+
+Then look again: more layers hid the theme (`theme.py`: 1 of 8). Let the choir sing it with the guitars, and nothing else on top.
+
 ## Time
 
 - A tick is 2205 samples. **A bar is a whole number of ticks, the beat need not be:** 26 (184), 28 (171), 36 (133), 37 (130), 41 (117), 44 (109), 52 (92).
@@ -103,7 +118,7 @@ It was measurable each time (`make.py` shows it beside the song):
 
 ## Loudness
 
-Fights -15.5 to -17.5 LUFS, few enemies -20, places without beat -26 to -30, moments about -15, ritual from -30 up 3 with each gift. My raw mixes had too much bass, half the brightness, half the width of the records. A horde has more blows a second than the songs, on purpose.
+Fights -15.5 to -17.5 LUFS (the hydra since its second version -13 to -14.5: against the blows and voices of the game not tried), few enemies -20, places without beat -26 to -30, moments about -15, ritual from -30 up 3 with each gift. My raw mixes had too much bass, half the brightness, half the width of the records. A horde has more blows a second than the songs, on purpose.
 
 ## What may be shipped
 
@@ -120,7 +135,7 @@ How late `playMusic` begins, whether its loops have a gap, whether 13 MB are too
 
 ## Tools for me
 
-`fetch.sh` real band, 700 MB outside the repository · `dissect.py`, `listen.py` songs · `audition.py` amps · `real.py`, `metal.py`, `kit.py` instruments · `score.py`, `scores/` · `make.py` make and check · `look.py` pictures · `conductor.js`, `conductor_hydra.js` · `fight_hydra.mjs`, `fight.mjs`, `walk.mjs` · `whole.py`, `page.py`, `page_hydra.py` (one page for one boss: copy this one; no loop may bear the name of the whole track). All sounds take some 15 minutes on two cores; give names to make only a few.
+`fetch.sh` real band, 700 MB outside the repository · `dissect.py`, `listen.py` songs · `audition.py` amps · `real.py`, `metal.py`, `kit.py` instruments · `score.py`, `scores/` · `make.py` make and check · `look.py` pictures · `forward.py` near or muted · `theme.py` is the hydra's theme heard · `conductor.js`, `conductor_hydra.js` · `fight_hydra.mjs`, `fight.mjs`, `walk.mjs` · `whole.py`, `page.py`, `page_hydra.py` (one page for one boss: copy this one; no loop may bear the name of the whole track). All sounds take some 15 minutes on two cores; give names to make only a few.
 
 ## Tools we have tried, and where each fits
 
