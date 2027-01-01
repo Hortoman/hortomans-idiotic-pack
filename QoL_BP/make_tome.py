@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T27: the tome. Writes its item, recipe, icon, the study boss bar, one picture per animal and scripts/tome_data.js. Run from QoL_BP."""
 if __name__ == "__main__": __import__("guard").old(__file__)
-import glob, json, math, os
+import glob, json, math, os, shutil
 from PIL import Image, ImageDraw
 import sys
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
@@ -65,6 +65,7 @@ def matrix(rx, ry, rz):
 def turn(p, pivot, m): return [pivot[i] + sum(m[i][k]*(p[k]-pivot[k]) for k in range(3)) for i in range(3)]
 
 def picture(name):
+    if name == "idiot": shutil.copyfile(f"{RP}/textures/entity/qol_idiot.png", f"{RP}/textures/ui/tome/idiot.png"); return    # a flat card: seen from the side it is a bare slab
     d = load(f"{RP}/entity/{name}.entity.json")["minecraft:client_entity"]["description"]
     want = d["geometry"].get("default") or list(d["geometry"].values())[0]
     geo = next(g for f in glob.glob(f"{RP}/models/entity/*.json") for g in load(f).get("minecraft:geometry", []) if g["description"]["identifier"] == want)
