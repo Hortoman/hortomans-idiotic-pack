@@ -542,6 +542,11 @@ Each boss is with the place it lives in: [Humbaba](#humbaba-2900-rebuilt-in-2980
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
 ![the banner of Mars](QoL_RP/textures/ui/qol_banner_mars.png)
 
+**All of it on one sheet** (tap to enlarge): biomes, towns, roads and footpaths, crossroads, camps, miners' huts and every way down; below it the underworld at the same scale.
+![all of Mars: the surface with biomes, 155 towns, trails, camps and cave entrances, and the green underworld beneath it with its lakes, forests, lava tubes and hell](images/mars_everything.jpg)
+
+*Coming with a later version, not in the download yet: the roads and footpaths, crossroad signs, camps, miners' huts and the factory of Ares. Everything else on the sheet is in the game today.*
+
 **From orbit:**
 ![Mars from orbit, with close-ups of the landing, Olympus, a red forest and broken land](images/mars_satellite.jpg)
 
