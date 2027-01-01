@@ -30,6 +30,13 @@
 
 **His order, 21:00, tidied:** the blades cannot be seen when he is folded; he had thought of the arms as a cross over the chest, does not insist, "as long as you make it look good" · build the bird and the entire sequence, he has given all the information · first the bird of the middle size, the one that comes out of the dying creature; the big one is the same, only scaled, "so that the proportions are exactly the same as the abomination. It has to be the same size when it grows up".
 
+**His order, 22:24, tidied** (the chains, the landing, the flight, the mount):
+- **Main chain:** the one on his tail goes **up to the ceiling**, not to a wall. It breaks **because the lever shuts the pit's gate, and the gate cuts it**; then the other two give way under his weight.
+- **Landing:** he strikes completely solid, and then the neck stands out oddly. Quicker, one thing into the next, so that it looks like going limp.
+- **Flight:** better; more flowing, like a dragon, for the bird is to be a **mount**.
+- **Mount:** glides just like the Titanopteron, the same kind of control, and it can **add momentum by leading the wings**: the wings beat **in pairs**, a first and a second beat, **each half the push a rocket gives a player with elytra**. A bit quicker than elytra. **Jump button = a beat.**
+- **Use button = bite**, a really big one. **Tapped** it is a bite: considerable damage, has to be timed. **Held** it is a **grab**: the first mob it runs into is taken and carried off; barely any damage. So one swoops down, takes a mob and flies away.
+
 **His order on the hanging, 21:56, tidied:** the chains have to **reach the walls** · he hangs **pretty high up**, so that it is a big fall · he **falls like a solid stone**, shut; then he goes **limp on his side**; **and that is when he wakes up**. What he saw opened before it reached the ground and hung far too low.
 
 **His look at the ending on the page, 21:51, tidied** ("in general really cool and pretty"):
