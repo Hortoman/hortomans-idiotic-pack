@@ -45,7 +45,7 @@ tags: [game, mars]
 
 ## Trails grown by a slime mould (T64, 2027-01-01, held back; mock-tested)
 
-**His order:** "find a slime mold algorythm to populate mars with trails between areas with towns and other actual landmarks like the temple and factory as nodes of the network". ![the net](../../../images/mars_trails.jpg)
+**His order:** "find a slime mold algorythm to populate mars with trails between areas with towns and other actual landmarks like the temple and factory as nodes of the network". [The net](../../../tools/ares/pictures/mars_trails.jpg).
 
 - **The algorithm:** Tero and others' equations for Physarum polycephalum ("Rules for biologically inspired adaptive network design", Science 2010, the railways of Tokyo): tubes that carry flow grow, the others wither. In ours the length of a tube is what it costs to **walk** it on the real ground, so the mould finds passes by itself. Jones' swarm of agents was not taken: it does not promise that two towns are joined.
 - **Nodes, 161:** all 155 towns, the landing (east of its town), the factory's gate, its quarry, Olympus Mons, the canyon floor, Hellas. Not the temple's own side of the canyon: the bridge joins it to the landing.
