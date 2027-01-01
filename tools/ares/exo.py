@@ -42,13 +42,14 @@ def hoop(B, bone, surf, s, width, TH, off=.5, thick=1.5, both=True, tone=.50, cl
             for a in (0, 1): put(B, bn, [I[a][k], I[a][j], O[a][j], O[a][k]], (O[0][k] + O[1][j]) / 2, side, sg)
         if not closed:
             for k in (0, n - 1): put(B, bn, [I[0][k], O[0][k], O[1][k], I[1][k]], (O[0][1 if k == 0 else n - 2] + O[1][1 if k == 0 else n - 2]) / 2, side, sg)
-def shell(B, bone, surf, S, off, A, both=True, tone=.50, lift=None, lips=(1, 1), web=False):
-    """one casting all the way round: stations S with their distance from the body, corners at the angles A; lift(station, angle): ridges; lips: closed down to the body at its ends"""
-    top, side = cast(tone, solid=True), cast(tone - .03, "side", solid=True); lip_ = cast(tone + .16, solid=True); R = [[surf(a, t, o + (lift(i, t) if lift else 0)) for t in A] for i, (a, o) in enumerate(zip(S, off))]; n = len(A)
+def shell(B, bone, surf, S, off, A, both=True, tone=.50, lift=None, lips=(1, 1), web=False, flute=None, points=(0., 0.)):
+    """one casting all the way round: stations S with their distance from the body, corners at the angles A; lift(station, angle): ridges; lips: closed down to the body at its ends. flute (up, down): every second corner is a ridge, the one between a fold; points: how much further the ridges reach at the two ends, in units, so that the rim is a row of points"""
+    top, side = cast(tone, solid=True), cast(tone - .03, "side", solid=True); lip_ = cast(tone + .16, solid=True); n = len(A); Ls = sum(np.linalg.norm(surf.mid(b) - surf.mid(a)) for a, b in zip(S, S[1:])) / max(1e-6, abs(S[-1] - S[0])); way = 1 if S[-1] > S[0] else -1; fl = lambda k: 0 if not flute else flute[0] if k % 2 == 0 else -flute[1]
+    far = lambda i, k: (-points[0] if i == 0 else points[1] if i == len(S) - 1 else 0) * way / Ls * (1 if k % 2 == 0 else -.35) if flute else 0; R = [[surf(min(1.02, max(-.02, a + far(i, k))), t, o + fl(k) + (lift(i, t) if lift else 0)) for k, t in enumerate(A)] for i, (a, o) in enumerate(zip(S, off))]
     for s in (1, -1) if both else (1,):
         bn = bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone
         for i in range(len(S) - 1):
-            for k in range(n): j = (k + 1) % n; put(B, bn, [R[i][k], R[i][j], R[i + 1][j], R[i + 1][k]], surf.mid((S[i] + S[i + 1]) / 2), top, s)
+            for k in range(n): j = (k + 1) % n; put(B, bn, [R[i][k], R[i][j], R[i + 1][j], R[i + 1][k]], surf.mid((S[i] + S[i + 1]) / 2), top if not flute else forged(tone, int((k % 2 == 1) != (s < 0)), 0 if i == 0 and points[0] else 1 if i == len(S) - 2 and points[1] else None), s)
         for w, i, i2 in ((0, 0, 1), (1, -1, -2)):
             if not lips[w]: continue
             c0, c1 = surf.mid(S[i]), surf.mid(S[i2])
@@ -125,17 +126,17 @@ def ball(B, bone, c, r, tone=.44, both=True, sides=8):
 def hull():
     """his choice (2027-01-01, 06:00): pistons like the other two, everything overlapping so that it is solid. From front to back each piece runs on over the next like the scales of an armadillo; where a limb bends there is a ball of iron"""
     def iron_(S, B):
-        G = surfaces(); J = joints(); DEC = [0, 32, 66, 104, 146, 180, 214, 256, 294, 328]; rid = lambda e: lambda i, t: e if abs(t) < 1 else .5 * e if abs(t - 180) < 1 else 0
-        shell(B, "chest", G.tr, [LZ(z) for z in (9.4, 2, -13, -27.2)], [2.7, 3.1, 3.3, 2.5], DEC, False, .50, rid(1.3))
-        for k, (bn, a, b) in enumerate((("belly", 13.4, 6.6), ("belly", 17.0, 10.6), ("belly", 20.6, 14.2), ("pelvis", 25.0, 18.0))): shell(B, bn, G.tr, [LZ(a), LZ(b)], [2.1, 1.4], DEC, False, .48 + .02 * (k % 2), rid(1.1), (1, 0))
-        shell(B, "pelvis", G.tr, [LZ(z) for z in (48.5, 41, 30, 22.4)], [2.2, 2.5, 2.7, 1.2], DEC, False, .50, rid(1.3), (1, 0))
-        for i in range(NN): shell(B, f"neck{i+1}", G.nk, [(i - .15) / NN if i else 0, min(1, (i + 1.35) / NN)], [1.1 - .05 * i, 2.1 - .12 * i], OCT, False, .46 + .035 * (i % 2), None, (0, 1))
-        for i in range(4): shell(B, f"tail{i+1}", G.tl, [max(0, (i - .12) / 4), min(1, (i + 1.14) / 4)], [1.0, 1.8 - .25 * i], OCT, False, .47 + .03 * (i % 2), None, (0, 1))
+        G = surfaces(); J = joints(); DEC = [0, 32, 66, 104, 146, 180, 214, 256, 294, 328]; STAR = [45 * k for k in range(8)]; F = (1.5, 1.1); f_ = (1.0, .8); rid = lambda e: lambda i, t: e if abs(t) < 1 else .5 * e if abs(t - 180) < 1 else 0
+        shell(B, "chest", G.tr, [LZ(z) for z in (9.4, 2, -13, -27.2)], [3.0, 3.6, 3.9, 3.0], DEC, False, .50, rid(1.0), flute=(1.8, 1.5), points=(3.0, 1.5))
+        for k, (bn, a, b) in enumerate((("belly", 13.4, 6.6), ("belly", 17.0, 10.6), ("belly", 20.6, 14.2), ("pelvis", 25.0, 18.0))): shell(B, bn, G.tr, [LZ(a), LZ(b)], [2.7, 1.7], DEC, False, .48 + .02 * (k % 2), rid(.8), (1, 0), flute=F, points=(2.6, 0))
+        shell(B, "pelvis", G.tr, [LZ(z) for z in (48.5, 41, 30, 22.4)], [2.7, 3.1, 3.2, 1.6], DEC, False, .50, rid(1.0), (1, 0), flute=F, points=(2.4, 0))
+        for i in range(NN): shell(B, f"neck{i+1}", G.nk, [(i - .15) / NN if i else 0, min(1, (i + 1.35) / NN)], [1.5 - .05 * i, 2.7 - .12 * i], STAR, False, .46 + .035 * (i % 2), None, (0, 1), flute=f_, points=(0, 1.3))
+        for i in range(4): shell(B, f"tail{i+1}", G.tl, [max(0, (i - .12) / 4), min(1, (i + 1.14) / 4)], [1.4, 2.4 - .25 * i], STAR, False, .47 + .03 * (i % 2), None, (0, 1), flute=f_, points=(0, 1.8))
         stb = axis([tuple(STUB0), tuple(STUB)], X, "all", 9); shell(B, "stub_", stb, [.30, .56, .86], [1.6, 1.1, .9], OCT, True, .46, None, (0, 1))
         # shoulder: a turret, a second scale below it, then the sleeve of the arm, drawn up high
-        plate(B, "scap_", G.sh, (.0, .48, .98), (-100, -44, 30, 76), 3.0, 1.2, base=.9, tone=.50, end=(.7, 1.), bev=1.2); plate(B, "hs_", G.sh, (.60, 1.), (-62, -24, 24, 58), 2.2, .5, base=.5, tone=.47); disc(B, "scap_", J.a0 + X * 1.3, 6.4, 1.8, n=10, hub=.56, tone=.53)
-        shell(B, "arm_", G.ar, [.04, .32, .64, .94], [1.0, 1.9, 2.0, 1.3], OCT, True, .49, None, (0, 1)); ball(B, "he_", ELBOW, 5.5); disc(B, "he_", J.a1 - X * .2, 4.4, 2.4, hub=.5); shell(B, "fore_", G.fo, [.04, .34, .72, .97], [1.0, 2.7, 1.9, 1.3], OCT, True, .52, None, (1, 0)); plate(B, "fore_", G.fo, (.16, .70), (-26, 20), 1.0, base=2.4, tone=.44, TH1=(-14, 10))
-        shell(B, "thigh_", G.th, [.02, .30, .62, .94], [1.2, 2.3, 2.1, 1.1], OCT, True, .50, None, (0, 1)); disc(B, "hh_", J.t0 + X * .9, 5.2, 1.8, n=10, hub=.56, tone=.53); ball(B, "hk_", LEG[1], 4.2); disc(B, "hk_", J.t1, 3.4, 2.0, hub=.5); shell(B, "shin_", G.si, [.02, .34, .96], [.8, 1.6, .9], OCT, True, .50, None, (1, 0)); ball(B, "foot_", LEG[2], 3.1, .44, True, 6); shell(B, "foot_", G.ft, [.04, .90], [.9, .7], OCT, True, .47)
+        plate(B, "scap_", G.sh, (.0, .48, .98), (-100, -50, -8, 34, 76), 3.0, 1.2, base=.9, tone=.50, end=(.7, 1.), bev=1.2, flute=(0, 2.4, -.9, 2.4, 0)); plate(B, "hs_", G.sh, (.60, 1.), (-62, -26, 0, 26, 58), 2.2, .5, base=.5, tone=.47, flute=(0, 1.5, -.5, 1.5, 0)); disc(B, "scap_", J.a0 + X * 1.3, 6.4, 1.8, n=10, hub=.56, tone=.53)
+        shell(B, "arm_", G.ar, [.04, .32, .64, .94], [1.4, 2.5, 2.6, 1.8], STAR, True, .49, None, (0, 1), flute=f_, points=(0, 1.8)); ball(B, "he_", ELBOW, 5.5); disc(B, "he_", J.a1 - X * .2, 4.4, 2.4, hub=.5); shell(B, "fore_", G.fo, [.04, .34, .72, .97], [1.5, 3.2, 2.4, 1.7], STAR, True, .52, None, (1, 0), flute=f_, points=(1.8, 0)); plate(B, "fore_", G.fo, (.16, .70), (-26, 20), 1.0, base=2.4, tone=.44, TH1=(-14, 10))
+        shell(B, "thigh_", G.th, [.02, .30, .62, .94], [1.7, 2.9, 2.7, 1.6], STAR, True, .50, None, (0, 1), flute=f_, points=(0, 1.6)); disc(B, "hh_", J.t0 + X * .9, 5.2, 1.8, n=10, hub=.56, tone=.53); ball(B, "hk_", LEG[1], 4.2); disc(B, "hk_", J.t1, 3.4, 2.0, hub=.5); shell(B, "shin_", G.si, [.02, .34, .96], [1.2, 2.1, 1.3], STAR, True, .50, None, (1, 0), flute=(.8, .6), points=(1.3, 0)); ball(B, "foot_", LEG[2], 3.1, .44, True, 6); shell(B, "foot_", G.ft, [.04, .90], [.9, .7], OCT, True, .47)
         # the pistons: shoulder (a telescope), elbow, hip, knee, neck, jaw
         ram(S, B, "rs", "scap_", J.a0 + V(-.4, 7.8, 8.6), "arm_", J.a0 * .34 + J.a1 * .66 + V(.2, 3.6, 5.4), 1.7, stage=True); ram(S, B, "re", "arm_", J.a0 * .55 + J.a1 * .45 + V(-.6, 4.2, 6.2), "fore_", J.f0 * .58 + J.f1 * .42 + V(-.8, 1.6, 6.4), 1.7)
         h0, h1, k0, k1 = V(14.4, 36.6, 41.0), J.t0 * .62 + J.t1 * .38 + V(.3, 1.4, 5.4), J.t0 * .40 + J.t1 * .60 + V(-.2, -1.6, 5.4), J.s0 * .36 + J.s1 * .64 + V(-.2, 1.0, 3.2); ram(S, B, "rh", "pelvis", h0, "thigh_", h1, 1.7); ram(S, B, "rk", "thigh_", k0, "shin_", k1, 1.2); ram(S, B, "rn", "chest", G.tr(LZ(-23.0), 74, 3.9), "mask", HEAD_AT(5.9, 3.2, 1.2), 1.5, stage=True); jawrams(S, B, 1.15, 1.55); import blown; blown.blown(S, B, HEAD_AT(4.9 + 1.55, 4.4, -9.6), JAW_AT(3.7 + 1.55 * .9, -3.6, -18.0), 1.15)

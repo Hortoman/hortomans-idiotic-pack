@@ -14,7 +14,7 @@ import { bossKit, later, sound, dust, shake, facing, white, push, prey, fair, ar
 const halves = (b) => { const shut = {}, open = {}; for (const [n, a] of Object.entries(b.acts)) { if (n.startsWith("o_")) open[n.slice(2)] = a; else { shut[n] = a; if (a.pace || a.turns || n === "back") open[n] = a; } } return { 1: { ...b, acts: shut }, 2: { ...b, acts: open } }; };
 export const BODIES = { ...halves(DRAWN[1]), 3: DRAWN[3] }, OPENS = 0.5;          // OPENS: the share of his health at which the pistons give way
 export const JOINTS = 24;                                                          // the order: points() in tools/ares/fight.py
-export const LIMB = { skull: [[4, 5, 1.08], [5, 6, 1.08], [5, 7, 0.9]], body: [[0, 1, 2.07]], belly: [[0, 1, 2.7]], tail: [[2, 3, 0.81]], tongue: [[7, 20, 0.63]], fistL: [[9, 10, 0.9], [10, 10, 1.35]], fistR: [[14, 15, 0.9], [15, 15, 1.35]], bladeL: [[10, 11, 0.72], [11, 12, 0.63]], bladeR: [[15, 16, 0.72], [16, 17, 0.63]] };
+export const LIMB = { skull: [[4, 5, 1.08], [5, 6, 1.08], [5, 7, 0.9]], body: [[0, 1, 2.07]], belly: [[0, 1, 2.7]], tail: [[2, 3, 0.81]], tongue: [[7, 20, 0.63]], fistL: [[9, 10, 0.9], [10, 10, 1.35]], fistR: [[14, 15, 0.9], [15, 15, 1.35]], bladeL: [[10, 11, 0.95], [11, 12, 0.95]], bladeR: [[15, 16, 0.95], [16, 17, 0.95]] };
 export const FLESH = [[4, 5, 1.35, "head"], [5, 6, 1.08, "head"], [5, 7, 0.99, "head"], [0, 1, 2.34, "trunk"], [1, 2, 1.62, "trunk"], [2, 3, 0.9, "trunk"], [0, 4, 1.44, "trunk"], [8, 9, 1.08, "armL"], [9, 10, 0.99, "armL"], [13, 14, 1.08, "armR"], [14, 15, 0.99, "armR"], [1, 22, 1.26, "legs"], [22, 18, 0.81, "legs"], [1, 23, 1.26, "legs"], [23, 19, 0.81, "legs"]];
 const LOW = 8;                                                                     // so little health left once the blade is in you, and he does not throw you: he swallows you
 /** at: from the table of reach (REACH=1 ares_card.mjs), never guessed */
@@ -88,7 +88,7 @@ function again(f, p) {
       const q = J(f, 0), w = Math.hypot(f.belly.x, f.belly.z); if (k > 0.35 && solid(f.dim, { x: q.x + f.belly.x / w * 2.6, y: f.loc.y + 1.5, z: q.z + f.belly.z / w * 2.6 })) { f.shove = f.belly = undefined; return stunned(f, "crash", 0.07); } } else f.shove = f.belly = undefined;
   } else if (f.belly) f.shove = f.belly = undefined;
 }
-function during(f, p, m) { if (p) again(f, p); if (f.act === "ram" && f.t === 1) f.runsLeft = undefined; if (f.move === "ram" && f.act === "ram") ram(f, p); if (m?.grab && f.act === f.move) { grabs(f, m); if (f.t === (m.danger?.[1] ?? 99) + 6 && !f.held) { K.rest(f, 16); f.wait += 8; } } flow(f, p); }
+function during(f, p, m) { if (p) again(f, p); if (f.act === "ram" && f.t === 1) f.runsLeft = undefined; if (f.move === "ram" && f.act === "ram") ram(f, p); if (m?.grab && f.act === f.move) { grabs(f, m); if (f.t === (m.danger?.[1] ?? 99) + 6 && !f.held) { K.rest(f, 16); f.wait += 8; } } }
 // ---- from one body to the next. A scene is a stage of its own: he neither thinks nor can be hurt
 function scene(f, name, then) { K.freeHeld(f); f.stage = "scene"; f.mode = undefined; f.move = undefined; f.then = then; f.vx = f.vz = undefined; K.setAct(f, name); }
 function stage(f, a) {
@@ -102,7 +102,7 @@ function opens(f) {
   scene(f, "rub", () => { f.ph = "2"; set(f); K.setAct(f, "roar"); scene(f, "roar", () => { all(f, "§4§oNothing holds his mouth any more."); K.ready(f); f.mem.raged = true; f.wait = 6; }); });
 }
 const set = (f) => { const d = f.ph === "2" ? 1 : 0; if (f.dressed === d && f.dressedOn === f.e.id) return; f.dressed = d; f.dressedOn = f.e.id; if (f.ph !== "3") try { f.e.setProperty("qol:dress", d); } catch (e) { warnOnce("ares-dress", e); } };
-function tick(f) { set(f); if (f.ph === "1" && !f.opened && f.mode === "think" && !f.held && f.e.getComponent("minecraft:health").currentValue < BODIES[1].health * OPENS) opens(f); }
+function tick(f, p) { set(f); flow(f, p); if (f.ph === "1" && !f.opened && f.mode === "think" && !f.held && f.e.getComponent("minecraft:health").currentValue < BODIES[1].health * OPENS) opens(f); }
 function change(f) {
   if (f.ph !== "3") { f.ph = "2"; set(f); all(f, "§7§oStill biting, he goes down."); f.song = null; return scene(f, "topple", () => { f.then = undefined; later(f, 50, () => { f.song = undefined; next(f, "3", "burst"); }); }); }          // silence: you think that was it
   f.song = null; scene(f, "die", () => { all(f, "§7Nobody remembers who built him."); later(f, 60, () => { f.won = true; f.stage = "over"; smoke(f, f.loc, 20, 3); K.drop(f); }); });

@@ -18,7 +18,7 @@ def cast(tone=.50, kind="top", bolts=False, groove=False, web=False, solid=True)
     """a block of steel, rolled and cast thick, gone rusty (his word, 2027-01-01, 06:22: "like every piece is a single solid block of steel"). Nothing in it follows the faces: no outline, no groove, unless asked for; flat faces stay flat and only the light tells them apart"""
     def f(q):
         P = q.P; cloud, mid = fb(P, 14, 661, 2) - .5, fb(P, 3.6, 663, 3) - .5; fine = fb(P * (1, .55, 1), .8, 665, 2) - .5; up = q.N[..., 1]; d = np.minimum(np.minimum(q.u, 1 - q.u) * q.W, np.minimum(q.v, 1 - q.v) * q.L)
-        c = ramp(COLD, tone + .05 + .16 * cloud + .09 * mid + .045 * fine + .04 * up - (.06 if kind == "side" else 0)); h = .07 * mid + .05 * fine; dent = sm(vn(P, 2.4, 667), .72, .90); h = h - .30 * dent; c, h, ru = rusted(c, h, P)
+        _ = hollow(q, (.42, .5), (.34, .5)) if kind == "top" else q; c = ramp(COLD, tone + .05 + .16 * cloud + .09 * mid + .045 * fine + .04 * up + .05 * (vn(P, 1.9, 731) - .5) - (.06 if kind == "side" else 0)); h = .07 * mid + .05 * fine; dent = sm(vn(P, 2.4, 667), .72, .90); h = h - .30 * dent; c, h, ru = rusted(c, h, P)
         if groove:                                                          # a groove follows the rim: the plate was cast in two thicknesses
             g = sm(np.abs(d - 1.15), .17, .05); g2 = sm(np.abs(d - 1.42), .14, .03); c = c * (1 - .62 * g[..., None]); c = mix(c, (150, 158, 164), g2 * .28); h = h - .45 * g
             if bolts:
@@ -27,8 +27,25 @@ def cast(tone=.50, kind="top", bolts=False, groove=False, web=False, solid=True)
             long_ = q.L >= q.W; a, b = (q.v * q.L, (q.u - .5) * q.W) if long_ else (q.u * q.W, (q.v - .5) * q.L); wd = min(q.W, q.L); rim = .22 * wd; k = sm(np.minimum(wd / 2 - np.abs(b), np.minimum(a, max(q.W, q.L) - a)), rim, rim + .22); c = c * (1 - .50 * k)[..., None]; h = h - .5 * k; st_ = max(wd * .95, 2.2); n_ = max(1, int((max(q.W, q.L) - wd * .4) // st_)); x = (a - max(q.W, q.L) / 2) / st_ + (n_ % 2) * .5; i = np.floor(x); ho = np.hypot((x - i - .5) * st_, b) - wd * .20; inside = np.abs(i + .5 - (n_ % 2) * .5) < n_ / 2; c = mix(c, (9, 10, 12), sm(ho, .10, -.06) * inside * .95); c = mix(c, (150, 158, 164), sm(np.abs(ho - .16), .13, .02) * inside * .5)
         sc = sm(vein(P * (1, .22, 1), 3.4, 677), .012, .003) * sm(fb(P, 6, 679, 2), .52, .64) * (1 - ru); c = mix(c, (150, 158, 163), sc * .30)
         if not solid: c = mix(c, (150, 156, 160), sm(d + .5 * mid, .30, .05) * .30 * (1 - ru))
+        if kind == "top":          # hollow as well, and its rim has seen use
+            nick = sm(vn(P, 1.1, 733), .66, .86); wr = sm(d - .25 * nick - .2 * mid, .42, .05) * sm(np.minimum(q.W, q.L), 2., 3.5); c = mix(c, (160, 168, 175), wr * (.50 - .3 * nick)); k_ = sm(d, 1.0, min(4.5, .42 * min(float(np.max(q.W)), float(np.max(q.L))) + .2)); c = c * (1 - .16 * k_)[..., None]; h = h + .2 * wr
         return c, h - .05 * sc, .42 * (1 - ru) + .05
     p = paint_(f, 5., .2, .1); p.raw_look = f; return p
+def hollow(q, du, dv):
+    """bends the light inwards: a flat face then reads as beaten hollow. du, dv: how strongly across and along, each with the place of its deepest line (0 to 1)"""
+    P = q.P; u = P[-1, 0] - P[0, 0] if P.shape[0] > 1 else V(1, 0, 0); v = P[0, -1] - P[0, 0] if P.shape[1] > 1 else V(0, 1, 0); u, v = u / (np.linalg.norm(u) + 1e-9), v / (np.linalg.norm(v) + 1e-9); N = q.N + u * ((du[1] - q.u) * du[0])[..., None] + v * ((dv[1] - q.v) * dv[0])[..., None]; q.N = N / np.linalg.norm(N, axis=-1, keepdims=True); return q
+def forged(tone=.50, ridge=0, tip=None):
+    """steel beaten hollow between a sharp ridge and a deep fold (his word, 2027-01-01, 11:04: "less flat planes and more like concave angular shapes, and a bit more advanced texture"). ridge: 0 the sharp side lies at u = 0, 1 at u = 1. tip: the end of the piece (v) that stands free and gets its edge from use"""
+    def f(q):
+        r = q.u if ridge == 0 else 1 - q.u; W, L = max(q.W, .1), max(q.L, .1); a = r * W; P = q.P; hollow(q, (.95, 1. if ridge == 0 else 0.), (.25, .5)); big, mid = fb(P, 13, 661, 2) - .5, fb(P, 3.4, 663, 3) - .5; fine = fb(P * (1, .5, 1), .8, 665, 2) - .5
+        ham = vn(P, 1.9, 731) - .5; c = ramp(COLD, tone - .05 + .15 * big + .10 * mid + .05 * fine + .07 * ham + .13 * (1 - r) ** 2 - .16 * sm(r, .55, 1.)); h = .10 * ham + .05 * fine + .05 * mid; c, h, ru = rusted(c, h, P, .30 + .75 * r)
+        deep = sm(r + .18 * mid, .78, 1.02); c = mix(c, (13, 13, 15), deep * .62); c = mix(c, ramp(RUST, .30 + .5 * (fine + .5)), sm(r + .30 * mid, .62, .90) * (1 - deep) * .30)          # soot and rust lie where nothing rubs
+        for at, w_ in ((min(1.5, .34 * W), .16), (min(2.15, .46 * W), .10)): g = sm(np.abs(a - at - .12 * mid), w_, .03) * sm(W, 3.0, 4.2); c = c * (1 - .55 * g)[..., None]; c = mix(c, (150, 158, 165), sm(np.abs(a - at + w_ * 1.5), w_, .03) * sm(W, 3.0, 4.2) * .20); h = h - .30 * g          # two lines cut along the ridge
+        nick = sm(vn(P, 1.1, 733), .66, .86); wear = sm(a - .30 * nick - .22 * mid, .62, .06); c = mix(c, (176, 184, 191), wear * (.82 - .5 * nick)); c = mix(c, (122, 108, 120), sm(a, 1.5, .5) * (1 - wear) * .16); h = h + .35 * wear - .4 * nick * sm(a, .9, .1)          # the ridge: bright, chipped, and blue-brown from the fire beside it
+        if tip is not None: e = (np.abs(q.v - tip)) * L; t_ = sm(e - .25 * nick, .55, .05); c = mix(c, (158, 166, 173), t_ * .70); g = sm(np.abs(e - 1.1), .15, .03) * sm(L, 3.5, 5.); c = c * (1 - .5 * g)[..., None]; h = h + .3 * t_ - .25 * g
+        sc = sm(vein(P * (.35, 1, .35), 2.6, 737), .012, .002) * sm(fb(P, 5, 739, 2), .48, .62) * (1 - ru); c = mix(c, (158, 166, 172), sc * .13)
+        return c, h - .06 * sc, .55 * (1 - ru) + .05 - .3 * deep
+    p = paint_(f, 5.4, .25, .1); p.raw_look = f; return p
 def put(B, bone, K, C, paint, s=1):
     """one flat face; s -1: the same on the other side, with its corners in the same places, so that both can wear one paint"""
     K = [np.array(p, float) for p in K]
@@ -43,18 +60,18 @@ def axis(pts, out, kind, far=17.):
     def f(s, th, t):
         p = np.array([np.interp(s, a, P[:, i]) for i in range(3)]); d = nrm_(np.array([np.interp(s, a, T[:, i]) for i in range(3)])); g = V(*out); g = un(g - d * (g @ d)); S = np.cross(d, g); u = g * math.cos(math.radians(th)) + S * math.sin(math.radians(th)); ts = np.linspace(.2, far, 260); v = g_(p + ts[:, None] * u); k = np.where(v > 0)[0]; h = ts[k[0]] if len(k) else far * .6; return p + u * (h + t)
     f.mid = lambda s: np.array([np.interp(s, a, P[:, i]) for i in range(3)]); return f
-def plate(B, bone, surf, S, TH, thick=2.0, keel=0., bev=.85, base=.25, tone=.50, both=True, TH1=None, end=(1., 1.), bolts=False, groove=False, stack=()):
+def plate(B, bone, surf, S, TH, thick=2.0, keel=0., bev=.85, base=.25, tone=.50, both=True, TH1=None, end=(1., 1.), bolts=False, groove=False, stack=(), flute=None):
     """a casting: S the piece along the line (two or three stations), TH the angles of its corners (the middle ones are ridges, raised by keel), TH1 those at the far end when it tapers. Top faces flat, flanks slope down to the skin. end: how high it still is at its ends. stack: (station, corner, how high, margins at the four sides, how much narrower at the far end): blocks on one of its flat faces"""
     TH1 = TH1 or TH; n, m = len(S), len(TH); th = lambda i, j: TH[j] + (TH1[j] - TH[j]) * (i / (n - 1)); mid = surf.mid(sum(S) / n); paint, side = cast(tone, "top", bolts, groove or bolts), cast(tone, "side"); sm0 = (S[0] + S[-1]) / 2; Ls = np.linalg.norm(surf(S[-1], sum(TH) / m, 0) - surf(S[0], sum(TH) / m, 0)); Lt = sum(np.linalg.norm(surf(sm0, a, thick) - surf(sm0, b, thick)) for a, b in zip(TH, TH[1:])); ds, dt = (S[-1] - S[0]) * min(.3, bev / Ls), min(.5, 2 * bev / Lt)
     lo = [[surf(S[i], th(i, j), base - .5) for j in range(m)] for i in range(n)]; hi = []
     for i in range(n):
         si = S[i] + (ds if i == 0 else -ds if i == n - 1 else 0); row = []
-        for j in range(m): c_ = (TH[0] + TH[-1]) / 2; tj = th(i, j); tj = tj + (c_ - tj) * dt if j in (0, m - 1) else tj; row.append(surf(si, tj, base + thick * (end[0] if i == 0 else end[1] if i == n - 1 else 1) + (keel if 0 < j < m - 1 else 0)))
+        for j in range(m): c_ = (TH[0] + TH[-1]) / 2; tj = th(i, j); tj = tj + (c_ - tj) * dt if j in (0, m - 1) else tj; row.append(surf(si, tj, base + thick * (end[0] if i == 0 else end[1] if i == n - 1 else 1) + (flute[j] if flute else keel if 0 < j < m - 1 else 0)))
         hi.append(row)
     for s in (1, -1) if both else (1,):
         bn = bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone
         for i in range(n - 1):
-            for j in range(m - 1): put(B, bn, [hi[i][j], hi[i][j + 1], hi[i + 1][j + 1], hi[i + 1][j]], mid, paint, s)
+            for j in range(m - 1): put(B, bn, [hi[i][j], hi[i][j + 1], hi[i + 1][j + 1], hi[i + 1][j]], mid, paint if not flute or flute[j] == flute[j + 1] else forged(tone, int((flute[j + 1] > flute[j]) != (s < 0)), 0 if i == 0 else 1 if i == n - 2 else None), s)
             for j, k in ((0, 1), (m - 1, m - 2)): c_ = (hi[i][k] + hi[i + 1][k]) / 2 * .5 + mid * .5; put(B, bn, [lo[i][j], hi[i][j], hi[i + 1][j], lo[i + 1][j]], c_, side, s)
         for i, j, up_, (a0, a1, b0, b1), nar in stack:
             Q = lambda a, b: (np.array(hi[i][j]) * (1 - a) + np.array(hi[i][j + 1]) * a) * (1 - b) + (np.array(hi[i + 1][j]) * (1 - a) + np.array(hi[i + 1][j + 1]) * a) * b; nn = np.cross(Q(1, 0) - Q(0, 1), Q(1, 1) - Q(0, 0)); nn = un(nn if nn @ (Q(.5, .5) - mid) > 0 else -nn); lo_ = [Q(a0, b0), Q(1 - a1, b0), Q(1 - a1 - nar, 1 - b1), Q(a0 + nar, 1 - b1)]; ce = sum(lo_) / 4; tp = [x + (ce - x) * min(.35, .7 / np.linalg.norm(ce - x)) + nn * up_ for x in lo_]; put(B, bn, tp, ce - nn * 3, cast(tone - .08, "top", bolts), s)
@@ -86,13 +103,13 @@ def helm(B, brows=True):
     def coarse(g, z):
         k = max(i for i in range(len(KNOT)) if KNOT[i] >= z - 1e-6); k = min(k, len(KNOT) - 2); w_ = (KNOT[k] - z) / (KNOT[k] - KNOT[k + 1]); return np.array(g(KNOT[k])) * (1 - w_) + np.array(g(KNOT[k + 1])) * w_
     H_ = lambda z: float(np.interp(z, OUT[0], OUT[1])) - seam(z) + tipup(z); D_ = lambda z: seam(z) - float(np.interp(z, OUT[0], OUT[2])) + float(lin(z, (-31, .8), (-27, 1.9), (-21, 1.5), (-14, 1.4), (-6, 2.4)))
-    def up(z, a, t): return HEAD_AT(*((breadth(z) * .93 + t * .5, seam(z), z) if a == 0 else coarse(lambda y: {1: (breadth(y) * 1.10 + t, seam(y) + H_(y) * .36, y), 2: (breadth(y) * .56 + t * .7, seam(y) + H_(y) * .84 + t * .5, y), 3: (0., seam(y) + H_(y) + t * 1.2, y)}[a], z)))
-    def dn(z, a, t): return JAW_AT(*((breadth(z) * .93 + t * .5, seam(z) - .08, z) if a == 0 else coarse(lambda y: {1: (breadth(y) * .95 + t, seam(y) - D_(y) * .55, y), 2: (breadth(y) * .34 + t * .4, seam(y) - D_(y) - t * .9, y)}[a], z)))
+    def up(z, a, t): return HEAD_AT(*((breadth(z) * .93 + t * .5, seam(z), z) if a == 0 else coarse(lambda y: {1: (breadth(y) * 1.00 + t, seam(y) + H_(y) * .40, y), 2: (breadth(y) * .80 + t * .9, seam(y) + H_(y) * .80 + t * .5, y), 3: (0., seam(y) + H_(y) + t * 1.2, y)}[a], z)))
+    def dn(z, a, t): return JAW_AT(*((breadth(z) * .93 + t * .5, seam(z) - .08, z) if a == 0 else coarse(lambda y: {1: (breadth(y) * .86 + t, seam(y) - D_(y) * .50, y), 2: (breadth(y) * .50 + t * .6, seam(y) - D_(y) - t * .9, y)}[a], z)))
     def skin_(bone, f, m, c, Z0):
         big = [z for z in KNOT if z <= Z0]; fine = [z for z in ZU if z <= Z0]; big = ([Z0] if big[0] != Z0 else []) + big
         for s in (1, -1):
             k0 = len(B.quads); edge_ = teeth(bone == "jaw"); [put(B, bone, [f(a, 0, .5), f(a, 1, .5), f(b, 1, .5), f(b, 0, .5)], c((a + b) / 2), edge_, s) for a, b in zip(fine, fine[1:])]
-            for j in range(1, m - 1): [put(B, bone, [f(a, j, .5), f(a, j + 1, .5), f(b, j + 1, .5), f(b, j, .5)], c((a + b) / 2), top, s) for a, b in zip(big, big[1:])]
+            for j in range(1, m - 1): [put(B, bone, [f(a, j, .5), f(a, j + 1, .5), f(b, j + 1, .5), f(b, j, .5)], c((a + b) / 2), forged(.53, int((j == 1) != (s < 0))) if j == 1 else top, s) for a, b in zip(big, big[1:])]          # the cheek is hollow under the brow, the lower jaw under its rim
             for q in B.quads[k0:]: q.two = True                                                             # when the mouth opens the inside is seen as well
         if bone == "jaw": M = np.array((-1, 1, 1)); [put(B, bone, [f(a, 2, .5), f(a, 2, .5) * M, f(b, 2, .5) * M, f(b, 2, .5)], c((a + b) / 2), top) for a, b in zip(big, big[1:])]
         z = ZU[-1]; E = [f(z, j, .5) for j in range(m)]; tip = (HEAD_AT if bone == "mask" else JAW_AT)(0, seam(z) + (-.12 if bone == "mask" else -.02), z - 1.6)
