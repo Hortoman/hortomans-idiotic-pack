@@ -130,6 +130,7 @@ One mob, five kinds, by chance: of 64 born, 39 walk about, 13 lie there as a pil
 | Legs, a skull on two legs | 14 | none | none | there is nothing to deal with |
 
 * **Light** comes about half a second after the first sign and a shield stops it. **Heavy** hangs over him for up to 1.3 s until you are in reach; half of it goes through a shield, and after it he is down for over a second and a half.
+* He learns: a blow that keeps missing you comes less often for a while, after a few light ones he wants the heavy one, and there is no fixed beat. Several of them spread round you and do not strike in the same moment. Twelve seconds of walls between you and he gives up.
 * **Three or more others have you** within 6 blocks: he points, laughs and does push-ups until at most one is left, or until you hit him.
 * **You kill something (8 health or more) with one blow in front of him:** three times in ten he has had enough. he lifts the hand beside his face, slaps the whole arm down, "pfff, fuck this", the weapon goes with it, the swing takes him round and he leaves. Nothing brings him back, and once nobody is looking he is gone.
 * **The pile:** any kind but the Legs can be born as a heap of bones with the skull on top. Come within 4.5 blocks, turn your back on it within 10, or hit it, and it puts itself together in 1.4 s.

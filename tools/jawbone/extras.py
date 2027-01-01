@@ -9,7 +9,7 @@ import jawbone as J, jawmoves as M                                              
 from ik import Pose, Gait, Limb, Skeleton, between, frame, through, rx, ry, rz, V, unit
 from jawbone import *
 from jawmoves import hold, open_, S1, sm_, FPS
-ASSEMBLE, PERCH_HIT = 28, 30
+ASSEMBLE, PERCH_HIT, NOD = 28, 30, 26
 # ---- a pile of bones
 LIE = dict(pelvis=((-8, 4.0, 8), (.35, .25, 1), (0, 1, 0)), spine=((3, 2.2, 11), (1, .05, .5), (0, 1, 0)), chest=((3.5, 5.4, 7.5), (-.35, .10, -1), (.1, 1, 0)), neck=((9, 1.6, -7), (.8, 0, -.5), (0, 1, 0)), collarR=((1.5, 2.0, -9), (1, .06, .25), (0, 0, -1)), collarL=((-10, 2.2, -4), (-.5, .08, 1), (0, 0, -1)), armR=((13, 1.6, 9), (-.25, .02, -1), (1, 0, 0)), foreR=((-3, 1.3, -10), (-1, .03, -.35), (0, 0, 1)), handR=((10.5, 2.3, -12), (.5, -.1, -1), (-.4, -1, 0)),
     armL=((-13, 1.5, 13), (.9, .02, .35), (0, 0, 1)), foreL=((6, 1.3, 15), (-1, .04, .1), (0, 0, 1)), handL=((-13, 1.6, -9), (-.3, -.05, -1), (.2, -1, 0)), thighR=((-3, 2.0, 15), (1, .03, -.25), (0, 1, 0)), shinR=((11, 1.8, 4), (.35, .03, -1), (0, 1, 0)), footR=((-13, 1.8, 3), (-.7, .1, -1), (0, 1, 0)), thighL=((-12, 1.9, -5), (.55, .04, 1), (0, 1, 0)), shinL=((-9, 3.4, -11), (1, -.05, .2), (0, 1, 0)), footL=((6, 1.8, -13), (.8, .1, -1), (0, 1, 0)))
@@ -19,6 +19,11 @@ def rest_of(P, done):
     for n in P.S.names():
         if n not in done: P.R.pop(n, None); P.H.pop(n, None)
     for n in P.S.names(): P.need(n)
+    return P
+def fingers(P, goal, u):
+    """what hangs on the hands closes as it does in the goal, or the fingers would snap shut when the clip is over"""
+    for n in P.S.names():
+        if n[:-1] in ("claw", "tip"): q = P.S[n]["par"]; P.turn(n, between(np.eye(3), goal.R[q].T @ goal.R[n], u))
     return P
 def heap(S, tw=0.):
     """every bone by itself on the ground, the skull on top of it all and looking your way, if it could look"""
@@ -34,7 +39,7 @@ def pile(S, goal):
         P = Pose(S)
         for i, n in enumerate(names):
             s = 15.5 * i / (len(names) - 1); u = sm_(t, s, s + 11.5); rattle = (1 - sm_(t, 1, 6)) * .5 * math.sin(t * 2.3 + i); P.H[n] = a.H[n] * (1 - u) + goal.H[n] * u + V(0, rattle + (5 + 4 * (i % 3)) * math.sin(math.pi * u) ** 1.2, 0); P.R[n] = between(a.R[n], goal.R[n], u) @ rz(25 * math.sin(math.pi * u) * (-1) ** i)
-        out.append(rest_of(P, names))
+        out.append(fingers(rest_of(P, names), goal, sm_(t, 15, ASSEMBLE)))
     return out, ASSEMBLE / FPS, False
 def piles(S, goal): n = 120; return dict(heap=([heap(S, math.exp(-abs(i - 90) / 1.6) * (-1) ** i) for i in range(n)], n / FPS, True), assemble=pile(S, goal))
 # ---- on somebody's shoulders
@@ -85,7 +90,7 @@ def lpose(S, y=0., z=0., x=0., tip=(0, 0, 0), head=(0, 0, 0), jaw=4., fr=(4.2, 3
 BOO, SKID = 40, 16
 def leg_moves(S):
     def loop(n, f): return [f(i / n, i) for i in range(n)], n / FPS, True
-    whirl = lambda u, r, c=(0, 0), s=1: (lambda a: (s * 4.4, 3 + c[1] + r * .62 * max(0., math.sin(a) + .35), c[0] - r * math.cos(a)))(2 * math.pi * u)
+    whirl = lambda u, r, c=(0, 0), s=1: (lambda a: (s * 4.4, 3 + c[1] + r * .62 * max(0., math.sin(a) + .35), c[0] + r * math.cos(a)))(2 * math.pi * u)
     def idle(u, i): t = i / FPS; look_ = 34 * (sm_(t, .5, .6) - sm_(t, 1.1, 1.2)) - 40 * (sm_(t, 1.7, 1.8) - sm_(t, 2.5, 2.6)); tap = max(0, math.sin(2 * math.pi * t * 4)) * (sm_(t, 2.8, 2.9) - sm_(t, 3.7, 3.8)); return lpose(S, y=-3.5 + .6 * S1(2 * u), x=.7 * S1(u), tip=(-3, 0, 2.5 * S1(u)), head=(4 * abs(look_) / 40, look_, 9 * look_ / 40), jaw=4 + 3 * S1(4 * u), fr=(4.6, 3 + 1.2 * tap, -1), tr=-14 * tap, fl=(-4.6, 3, 2))
     G = Gait(26, R=Limb((3.4, 3, 0), 0., .56, 7.3, 7), L=Limb((-3.4, 3, 0), .5, .56, 7.3, 7))
     def walk(u, i): a, b = G.foot("R", u), G.foot("L", u); k = lambda f: 34 * max(0., f[2] - .7) / .3 if f[1] else 34 * (1 - f[2]) ** 2; return lpose(S, y=-3.0 + 1.2 * S1(2 * u, .1), tip=(-6, 4 * S1(u), 4 * S1(u, .1)), head=(3 * S1(2 * u, .4), 0, -3 * S1(u)), jaw=6 + 5 * S1(2 * u), fr=tuple(a[0]), fl=tuple(b[0]), tr=k(a), tl=k(b))
@@ -96,7 +101,12 @@ def leg_moves(S):
         """stiff; up in the air with everything sticking out; he hangs there; down; the legs run before he does"""
         up = sm_(t, 2, 5) * (1 - sm_(t, 17, 20)); shake = math.sin(t * 2.9) * sm_(t, 4, 6) * (1 - sm_(t, 16, 18)); sq = math.exp(-((t - 20.5) / 1.1) ** 2); go = sm_(t, 23, 26); u = t / 5.; legs_ = (whirl(u, 15, (-2, 2)), whirl(u + .5, 15, (-2, 2), -1)); air = ((12.5, 3 + 21 * up + 1.5 * shake, -9), (-12.5, 3 + 21 * up - 1.5 * shake, -7)); gnd = ((5, 3, 0), (-5, 3, 1)); m = lambda a, b, w: tuple(V(*a) * (1 - w) + V(*b) * w); f = [m(m(g, a, up), l, go) for g, a, l in zip(gnd, air, legs_)]
         return lpose(S, y=-2 + 15 * up - 11 * sq - 5 * go, x=.9 * shake, tip=(9 * up - 16 * go, 0, 3.5 * shake), head=(8 * up + 6 * go, 0, 5 * shake), jaw=4 + 52 * up + 16 * go + 10 * sq, fr=f[0], fl=f[1], tr=30 * go + 18 * up, tl=30 * go + 18 * up, out=.12 + .9 * up)
-    return dict(idle=loop(84, idle), walk=loop(14, walk), run=loop(6, run), sleep=loop(80, sleep), skid=([skid(t) for t in range(SKID + 1)], SKID / FPS, False), boo=([boo(t) for t in range(BOO + 1)], BOO / FPS, False))
+    def nod(t):
+        """it falls asleep standing: sinks, catches itself, sinks for good, the feet slip apart"""
+        d = .30 * sm_(t, 0, 7) - .22 * sm_(t, 8, 11) + .92 * sm_(t, 13, 23); f = sm_(t, 13, 24); b = sleep(0, 0); k = lambda a, c: a * (1 - d) + c * d; m = lambda a, c: tuple(V(*a) * (1 - f) + V(*c) * f)
+        return lpose(S, y=k(-3.5, -25.5), z=3 * f, tip=(-3 - 1.0 * math.sin(math.pi * d), 0, 0), head=(-5 * d, 10 * d, 16 * d), jaw=k(4, 5), fr=m((4.6, 3, -1), (8, 3, -7)), fl=m((-4.6, 3, 2), (-8, 3, -7)), yr=-10 - 18 * f, yl=10 + 18 * f, out=.12 + .88 * d)
+    nods = [nod(t) for t in range(NOD + 1)]
+    return dict(nod=(nods, NOD / FPS, False), wake=([nods[max(0, NOD - 2 * t)] for t in range(NOD // 2 + 1)], NOD / 2 / FPS, False), idle=loop(84, idle), walk=loop(14, walk), run=loop(6, run), sleep=loop(80, sleep), skid=([skid(t) for t in range(SKID + 1)], SKID / FPS, False), boo=([boo(t) for t in range(BOO + 1)], BOO / FPS, False))
 def toon_scale(out):
     """the eyes are there, but of no size; in `boo` they are. And the skull stretches and squashes: the game can do that to a bone, our poses cannot"""
     import json

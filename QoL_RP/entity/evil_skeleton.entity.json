@@ -82,6 +82,8 @@
         "legs_sleep": "animation.qol_evil_skeleton.legs_sleep",
         "legs_skid": "animation.qol_evil_skeleton.legs_skid",
         "legs_boo": "animation.qol_evil_skeleton.legs_boo",
+        "legs_nod": "animation.qol_evil_skeleton.legs_nod",
+        "legs_wake": "animation.qol_evil_skeleton.legs_wake",
         "look": "animation.qol_evil_skeleton.look",
         "act_jawbone": "controller.animation.qol_evil_skeleton.jawbone",
         "act_thighbone": "controller.animation.qol_evil_skeleton.thighbone",
@@ -93,7 +95,7 @@
         "scale": "0.54",
         "pre_animation": [
           "v.hy = (v.hy ?? query.target_y_rotation) + (query.target_y_rotation - (v.hy ?? query.target_y_rotation)) * math.min(1, query.delta_time * 5);",
-          "v.lw = (v.lw ?? 1.0) + ((query.property('qol:act') == 8 || query.property('qol:act') == 9 || query.property('qol:act') == 10 || query.property('qol:act') == 11 || query.property('qol:act') == 14 || query.property('qol:act') == 16 ? 0.0 : 1.0) - (v.lw ?? 1.0)) * math.min(1, query.delta_time * 9);"
+          "v.lw = (v.lw ?? 1.0) + ((query.property('qol:act') == 8 || query.property('qol:act') == 9 || query.property('qol:act') == 10 || query.property('qol:act') == 11 || query.property('qol:act') == 14 || query.property('qol:act') == 16 || query.property('qol:act') == 17 || query.property('qol:act') == 18 ? 0.0 : 1.0) - (v.lw ?? 1.0)) * math.min(1, query.delta_time * 9);"
         ],
         "animate": [
           {

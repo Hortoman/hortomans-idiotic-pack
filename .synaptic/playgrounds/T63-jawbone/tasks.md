@@ -12,6 +12,7 @@
 - S7 (2027-01-01): "Theyll ship as one mob with variants and it will be named \"evil fucking skeleton\" and populate babel and more places". He asked for ideas for more variants: P56.
 - S8 (2027-01-01), with a clip of himself, 1.5 s: "This movement for the give up animation". What he does in it: the hand is up beside the face, elbow out, wrist loose, face screwed up; a touch back; the whole arm slapped down and out in two pictures; the head goes round with it, then the shoulders, then the feet, and he walks off without looking back. The clip itself is not kept here.
 - S9 (2027-01-01): "Make piggyback as just a composite of the two earlier versions. The heap as another version just a way to spawn. Ribs is a stronger enemy and separate species and marrow is so too. Add one that is just a head on some legs and it skids around without actually doing anything but its fast as fuckkk and has a cartoony animation where his nonexistent eyes appear and bulge out of his head when caught unaware by you from the back or while hes asleep".
+- S10 (2027-01-01): "Carefully adjust the animations and ai".
 - S2, what the picture shows: a skull in black and white, half burnt black, a tall cracked forehead, hung forward; the eyes look up from under a brow that falls to the nose, one eye wider open than the other; a crooked grin. Only head and shoulders: everything below the collarbones is my guess.
 
 ## Tasks
@@ -27,6 +28,7 @@
 - [x] T63.12 (S7) Babel, every floor; caves of every land; dry lands at night
 - [x] T63.14 (S8) The sulk done again after his clip · `quit` in `jawmoves.py` and `cousinmoves.py`; the clip turns skull and shoulders ahead, the script turns the feet (`QUIT.turn`, `away`)
 - [x] T63.15 (S9) The pile, the pair, the head on legs · `tools/jawbone/extras.py`; `HEAP`, `RIDE`, `mate`, `leggy` in the script, all in `evil_skeleton_test`
+- [x] T63.17 (S10) Every join between two clips and every pace measured, the mind watched in long mock fights · `seams.py`; `learn`, `fellows`, `keep`, `LOST`, `free` in the script
 - [ ] T63.16 (S9) Ribs and Marrow, each a stronger species of its own: P56, one at a time, when he says which first
 - [ ] T63.13 (S7) "more places": he says which (monster rooms, the hell under Mars, the cenote, a raid)
 - [ ] T63.4 He looks at the four and says go; then `hold/jawbone` goes into a version
@@ -59,3 +61,7 @@
 - L18 [2027-01-01] A thing that is thrown low goes through the floor: seen by `live.py --weigh`, not by eye. Now it is lifted by what its lowest corner lacks.
 - L19 [2027-01-01] The gaze (`look`) is turned down by `v.lw` in clips that own the skull, or he would stare at you over his shoulder while he leaves.
 - L20 [2027-01-01] My choices: the lower one of a pair does not strike, mock or sulk, because the upper one sits on a fixed seat and would hang in the air when he lunges; the Legs have 14 health, no damage, wake from a blow too; the pile also gets up when you turn your back. Eyes: the bones have size 0 in every clip but `boo`, and are switched off outside it.
+- L21 [2027-01-01] **Strips hide what happens between clips.** `seams.py` found: the forearm twisted 88 degrees in and out of the light blow (the elbow's direction was not blended with the hand's), the rope of the torn-off arm began anew in the second half of the heavy blow (137 degrees), and the Legs pedalled BACKWARDS, which no single picture shows. Now 4, 0, and forwards at 11.7 blocks a second, the script makes 11.
+- L22 [2027-01-01] Pace after the law measured on the Therizinosaurus (43 x movement squared): walk .80 and chase 3.37 fit what was drawn; the Legless crawled 1.9 and was chasing at 3.4: now .25 (2.7) and the clip 1.4 times as fast; leaving 1.24 against .86: now .83 of it. Calculated, not measured on him.
+- L23 [2027-01-01] **The mind, seen in the mock log:** against one who stands still he struck every 48 ticks like a clock and used the heavy one once, then never. Now: light ones in a row make him want the heavy one (at most 4 in a row), a breather of random length, a blow that misses is used less and comes back after ten seconds a step (forgotten on the clock of its own misses, not of every blow).
+- L24 [2027-01-01] My choices: several of them do not strike in the same moment and spread sideways, never back; the spear stops 2.6 blocks away; running away from him makes him chase again instead of staring; twelve seconds of walls and he gives up; a second player who hits him from close by becomes his target; no step into lava, fire, magma or cactus. The Legs pick an open way, nod off and wake in clips of their own, rest and sleep less.

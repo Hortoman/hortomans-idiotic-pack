@@ -11,7 +11,7 @@
           "type": "int",
           "range": [
             0,
-            16
+            18
           ],
           "default": 0,
           "client_sync": true
@@ -187,15 +187,57 @@
                 "value": "player"
               },
               "max_dist": 48,
-              "walk_speed_multiplier": 1.0,
-              "sprint_speed_multiplier": 1.0
+              "walk_speed_multiplier": 0.83,
+              "sprint_speed_multiplier": 0.83
             }
           ]
         },
         "minecraft:behavior.random_stroll": {
           "priority": 6,
-          "speed_multiplier": 1.0,
+          "speed_multiplier": 0.83,
           "interval": 10
+        }
+      },
+      "qol:crawl": {
+        "minecraft:movement": {
+          "value": 0.25
+        },
+        "minecraft:attack": {
+          "damage": 0
+        },
+        "minecraft:follow_range": {
+          "value": 26,
+          "max": 26
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 3,
+          "speed_multiplier": 1.0,
+          "track_target": true,
+          "cooldown_time": 60
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": false,
+          "within_radius": 24,
+          "reselect_targets": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 24
+            }
+          ]
+        },
+        "minecraft:timer": {
+          "looping": false,
+          "time": 120,
+          "time_down_event": {
+            "event": "qol:calm",
+            "target": "self"
+          }
         }
       },
       "qol:body_0": {
@@ -264,6 +306,238 @@
             ],
             "lock_rider_rotation": 30
           }
+        }
+      },
+      "qol:arena_wait": {
+        "minecraft:type_family": {
+          "family": [
+            "qol_evil_skeleton",
+            "skeleton",
+            "undead",
+            "monster",
+            "mob",
+            "qol_arena_red"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 40,
+          "scan_interval": 20,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "qol_nobody"
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "qol_nobody"
+              }
+            }
+          ]
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 3,
+          "speed_multiplier": 1.3,
+          "track_target": true
+        },
+        "minecraft:attack": {
+          "damage": 4
+        }
+      },
+      "qol:arena_red": {
+        "minecraft:type_family": {
+          "family": [
+            "qol_evil_skeleton",
+            "skeleton",
+            "undead",
+            "monster",
+            "mob",
+            "qol_arena_red"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 40,
+          "scan_interval": 20,
+          "entity_types": [
+            {
+              "filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "qol_arena_blue"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "qol_arena_blue"
+                  }
+                ]
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "qol_arena_blue"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "qol_arena_blue"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 3,
+          "speed_multiplier": 1.3,
+          "track_target": true
+        },
+        "minecraft:attack": {
+          "damage": 4
+        }
+      },
+      "qol:arena_blue": {
+        "minecraft:type_family": {
+          "family": [
+            "qol_evil_skeleton",
+            "skeleton",
+            "undead",
+            "monster",
+            "mob",
+            "qol_arena_blue"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 40,
+          "scan_interval": 20,
+          "entity_types": [
+            {
+              "filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "qol_arena_red"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "qol_arena_red"
+                  }
+                ]
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "qol_arena_red"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "qol_arena_red"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 3,
+          "speed_multiplier": 1.3,
+          "track_target": true
+        },
+        "minecraft:attack": {
+          "damage": 4
+        }
+      },
+      "qol:arena_solo": {
+        "minecraft:type_family": {
+          "family": [
+            "qol_evil_skeleton",
+            "skeleton",
+            "undead",
+            "monster",
+            "mob",
+            "qol_arena_red"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 40,
+          "scan_interval": 20,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              }
+            }
+          ]
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 3,
+          "speed_multiplier": 1.3,
+          "track_target": true
+        },
+        "minecraft:attack": {
+          "damage": 4
         }
       }
     },
@@ -423,7 +697,8 @@
             "qol:roam",
             "qol:hold",
             "qol:chase",
-            "qol:leave"
+            "qol:leave",
+            "qol:crawl"
           ]
         },
         "add": {
@@ -447,7 +722,8 @@
             "qol:roam",
             "qol:hold",
             "qol:chase",
-            "qol:leave"
+            "qol:leave",
+            "qol:crawl"
           ]
         },
         "add": {
@@ -471,7 +747,8 @@
             "qol:roam",
             "qol:hold",
             "qol:chase",
-            "qol:leave"
+            "qol:leave",
+            "qol:crawl"
           ]
         },
         "add": {
@@ -495,7 +772,8 @@
             "qol:roam",
             "qol:hold",
             "qol:chase",
-            "qol:leave"
+            "qol:leave",
+            "qol:crawl"
           ]
         },
         "add": {
@@ -535,7 +813,8 @@
             "qol:hold",
             "qol:chase",
             "qol:lie",
-            "qol:leave"
+            "qol:leave",
+            "qol:crawl"
           ]
         },
         "add": {
@@ -553,7 +832,8 @@
             "qol:roam",
             "qol:chase",
             "qol:lie",
-            "qol:leave"
+            "qol:leave",
+            "qol:crawl"
           ]
         },
         "add": {
@@ -568,12 +848,29 @@
             "qol:roam",
             "qol:hold",
             "qol:lie",
-            "qol:leave"
+            "qol:leave",
+            "qol:crawl"
           ]
         },
         "add": {
           "component_groups": [
             "qol:chase"
+          ]
+        }
+      },
+      "qol:crawl": {
+        "remove": {
+          "component_groups": [
+            "qol:roam",
+            "qol:hold",
+            "qol:chase",
+            "qol:lie",
+            "qol:leave"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:crawl"
           ]
         }
       },
@@ -583,7 +880,8 @@
             "qol:roam",
             "qol:hold",
             "qol:chase",
-            "qol:lie"
+            "qol:lie",
+            "qol:crawl"
           ]
         },
         "add": {
@@ -598,12 +896,69 @@
             "qol:roam",
             "qol:hold",
             "qol:chase",
-            "qol:leave"
+            "qol:leave",
+            "qol:crawl"
           ]
         },
         "add": {
           "component_groups": [
             "qol:lie"
+          ]
+        }
+      },
+      "qol:arena_wait": {
+        "remove": {
+          "component_groups": [
+            "qol:arena_red",
+            "qol:arena_blue",
+            "qol:arena_solo"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:arena_wait"
+          ]
+        }
+      },
+      "qol:arena_red": {
+        "remove": {
+          "component_groups": [
+            "qol:arena_wait",
+            "qol:arena_blue",
+            "qol:arena_solo"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:arena_red"
+          ]
+        }
+      },
+      "qol:arena_blue": {
+        "remove": {
+          "component_groups": [
+            "qol:arena_wait",
+            "qol:arena_red",
+            "qol:arena_solo"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:arena_blue"
+          ]
+        }
+      },
+      "qol:arena_solo": {
+        "remove": {
+          "component_groups": [
+            "qol:arena_wait",
+            "qol:arena_red",
+            "qol:arena_blue"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:arena_solo"
           ]
         }
       }
