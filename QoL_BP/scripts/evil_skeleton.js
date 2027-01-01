@@ -1,5 +1,6 @@
-// The Evil Fucking Skeleton (his name for it). One mob, four kinds (property qol:kind): 0 the Jawbone drags the jaw of a donkey, 1 the Thighbone stabs with a snapped femur, 2 the Spare Arm hits you with his own torn-off one,
+// The Evil Fucking Skeleton (his name for it). One mob, five kinds (property qol:kind): 0 the Jawbone drags the jaw of a donkey, 1 the Thighbone stabs with a snapped femur, 2 the Spare Arm hits you with his own torn-off one,
 // 3 the Legless hauls himself along the floor and goes for your ankles. An ordinary enemy, no boss. No pain, no guard, no flinch, no step back; what they have is instinct: they haul themselves towards you, stop dead, stare, and strike the moment one of their TWO blows would land.
+// 4 the Legs are a head on two legs: it does nothing, it goes like hell, and when you catch it unaware the eyes it does not have pop out. A pair is a Legless on the shoulders of a Jawbone; a heap is any of 0 to 3 as a pile of bones, until you are near.
 // The heavy one hangs over the skull until you are in reach. When others have you, he points, laughs and does push-ups. And when you kill something with one blow before his eyes, now and then he has had enough: "pfff, fuck this", the weapon flies, he leaves, and once nobody sees him he is gone.
 // judge() is pure and tried in tests/evil_skeleton_test.mjs. Clips: tools/jawbone/.
 import { world, system, ItemStack } from "@minecraft/server";
@@ -8,7 +9,7 @@ import { timed } from "./ruler.js";
 import { isDancing } from "./boogie.js";
 
 export const SKELETON = "qol:evil_skeleton";
-export const ACT = { free: 0, light: 1, up: 2, down: 3, stalk: 4, chase: 5, mock: 6, rise: 7, quit: 8, leave: 9 };                 // the numbers of qol:act
+export const ACT = { free: 0, light: 1, up: 2, down: 3, stalk: 4, chase: 5, mock: 6, rise: 7, quit: 8, leave: 9, heap: 10, assemble: 11, perch: 12, perch_hit: 13, sleep: 14, skid: 15, boo: 16 };                 // the numbers of qol:act
 export const SEE = 18, LOSE = 26, RING = 6.5;
 // ticks as in the clips (tools/jawbone/jawmoves.py): hit is the tick the jaw arrives; he turns with you until `lock` ticks before it
 export const LIGHT = { hit: [9, 10], lock: 4, end: 40, reach: 2.3, arc: 70, step: 1.8, damage: 5 };
@@ -23,6 +24,9 @@ export const KINDS = [
   { light: { hit: [9, 10], lock: 4, end: 34, reach: 2.2, arc: 75, step: 1.5, damage: 4, high: 0.5, slow: 50 }, heavy: { hit: [7], lock: 4, end: 42, reach: 2.3, arc: 36, step: 2.0, damage: 10, high: 1.6 }, haul: 0.03 },          // low: jump and it goes under you
 ];
 const kindOf = (m) => { try { return KINDS[m.getProperty("qol:kind")] ?? KINDS[0]; } catch { return KINDS[0]; } };
+const isLegs = (m) => { try { return m.typeId === SKELETON && m.getProperty("qol:kind") === 4; } catch { return false; } };
+const mountOf = (m) => { try { return m.getComponent("minecraft:riding")?.entityRidingOn; } catch { return undefined; } };
+const carries = (m) => { try { return (m.getComponent("minecraft:rideable")?.getRiders().length ?? 0) > 0; } catch { return false; } };
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 
 /** How far away you will be in t ticks, if you go on as you go now (nobody runs on for ever: 80 %). */
@@ -44,10 +48,16 @@ export function falls(see, held, HEAVY = KINDS[0].heavy) { return held >= 3 && a
 
 // ticks as in the clip `mock`: it goes round and round; from floor[0] to floor[1] he is down there and must get up first
 export const MOCK = { gang: 3, free: 1, near: 6, from: 12, end: 228, floor: [66, 212], rise: 16, again: 160, laughs: [8, 26, 44, 156, 180], reps: [82, 94, 106, 118, 130, 142, 160, 172, 184, 196] };
-// the sulk. chance: now and then; hp: what you killed had at least this much life, a chicken impresses nobody; ticks as in the clips
-export const QUIT = { chance: 0.3, hp: 8, sees: 14, front: 75, say: 13, drop: 42, end: 56, least: 20, far: 64, words: "pfff, fuck this" };
+// the sulk. chance: now and then; hp: what you killed had at least this much life, a chicken impresses nobody; ticks as in the clips; turn: when the feet go round, away: how far, to his right (the swing of the arm takes him along); lands: where the weapon comes down, blocks to his right and in front of him as he stood
+export const QUIT = { chance: 0.3, hp: 8, sees: 14, front: 75, say: 22, drop: 33, end: 42, turn: [24, 38], away: 165, lands: [[1.61, 1.2], [1.61, 1.2], [1.61, 1.2], [1.46, 1.38]], least: 20, far: 64, words: "pfff, fuck this" };
+// the pile: how near you must come, or how near with your back to it; ticks of the clip
+export const HEAP = { near: 4.5, back: 10, end: 28 };
+// the upper one of a pair: he hits for both, the lower one is his legs
+export const RIDE = { hit: [9, 10, 11], lock: 4, end: 30, again: 26, reach: 2.0, arc: 65, damage: 6, high: 3.2 };
+// the head on legs. speed: blocks a tick (11 a second: a sprinting player makes 5.6); near: caught if you get this close from behind, or while it sleeps
+export const LEGS = { speed: 0.55, near: 3.5, back: 100, skid: 16, boo: 40, turn: 24, dash: [14, 46], rest: [16, 60], sleep: [200, 500], nap: 0.25, flee: 70 };
 const wounded = new Set();                                                      // mobs somebody has hurt before: whoever dies and is not in here died of one blow
-const minds = new Map();                                                        // id -> { m, foe, s, at, dir, waited, stillTo, moveTo, was }
+const minds = new Map();                                                        // id -> { m, foe, s, at, dir, waited, stillTo, moveTo, was; load: carries one; go, till: the head on legs; yaw: how he stood when he had enough }
 const valid = (e) => { try { return !!e && e.isValid; } catch { return false; } };
 const man = (e) => e?.typeId === "minecraft:player";
 const prey = (p) => { try { const g = String(p.getGameMode()).toLowerCase(); return g !== "creative" && g !== "spectator"; } catch { return true; } };
@@ -60,7 +70,7 @@ const flat = (a, b) => ({ x: b.x - a.x, z: b.z - a.z, d: Math.hypot(b.x - a.x, b
 /** How many others have you. Everything hostile close by counts, unless the game says it is after somebody else; another of his own only if he is not laughing himself. */
 export function gang(p, me) {
   let n = 0;
-  try { for (const e of p.dimension.getEntities({ families: ["monster"], location: p.location, maxDistance: MOCK.near })) { if (e.id === me.id || !valid(e) || exhibit(e) || LAUGHS.has(minds.get(e.id)?.s)) continue; let t; try { t = e.target; } catch { /* */ } if (!t || t.id === p.id) n++; } } catch (e) { warnOnce("skeleton-gang", e); }
+  try { for (const e of p.dimension.getEntities({ families: ["monster"], location: p.location, maxDistance: MOCK.near })) { if (e.id === me.id || !valid(e) || exhibit(e) || isLegs(e) || LAUGHS.has(minds.get(e.id)?.s)) continue; let t; try { t = e.target; } catch { /* */ } if (!t || t.id === p.id) n++; } } catch (e) { warnOnce("skeleton-gang", e); }
   return n;
 }
 const LAUGHS = new Set(["mock", "rise"]);
@@ -90,10 +100,11 @@ export function watched(m) {
 }
 const show = (k, act) => { k.act = act; try { k.m.setProperty("qol:act", act); } catch (e) { warnOnce("skeleton-act", e); } };
 const legs = (k, event) => { if (k.legs === event) return; k.legs = event; try { k.m.triggerEvent(event); } catch (e) { warnOnce("skeleton-legs", e); } };
+const LIES = new Set(["quit", "assemble", "perch", "perch_hit", "idle", "dash", "skid", "sleep", "boo"]), LOOKS = { idle: 0, dash: ACT.chase };
 function to(k, s) {
   const from = k.s; k.s = s; k.at = system.currentTick; k.cut = new Set(); k.hitOne = false;
-  if (s === "calm") { k.legs = undefined; legs(k, "qol:calm"); show(k, ACT.free); minds.delete(k.m.id); return; }
-  legs(k, s === "chase" ? "qol:chase" : s === "leave" ? "qol:leave" : "qol:hold"); show(k, ACT[s]);
+  if (s === "calm") { const up = !!mountOf(k.m); k.legs = undefined; legs(k, up ? "qol:lie" : "qol:calm"); show(k, up ? ACT.perch : ACT.free); minds.delete(k.m.id); return; }
+  legs(k, s === "chase" ? "qol:chase" : s === "leave" ? "qol:leave" : LIES.has(s) ? "qol:lie" : "qol:hold"); show(k, LOOKS[s] ?? ACT[s]);
   if (s === "stalk") { if (from === "chase") { k.dir = Math.random() < 0.5 ? 1 : -1; sound(k.m, "mob.skeleton.say", 0.5, 0.8); } k.stillTo = 0; k.moveTo = k.at + 16 + Math.random() * 30; }
   if (s === "up") { k.aim = undefined; sound(k.m, "mob.skeleton.say", 0.35, 1.2); }
 }
@@ -101,10 +112,10 @@ function face(k, x, z, by = 180) {
   try { const now = k.m.getRotation().y, want = Math.atan2(-x, z) * 180 / Math.PI, d = ((want - now) % 360 + 540) % 360 - 180; k.m.setRotation({ x: 0, y: now + clamp(d, -by, by) }); } catch { /* */ }
 }
 /** Steps of his own, for the last blocks and the lunge: blocks a tick. Never over an edge, never into a wall. */
-export function slide(m, x, z, speed) {
+export function slide(m, x, z, speed, far = 0.9) {
   try {
     if (m.isOnGround === false) return false;
-    const n = Math.hypot(x, z) || 1, l = m.location, at = { x: l.x + (x / n) * 0.9, y: Math.floor(l.y + 0.2), z: l.z + (z / n) * 0.9 }, solid = (y) => { const b = m.dimension.getBlock({ x: at.x, y, z: at.z }); return !!b && !b.isAir && !b.isLiquid; };
+    const n = Math.hypot(x, z) || 1, l = m.location, at = { x: l.x + (x / n) * far, y: Math.floor(l.y + 0.2), z: l.z + (z / n) * far }, solid = (y) => { const b = m.dimension.getBlock({ x: at.x, y, z: at.z }); return !!b && !b.isAir && !b.isLiquid; };
     if (solid(at.y + 1) || !(solid(at.y) || solid(at.y - 1) || solid(at.y - 2))) return false;
     m.applyImpulse({ x: (x / n) * speed * 0.454, y: solid(at.y) ? 0.1 : 0, z: (z / n) * speed * 0.454 }); return true;          // the ground eats .546 of it each tick
   } catch { return true; }
@@ -135,16 +146,29 @@ function swing(k, B, see, age) {
 export function think(k) {
   const { m, foe } = k, now = system.currentTick, age = now - k.at, K = kindOf(m), LIGHT = K.light, HEAVY = K.heavy;
   if (!valid(m)) { minds.delete(m.id); return; }
-  if (k.s === "quit") {
-    if (age === QUIT.say) { try { m.nameTag = QUIT.words; } catch { /* */ } sound(m, "mob.villager.no", 0.45, 1.2); }
-    if (age === QUIT.drop) { try { const a = (m.getRotation().y + 125) * Math.PI / 180, l = m.location; m.dimension.spawnItem(new ItemStack("minecraft:bone", 1), { x: l.x - Math.sin(a) * 1.4, y: l.y + 0.3, z: l.z + Math.cos(a) * 1.4 }); } catch (e) { warnOnce("skeleton-drop", e); } sound(m, "dig.bone_block", 0.9, 1); }
-    if (age >= QUIT.end) { try { m.nameTag = ""; } catch { /* */ } to(k, "leave"); } return;
+  if (k.s === "quit") {          // his own movement, filmed by the owner: hand up beside the face, slapped down, and the swing takes him round and off
+    if (age < QUIT.turn[0]) { if (age <= 10 && alive(foe, m)) { const f = flat(m.location, foe.location); face(k, f.x, f.z, 24); } try { k.yaw = m.getRotation().y; } catch { /* */ } }
+    else if (k.yaw !== undefined) { const t = clamp((age - QUIT.turn[0]) / (QUIT.turn[1] - QUIT.turn[0])); try { m.setRotation({ x: 0, y: ((k.yaw + QUIT.away * t * t * (3 - 2 * t)) % 360 + 540) % 360 - 180 }); } catch { /* */ } }
+    if (age === QUIT.say) { try { m.nameTag = QUIT.words; } catch { /* */ } sound(m, "mob.villager.no", 0.45, 1.2); sound(m, "item.trident.throw", 0.7); }
+    if (age === QUIT.drop) { try { const a = (k.yaw ?? 0) * Math.PI / 180, l = m.location, [r, f] = QUIT.lands[m.getProperty("qol:kind")] ?? QUIT.lands[0]; m.dimension.spawnItem(new ItemStack("minecraft:bone", 1), { x: l.x - Math.cos(a) * r - Math.sin(a) * f, y: l.y + 0.3, z: l.z - Math.sin(a) * r + Math.cos(a) * f }); } catch (e) { warnOnce("skeleton-drop", e); } sound(m, "dig.bone_block", 0.9, 1); }
+    if (age >= QUIT.end) to(k, "leave"); return;
   }
-  if (k.s === "leave") { if (age >= QUIT.least && age % 5 === 0 && !watched(m)) { minds.delete(m.id); try { m.remove(); } catch (e) { warnOnce("skeleton-gone", e); } } return; }          // nothing brings him back, not even a blow
+  if (k.s === "leave") { if (age === 30) try { m.nameTag = ""; } catch { /* */ }          // his words hang there a moment longer
+    if (age >= QUIT.least && age % 5 === 0 && !watched(m)) { minds.delete(m.id); try { m.remove(); } catch (e) { warnOnce("skeleton-gone", e); } } return; }          // nothing brings him back, not even a blow
   if (isDancing(m) || !alive(foe, m)) { to(k, "calm"); return; }
   if (now % 20 === 0) { let have = k.act; try { have = m.getProperty("qol:act"); } catch { /* */ } if (have !== k.act || now % 400 === 0) { const ev = k.legs; k.legs = undefined; legs(k, ev); show(k, k.act); } }          // the clock in the files (120 s, for one whose script is gone) calms him: he means it still
   const see = look(k);
-  if (see.d > LOSE) { to(k, "calm"); return; }
+  if (see.d > LOSE && !(k.s === "perch" || k.s === "perch_hit")) { to(k, "calm"); return; }
+  if (LEGGY.has(k.s)) { leggy(k, see, age, now); return; }
+  if (k.s === "assemble") { if (age < 20 && age % 3 === 0) sound(m, "mob.skeleton.step", 0.7 + Math.random() * 0.6, 1); if (age === HEAP.end - 1) sound(m, "mob.skeleton.say", 0.5, 1); if (age >= HEAP.end) to(k, "chase"); return; }
+  if (k.s === "perch" || k.s === "perch_hit") {          // on the shoulders of another
+    if (age % 5 === 0 && !mountOf(m)) { to(k, "chase"); return; }          // the lower one is dead: he goes on by himself
+    if (k.s === "perch") { if (age >= RIDE.again && see.d <= RIDE.reach + 0.5 && Math.abs(see.up) < 3 && open(m, foe)) to(k, "perch_hit"); return; }
+    if (age <= RIDE.hit[0] - RIDE.lock) face(k, see.ux, see.uz, 24);
+    if (RIDE.hit.includes(age)) { if (age === RIDE.hit[0]) sound(m, "item.trident.throw", 0.7); strike(k, RIDE); }
+    if (age >= RIDE.end) to(k, "perch"); return;
+  }
+  if (now % 10 === 0) k.load = carries(m);          // somebody on his shoulders: he only brings him to you
   if (now % 11 === 0 && (k.s === "chase" || (k.s === "stalk" && now >= k.stillTo))) sound(m, "step.gravel", 0.45 + Math.random() * 0.15, 0.7);          // the jaw over the ground: you hear him before you see him
   if (k.s === "light") { swing(k, LIGHT, see, age); if (age >= LIGHT.end) { k.waited = k.hitOne ? 60 : 30; to(k, "stalk"); } return; }          // blood: hungrier still
   if (k.s === "up") { face(k, see.ux, see.uz, 14); const held = age - RAISE.end; if (falls(see, held, HEAVY) || held >= RAISE.wait) to(k, "down"); return; }          // you did not come: it falls all the same
@@ -156,17 +180,39 @@ export function think(k) {
     if (age % 10 === 0 && gang(foe, m) <= MOCK.free) enough(k); return;
   }
   if (k.s === "rise") { if (age >= MOCK.rise) to(k, "chase"); return; }
-  if (age % 10 === 5 && man(foe) && see.d <= MOCK.from && now >= (k.seriousTo ?? 0) && gang(foe, m) >= MOCK.gang && open(m, foe)) { to(k, "mock"); return; }
+  if (!k.load && age % 10 === 5 && man(foe) && see.d <= MOCK.from && now >= (k.seriousTo ?? 0) && gang(foe, m) >= MOCK.gang && open(m, foe)) { to(k, "mock"); return; }
   if (k.s === "chase") { if (see.d <= RING - 0.6 && Math.abs(see.up) < 2.5 && open(m, foe)) to(k, "stalk"); return; }
   // near: a few steps, a dead stop, a stare, and always towards you
   k.waited = (k.waited ?? 0) + 1;
   if (see.d > RING + 1.2 || Math.abs(see.up) > 2.5) { to(k, "chase"); return; }
-  if (age >= 6 && now % 4 === 0) { const j = judge(see, k, K); k.last = j; if (j.pick !== "wait" && open(m, foe)) { k.waited = 0; to(k, j.pick === "heavy" ? "up" : "light"); return; } }
+  if (!k.load && age >= 6 && now % 4 === 0) { const j = judge(see, k, K); k.last = j; if (j.pick !== "wait" && open(m, foe)) { k.waited = 0; to(k, j.pick === "heavy" ? "up" : "light"); return; } }
   face(k, see.ux, see.uz, now < k.stillTo ? 4 : 12);
   if (now < k.stillTo) return;
   if (k.stillTo) { k.stillTo = 0; k.moveTo = now + 20 + Math.random() * 34; k.dir = -k.dir; show(k, ACT.stalk); }
   if (now >= k.moveTo || see.d < 1.5) { k.stillTo = now + 10 + Math.random() * 18; show(k, ACT.free); return; }          // standing still is the idle clip
   if (!slide(m, see.ux - see.uz * k.dir * 0.3, see.uz + see.ux * k.dir * 0.3, K.haul)) { k.dir = -k.dir; if (now % 20 === 0 && see.d > 3) to(k, "chase"); }
+}
+const LEGGY = new Set(["idle", "dash", "skid", "sleep", "boo"]), rnd = ([a, b]) => a + Math.random() * (b - a);
+/** The head on legs: stands about, sleeps, goes off like a shot in any direction, slides to a stop. It hurts nobody. */
+function leggy(k, see, age, now) {
+  const m = k.m, y = m.getRotation().y * Math.PI / 180, front = Math.acos(clamp((see.ux * -Math.sin(y) + see.uz * Math.cos(y)), -1, 1)) * 180 / Math.PI, near = see.d < LEGS.near && Math.abs(see.up) < 3;
+  const off = (x, z, n) => { const d = Math.hypot(x, z) || 1; k.go = { x: x / d, z: z / d }; k.till = now + n; to(k, "dash"); }, anywhere = () => { const a = Math.random() * 2 * Math.PI; off(Math.cos(a), Math.sin(a), rnd(LEGS.dash)); };
+  if (k.s === "sleep") { if (near) { to(k, "boo"); return; } if (age % 40 === 20) sound(m, "mob.skeleton.say", 0.3, 0.4); if (now >= k.till) { k.till = now + 20; to(k, "idle"); } return; }
+  if (k.s === "idle") {
+    if (near) { if (front > LEGS.back) to(k, "boo"); else off(-see.ux + see.uz * (Math.random() - 0.5), -see.uz - see.ux * (Math.random() - 0.5), rnd(LEGS.dash)); return; }          // from behind it has not seen you
+    if (now >= (k.till ?? 0)) { if (Math.random() < LEGS.nap && see.d > 6) { k.till = now + rnd(LEGS.sleep); to(k, "sleep"); } else anywhere(); } return;
+  }
+  if (k.s === "dash") {
+    face(k, k.go.x, k.go.z, 60); if (now % 3 === 0) sound(m, "mob.skeleton.step", 1.5 + Math.random() * 0.4, 0.8);
+    if (now >= k.till || !slide(m, k.go.x, k.go.z, LEGS.speed, 1.9)) { sound(m, "step.gravel", 1.6, 1.2); to(k, "skid"); } return;
+  }
+  if (k.s === "skid") { if (age < 11) slide(m, k.go.x, k.go.z, LEGS.speed * 0.6 * (1 - age / 11)); if (age >= LEGS.skid) { if (Math.random() < 0.55) anywhere(); else { k.till = now + rnd(LEGS.rest); to(k, "idle"); } } return; }
+  // boo: round to you in the air, eyes out, down, and the legs run before it does
+  if (age < 6) face(k, see.ux, see.uz, 45);
+  if (age === 3) { sound(m, "random.pop", 0.6, 1.5); sound(m, "mob.ghast.scream", 1.9, 0.5); }
+  if (age === 20) sound(m, "mob.skeleton.hurt", 1.5, 0.8);
+  if (age >= LEGS.turn) face(k, -see.ux, -see.uz, 20);
+  if (age >= LEGS.boo) { off(-see.ux, -see.uz, LEGS.flee); }
 }
 /** You are free, or you hit him: the fun is over. */
 function enough(k) { const beat = (system.currentTick - k.at) % MOCK.end; k.seriousTo = system.currentTick + MOCK.again; k.waited = 40; to(k, beat >= MOCK.floor[0] && beat < MOCK.floor[1] ? "rise" : "chase"); }
@@ -176,7 +222,7 @@ export function impressed(dead, by, rnd = Math.random) {
   for (const k of [...minds.values()]) {
     try {
       const m = k.m, busy = k.s === "mock" ? (() => { const b = (system.currentTick - k.at) % MOCK.end; return b >= MOCK.floor[0] - 6 && b < MOCK.floor[1] + 14; })() : !["chase", "stalk"].includes(k.s);
-      if (busy || !valid(m) || dead.id === m.id || m.dimension.id !== dead.dimension.id) continue;
+      if (busy || !valid(m) || isLegs(m) || carries(m) || dead.id === m.id || m.dimension.id !== dead.dimension.id) continue;
       const f = flat(m.location, dead.location), y = m.getRotation().y * Math.PI / 180; if (f.d > QUIT.sees || Math.abs(dead.location.y - m.location.y) > 4) continue;
       if (f.d > 1 && Math.acos(clamp((f.x * -Math.sin(y) + f.z * Math.cos(y)) / f.d, -1, 1)) * 180 / Math.PI > QUIT.front) continue;
       if (!open(m, dead) || rnd() >= QUIT.chance) continue;
@@ -196,19 +242,25 @@ export function onWound(e) {
   const d = e.hurtEntity; if (!minds.size) return;
   try { if ((d.getComponent("minecraft:health")?.currentValue ?? 0) > 0) { if (wounded.size > 400) wounded.clear(); wounded.add(d.id); } } catch { /* */ }
 }
-export function notice(m, foe) { if (minds.has(m.id) || !valid(m) || exhibit(m) || isDancing(m) || !alive(foe, m)) return false; const k = { m, foe, dir: 1, waited: 0, stillTo: 0, moveTo: 0 }; minds.set(m.id, k); to(k, "chase"); return true; }
+export function notice(m, foe) { if (minds.has(m.id) || !valid(m) || exhibit(m) || isDancing(m) || !alive(foe, m)) return false; const k = { m, foe, dir: 1, waited: 0, stillTo: 0, moveTo: 0 }; minds.set(m.id, k); let act; try { act = m.getProperty("qol:act"); } catch { /* */ } to(k, isLegs(m) ? "idle" : act === ACT.heap ? "assemble" : mountOf(m) ? "perch" : "chase"); return true; }
+/** A pile does not wake for everybody: you stand beside it, or you turn your back on it. */
+function stirs(m, p) { const f = flat(m.location, p.location); if (Math.abs(p.location.y - m.location.y) > 3 || f.d > HEAP.back) return false; if (f.d <= HEAP.near) return true; try { const w = p.getViewDirection(); return w.x * f.x + w.z * f.z > 0.5 * f.d; } catch { return false; } }
+/** The pair is born as one with a wish: here comes the other one. Once. */
+function mate(m) {
+  try { if (m.getProperty("qol:pair") !== true) return; m.setProperty("qol:pair", false); if (exhibit(m)) return; const r = m.dimension.spawnEntity(SKELETON, m.location, { spawnEvent: "qol:kind_3" }); if (!m.getComponent("minecraft:rideable")?.addRider(r)) warnOnce("skeleton-pair", "no seat"); else { r.triggerEvent("qol:lie"); r.setProperty("qol:act", ACT.perch); } } catch (e) { warnOnce("skeleton-pair", e); }
+}
 export function lookStep() {
   for (const p of world.getAllPlayers()) {
     if (!prey(p)) continue;
     let near = []; try { near = p.dimension.getEntities({ families: ["qol_evil_skeleton"], location: p.location, maxDistance: SEE }); } catch { continue; }
-    for (const m of near) { if (minds.has(m.id)) continue; if (m.getProperty?.("qol:act") === ACT.leave || m.getProperty?.("qol:act") === ACT.quit) { const k = { m, foe: p }; minds.set(m.id, k); to(k, "leave"); } else if (open(m, p)) notice(m, p); }
+    for (const m of near) { mate(m); if (minds.has(m.id)) continue; if (m.getProperty?.("qol:act") === ACT.heap) { if (exhibit(m)) m.triggerEvent("qol:calm"); else if (stirs(m, p) && open(m, p)) notice(m, p); continue; } if (m.getProperty?.("qol:act") === ACT.leave || m.getProperty?.("qol:act") === ACT.quit) { const k = { m, foe: p }; minds.set(m.id, k); to(k, "leave"); } else if (open(m, p)) notice(m, p); }
   }
 }
 /** It does not hurt. A blow only tells him where you are. */
 export function onHurt(e) {
   const m = e.hurtEntity, by = e.damageSource?.damagingEntity; if (m?.typeId !== SKELETON || !valid(m)) return;
   sound(m, "dig.bone_block", 0.8, 0.8); if (by && by.id !== m.id && m.getProperty?.("qol:act") !== ACT.leave) notice(m, by);
-  const k = minds.get(m.id); if (k?.s === "mock" && man(by)) { k.foe = by; enough(k); }          // who hits him has time for him
+  const k = minds.get(m.id); if (k && LEGGY.has(k.s) && k.s !== "boo" && man(by)) { k.foe = by; to(k, "boo"); return; } if (k?.s === "mock" && man(by)) { k.foe = by; enough(k); }          // who hits him has time for him
 }
 export const mindOf = (m) => minds.get(m.id);
 export function skeletonReset() { minds.clear(); using.clear(); wounded.clear(); }

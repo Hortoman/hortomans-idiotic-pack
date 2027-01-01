@@ -10,6 +10,8 @@
 - S5 (2027-01-01): "now make a broken femur spear version, one using his own missing arm and one that crawls without legs".
 - S6 (2027-01-01): "Add an animation for when you one hit kill a mob in front of them where they go \"pfff fuck this\" throw away their weapon and leave, when they leave the players view they despawn, only happens sometimes".
 - S7 (2027-01-01): "Theyll ship as one mob with variants and it will be named \"evil fucking skeleton\" and populate babel and more places". He asked for ideas for more variants: P56.
+- S8 (2027-01-01), with a clip of himself, 1.5 s: "This movement for the give up animation". What he does in it: the hand is up beside the face, elbow out, wrist loose, face screwed up; a touch back; the whole arm slapped down and out in two pictures; the head goes round with it, then the shoulders, then the feet, and he walks off without looking back. The clip itself is not kept here.
+- S9 (2027-01-01): "Make piggyback as just a composite of the two earlier versions. The heap as another version just a way to spawn. Ribs is a stronger enemy and separate species and marrow is so too. Add one that is just a head on some legs and it skids around without actually doing anything but its fast as fuckkk and has a cartoony animation where his nonexistent eyes appear and bulge out of his head when caught unaware by you from the back or while hes asleep".
 - S2, what the picture shows: a skull in black and white, half burnt black, a tall cracked forehead, hung forward; the eyes look up from under a brow that falls to the nose, one eye wider open than the other; a crooked grin. Only head and shoulders: everything below the collarbones is my guess.
 
 ## Tasks
@@ -23,10 +25,13 @@
 - [x] T63.10 (S5, S7) Three more kinds and one mob of four: `qol:evil_skeleton`, `qol:kind` 0 to 3 · `cousins.py`, `cousinmoves.py`, `scripts/evil_skeleton.js` (`KINDS`), `evil_skeleton_test`
 - [x] T63.11 (S6) The sulk · clips `quit`, `leave`; `impressed`, `watched` in the script
 - [x] T63.12 (S7) Babel, every floor; caves of every land; dry lands at night
+- [x] T63.14 (S8) The sulk done again after his clip · `quit` in `jawmoves.py` and `cousinmoves.py`; the clip turns skull and shoulders ahead, the script turns the feet (`QUIT.turn`, `away`)
+- [x] T63.15 (S9) The pile, the pair, the head on legs · `tools/jawbone/extras.py`; `HEAP`, `RIDE`, `mate`, `leggy` in the script, all in `evil_skeleton_test`
+- [ ] T63.16 (S9) Ribs and Marrow, each a stronger species of its own: P56, one at a time, when he says which first
 - [ ] T63.13 (S7) "more places": he says which (monster rooms, the hell under Mars, the cenote, a raid)
 - [ ] T63.4 He looks at the four and says go; then `hold/jawbone` goes into a version
 - [ ] T63.5 The official server: not tried, this session could not reach it
-- [ ] T63.6 He tests it in the game. Look at: do the eyes shine at night and reach you before the skull does; is the lunge as far as it looks; do his feet slide while he hauls himself; is 12 for the heavy one right
+- [ ] T63.6 He tests it in the game. Look at: do the eyes shine at night and reach you before the skull does; is the lunge as far as it looks; do his feet slide while he hauls himself; is 12 for the heavy one right; does the rider of a pair sit on the shoulders and not in the air; does the sulk turn without a jerk; do the eyes of the Legs grow; does the Legs stay on the floor at that speed
 
 ## How he thinks
 
@@ -50,3 +55,7 @@
 - L14 [2027-01-01] **His own arm as a club** is the same paint and the same bones, hung on the other hand; forearm and hand are a rope (`Strands`). Whatever hangs on a rope must be turned again AFTER the rope: the fingers floated in the air until then. The same for a weapon that is thrown.
 - L15 [2027-01-01] **The clock in the files** (a timer that calms one whose script is gone) was 12 s and would have broken off the push-ups. Now 120 s, and the script looks every second whether he still does what it meant. No mock had asked.
 - L16 [2027-01-01] A thrown weapon leaves by scale 0 in the clip, no second model, no part switched off.
+- L17 [2027-01-01] **A turn in two halves:** a clip that turns him right round would snap back at its end, and a script that turns him cannot send the head first. So the clip holds only what runs AHEAD of the feet (`ahead_`) and is straight again at the end; the script turns the entity. `whole_sulk` puts the two together, only to look at.
+- L18 [2027-01-01] A thing that is thrown low goes through the floor: seen by `live.py --weigh`, not by eye. Now it is lifted by what its lowest corner lacks.
+- L19 [2027-01-01] The gaze (`look`) is turned down by `v.lw` in clips that own the skull, or he would stare at you over his shoulder while he leaves.
+- L20 [2027-01-01] My choices: the lower one of a pair does not strike, mock or sulk, because the upper one sits on a fixed seat and would hang in the air when he lunges; the Legs have 14 health, no damage, wake from a blow too; the pile also gets up when you turn your back. Eyes: the bones have size 0 in every clip but `boo`, and are switched off outside it.

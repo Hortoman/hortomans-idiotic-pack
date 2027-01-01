@@ -117,9 +117,9 @@ Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it 
 Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds. Both attack on sight.
 
 #### The Evil Fucking Skeleton (not in a release yet, untested in game)
-![four kinds, one row each: with the jaw of a donkey, with a snapped femur, with his own arm, without legs](images/f_evil_skeleton.webp)
+![four of the five kinds, one row each: with the jaw of a donkey, with a snapped femur, with his own arm, without legs](images/f_evil_skeleton.webp)
 
-One mob, four kinds, by chance. Tall, in the colours of old bone, half of each eye under the brow from wherever you look. Out in the dark in deserts, badlands and savannas, in any cave, and on every floor of the **Tower of Babel**. Nothing in him feels pain: he never guards, flinches or steps back. He hauls himself near, stops dead, stares, and strikes the moment a blow would land. Drops 1 to 3 bones.
+One mob, five kinds, by chance: of 64 born, 39 walk about, 13 lie there as a pile of bones, 7 are a head on legs and 5 are a pair. Tall, in the colours of old bone, half of each eye under the brow from wherever you look. Out in the dark in deserts, badlands and savannas, in any cave, and on every floor of the **Tower of Babel**. Nothing in him feels pain: he never guards, flinches or steps back. He hauls himself near, stops dead, stares, and strikes the moment a blow would land. Drops 1 to 3 bones.
 
 | kind | health | light blow | heavy blow | how to deal with it |
 |---|---|---|---|---|
@@ -127,10 +127,14 @@ One mob, four kinds, by chance. Tall, in the colours of old bone, half of each e
 | Thighbone, a snapped femur as a spear | 30 | 6, a stab, far and narrow | 13, throws himself on the point | one step to the side |
 | Spare Arm, hits you with his own torn-off arm | 30 | 3, very wide, throws you back | 9 | keep off the edge |
 | Legless, hauls himself along with the jaw | 22 | 4, mows your ankles, slowness for 2.5 s | 10, rears up and falls on you | jump over the sweep |
+| Legs, a skull on two legs | 14 | none | none | there is nothing to deal with |
 
 * **Light** comes about half a second after the first sign and a shield stops it. **Heavy** hangs over him for up to 1.3 s until you are in reach; half of it goes through a shield, and after it he is down for over a second and a half.
 * **Three or more others have you** within 6 blocks: he points, laughs and does push-ups until at most one is left, or until you hit him.
-* **You kill something (8 health or more) with one blow in front of him:** three times in ten he has had enough. "pfff, fuck this", the weapon flies over his shoulder, a wave, and he leaves. Nothing brings him back, and once nobody is looking he is gone.
+* **You kill something (8 health or more) with one blow in front of him:** three times in ten he has had enough. he lifts the hand beside his face, slaps the whole arm down, "pfff, fuck this", the weapon goes with it, the swing takes him round and he leaves. Nothing brings him back, and once nobody is looking he is gone.
+* **The pile:** any kind but the Legs can be born as a heap of bones with the skull on top. Come within 4.5 blocks, turn your back on it within 10, or hit it, and it puts itself together in 1.4 s.
+* **The pair:** a Legless on the shoulders of a Jawbone. The lower one only carries; the upper one hits for 6, every three seconds or so. Kill the lower one and the upper one goes on crawling.
+* **The Legs** hurt nobody. They go off in any direction at 11 blocks a second (you sprint at 5.6), slide to a stop, stand about, sleep. Come from behind or while they sleep, within 3.5 blocks, and the eyes they do not have pop out of the skull, then they are gone.
 
 #### Clawed mobs (2.31.0, works in the owner's test, 2026-12-30)
 ![the seven clawed mobs, each in three coats](images/f_claws.webp)

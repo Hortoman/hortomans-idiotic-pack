@@ -11,13 +11,15 @@
         "jawbone": "textures/entity/qol_evil_skeleton_jawbone",
         "thighbone": "textures/entity/qol_evil_skeleton_thighbone",
         "spare_arm": "textures/entity/qol_evil_skeleton_spare_arm",
-        "legless": "textures/entity/qol_evil_skeleton_legless"
+        "legless": "textures/entity/qol_evil_skeleton_legless",
+        "legs": "textures/entity/qol_evil_skeleton_legs"
       },
       "geometry": {
         "jawbone": "geometry.qol_evil_skeleton_jawbone",
         "thighbone": "geometry.qol_evil_skeleton_thighbone",
         "spare_arm": "geometry.qol_evil_skeleton_spare_arm",
-        "legless": "geometry.qol_evil_skeleton_legless"
+        "legless": "geometry.qol_evil_skeleton_legless",
+        "legs": "geometry.qol_evil_skeleton_legs"
       },
       "animations": {
         "jawbone_idle": "animation.qol_evil_skeleton.jawbone_idle",
@@ -31,6 +33,8 @@
         "jawbone_rise": "animation.qol_evil_skeleton.jawbone_rise",
         "jawbone_quit": "animation.qol_evil_skeleton.jawbone_quit",
         "jawbone_leave": "animation.qol_evil_skeleton.jawbone_leave",
+        "jawbone_heap": "animation.qol_evil_skeleton.jawbone_heap",
+        "jawbone_assemble": "animation.qol_evil_skeleton.jawbone_assemble",
         "thighbone_idle": "animation.qol_evil_skeleton.thighbone_idle",
         "thighbone_walk": "animation.qol_evil_skeleton.thighbone_walk",
         "thighbone_run": "animation.qol_evil_skeleton.thighbone_run",
@@ -42,6 +46,8 @@
         "thighbone_rise": "animation.qol_evil_skeleton.thighbone_rise",
         "thighbone_quit": "animation.qol_evil_skeleton.thighbone_quit",
         "thighbone_leave": "animation.qol_evil_skeleton.thighbone_leave",
+        "thighbone_heap": "animation.qol_evil_skeleton.thighbone_heap",
+        "thighbone_assemble": "animation.qol_evil_skeleton.thighbone_assemble",
         "spare_arm_idle": "animation.qol_evil_skeleton.spare_arm_idle",
         "spare_arm_walk": "animation.qol_evil_skeleton.spare_arm_walk",
         "spare_arm_run": "animation.qol_evil_skeleton.spare_arm_run",
@@ -53,6 +59,8 @@
         "spare_arm_rise": "animation.qol_evil_skeleton.spare_arm_rise",
         "spare_arm_quit": "animation.qol_evil_skeleton.spare_arm_quit",
         "spare_arm_leave": "animation.qol_evil_skeleton.spare_arm_leave",
+        "spare_arm_heap": "animation.qol_evil_skeleton.spare_arm_heap",
+        "spare_arm_assemble": "animation.qol_evil_skeleton.spare_arm_assemble",
         "legless_idle": "animation.qol_evil_skeleton.legless_idle",
         "legless_walk": "animation.qol_evil_skeleton.legless_walk",
         "legless_run": "animation.qol_evil_skeleton.legless_run",
@@ -64,16 +72,28 @@
         "legless_rise": "animation.qol_evil_skeleton.legless_rise",
         "legless_quit": "animation.qol_evil_skeleton.legless_quit",
         "legless_leave": "animation.qol_evil_skeleton.legless_leave",
+        "legless_heap": "animation.qol_evil_skeleton.legless_heap",
+        "legless_assemble": "animation.qol_evil_skeleton.legless_assemble",
+        "legless_perch": "animation.qol_evil_skeleton.legless_perch",
+        "legless_perch_hit": "animation.qol_evil_skeleton.legless_perch_hit",
+        "legs_idle": "animation.qol_evil_skeleton.legs_idle",
+        "legs_walk": "animation.qol_evil_skeleton.legs_walk",
+        "legs_run": "animation.qol_evil_skeleton.legs_run",
+        "legs_sleep": "animation.qol_evil_skeleton.legs_sleep",
+        "legs_skid": "animation.qol_evil_skeleton.legs_skid",
+        "legs_boo": "animation.qol_evil_skeleton.legs_boo",
         "look": "animation.qol_evil_skeleton.look",
         "act_jawbone": "controller.animation.qol_evil_skeleton.jawbone",
         "act_thighbone": "controller.animation.qol_evil_skeleton.thighbone",
         "act_spare_arm": "controller.animation.qol_evil_skeleton.spare_arm",
-        "act_legless": "controller.animation.qol_evil_skeleton.legless"
+        "act_legless": "controller.animation.qol_evil_skeleton.legless",
+        "act_legs": "controller.animation.qol_evil_skeleton.legs"
       },
       "scripts": {
         "scale": "0.54",
         "pre_animation": [
-          "v.hy = (v.hy ?? query.target_y_rotation) + (query.target_y_rotation - (v.hy ?? query.target_y_rotation)) * math.min(1, query.delta_time * 5);"
+          "v.hy = (v.hy ?? query.target_y_rotation) + (query.target_y_rotation - (v.hy ?? query.target_y_rotation)) * math.min(1, query.delta_time * 5);",
+          "v.lw = (v.lw ?? 1.0) + ((query.property('qol:act') == 8 || query.property('qol:act') == 9 || query.property('qol:act') == 10 || query.property('qol:act') == 11 || query.property('qol:act') == 14 || query.property('qol:act') == 16 ? 0.0 : 1.0) - (v.lw ?? 1.0)) * math.min(1, query.delta_time * 9);"
         ],
         "animate": [
           {
@@ -89,7 +109,10 @@
             "act_legless": "query.property('qol:kind') == 3"
           },
           {
-            "look": "query.property('qol:act') == 9 ? 0.0 : 1.0"
+            "act_legs": "query.property('qol:kind') == 4"
+          },
+          {
+            "look": "v.lw"
           }
         ]
       },

@@ -8,7 +8,8 @@
             "Geometry.jawbone",
             "Geometry.thighbone",
             "Geometry.spare_arm",
-            "Geometry.legless"
+            "Geometry.legless",
+            "Geometry.legs"
           ]
         },
         "textures": {
@@ -16,11 +17,23 @@
             "Texture.jawbone",
             "Texture.thighbone",
             "Texture.spare_arm",
-            "Texture.legless"
+            "Texture.legless",
+            "Texture.legs"
           ]
         }
       },
       "geometry": "Array.bodies[query.property('qol:kind')]",
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "eyeL": "query.property('qol:kind') != 4 || query.property('qol:act') == 16"
+        },
+        {
+          "eyeR": "query.property('qol:kind') != 4 || query.property('qol:act') == 16"
+        }
+      ],
       "materials": [
         {
           "*": "Material.default"
