@@ -30,6 +30,8 @@
 
 **His order, 21:00, tidied:** the blades cannot be seen when he is folded; he had thought of the arms as a cross over the chest, does not insist, "as long as you make it look good" · build the bird and the entire sequence, he has given all the information · first the bird of the middle size, the one that comes out of the dying creature; the big one is the same, only scaled, "so that the proportions are exactly the same as the abomination. It has to be the same size when it grows up".
 
+**22:52, the lava, tidied:** the fall into the lava needs fixing. After his mouth opens he must **not** be completely off the rails with a huge chance of running into the lava; and when it does happen it must not be telegraphed. He **sinks slowly**, there is **a moment in which the player thinks he has won**, and then he **quickly jumps out of the lava and at once begins to charge** the player.
+
 **22:27:** the bird's rig and proportions are the abomination's, so it gets *the same flowing walk and run as the abomination*, to be used as a mount on land as well. No claw attacks nor anything that is only for the boss.
 
 **22:26, the release, on ONE condition:** *if he likes the animation* (the new hanging, fall, flight), Ares and Mars go live as **3.0**; then all information is brought up to date and everything irrelevant or out of date is removed. Until he has seen it and said yes: nothing on main.
