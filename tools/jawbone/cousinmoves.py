@@ -23,6 +23,7 @@ def flop(S, m):
     """forearm and hand of the torn-off arm: a rope with two knots, that lies down where there is ground"""
     for P, *_ in m.values(): [p.turn("armL") for p in P]                              # where the weapon is now, thrown or not
     for k, (P, sec, loop) in m.items(): Strands(S, [["foreL", "handL"]], (.05, .01), .84, .55, floor=2.6).run(P, loop, warm=2)
+    up, down = m["heavy_up"][0], m["heavy_down"][0]; Strands(S, [["foreL", "handL"]], (.05, .01), .84, .55, floor=2.6).run(up[:-1] + down, False, warm=2)          # the second half of a blow begins with the rope as the first one left it
     for P, *_ in m.values():
         for p in P:
             for i in range(4): p.turn(f"claw{i}", rz(10 + 6 * (i % 2))); p.turn(f"tip{i}", rz(18 + 8 * ((i * 2) % 3)))          # after the rope: the fingers hang on the hand where it is NOW
