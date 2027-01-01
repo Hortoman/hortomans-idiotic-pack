@@ -26,7 +26,7 @@ For any creature that never lived. **A list to pick from, not a review of anybod
 
 The seven megafauna look round with **282 to 330 boxes**, because most of it is paint. A limb of three slabs turned 60 degrees is truly round and costs three boxes for one. Both work together:
 
-- **Build it round where the outline shows it or the player stares:** head, horns, fingertips, knees and elbows.
+- **Build it round where the outline shows it or the player stares:** head, rings of the eyes, horns, fingertips, knees and elbows.
 - **Paint it round everywhere else:** along a limb, light on the upper face, middle tone on the sides, dark below, the same across all its boxes.
 
 **Tried as a proof, not as a proposal**, with a copy of the Humbaba model of 2026-12-30 (`845dd22`): head as drawn and the rest at `fine` 3 gives 551 boxes instead of 771, with 94 to 96 % of the same outline at six blocks. It says that two finishes can live in one body.

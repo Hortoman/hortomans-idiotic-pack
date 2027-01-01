@@ -13,7 +13,7 @@ For heads of animals. [Eyes](mob-eyes.md) and [mouths and teeth](mob-mouths.md) 
 ## Skull before skin
 
 - **List what only this species has, and put it in the outline.** *Baryonyx*: low crest on the snout, a ridge of bone before each eye, a sunk window, a waist before a swollen tip, a square corner of the jaw, a crest at the back of the skull. Without them it was any hunter with long teeth.
-- **Make it a table:** at each place along the head, its width, top and bottom. Give a longer or shorter face its number: length of the skull to its width.
+- **Make it a table:** at each place along the head, its width, top and bottom. Flat faces that taper between those places replace stacked slices, whose ends look like rings. Give a longer or shorter face its number: length of the skull to its width.
 - **Judge in true profile first, with the neck on;** then front, then three quarters, always at one scale.
 - From the front, eyes that look forward or a frown make it human. Nostrils whose tails rise outwards look like angry eyes, dark ones on a bill like a second pair: arch them, or make them slits.
 - **One place for strong colour,** such as the crest; the rest little saturated.

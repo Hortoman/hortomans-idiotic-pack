@@ -33,16 +33,16 @@ The numbers should fall towards the head. How much of it, by animal: almost none
 - **The thigh drives:** with a heavy tail it sweeps some 44° a step, without one a hen sweeps 15. Ours swept 18 and looked weak; now 38 to 48, the ankle 139° on landing and 152 on leaving. The foot of the first walk never went behind the hip (1 unit); now 20. The foot stays down until it is far behind, the heel peels off, the toes leave last.
 - **The weight goes over the leg that carries before the other one lifts.** In a blow the feet step, brace or leave the ground; the hand is last.
 - An animal with great claws walks on its knuckles, claws folded in. Licence for a theropod; anteaters do it.
-- Toes stay level with the ground when the trunk leans, or the claws sink. They are two halves: spread and flat on landing, bent as the heel rises, last to leave, curled in the air.
+- Toes stay level with the ground when the trunk leans, or the claws sink. They are two halves: spread and flat on landing, bent as the heel rises, last to leave, close and curled in the air, never under the ground. The hind toe is rigid with the foot.
 - Despair is heaves, stumbles and turns of the whole body, not a shaken head. The head looks into a turn before the body goes.
 - A film where only one part moves is not understood.
 
 ## The head is the soul
 
-- It keeps its aim in the world: nothing in its tilt comes from the step. The neck takes the bounce: the head goes up and down less than the body, and a little later.
+- It keeps its aim in the world: nothing in its pitch, turn or lean comes from the step. The neck takes the bounce: the head goes up and down less than the body, and a little later.
 - **It has its own beat,** not the feet's: every second or two it darts to a new look in about 4 pictures, goes a little past, and **holds**.
 - Each look says something: it looks ahead; it finds you and the pupil shuts to a needle; it leans to see you better; it comes closer with the mouth ajar.
-- The neck carries and does not lead: it gives from its base like a spring, each hinge above gives less. If one watches the neck and not the eye, take movement out of the neck. It slows, catches up, passes its place a little and settles: no dead stop. The idea comes from hens, whose head keeps its place while the body walks on under it: a hint of it, never the literal hen. One more hinge inside the chest helps: in the game one more bone, not tried. A **folded** neck needs the beat played further out, or the head sinks into the throat. Blend the beat in and out at the ends of a clip.
+- The neck carries and does not lead: it gives from its base like a spring, each hinge above gives less, and the head arrives last and only corrects its aim. The curve closes and opens a little at every step; if only the base turns, it is a stick on a hinge. If one watches the neck and not the eye, take movement out of the neck. It slows, catches up, passes its place a little and settles: no dead stop. The idea comes from hens, whose head keeps its place while the body walks on under it: a hint of it, never the literal hen. One more hinge inside the chest helps: in the game one more bone, or a small shift of the first neck bone; not tried. A **folded** neck needs the beat played further out, or the head sinks into the throat. Blend the beat in and out at the ends of a clip.
 - **Do not solve the neck from the head backwards:** it bends at the top. `spring` and `flex` in `cadence.py` bend it from the chest up.
 - **Side eyes look with the side:** turned to face you, the head hides them. Work out the turn that puts the eye square to you (.9 or more of its face while it stares). Eyes first, 3 pictures; the head after, 10.
 
@@ -102,7 +102,7 @@ Learned on the Megatherium and the giant pangolin. **Tried on a stand-in for the
 - **Long claws need a lift of their own,** at the root, before the hand leaves. To graze, the hands step back and apart, or they hide the mouth.
 - **A plated animal closes into a ball with its own body** if its joints turn about the plates of the back, not about the spine. No second model.
 - **A tail that passes under goes first and tightly rolled,** hips tipped forward. Loose, it lifted the whole animal 16 units, and no number said so: only the film did.
-- Stops (about 20 clips for each animal) take nearly half of all keys. Give them wider tolerances first when a file is too large.
+- Stops (about 20 clips for each animal) take nearly half of all keys (6,802 of 14,076 on the Megatherium), on another animal a third of the file. Give them wider tolerances first when a file is too large.
 - A check planted with the same fault for every animal misses it on short legs. Scale the fault to the animal.
 
 ## Lying, eating, digging: four legs

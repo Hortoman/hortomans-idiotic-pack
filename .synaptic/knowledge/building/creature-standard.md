@@ -34,7 +34,7 @@ An animal passes when its outline names it, its face has presence, it moves as i
 | From the front | no human stare, no frown |
 | Close, 5 to 10 times | no slit, spike, loose thread or corner of a box through the skin |
 | Small, as in play | eye, mouth and outline still read |
-| Every pose, not only rest | paint does not slide; the head does not sink into the neck |
+| Every pose, not only rest | paint does not slide or turn over; the head does not sink into the neck |
 | Film | feet carry the body, head and eyes lead, one can tell what it looks at |
 | Weight | [the budget of one animal](performance.md#the-budget-of-one-animal), with every coat and form counted |
 

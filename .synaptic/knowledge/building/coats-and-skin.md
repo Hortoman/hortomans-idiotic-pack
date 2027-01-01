@@ -52,7 +52,7 @@ Mixing works well: short fur on the body, broad filaments on the tail.
 
 Drawn on the skin, no extra box. Same head, same frown, much more depth. In use: [`canon`](../../../tools/therizinosaurus/README.md). For any mouth of flesh: reptiles, mammals, big cats.
 
-- **Lip:** a band along both jaws that follows the line of the mouth, 1.5 units wide at the ends and 2.6 in the middle. Its colour lies **between the skin and raw flesh**. Lightest near the mouth, darker outwards, almost black just where the jaws meet. Break it into blocks of about 1.3 units with small changes of tone, and let its edge tremble a third of a unit: a straight edge looks like a sticker.
+- **Lip:** a band along both jaws that follows the line of the mouth, 1.5 units wide at the ends and 2.6 in the middle, climbing a little round each root; a thin fold over it, pits along the snout. Its colour lies **between the skin and raw flesh**. Lightest near the mouth, darker outwards, almost black just where the jaws meet. Break it into blocks of about 1.3 units with small changes of tone, and let its edge tremble a third of a unit: a straight edge looks like a sticker.
 - **One thin dark line outside the lip,** along the skin. That line makes it stand out.
 - **Hard tip, soft rest:** horn over the front third only, low and round, paler at the worn edge. The lip starts where the horn ends.
 - **Teeth tiny and inside,** seen when it opens.
