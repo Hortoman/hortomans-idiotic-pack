@@ -14,6 +14,12 @@
 5. **Three separate items**, no reskin: Totem of Undying, foreskin necklace, Phoenix Down.
 6. **Afterwards:** the newborn fits inside the Abomination; freed, it grows to full size, as big as the Abomination, feathered, with a long tail. It goes to the top of **Pavonis Mons** and builds a nest. Flying behaviour of its own: out of the shaft; in the wild it takes off from where it stands by rearing and beating its wings powerfully. It can lay an egg. It knows the player who saved it, and **backs carefully away from the egg under its chest** to show that he may take it.
 
+**His answers (card, 20:20):**
+- **Cocoon:** "head down, chained from three stumps, wing and tail stumps".
+- **The second item:** the thing one needs to upgrade to netherite, but for **tantalum**: a Tantalum Upgrade (smithing template). "Netherite doesn't burn in lava, and the tantalum actually boosts player damage by any sword, gun, bow, whatever." So the two items are Phoenix Down and Tantalum Upgrade.
+- **Egg:** hatches into a chick, a companion that fights beside you; it grows into your own phoenix, which can be ridden.
+- **The freed bird** is full size at once, the next time one sees it.
+
 **His sketch** ([picture](../../../tools/ares/pictures/his_sketch_ending.jpg)), as I read it: stops (head sinks, legs fold) → spews blood (neck bowed, a pool) → falls on his belly → a long slit opens along the top of the back → from the front: his head on the floor, the split a V between the shoulders, in it the wings closed like a bud of three leaves → roar: the bird stands up out of the V, neck in an S, wings wide → tries to leave → fails. Box 1: the folded form.
 
 ## The rusting iron and the factory (2027-01-01, 17:10)
