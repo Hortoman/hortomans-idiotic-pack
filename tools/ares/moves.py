@@ -19,7 +19,14 @@ def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 
     for i in range(3): P.turn(f"wattle{i+1}", rx(3 * flutter * math.sin(t * 4 * math.pi)) @ rz(6 * flutter * math.sin(t * 2 * math.pi - .6 - .3 * i)))
     for h, (a, b, j) in dict(ht=("pelvis", "tail1", 0), **{k + n: (x if x in ("chest", "pelvis") else x + n, y + n, 0) for n in "lr" for k, x, y in (("hs_", "chest", "arm_"), ("he_", "arm_", "fore_"), ("hh_", "pelvis", "thigh_"), ("hk_", "thigh_", "shin_"))}).items():
         v = Rot.from_matrix(P.R[a].T @ P.R[b]).as_rotvec(); P.world(h, P.R[a] @ Rot.from_rotvec(v * .5).as_matrix())
-    P.turn("apron", rz(6 * flutter * math.sin(t * 2 * math.pi - 1.6))); return P
+    P.turn("apron", rz(6 * flutter * math.sin(t * 2 * math.pi - 1.6)))
+    for c_, r_, A, a, Bn, b in getattr(S, "rams", ()):                                                   # a piston: barrel on one bone, rod on the other, each turned towards the other's eye
+        d = P.at(Bn, b) - P.at(A, a); d = d / np.linalg.norm(d); d0 = (b - a) / np.linalg.norm(b - a)
+        for nm, par in ((c_, A), (r_, Bn)):
+            v = P.R[par] @ d0; ax = np.cross(v, d); sn = np.linalg.norm(ax); q = np.eye(3) if sn < 1e-7 else Rot.from_rotvec(ax / sn * math.atan2(sn, float(v @ d))).as_matrix(); P.world(nm, q @ P.R[par])
+        m_ = getattr(S, "mids", {}).get(c_)
+        if m_: P.world(m_, P.R[c_]); P.H[m_] = (P.at(A, a) + P.at(Bn, b)) / 2                          # the middle tube of a telescope
+    return P
 def keyed(S, sec, K):
     """K: name -> [(second, value)]"""
     n = round(sec * FPS) + 1; tr = {k: through([(a * FPS, v) for a, v in ks], n) for k, ks in K.items()}; out = []
@@ -54,9 +61,9 @@ def reap(S):
     return keyed(S, 3.0, dict(y=[(0, 0), (.7, 1), (1.1, 1.5), (1.32, -2), (1.8, -2), (3.0, 0)], z=[(0, 0), (.7, 4), (1.1, 5), (1.32, -8), (1.8, -6), (3.0, 0)], pitch=[(0, 0), (.7, 34), (1.1, 38), (1.32, 5), (1.8, 3), (3.0, 0)], neck=[(0, (0, 0, 0)), (.7, (-12, 0, 0)), (1.1, (-8, 0, 0)), (1.32, (8, 0, 0)), (3.0, (0, 0, 0))], head=[(0, (0, 0, 0)), (.7, (-16, 0, 0)), (1.1, (-18, 0, 0)), (1.32, (0, 0, 0)), (3.0, (0, 0, 0))], jaw=[(0, 0), (.6, -8), (.9, 26), (1.25, 30), (1.4, -8), (3.0, 0)], maskjaw=[(0, 0), (.6, 0), (.85, 34), (1.3, 34), (1.42, 0), (3.0, 0)], mask=[(0, 0), (.6, 0), (.85, 16), (1.3, 16), (1.42, 0), (3.0, 0)], tailup=[(0, 0), (.7, -34), (1.32, 12), (3.0, 0)], hand_l=a, hand_r=late(a), blade_l=b, blade_r=late(b)))
 def all_(S): return {"idle": (idle(S), 5.0, True), "walk": (walk(S), 2.2, True), "scissor": (scissor(S), 1.7, False), "harpoon": (harpoon(S), 1.8, False), "reap": (reap(S), 3.0, False)}
 if __name__ == "__main__":
-    from PIL import Image; from mesh import seen; from armour import dressed
-    WHO = {"naked": build, "armour": dressed}
-    for who in [a for a in sys.argv[1:] if a in WHO] or WHO:
+    from PIL import Image; from mesh import seen; from armour import dressed; import exo
+    WHO = {"naked": build, "armour": dressed, "frame": exo.frame, "hull": exo.hull, "rams": exo.rams}
+    for who in [a for a in sys.argv[1:] if a in WHO] or ("naked", "armour"):
         S, B = WHO[who](); SHUT[0] = 7. if who != "naked" else 0.; M = all_(S); B.paint(); far = [M[k][0][int(i * len(M[k][0]))].bones() for k, i in (("idle", 0), ("reap", .25), ("reap", .37), ("reap", .47), ("scissor", .33), ("scissor", .5), ("walk", .15), ("walk", .65), ("harpoon", .42), ("reap", .30), ("reap", .42), ("reap", .8), ("reap", .7))]; v = seen(B.quads, far, [(y, p) for y in range(0, 360, 45) for p in (6, 38)] + [(150, -30), (30, -30), (90, 75), (230, -30)], 7.0, 1000); B.quads = [q for q, n in zip(B.quads, v) if n > (110 if q.res < 4.3 else 5)]
         low = {k: round(min(float((R @ (q.o + q.eu * a + q.ev * b) + t)[1]) for f in M[k][0][::3] for bn in [f.bones()] for q in B.quads for R, t in [bn[q.bone]] for a in (0, 1) for b in (0, 1)), 1) for k in M}; print(who, len(B.quads), "faces", len(S.names()), "bones; lowest point", low)
         if "write" in sys.argv: D = HERE / "models/game" / who; print(write(D, f"ares_{who}", S, B, M), check(D, f"ares_{who}", S, B, M))

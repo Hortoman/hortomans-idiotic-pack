@@ -9,7 +9,7 @@ def suit_at(P, N, e, o):
     """between the plates: black hide of ribs that run across the limb, oil on it"""
     G0, _ = grain(P); n = fb(P, 4, 651, 2) - .5; t = np.mod(G0[..., 1] / 1.5 + .25 * n, 1); rb = np.sqrt(np.clip(1 - (2 * t - 1) ** 2, 0, 1)); c = ramp(COLD, .15 + .10 * (rb - .5) + .10 * n - .10 * np.asarray(o)); return c, .5 * rb, .45 + 0 * n
 def suit(*a, **k): return soft(paint_(lambda q: suit_at(q.P, q.N, 0., .1), 3., .3))
-def cast(tone=.50, kind="top", bolts=False, groove=False):
+def cast(tone=.50, kind="top", bolts=False, groove=False, web=False):
     """cast iron: hammered skin with sand pits, edges rubbed bright and a shadow beside them, rust where water stands, soot; flat faces stay flat"""
     def f(q):
         P = q.P; big, mid = fb(P, 9, 661, 3) - .5, fb(P, 2.2, 663, 3) - .5; ham = vn(P, .9, 665) - .5; up = q.N[..., 1]; d = np.minimum(np.minimum(q.u, 1 - q.u) * q.W, np.minimum(q.v, 1 - q.v) * q.L)
@@ -19,6 +19,8 @@ def cast(tone=.50, kind="top", bolts=False, groove=False):
             g = sm(np.abs(d - 1.15), .17, .05); g2 = sm(np.abs(d - 1.42), .14, .03); c = c * (1 - .62 * g[..., None]); c = mix(c, (150, 158, 164), g2 * .28); h = h - .45 * g
             if bolts:
                 a, b = np.abs((q.u - .5) * q.W), np.abs((q.v - .5) * q.L); k = np.hypot(a - (q.W / 2 - 2.0), b - (q.L / 2 - 2.0)); c = mix(c, (18, 20, 23), sm(np.abs(k - .50), .16, .04) * .8); c = mix(c, (128, 136, 142), sm(k, .42, .25) * .45); h = h + .4 * sm(k, .46, .30)
+        if web:                                                                                            # a girder: thick rims, the web between them sunk, with round holes to save weight
+            long_ = q.L >= q.W; a, b = (q.v * q.L, (q.u - .5) * q.W) if long_ else (q.u * q.W, (q.v - .5) * q.L); wd = min(q.W, q.L); rim = .22 * wd; k = sm(np.minimum(wd / 2 - np.abs(b), np.minimum(a, max(q.W, q.L) - a)), rim, rim + .22); c = c * (1 - .50 * k)[..., None]; h = h - .5 * k; st_ = max(wd * .95, 2.2); n_ = max(1, int((max(q.W, q.L) - wd * .4) // st_)); x = (a - max(q.W, q.L) / 2) / st_ + (n_ % 2) * .5; i = np.floor(x); ho = np.hypot((x - i - .5) * st_, b) - wd * .20; inside = np.abs(i + .5 - (n_ % 2) * .5) < n_ / 2; c = mix(c, (9, 10, 12), sm(ho, .10, -.06) * inside * .95); c = mix(c, (150, 158, 164), sm(np.abs(ho - .16), .13, .02) * inside * .5)
         sc = sm(vein(P * (1, .30, 1), 1.7, 677), .016, .003) * sm(fb(P, 4, 679, 2), .46, .6); c = mix(c, (168, 176, 180), sc * .45)
         wear = sm(d + .28 * mid * 2, .34, .05) * sm(fb(P, 1.8, 681, 2), .30, .48); c = c * (1 - .16 * sm(np.abs(d - .55), .32, .0))[..., None]; c = mix(c, (158, 167, 173), wear * .46); return c, h - .1 * sc, .34 * (1 - ru)
     return paint_(f, 5., .2, .1)
@@ -67,7 +69,7 @@ def outline():
     top = np.array([Y[up[:, i]].max() if up[:, i].any() else np.nan for i in range(len(Z))]); bot = np.array([Y[lo[:, i]].min() if lo[:, i].any() else np.nan for i in range(len(Z))]); k = ~np.isnan(top); top = np.interp(Z, np.r_[-31, Z[k]], np.r_[seam(-31) + .5, top[k]]); k = ~np.isnan(bot) & (Z < -7); bot = np.interp(Z, np.r_[-31.5, Z[k], 4], np.r_[seam(-31) - .5, bot[k], -6.2]); return Z, gaussian_filter1d(top, 3), gaussian_filter1d(bot, 3)
 OUT = outline(); breadth = lambda z: float(lin(z, (-31.5, .9), (-29, 2.1), (-26, 2.5), (-21, 2.8), (-16, 3.5), (-11, 4.7), (-5, 5.5), (0, 5.3), (4, 4.6)))
 KNOT = (4., -5., -14.5, -23., -31.2)                                                                    # the great faces of the helm; only the edge of the mouth is finer
-def helm(B):
+def helm(B, brows=True):
     ZU = (4, -1, -6, -10, -14, -18, -20.6, -23.6, -26, -28.6, -31.2); top, side = cast(.52), cast(.44, "side"); tipup = lambda z: float(lin(z, (-31, 1.3), (-27, 1.9), (-23, 1.9), (-17, .7), (-12, .2), (-2, .2), (4, 1.0)))
     def coarse(g, z):
         k = max(i for i in range(len(KNOT)) if KNOT[i] >= z - 1e-6); k = min(k, len(KNOT) - 2); w_ = (KNOT[k] - z) / (KNOT[k] - KNOT[k + 1]); return np.array(g(KNOT[k])) * (1 - w_) + np.array(g(KNOT[k + 1])) * w_
@@ -89,25 +91,27 @@ def helm(B):
         for s in (1, -1):
             for i in range(n - 1): put(B, bone, [hi[i][0], hi[i][1], hi[i + 1][1], hi[i + 1][0]], mid, pt, s); [put(B, bone, [lo[i][k], hi[i][k], hi[i + 1][k], lo[i + 1][k]], sum(lo[i]) / 4 + sum(lo[i + 1]) / 4, sd, s) for k in (0, 1)]
             for i, d in ((0, 1), (n - 1, n - 2)): put(B, bone, [lo[i][0], lo[i][1], hi[i][1], hi[i][0]], sum(lo[d]) / 2, sd, s)
-    block("mask", up, (3.4, -5, -14.5, -24), (1.98, 2.86), 1.0, .54, (2.2, 2.9)); block("mask", up, (2.5, -5, -14.5, -26.5), (.55, 1.72), .9, .57, (.95, 1.25))                                  # a brow over each side, running out to a point; between the two a dark furrow where eyes would be, and there are none
+    if brows: block("mask", up, (3.4, -5, -14.5, -24), (1.98, 2.86), 1.0, .54, (2.2, 2.9)); block("mask", up, (2.5, -5, -14.5, -26.5), (.55, 1.72), .9, .57, (.95, 1.25))                                  # a brow over each side, running out to a point; between the two a dark furrow where eyes would be, and there are none
     for s in (1, -1): x = V(s, 0, 0); p = JC + x * 6.6; B.loft("mask", [p, p + x * 1.4, p + x * 2.3, p + x * 2.4], [8.4, 8.0, 6.0, .2], iron(.50), sides=8, F=(0, 0, -1)); B.loft("mask", [p + x * 2.2, p + x * 3.0, p + x * 3.3], [3.2, 2.7, .1], bronze(.5), sides=6, F=(0, 0, -1))                      # the bolt the jaw turns on
-def dressed(heads=10):
+def dressed(heads=10, iron_=None, brows=True):
+    """iron_(S, B): another set of iron instead of the plates (exo.py)"""
     keep = naked.hide_at, naked.leather, naked.gullet, naked.fan, naked.peel, naked.flap; naked.hide_at, naked.leather, naked.gullet = suit_at, suit, suit; naked.fan = lambda *a: None; naked.mesh.finer(1.)
     try:
-        S = skeleton(); B = Body(lo=(-52, -6, -96), hi=(52, 76, 84), step=.8); B.iron = []; naked.onehide(B, n=430, res=3.0); hide = list(B.hide); naked.sleeve(B, 8, 3.0); k0 = len(B.quads); naked.head_(B, heads); B.quads[k0:] = [q for q in B.quads[k0:] if q.bone.startswith("tongue") or (q.bone == "head" and q.res > 6 and q.n[1] < -.25 and (q.o + (q.eu + q.ev) / 2)[2] < -52) or (q.bone == "jaw" and (q.n[1] > .15 or q.res > 7.5))]                       # of the beak only what is seen through the open steel
+        S = skeleton(); B = Body(lo=(-52, -6, -96), hi=(52, 76, 84), step=.8); B.iron = []; naked.onehide(B, n=430, res=3.0); hide = list(B.hide); naked.sleeve(B, 8, 3.0); zs_ = [20, 8, 0, -8, -16, -23]; Zt = [p[2] for p in TRUNK[0]][::-1]; at_ = lambda x: [float(np.interp(z, Zt, x[::-1])) for z in zs_]; naked.lining(B, ["belly"] * 2 + ["chest"] * 3, list(zip([0] * 6, at_([p[1] for p in TRUNK[0]]), zs_)), at_(TRUNK[1]), at_(TRUNK[2]), 10, (0, -1, 0), 1.32, caps=(0, 1), own="core"); k0 = len(B.quads); naked.head_(B, heads); B.quads[k0:] = [q for q in B.quads[k0:] if q.bone.startswith("tongue") or (q.bone == "head" and q.res > 6 and q.n[1] < -.25 and (q.o + (q.eu + q.ev) / 2)[2] < -52) or (q.bone == "jaw" and (q.n[1] > .15 or q.res > 7.5))]                       # of the beak only what is seen through the open steel
         def side(s, n):
             m = lambda p: V(p[0] * s, p[1], p[2]); naked.lining(B, "arm_" + n, [m(x) for x in ((12.8, 41.0, -14.2), (15.4, 36.4, -9.6), (18.2, 32.0, -4.0), (21.9, 26.6, 3.4))], (10.6, 11.4, 10.4, 5.4), (13.6, 14.4, 13, 6.4), 7, (0, 0, -1), 1.35, caps=(1, 1)); naked.lining(B, "fore_" + n, [m(x) for x in ((21.7, 28.4, 3.2), (19.8, 19.6, -3.8), (17.0, 10.4, -11.6))], (5.8, 9.0, 5.8), (6.2, 9.6, 6.2), 7, (0, 0, -1), 1.35, caps=(1, 0)); naked.lining(B, "thigh_" + n, [m(x) for x in ((6.6, 35.6, 34.6), (10.4, 26.0, 29.2), (12.7, 17.9, 23.6))], (11, 10.6, 5.0), (15, 14, 5.8), 7, (0, 0, -1), 1.35, caps=(1, 1))
             for bn, j, r_ in (("scap_" + n, SHO + V(.6, -1.2, 1.5), 5.4), ("hh_" + n, LEG[0] + V(1.2, -1, -1), 5.2)): B.loft(bn, [m(j + V(0, y_, 0) * r_) for y_ in (-.8, -.2, .5, .85)], [2 * r_ * math.sqrt(1 - y_ * y_) for y_ in (-.8, -.2, .5, .85)], suit(), sides=7, F=(0, 0, -1))
             naked.iron_hand(B, n, s); naked.cap_(B, n, s); naked.legs_(B, n, s)
         mirror(side)
     finally: naked.hide_at, naked.leather, naked.gullet, naked.fan, naked.peel, naked.flap = keep; naked.mesh.finer(1.4)
-    helm(B); top, side = cast(.48), cast(.42, "side"); A_ = [22.5 + 45 * k for k in range(8)]                                       # the throat: three bands of iron from the jaw to the first ring of the neck, fixed below the helm
+    helm(B, brows); top, side = cast(.48), cast(.42, "side"); A_ = [22.5 + 45 * k for k in range(8)]                                       # the throat: three bands of iron from the jaw to the first ring of the neck, fixed below the helm
     for i, (y0, z0, w0, d0, y1, z1, w1, d1) in enumerate(((30.2, -39.5, 5.4, 5.4, 28.8, -44.6, 6.6, 6.2), (28.9, -44.2, 6.0, 5.6, 26.9, -49.2, 7.2, 6.8), (27.0, -48.8, 6.6, 6.0, 25.2, -54.0, 7.4, 6.4))):
         pt = lambda y, z, w, d, a: V(w * math.sin(math.radians(a)), y + d * math.cos(math.radians(a)), z); R0, R1, R2 = ([pt(y, z, w, d, a) for a in A_] for y, z, w, d in ((y0, z0, w0, d0), (y1, z1, w1, d1), (y1, z1, w1 - 1.6, d1 - 1.6)))
         for k in range(8):
             j = (k + 1) % 8
             if k in (7, 0): continue                                                                       # above it lies the skull
             put(B, "mask", [R0[k], R0[j], R1[j], R1[k]], V(0, (y0 + y1) / 2, (z0 + z1) / 2), top); put(B, "mask", [R1[k], R1[j], R2[j], R2[k]], V(0, y1, z1 + 4), side)
+    if iron_: iron_(S, B); return S, B.twins(middle=hide + B.iron)
     T, _, _ = TRUNK; zs = [p[2] for p in T]; cum = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(T, float), axis=0), axis=1))]; L = lambda z: float(np.interp(-z, [-a for a in zs], cum / cum[-1])); tr = axis(T, (0, 1, 0), "core"); P = lambda bone, a, b, TH, th=2.0, **k: plate(B, bone, tr, (L(a), L(b)), TH, th, **k)
     # neck: six rings like a lobster's tail with a ridge along the nape, and a gorget they run out of
     nk = axis(NZ, (0, 1, 0), "core"); lames(B, [f"neck{i+1}" for i in range(NN)], NZ, nk, 1.1, .8, 8, 0., crest=1.3); P("chest", -14.5, -25.8, (23, 66, 106, 143), 3.0, keel=.5, end=(1., .9), stack=((0, 1, 1.0, (.14, .14, .16, .16), .05),))

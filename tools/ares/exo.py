@@ -1,0 +1,139 @@
+"""Ares under iron, three directions for him to choose from (2027-01-01, 05:43: "less plates and more mechanic exoskeleton"). Each is a machine that explains itself: what carries, what turns, what pushes.
+    frame   an open cage: one spine rail, hoops, a girder along every limb, a hinge at every joint
+    hull    a sealed machine: one casting for each part of the body, tubes that slide into each other, ball turrets at the shoulders
+    rams    hydraulics: thick ribs on a spine of blocks, cuffs on the limbs, and pistons where muscles would pull
+A piston (ram) is real: barrel on one bone, rod on the other, both turned towards each other by moves.pose.        python3 moves.py frame hull rams [write]"""
+from armour import *
+X = V(1, 0, 0); STEEL = hx("1a1d21", "3a4046", "6b737a", "a2abb1", "d4dade", "f4f8fa")
+T_, _, _ = TRUNK; ZT = [p[2] for p in T_]; CUM = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(T_, float), axis=0), axis=1))]; LZ = lambda z: float(np.interp(-z, [-a for a in ZT], CUM / CUM[-1]))
+def surfaces():
+    return NS(tr=axis(T_, (0, 1, 0), "core"), nk=axis(NZ, (0, 1, 0), "core"), tl=axis(TAIL, (0, 1, 0), "core", 12), sh=axis([(7.6, 49.0, -8.2), (11.2, 43.4, -12.4), (15.0, 36.6, -9.6)], X, "all", 15), ar=axis([(13.4, 40, -12.4), (15.4, 36.4, -9.6), (18.2, 32.0, -4.0), (21.6, 27.2, 2.6)], X, "limbs", 13), fo=axis([(21.5, 27, 2.4), (21.0, 24.4, .2), (19.8, 19.6, -3.8), (18.2, 14.6, -8.0), (17.2, 11.4, -10.8)], X, "limbs", 11),
+              th=axis([(7.4, 33.4, 33.4), (8.4, 31.2, 32.4), (10.4, 26.0, 29.2), (11.9, 21.0, 25.8), (12.7, 17.9, 23.6)], X, "limbs", 13), si=axis([(12.5, 18.4, 24.6), (12.4, 16.6, 27), (11.9, 13.8, 30.6), (11.0, 10.7, 34.4)], X, "limbs", 8), ft=axis([(11.0, 10.6, 34.3), (11.5, 3.6, 27.9)], X, "limbs", 7))
+def bar(B, bone, p, q, w, h, out=X, paint=None, both=True, h1=None, side=None):
+    """a straight beam from p to q: w thick along `out`, h high across it"""
+    p, q = V(*p), V(*q); d = un(q - p); o = un(V(*out) - d * (V(*out) @ d)); m = np.cross(d, o); h1 = h1 or h; paint = paint or cast(.50, web=True); side = side or cast(.44, "side"); mid = (p + q) / 2; C = [[c + o * (w / 2 * a) + m * (hh / 2 * b) for a, b in ((1, -1), (1, 1), (-1, 1), (-1, -1))] for c, hh in ((p, h), (q, h1))]
+    for s in (1, -1) if both else (1,):
+        bn = bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone
+        for k in range(4): j = (k + 1) % 4; put(B, bn, [C[0][k], C[0][j], C[1][j], C[1][k]], mid, paint if k == 0 else side, s)
+        for c in C: put(B, bn, c, mid, side, s)
+def hubcap(c, r, tone=.50):
+    """the face of a round casting: a turned ring, a circle of bolts"""
+    base = cast(tone, "side")
+    def f(q):
+        a, h, w = raw_(q); d = q.P - c; rr = np.sqrt((d ** 2).sum(-1)); an = np.arctan2(d[..., 1], d[..., 2]); g = sm(np.abs(rr - .66 * r), .16, .04); a = a * (1 - .55 * g[..., None]); k = np.mod(an / (2 * np.pi) * 8, 1) - .5; b = np.hypot(k * 2 * np.pi / 8 * .82 * r, rr - .82 * r); a = mix(a, (16, 18, 21), sm(np.abs(b - .34), .13, .03) * .8); a = mix(a, (140, 148, 154), sm(b, .30, .16) * .5); a = mix(a, (160, 168, 174), sm(np.abs(rr - .96 * r), .3, .05) * .5); return a, h - .5 * g + .4 * sm(b, .32, .2), w
+    def raw_(q): P = q.P; big, mid = fb(P, 9, 661, 3) - .5, fb(P, 2.2, 663, 3) - .5; turn_ = np.sin(np.sqrt(((P - c) ** 2).sum(-1)) * 9) * .02; c_ = ramp(COLD, tone + .17 * big + .10 * mid + turn_); ru = sm(fb(P, 3.0, 671, 4), .58, .74); return mix(c_, (74, 46, 33), ru * .42), .1 * mid, .4 * (1 - ru)
+    return paint_(f, 5., .2, .1)
+def disc(B, bone, c, r, t, ax=X, n=8, both=True, hub=.42, tone=.50):
+    """a hinge: a round casting whose axis runs through the joint"""
+    c, ax = V(*c), un(V(*ax)); e1 = un(np.cross(ax, V(0, 1, .01))); e2 = np.cross(ax, e1); R = [e1 * math.cos(2 * math.pi * (k + .5) / n) + e2 * math.sin(2 * math.pi * (k + .5) / n) for k in range(n)]; rim = cast(tone - .06, "side")
+    for s in (1, -1) if both else (1,):
+        bn = bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone
+        for k in range(n): j = (k + 1) % n; put(B, bn, [c + R[k] * r, c + R[j] * r, c + R[j] * r * .93 + ax * t, c + R[k] * r * .93 + ax * t], c, rim, s)
+        cap = hubcap(c + ax * t if s > 0 else (c + ax * t) * (-1, 1, 1), r * .93, tone); F = [c + x * r * .93 + ax * t for x in R]
+        for a in range(0, n - 2, 2): put(B, bn, [F[0], F[a + 1], F[a + 2], F[(a + 3) % n]], c, cap, s)
+    if hub: disc(B, bone, c + ax * t, r * hub, t * .7, ax, 6, both, 0, tone + .05)
+def hoop(B, bone, surf, s, width, TH, off=.5, thick=1.5, both=True, tone=.50, closed=False):
+    """a flat bar bent round the body: outer face and two edges"""
+    Ls = np.linalg.norm(surf.mid(1.) - surf.mid(0.)) if not hasattr(surf, "L") else surf.L; e = width / 2 / Ls; top, side = cast(tone), cast(tone - .06, "side"); mid = surf.mid(s); O = [[surf(s + k * e, t, off + thick) for t in TH] for k in (-1, 1)]; I = [[surf(s + k * e, t, off - .6) for t in TH] for k in (-1, 1)]; n = len(TH)
+    for sg in (1, -1) if both else (1,):
+        bn = bone + ("l" if sg > 0 else "r") if bone.endswith("_") else bone
+        for k in range(n if closed else n - 1):
+            j = (k + 1) % n; put(B, bn, [O[0][k], O[0][j], O[1][j], O[1][k]], mid, top, sg)
+            for a in (0, 1): put(B, bn, [I[a][k], I[a][j], O[a][j], O[a][k]], (O[0][k] + O[1][j]) / 2, side, sg)
+        if not closed:
+            for k in (0, n - 1): put(B, bn, [I[0][k], O[0][k], O[1][k], I[1][k]], (O[0][1 if k == 0 else n - 2] + O[1][1 if k == 0 else n - 2]) / 2, side, sg)
+def shell(B, bone, surf, S, off, A, both=True, tone=.50, lift=None, lips=(1, 1), web=False):
+    """one casting all the way round: stations S with their distance from the body, corners at the angles A; lift(station, angle): ridges; lips: closed down to the body at its ends"""
+    top, side = cast(tone), cast(tone - .07, "side"); R = [[surf(a, t, o + (lift(i, t) if lift else 0)) for t in A] for i, (a, o) in enumerate(zip(S, off))]; n = len(A)
+    for s in (1, -1) if both else (1,):
+        bn = bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone
+        for i in range(len(S) - 1):
+            for k in range(n): j = (k + 1) % n; put(B, bn, [R[i][k], R[i][j], R[i + 1][j], R[i + 1][k]], surf.mid((S[i] + S[i + 1]) / 2), top, s)
+        for w, i, i2 in ((0, 0, 1), (1, -1, -2)):
+            if not lips[w]: continue
+            c0, c1 = surf.mid(S[i]), surf.mid(S[i2])
+            for k in range(n): j = (k + 1) % n; put(B, bn, [R[i][k], R[i][j], R[i][j] + (c0 - R[i][j]) * .3, R[i][k] + (c0 - R[i][k]) * .3], c1, side, s)
+def rod():
+    def f(q): P = q.P; n = fb(P, 2.5, 691, 2) - .5; c = ramp(STEEL, .58 + .2 * n + .14 * np.cos(q.th * 2)); return mix(c, (30, 28, 28), sm(fb(P, 1.6, 693, 3), .58, .70) * .5), .05 * n, 1.0 + 0 * n
+    return paint_(f, 5., .1)
+def ram(S, B, name, A, a, Bn, b, r=1.5, both=True, k=.60, stage=False):
+    """a piston between point a on bone A and point b on bone Bn. Alone it may go from .62 to 1.2 of its length at rest; with stage (a tube in the middle) to 1.6"""
+    if not hasattr(S, "rams"): S.rams = []
+    for s, x in ((1, "l"), (-1, "r")) if both else ((1, ""),):
+        M = np.array((s, 1., 1)); pa, pb = V(*a) * M, V(*b) * M; d = pb - pa; L = np.linalg.norm(d); d = d / L; bA, bB = (A + x if A.endswith("_") else A), (Bn + x if Bn.endswith("_") else Bn); c, t = f"{name}c{x}", f"{name}r{x}"; c, t = (f"{name}c_{x}", f"{name}r_{x}") if both else (c, t); S.add(c, bA, pa, pa + d); S.add(t, bB, pb, pb - d); S.rams.append((c, t, bA, pa, bB, pb)); mid_ = f"{name}m_{x}" if both else f"{name}m{x}"
+        if stage: S.add(mid_, bA, (pa + pb) / 2, (pa + pb) / 2 + d); S.mids = getattr(S, "mids", {}); S.mids[c] = mid_; B.loft(mid_, [(pa + pb) / 2 + d * L * q for q in (-.27, .22, .225, .27, .275)], [1.5 * r, 1.5 * r, 1.9 * r, 1.9 * r, .9 * r], rod(), sides=6, F=un(np.cross(d, V(0, 0, 1)) + (0, 1e-3, 0)))
+        F = un(np.cross(d, V(0, 0, 1)) + (0, 1e-3, 0))
+        B.loft(c, [pa - d * r * .7, pa - d * r * .65, pa + d * L * k * .86, pa + d * L * k * .88, pa + d * L * k, pa + d * (L * k + .1)], [.3, 2 * r, 2 * r, 2.5 * r, 2.5 * r, .9 * r], iron(.46, 5), sides=6, F=F); B.loft(t, [pb + d * r * .7, pb, pb - d * L * .62], [.3, 1.15 * r, 1.05 * r], rod(), sides=5, F=F); B.loft(t, [pb + d * r * .9, pb + d * r * .85, pb - d * r * .7, pb - d * r * .75], [.3, 1.9 * r, 1.9 * r, .5], iron(.5, 5), sides=5, F=F)
+def outside(p, c=.8, kind="limbs"):
+    """from p straight outwards until c beyond the skin"""
+    p = V(*p); ts = np.linspace(.2, 14, 280); v = flesh(kind)(p + ts[:, None] * X); k = np.where(v > 0)[0]; return p + X * ((ts[k[0]] if len(k) else 5) + c)
+def along_(p, q, c=.5):
+    """two ends of a beam that clears the limb on its whole length"""
+    p, q = V(*p), V(*q)
+    for _ in range(30):
+        t = np.linspace(.05, .95, 15)[:, None]
+        if flesh("limbs")(p * (1 - t) + q * t).min() > c: break
+        p, q = p + X * .25, q + X * .25
+    return p, q
+def hose(B, bone, pts, r=.8, both=True):
+    for s in (1, -1) if both else (1,): B.loft(bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone, [V(*p) * (s, 1, 1) for p in pts], 2 * r, soft(paint_(lambda q: (ramp(COLD, .20 + .10 * np.cos(q.s * 7) + .1 * (fb(q.P, 2, 695, 2) - .5)), .2 * np.cos(q.s * 7), .6 + 0 * q.s), 5, .1)), sides=5, F=(0, 0, -1) if abs(pts[0][2] - pts[-1][2]) < 6 else (0, 1, 0), smooth=min(6, 2 * len(pts)))
+def jawrams(S, B, r=1.05): ram(S, B, "jw", "mask", HEAD_AT(4.9, 4.4, -9.6), "jaw", JAW_AT(3.7, -3.6, -18.0), r)
+def joints():
+    W_ = V(*WRIST); sh, el, hp, kn, an = outside(SHO + V(1.5, -1, 1), 1.0), outside(ELBOW, .8), outside(LEG[0] + V(1, -1, -1), 1.0), outside(LEG[1], .7), outside(LEG[2], .7); el1, _ = along_(el, el); a0, a1 = along_(sh, el); f0, f1 = along_(a1 + X * 1.2, outside(W_ + V(0, 4, 2.5), 2.2)); t0, t1 = along_(hp, kn); s0, s1 = along_(t1 + X * 1.0, an); return NS(a0=a0, a1=a1, f0=f0, f1=f1, t0=t0, t1=t1, s0=s0, s1=s1)
+LINKS = (("chest", -14.6, -25.0), ("chest", -4.0, -14.0), ("chest", 6.0, -3.4), ("belly", 14.0, 6.6), ("belly", 22.0, 14.6), ("pelvis", 31.6, 22.6), ("pelvis", 41.8, 32.2))
+def spine(S, B, G, w, h, off, tone=.52, web=True):
+    """the rail everything hangs on: a link on every piece of the back, neck and tail, a pin between two"""
+    P_ = cast(tone, web=web)
+    def link(bn, sf, a, b, w, h, off): bar(B, bn, sf(a, 0, off + w / 2), sf(b, 0, off + w / 2), w, h, (0, 1, 0), P_, False)
+    for bn, a, b in LINKS: link(bn, G.tr, LZ(a), LZ(b), w, h, off)
+    for i in range(NN): link(f"neck{i+1}", G.nk, (i + .08) / NN, (i + .94) / NN, w * .8, h * .8, off)
+    for i in range(4): link(f"tail{i+1}", G.tl, (i + .05) / 4, (i + .93) / 4, w * (.85 - .1 * i), h * (.85 - .12 * i), off)
+    for bn, a, b in LINKS: p = G.tr(LZ(b) + .004, 0, off + w * .45); B.loft(bn, [p - X * h * .72, p - X * h * .70, p + X * h * .70, p + X * h * .72], [.2, w * .9, w * .9, .2], iron(.5, 5), sides=6, F=(0, 1, 0))
+# ================================================================ 1. the frame
+def frame():
+    def iron_(S, B):
+        G = surfaces(); J = joints(); spine(S, B, G, 2.6, 4.4, .8); RB = (16, 42, 68, 94, 120, 146, 166)
+        for bn, z in (("chest", -20.5), ("chest", 2.5), ("belly", 10.5), ("belly", 18.3), ("pelvis", 26.5), ("pelvis", 39.5)): hoop(B, bn, G.tr, LZ(z), 2.5, RB, .3, 1.5)
+        for bn, a, b in (("chest", 4.4, -23), ("belly", 20.4, 6.0), ("pelvis", 40.5, 22.4)): bar(B, bn, G.tr(LZ(a), 180, 1.3), G.tr(LZ(b), 180, 1.3), 2.0, 4.0, (0, -1, 0), cast(.46, web=True), False)          # the keel, and a stringer along each flank
+        for bn, a, b in (("belly", 19.6, 9.2), ("pelvis", 40.6, 25.4)): bar(B, bn, G.tr(LZ(a), 84, 2.0), G.tr(LZ(b), 84, 2.0), 1.4, 2.6, X)
+        for i in range(NN): hoop(B, f"neck{i+1}", G.nk, (i + .5) / NN, 1.75, [22.5 + 45 * k for k in range(8)], .3, 1.5, False, .50 + .03 * (i % 2), True)
+        for i in range(4): hoop(B, f"tail{i+1}", G.tl, (i + .55) / 4, 2.2, [22.5 + 45 * k for k in range(8)], .3, 1.2, False, .5, True)
+        # shoulder: two straps from the rail to the hinge; then girder, hinge, girder, hinge
+        plate(B, "scap_", G.sh, (.02, .5, .98), (-62, -34), 1.9, tone=.50, TH1=(-24, 4)); plate(B, "scap_", G.sh, (.05, .5, .98), (30, 58), 1.9, tone=.50, TH1=(0, 28)); disc(B, "scap_", J.a0 - X * 1.1, 5.0, 2.2); bar(B, "arm_", J.a0 + X * 1.5, J.a1 + X * .2, 2.0, 4.8, X, h1=3.8); disc(B, "arm_", J.a1 - X * .6, 3.9, 1.9, hub=0); bar(B, "fore_", J.f0 + X * 1.0, J.f1 + X * .6, 2.1, 5.0, X, h1=4.2); disc(B, "fore_", J.f0 + X * .2, 3.1, 2.1)
+        for bn, sf, ss in (("arm_", G.ar, (.46, .80)), ("fore_", G.fo, (.24, .58))): [hoop(B, bn, sf, a, 1.9, [22.5 + 45 * k for k in range(8)], .2, 1.2, True, .47, True) for a in ss]
+        hoop(B, "pelvis", G.tr, LZ(33.0), 2.8, (16, 42, 70), .3, 1.8); disc(B, "pelvis", J.t0 - X * 1.0, 4.9, 2.1); bar(B, "thigh_", J.t0 + X * 1.5, J.t1 + X * .2, 2.0, 4.8, X, h1=3.4); disc(B, "thigh_", J.t1 - X * .5, 3.3, 1.7, hub=0); bar(B, "shin_", J.s0 + X * .9, J.s1, 1.7, 3.4, X, h1=2.6); disc(B, "shin_", J.s0 + X * .2, 2.6, 1.8); disc(B, "foot_", J.s1 + X * .5, 2.1, 1.3, hub=0)
+        for a in (.36, .74): hoop(B, "thigh_", G.th, a, 1.9, [22.5 + 45 * k for k in range(8)], .2, 1.2, True, .47, True)
+        hoop(B, "shin_", G.si, .52, 1.5, [22.5 + 45 * k for k in range(8)], .2, .9, True, .47, True); q = outside((11.4, 4.6, 28.6), .5); bar(B, "foot_", J.s1 + X * .3, q, 1.3, 2.2, X)
+        ram(S, B, "rs", "scap_", J.a0 + V(-1.2, 7.4, 6.5), "arm_", J.a0 * .36 + J.a1 * .64 + V(-.4, 2.6, 2.6), 1.4, stage=True); ram(S, B, "re", "arm_", J.a0 * .62 + J.a1 * .38 + V(-.2, 3.2, 3.2), "fore_", J.f0 * .72 + J.f1 * .28 + V(-.4, .8, 3.6), 1.3); ram(S, B, "rh", "pelvis", J.t0 + V(-.6, 5.2, 7.0), "thigh_", J.t0 * .36 + J.t1 * .64 + V(.1, .6, 3.2), 1.4); ram(S, B, "rk", "thigh_", J.t0 * .45 + J.t1 * .55 + V(.3, -.6, 3.4), "shin_", J.s0 * .45 + J.s1 * .55 + V(.2, .9, 1.9), 1.0); jawrams(S, B)
+    return dressed(10, iron_, False)
+# ================================================================ 2. the hull
+OCT = [22.5 + 45 * k for k in range(8)]
+def hull():
+    def iron_(S, B):
+        G = surfaces(); J = joints(); DEC = [0, 32, 66, 104, 146, 180, 214, 256, 294, 328]; rid = lambda e: lambda i, t: e if abs(t) < 1 else .5 * e if abs(t - 180) < 1 else 0
+        shell(B, "chest", G.tr, [LZ(z) for z in (6.4, 1.5, -13, -25.6)], [1.2, 2.9, 2.9, 1.3], DEC, False, .50, rid(1.3)); shell(B, "pelvis", G.tr, [LZ(z) for z in (45.4, 40, 29, 22.4)], [.8, 2.4, 2.7, 1.2], DEC, False, .50, rid(1.3))
+        for bn, a, b in (("belly", 21.6, 17.4), ("belly", 16.4, 12.2), ("belly", 11.2, 7.2)): shell(B, bn, G.tr, [LZ(a), LZ(b)], [1.5, 1.5], DEC, False, .43, rid(.9))                                       # the waist: three rings, the only place where the trunk bends
+        for i, (a, o) in enumerate(((0, 2.2), (2, 1.6), (4, 1.0))): [shell(B, f"neck{a+1+k}", G.nk, [(a + k + .0) / NN, (a + k + 1.12) / NN], [o, o + .2 * k], OCT, False, .50 - .04 * i, None, (k == 0, k == 1)) for k in (0, 1)]          # the neck: three sleeves, each runs into the one before
+        for i in range(4): shell(B, f"tail{i+1}", G.tl, [(i + .0) / 4, (i + 1.06) / 4], [1.7 - .4 * i, 1.3 - .35 * i], OCT, False, .50 - .03 * (i % 2), None, (1, 1))
+        # ball turrets; one sleeve to a limb, one hinge to a joint
+        plate(B, "scap_", G.sh, (.0, .48, .98), (-112, -44, 30, 104), 2.6, 1.2, tone=.50, end=(.7, 1.), bev=1.2); disc(B, "scap_", J.a0 + X * .4, 6.4, 1.8, n=10, hub=.56, tone=.53)
+        shell(B, "arm_", G.ar, [.34, .62, .92], [1.5, 1.9, 1.1], OCT, True, .49); shell(B, "fore_", G.fo, [.08, .36, .78], [1.3, 2.6, 1.5], OCT, True, .52); disc(B, "he_", J.a1 - X * .4, 4.4, 2.4, hub=.5); shell(B, "thigh_", G.th, [.16, .48, .88], [1.4, 2.2, 1.0], OCT, True, .50); disc(B, "hh_", J.t0 + X * .6, 5.2, 1.8, n=10, hub=.56, tone=.53); disc(B, "hk_", J.t1 - X * .2, 3.4, 2.0, hub=.5); shell(B, "shin_", G.si, [.10, .36, .94], [.9, 1.5, .8], OCT, True, .50); shell(B, "foot_", G.ft, [.06, .84], [.9, .6], OCT, True, .47)
+        plate(B, "fore_", G.fo, (.16, .70), (-26, 20), 1.0, base=2.3, tone=.44, TH1=(-14, 10)); ram(S, B, "re", "arm_", J.a0 * .45 + J.a1 * .55 + V(-1.6, 2.6, 5.0), "fore_", J.f0 * .62 + J.f1 * .38 + V(-2.0, 1.0, 5.2), 1.3); ram(S, B, "rk", "thigh_", J.t0 * .50 + J.t1 * .50 + V(-2.4, -.4, 5.2), "shin_", J.s0 * .45 + J.s1 * .55 + V(-1.4, 1.0, 3.0), 1.0)
+    return dressed(10, iron_, True)
+# ================================================================ 3. the rams
+def rams():
+    def iron_(S, B):
+        G = surfaces(); J = joints(); spine(S, B, G, 3.6, 7.6, .4, .50, False); RB = (18, 46, 76, 106, 138, 164)
+        for bn, z, w in (("chest", -20.0, 5.6), ("chest", 2.0, 5.2), ("belly", 14.2, 4.2), ("pelvis", 27.0, 5.2), ("pelvis", 39.5, 4.6)): hoop(B, bn, G.tr, LZ(z), w, RB, .2, 2.2)                     # few ribs, thick as beams
+        plate(B, "chest", G.tr, (LZ(3.6), LZ(-22)), (146, 180, 214), 2.6, 1.0, both=False, tone=.47); plate(B, "pelvis", G.tr, (LZ(40), LZ(24)), (152, 180, 208), 2.0, .8, both=False, tone=.47)
+        for i in range(0, NN): hoop(B, f"neck{i+1}", G.nk, (i + .5) / NN, 2.2, OCT, .2, 1.3, False, .46, True)
+        for i in range(4): hoop(B, f"tail{i+1}", G.tl, (i + .5) / 4, 3.0, OCT, .2, 1.3, False, .48, True)
+        # yokes: cuffs that carry the eyes of the pistons
+        plate(B, "scap_", G.sh, (.10, .56, .98), (-70, -20, 36, 70), 2.6, .9, tone=.50, bev=1.1); disc(B, "scap_", J.a0 + X * .2, 4.6, 2.4, hub=.5, tone=.54); shell(B, "arm_", G.ar, [.50, .74], [1.5, 1.5], OCT, True, .50); disc(B, "arm_", J.a1 - X * .4, 4.0, 2.2, hub=.5); shell(B, "fore_", G.fo, [.26, .46, .78], [1.6, 2.6, 1.6], OCT, True, .52); shell(B, "thigh_", G.th, [.34, .68], [1.6, 1.5], OCT, True, .50); disc(B, "pelvis", J.t0 - X * .2, 4.8, 2.2, hub=.5, tone=.54); disc(B, "thigh_", J.t1 - X * .4, 3.3, 2.0, hub=.5); shell(B, "shin_", G.si, [.38, .80], [1.2, 1.0], OCT, True, .50); disc(B, "foot_", J.s1 - X * .2, 2.2, 1.5, hub=0); shell(B, "foot_", G.ft, [.30, .84], [.8, .6], OCT, True, .47)
+        ar = lambda s, t, o: G.ar(s, t, o); fo = lambda s, t, o: G.fo(s, t, o)
+        ram(S, B, "ra", "scap_", J.a0 + V(-2.0, 7.0, 8.5), "arm_", J.a0 * .30 + J.a1 * .70 + V(-.6, 3.0, 4.4), 1.9, stage=True); ram(S, B, "rb", "chest", J.a0 + V(-5.5, -4.5, -9.0), "arm_", J.a0 * .42 + J.a1 * .58 + V(-2.0, -5.0, -3.2), 1.7, k=.5, stage=True)
+        ram(S, B, "re", "arm_", J.a0 * .50 + J.a1 * .50 + V(-1.0, 3.6, 5.4), "fore_", J.f0 * .58 + J.f1 * .42 + V(-1.2, 1.6, 5.8), 1.9)
+        ram(S, B, "rh", "pelvis", J.t0 + V(-1.0, 6.0, 9.0), "thigh_", J.t0 * .36 + J.t1 * .64 + V(-.4, 1.2, 5.2), 1.9); ram(S, B, "rg", "pelvis", J.t0 + V(-.6, 5.5, -7.0), "thigh_", J.t0 * .40 + J.t1 * .60 + V(0, .4, -4.4), 1.5, stage=True); ram(S, B, "rk", "thigh_", J.t0 * .44 + J.t1 * .56 + V(-.4, -1.0, 5.0), "shin_", J.s0 * .40 + J.s1 * .60 + V(-.4, 1.2, 3.2), 1.3)
+        ram(S, B, "rn", "chest", G.tr(LZ(-22.5), 76, 2.8), "mask", HEAD_AT(5.9, 3.2, 1.2), 1.6); jawrams(S, B, 1.2)
+        for bn, pts in (("chest", [G.tr(LZ(-3), 34, 1.2), G.tr(LZ(-9), 62, 1.6), G.tr(LZ(-17), 50, 1.4)]), ("belly", [G.tr(LZ(21), 60, .9), G.tr(LZ(14), 84, 1.0), G.tr(LZ(7.4), 66, .9)]), ("belly", [G.tr(LZ(21), 100, .9), G.tr(LZ(14), 118, 1.0), G.tr(LZ(7.4), 102, .9)])): hose(B, bn, pts, .85)
+    return dressed(10, iron_, False)

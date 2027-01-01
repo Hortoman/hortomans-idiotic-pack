@@ -109,3 +109,5 @@ Every bone is stiff, so parts must be cut so that turning does not show. All in 
 - **Two tones:** great castings lighter, the bands between them darker.
 - Neck and tail: `lames`, rings that lift over each other. Throw out of the body below what nobody can see (`seen`): body and armour together cost no more than the naked one.
 - **Trap:** a paint runs when the picture is made, not when the face is laid. Whoever swaps a function for a while (`naked.hide_at`) must have the face keep the one it was laid with.
+
+**Pistons that work (Ares, [exo.py](../../../tools/ares/exo.py), 2027-01-01):** `ram(S, B, name, bone A, point, bone B, point)` makes two bones that always look at each other; `moves.pose` turns them. Measure before you show: length between the two eyes in every frame, divided by the length at rest. One barrel and one rod cover .62 to 1.2; beyond that `stage=True` puts a tube in the middle (to 1.6). A piston that hardly changes its length is set wrong: its two eyes must lie on lines that stand crosswise at the joint.

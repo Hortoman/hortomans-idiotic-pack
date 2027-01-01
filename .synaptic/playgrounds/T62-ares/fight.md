@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **the armour of phase 1, first version, waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **three exoskeletons for phase 1 (frame, hull, rams) wait for his choice**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
@@ -98,6 +98,21 @@ His word on round 9 (04:02): "muuuch better"; now the other things, like the cor
 - **The armour** ([picture](../../../tools/ares/pictures/armour_1.jpg), `armour.py`, 2383 faces, 56 bones, one sheet of 2048 x 1024): big flat-faced castings worked out on the sculpt itself, each on one bone; six rings on the neck like a lobster's tail, three bands over the throat, a keel of seven pieces along the back, a helm without eyes with a ragged edge of the mouth; the tight black suit shows only in the gaps. The bones `mask` and `jaw` carry the helm, so that phase 2 can force it open.
 - Tried and thrown out: many small riveted plates (an animal hung with crates); bolts on every plate; square frames on the plates (temple carvings).
 - Still to come: how the helm is forced open (phase 2), which pieces break off first, the glowing plates of the molten metal.
+
+## Three exoskeletons to choose from (2027-01-01, 05:43)
+
+**His words, tidied:** make some versions in which the armour makes more sense: **fewer plates, more of a mechanical exoskeleton**; he will choose which direction to go from.
+
+[The three](../../../tools/ares/pictures/exo_three.jpg), all in `exo.py`, all moving, all in the same cold cast iron:
+
+| | What it is | Faces, bones |
+|---|---|---|
+| 1 Frame | an open cage: a rail along the spine, hoops, a girder along every limb, a hinge at every joint, few pistons | 3649, 78 |
+| 2 Hull | a sealed machine: one casting for each part, sleeves that run into each other, ball turrets at shoulder and hip | 2610, 64 |
+| 3 Rams | hydraulics: thick ribs on a spine of blocks, cuffs on the limbs, pistons where muscles would pull, two on the neck | 3776, 94 |
+
+The pistons are real: barrel on one bone, rod on the other (`ram`, `S.rams`, worked out in `moves.pose`). Measured through all five moves: no rod leaves its barrel; those that reach too far are telescopes (`stage=True`). Frame and rams are over the guide of 2500 faces; the chosen one is slimmed down. Not opened in the game.
+**His choice:** still open. The armour of plates (`armour.py`) stays until he has chosen.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 
