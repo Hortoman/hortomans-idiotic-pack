@@ -8,7 +8,7 @@ import { warnOnce } from "./util.js";
 import { MARS_ID, PAD } from "./mars.js";
 import { PITMID, ARENA, LID, CHAINS, LEVER, LAMP, LINE } from "./mars_factory_data.js";
 import { hangHere, wake, kit } from "./ares.js";
-const KEY = "qol:factory", BACK = -4.9;          // so far behind his middle his stumps hang: the chains come down through the centre of the shaft
+const KEY = "qol:factory", BACK = -4.3;          // so far behind his middle the stump of his tail hangs, by which he hangs head down: its chain comes down through the centre of the shaft
 const at = ([x, y, z]) => ({ x: PAD.x + x, y, z: PAD.z + z }), mid = { x: PAD.x + PITMID[0] + 0.5, y: PITMID[1], z: PAD.z + PITMID[2] + 0.5 };
 export const MID = mid;
 export const state = () => { try { return world.getDynamicProperty(KEY) ?? "hanging"; } catch { return "hanging"; } };
@@ -20,7 +20,7 @@ const there = () => world.getAllPlayers().filter((p) => near(p, mid, 47) && p.lo
 const block = (d, c) => { try { return d.getBlock(at(c)); } catch { return undefined; } };
 const fight = () => kit.fights.get("factory");
 // ---- the chains: blocks down to where his own begin
-const chains = (d, whole) => { for (const s of [-CHAINS.dx, CHAINS.dx]) { const a = at([PITMID[0] + s, CHAINS.from_, PITMID[2]]), b = { ...a, y: CHAINS.to }; if (whole) fill(d, a, b, 'iron_chain ["pillar_axis"="y"]'); else fill(d, a, { ...a, y: a.y + (s < 0 ? 9 : 4) }, "air"); } };
+const chains = (d, whole) => CHAINS.forEach(([x, z, from, to], i) => { const a = at([PITMID[0] + x, from, PITMID[2] + z]), b = { ...a, y: to }; if (whole) fill(d, a, b, 'iron_chain ["pillar_axis"="y"]'); else fill(d, a, { ...a, y: a.y + [5, 11, 7][i] }, "air"); });
 // ---- the lid: two leaves that draw apart from the middle, a row at a time
 export const rows = (r = LID.r) => { const out = []; for (let s = 0; s <= r; s++) { const w = Math.floor(Math.sqrt((r + 0.3) ** 2 - s * s)); out.push((s ? [-s, s] : [0]).map((x) => [[LID.x + x, LID.y, LID.z - w], [LID.x + x, LID.y, LID.z + w]])); } return out; };
 const leaf = (d, r, t) => { for (const [a, b] of r) fill(d, at(a), at(b), t); }, grind = (d, pitch) => { const l = at([LID.x, LID.y, LID.z]); sound(d, "tile.piston.out", l, pitch, 5); sound(d, "mob.irongolem.repair", l, 0.5, 3); return l; };

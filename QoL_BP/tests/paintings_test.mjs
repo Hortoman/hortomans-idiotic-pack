@@ -46,9 +46,7 @@ ok(e.events["minecraft:entity_spawned"].randomize.length === 7, "the entity pick
 for (const id of ["foreskin_painting"]) { const it = J(BP + `/items/${id}.json`)["minecraft:item"]; ok(it.description.identifier === "qol:" + id && J(RP + "/textures/item_texture.json").texture_data[it.components["minecraft:icon"].textures.default] && fs.existsSync(RP + `/textures/items/qol_${id}.png`), id + ": item, icon key, icon file"); }
 for (const [r, n, res] of [["qol_foreskin_painting", 9, "qol:foreskin_painting"]]) for (const s of ["", "_b", "_c"]) { const f = J(BP + `/recipes/${r}${s}.json`)["minecraft:recipe_shapeless"]; ok(f.ingredients.length === n && f.result.item === res, `recipe ${r}${s}`); }
 ok(/item.qol:foreskin_painting=Foreskin Painting/.test(fs.readFileSync(RP + "/texts/en_US.lang", "utf8")), "lang name");
-// ---- necklace = the vanilla totem in disguise (2.7.0)
-ok(!fs.existsSync(BP + "/items/foreskin_necklace.json") && !fs.existsSync(BP + "/scripts/necklace.js"), "no custom necklace item / script any more");
-for (const s of ["", "_b", "_c"]) { const f = J(BP + `/recipes/qol_foreskin_necklace${s}.json`)["minecraft:recipe_shapeless"]; ok(f.result.item === "minecraft:totem_of_undying" && f.ingredients.filter((i) => i.item === "qol:foreskin").length === 5 && f.ingredients.filter((i) => i.item === "minecraft:string").length === 1, "necklace recipe" + s + ": 5 foreskin + 1 string -> a real totem"); }
-ok(fs.existsSync(RP + "/textures/items/totem.png") && J(RP + "/textures/item_texture.json").texture_data.totem.textures === "textures/items/totem", "totem icon repainted at the vanilla path");
-ok(/^item\.totem\.name=Foreskin Necklace$/m.test(fs.readFileSync(RP + "/texts/en_US.lang", "utf8")), "totem renamed");
+// ---- the necklace is an item of its own again; what it does: relics_test.mjs
+for (const s of ["", "_b", "_c"]) { const f = J(BP + `/recipes/qol_foreskin_necklace${s}.json`)["minecraft:recipe_shapeless"]; ok(f.result.item === "qol:foreskin_necklace" && f.ingredients.filter((i) => i.item === "qol:foreskin").length === 5 && f.ingredients.filter((i) => i.item === "minecraft:string").length === 1, "necklace recipe" + s + ": 5 foreskin + 1 string"); }
+ok(!fs.existsSync(RP + "/textures/items/totem.png") && !J(RP + "/textures/item_texture.json").texture_data.totem && !/^item\.totem/m.test(fs.readFileSync(RP + "/texts/en_US.lang", "utf8")), "the totem looks and is called as the game has it");
 process.exit(fails ? 1 : 0);
