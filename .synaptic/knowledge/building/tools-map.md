@@ -33,7 +33,7 @@ grep -m1 '^//' QoL_BP/tests/*_test.mjs           # what each test asks, one line
 | **What a phone really does** | `tools/phone_ruler.py`, the hall of the zoo ([performance](performance.md)) | frames, time, memory |
 | **Which animal is next** | `tools/roster.py` | [the table](mob-status.md) |
 | **Does the game know this block** | `tools/check_blocks.py` | names and states it does not know |
-| **A new version** | [release steps](release-steps.md): text in `tools/NEXT.md`, then `tools/raise_version.py`; `tools/release.py` is run by GitHub | the number everywhere, the changelog, the `.mcaddon` |
+| **A new version** | [release steps](release-steps.md): text in `tools/NEXT.md` (a big one: [how it is told](release-text.md)), then `tools/raise_version.py`; `tools/release.py` is run by GitHub | the number everywhere, the changelog, the text of the release page, the `.mcaddon` |
 
 The generators in `QoL_BP` are not here: [what to run after what](release-steps.md#what-to-run-after-what).
 
