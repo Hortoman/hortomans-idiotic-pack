@@ -8,7 +8,7 @@ export const FLAP = 26, BLOWS = [[3, 9], [12, 18]];          // ticks of one bea
 export const QUICK = 1.12, ROCKET = 1.67;          // a little quicker than an elytra; blocks a tick towards which a rocket pulls
 const PULL = 1 - 0.68 ** (1 / 6);          // so much of the way to there is made in a tick of a blow: what comes out of its six ticks is half of what a rocket gives (phoenix_ride_test.mjs measures it)
 export const BITE = 28, GRIP = 1, HOLD = 7, STRIKE = 5, EVERY = 14, HUGE = 260;          // damage of the bite, of the grab; ticks after which a tap is a grab; from the tap to the snap; between two bites; what has more health than this it cannot lift
-const SEAT = 6.1, AHEAD = 7.2, BELOW = 2.1, GAPE = 2.9;          // blocks: saddle over its feet; the beak before and under the saddle; how far round the beak the mouth reaches
+const SEAT = 6.1, AHEAD = 7.1, BELOW = 3.3, GAPE = 2.9;          // blocks: saddle over its feet; the beak before and under the saddle; how far round the beak the mouth reaches
 const flying = new Map(), mouths = new Map(), heldJump = new Set();          // mount id ->
 const valid = (e) => { try { return !!e && (e.isValid === true || e.isValid?.() === true); } catch { return false; } };
 const riderOf = (p) => { try { return p.getComponent("minecraft:riding")?.entityRidingOn?.id; } catch { return undefined; } };

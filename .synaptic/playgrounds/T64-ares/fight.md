@@ -34,6 +34,14 @@
 
 **22:27:** the bird's rig and proportions are the abomination's, so it gets *the same flowing walk and run as the abomination*, to be used as a mount on land as well. No claw attacks nor anything that is only for the boss.
 
+**Built, 2027-01-01, 22:25 to 23:30** (mocks, pictures and the private page; never in the game):
+- **Main chain:** from his tail (`OUTWARD["t"]`) straight up to the gate, 26 pieces of body 5; above the gate it is blocks (`mars_factory.py`). The lever shuts the gate first; its last row cuts the chain and only then `wake`. He swings in the other two, they fail at 1.00 and 1.28 s, he strikes at 2.29 s and is limp 0.07 s later, neck first (`fall.py`). The 60 blocks of chain come down on him and tear off as he gets up.
+- **Lava:** from two thirds of phase 2 on no rim holds him (`mad`, `rim`, `plunge` in `ares.js`): in 7 of 8 mock fights his own charge takes him in. Otherwise the last blow sends him on one last charge that ends there. Sinking 6.5 s, bar gone, 3.2 s nothing, `breach` 1.2 s, then `ram` at once. My reading of his sentence ("now completely off the rails"), told to him.
+- **Flight:** second pair of wings 0.42 of a beat after the first, one wave from the skull to the end of the tail, wings that turn in the stroke.
+- **Hind legs:** the bird had only a swift's little feet and could not walk as he does; it has his joints now (`LEG` in `species.py`), laid back in the air. Walk, trot and run are his own numbers (`gaits.BULL`).
+- **Ride:** `phoenix_ride.js`, entity `qol:black_phoenix`, in the cheat menu under Mars & Lasers. One blow measured at 60 % of a rocket, both 101 %. Bite 28, five ticks after the tap; held longer than 7 ticks it grabs, 1 damage, nothing above 260 health, no players; the next tap lets go (my choice: on a phone nobody can hold that button and steer).
+- **Page:** a lava ring, the gate, "Ride the phoenix" with sheep (`arena/ride.js`).
+
 **22:26, the release, on ONE condition:** *if he likes the animation* (the new hanging, fall, flight), Ares and Mars go live as **3.0**; then all information is brought up to date and everything irrelevant or out of date is removed. Until he has seen it and said yes: nothing on main.
 
 **His order, 22:24, tidied** (the chains, the landing, the flight, the mount):
