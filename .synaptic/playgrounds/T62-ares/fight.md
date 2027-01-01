@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: naked body, **round 10** (joints that do not clip), waits for his look; the living species: "looks great" (2027-01-01, 02:20). **The whole fight is told, below.** No metal until he says the naked one is done (01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **the armour of phase 1, first version, waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
@@ -89,6 +89,15 @@ His word on round 8 (03:13): blend the textures a bit more; he still sees where 
 ## Round 10, the joints (2027-01-01)
 
 His word on round 9 (04:02): "muuuch better"; now the other things, like the corners of the mouth and the neck, which are made of parts that clip when moving. [Now](../../../tools/ares/pictures/round_10_naked.jpg): the neck is a sleeve of six short rings (it was three stiff blocks) and takes 45 % of every turn of the head; the cheek is two sheets of muscle in circles round the joint of the jaw, one on the skull, one on the jaw, that slide past each other; the throat is one closed pad of flesh and the jaw comes out of it; shoulder, elbow, hip, knee and root of the tail have a piece of hide that turns half as far; balls of flesh in the sockets of shoulder and hip. 2445 faces, 52 bones. Still to see: in reap, arms right up, folds and ragged edges at the armpit and the hip. Not opened in the game.
+
+## Round 11 and the armour (2027-01-01, 04:40)
+
+**His words, tidied:** take a deep long look and fix all that is left: the tongue too far out, the corners of the mouth still too big and slipping, the wrists missing, and so on. Then **the snug armour: protected neck, heavy cast iron like the iron caps on the stumps, the wrists and the blades; heavy angular armour like Spartan armour from Halo, Eva, Gundam; a bit grey and cold iron.** (Inspiration only: ours copies none of them. Grey and cold takes the place of the red "Martian" of before.)
+
+- **Naked, mended:** the tongue is six lengths one in the other, hidden at rest, and reaches as far as before; the corner of the mouth is small, lies between skull and jaw, and its pattern knows only the distance from the joint, so nothing is seen to slip; cuff, hinge and knuckles of the iron hands are closed castings (they were hollow, one looked right through).
+- **The armour** ([picture](../../../tools/ares/pictures/armour_1.jpg), `armour.py`, 2383 faces, 56 bones, one sheet of 2048 x 1024): big flat-faced castings worked out on the sculpt itself, each on one bone; six rings on the neck like a lobster's tail, three bands over the throat, a keel of seven pieces along the back, a helm without eyes with a ragged edge of the mouth; the tight black suit shows only in the gaps. The bones `mask` and `jaw` carry the helm, so that phase 2 can force it open.
+- Tried and thrown out: many small riveted plates (an animal hung with crates); bolts on every plate; square frames on the plates (temple carvings).
+- Still to come: how the helm is forced open (phase 2), which pieces break off first, the glowing plates of the molten metal.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 

@@ -1,98 +1,133 @@
-"""Ares under steel, step 1: the whole machine (T62). Fourth armour, his word of 2027-01-01, 01:35: completely snug, as little as possible beyond his outline, chunky blocks and no thin sheets, and quite stiff on him:
-what sits on a jaw moves with that jaw. So: the naked body itself (naked.py), painted as a black undersuit, and on ITS surface thick slabs with bevelled edges, each fixed to one bone. Nothing has a movement of its own."""
+"""Ares, War Engine: phase 1, under iron (T62). Fifth armour, his word of 2027-01-01, 04:40: snug, the neck protected, heavy cast iron like the caps on the stumps, the wrists and the blades; heavy and angular like power armour and the great fighting machines of cartoons; grey, cold.
+How: below lies his own outline as a tight black suit (the same one hide, few faces). On the surface of the sculpt stand plates: thick castings of FEW flat faces, their corners worked out on the sculpt itself, so they are snug by themselves. Each hangs on one bone; what lies on a jaw moves with that jaw.
+    python3 moves.py armour [write]"""
 import naked
 from naked import *
 from types import SimpleNamespace as NS
-MARS = hx("1a0907", "43170e", "74301c", "a14e33", "c87c5c"); GUN = hx("060709", "12161b", "232a31", "3c464f", "626d76", "9aa5aa", "dde3e3"); COPPER = hx("160804", "431d0f", "7e3d20", "b9683a", "e2a06c", "f8d8b0")
-def suit(*a, res=3.0, **k):
-    """what is between the plates: black, ribbed across the limb, tight as a skin"""
-    def f(q): P = q.P; n = fb(P, 5, 601, 2) - .5; x = np.mod(q.s / 1.5, 1); r = np.sqrt(np.clip(1 - (2 * x - 1) ** 2, 0, 1)); return ramp(GUN, .13 + .10 * (r - .5) + .10 * n), .45 * r, .9 + 0 * r
-    return paint_(f, 2.6, .2)
-def block(ink="gun", lines=(), part="top", seed=0):
-    """top: broad and calm; rim: the bevel, worn bright, copper where it is an edge of red; wall: the thickness, dark"""
+COLD = hx("07080a", "13161a", "262b31", "414850", "656e76", "98a2a8", "dbe1e4")
+def suit_at(P, N, e, o):
+    """between the plates: black hide of ribs that run across the limb, oil on it"""
+    G0, _ = grain(P); n = fb(P, 4, 651, 2) - .5; t = np.mod(G0[..., 1] / 1.5 + .25 * n, 1); rb = np.sqrt(np.clip(1 - (2 * t - 1) ** 2, 0, 1)); c = ramp(COLD, .15 + .10 * (rb - .5) + .10 * n - .10 * np.asarray(o)); return c, .5 * rb, .45 + 0 * n
+def suit(*a, **k): return soft(paint_(lambda q: suit_at(q.P, q.N, 0., .1), 3., .3))
+def cast(tone=.50, kind="top", bolts=False, groove=False):
+    """cast iron: hammered skin with sand pits, edges rubbed bright and a shadow beside them, rust where water stands, soot; flat faces stay flat"""
     def f(q):
-        P = q.P; big, mid = fb(P, 13, 611, 2) - .5, fb(P, 3.2, 613, 3) - .5; up = sm(q.N[..., 1], -.3, .9)
-        if part == "wall": return ramp(GUN, .22 + .14 * mid), .1 * mid, .7 + 0 * mid
-        if part == "rim": w = fb(P, 2.2, 615, 2) - .5; c = ramp(GUN, .62 + .30 * w + .10 * up) if ink == "gun" else ramp(COPPER, .56 + .36 * w + .08 * up); return c, .1 * mid, 1.2 + 0 * mid
-        c = ramp(GUN, .40 + .20 * big + .07 * mid + .12 * up) if ink == "gun" else ramp(MARS, .46 + .26 * big + .10 * mid + .14 * up); h = .05 * mid
-        for ax, at in lines: a = q.gs if ax == "s" else q.gt; g = sm(np.abs(a - at), .022, .008); g2 = sm(np.abs(a - at - .024), .016, .004); c = c * (1 - .78 * g[..., None]); c = mix(c, (190, 198, 200), g2 * .30); h = h - .5 * g
-        chip = sm(fb(P, 1.6, 617, 3) + .20 * (1 - 2 * np.minimum(np.minimum(q.gs, 1 - q.gs), np.minimum(q.gt, 1 - q.gt))), .78, .84); c = mix(c, ramp(GUN, .70 + .5 * mid), chip * .8); dust = sm(P[..., 1], 14, 1) * sm(fb(P, 4, 619, 3), .34, .62); return mix(c, ramp(MARS, .42 + .7 * mid), dust * .5), h - .15 * chip, 1.25 * (1 - .6 * dust)
-    return paint_(f, 3.0, .25, .1)
-def tube(pts, W, D, F=(0, 0, -1), form=None):
-    """the surface B.loft would make of these numbers, as a function of (along 0..1, angle)"""
-    P = np.array(pts, float); W = np.array(W, float); D = np.array(D, float); a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; a = a / a[-1]; F = un(V(*F)); T = nrm_(np.gradient(P, axis=0) if len(P) > 2 else np.tile(P[1] - P[0], (2, 1)))
-    def f(s, th): at = lambda X: np.stack([np.interp(s, a, X[:, i]) for i in range(3)], -1); t = nrm_(at(T)); g = nrm_(F - t * (t @ F)[..., None]); S = np.cross(t, g); S = S * (np.sign(S[..., :1]) + (S[..., :1] == 0)); k = 1 if form is None else np.vectorize(lambda u, v: form(u, (v + np.pi) % (2 * np.pi) - np.pi))(s, th); return at(P) + S * (np.sin(th) * np.interp(s, a, W) / 2 * k)[..., None] + g * (np.cos(th) * np.interp(s, a, D) / 2 * k)[..., None]
-    return f
-def slab(B, bone, surf, s, t, thick=1.8, ink="gun", ns=3, nt=4, ring=False, base=0., lines=(), rim=.55, mirror_=None, centre=None):
-    """a block cast on a surface: s, t the piece of it that is covered; base: how far off it begins; rim: breadth of the bevel in units; ring: closed all round"""
-    s0, s1 = s; t0, t1 = t; p = lambda a, b: surf(np.array([a], float), np.array([b], float))[0]; Ls = np.linalg.norm(p(s1, (t0 + t1) / 2) - p(s0, (t0 + t1) / 2)); sm_ = (s0 + s1) / 2; Lt = sum(np.linalg.norm(p(sm_, t0 + (t1 - t0) * (k + 1) / 8) - p(sm_, t0 + (t1 - t0) * k / 8)) for k in range(8)); bs, bt = min(.3, rim / max(Ls, .1)), min(.3, rim / max(Lt, .1))
-    gs = np.r_[0, np.linspace(bs, 1 - bs, ns + 1), 1]; gt = np.linspace(0, 1, nt + 1) if ring else np.r_[0, np.linspace(bt, 1 - bt, nt + 1), 1]; A, Z = np.meshgrid(s0 + (s1 - s0) * gs, t0 + (t1 - t0) * gt, indexing="ij"); X = surf(A.ravel(), Z.ravel()).reshape(A.shape + (3,)); e = 1e-3; Xs = surf(np.clip(A + e, 0, 1).ravel(), Z.ravel()).reshape(X.shape) - surf(np.clip(A - e, 0, 1).ravel(), Z.ravel()).reshape(X.shape); Xt = surf(A.ravel(), (Z + e).ravel()).reshape(X.shape) - surf(A.ravel(), (Z - e).ravel()).reshape(X.shape); N = nrm_(np.cross(Xs, Xt)); c = X.mean((0, 1)) if centre is None else centre; out = X.mean(1, keepdims=True) if ring else c; N = N * (1 if ((X - out) * N).sum() > 0 else -1)
-    hi = np.full(A.shape, thick); hi[[0, -1]] *= .55
-    if not ring: hi[:, [0, -1]] = np.minimum(hi[:, [0, -1]], thick * .55)
-    O = X + N * (base + hi)[..., None]; I = X + N * (base - .35); No = nrm_(np.cross(np.gradient(O, axis=0), np.gradient(O, axis=1))); No = No * np.where((No * N).sum(-1, keepdims=True) < 0, -1, 1); n, m = A.shape
-    def put(K, M, paint, C, g, res):
-        def args(u, v): a, b = u[..., None], v[..., None]; return NS(N=un((M[0] * (1 - a) + M[1] * a) * (1 - b) + (M[3] * (1 - a) + M[2] * a) * b), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u, gs=g[0] + (g[1] - g[0]) * v, gt=g[2] + (g[3] - g[2]) * u)
-        B.face(bone, K, C, paint, args, res, grow=.05)
-    top, edge_, wall = block(ink, lines), block(ink, (), "rim"), block(ink, (), "wall")
-    for i in range(n - 1):
-        for j in range(m - 1):
-            K = [O[i, j], O[i, j + 1], O[i + 1, j + 1], O[i + 1, j]]; M = [N[i, j], N[i, j + 1], N[i + 1, j + 1], N[i + 1, j]]; b = i in (0, n - 2) or (not ring and j in (0, m - 2)); fl = un(np.cross(K[2] - K[0], K[3] - K[1])); fl = fl if fl @ M[0] > 0 else -fl; M = [fl] * 4 if b else M; put(K, M, edge_ if b else top, sum(K) / 4 - sum(M), (gs[i], gs[i + 1], gt[j], gt[j + 1]), 4 if b else 3)
-    for i, d in ((0, -1), (n - 1, 1)):
-        for j in range(m - 1): K = [I[i, j], I[i, j + 1], O[i, j + 1], O[i, j]]; w = un((X[i, j] - X[i - d, j])); put(K, [w] * 4, wall, sum(K) / 4 - w, (0, 1, 0, 1), 2)
-    if not ring:
-        for j, d in ((0, -1), (m - 1, 1)):
-            for i in range(n - 1): K = [I[i, j], I[i + 1, j], O[i + 1, j], O[i, j]]; w = un((X[i, j] - X[i, j - d])); put(K, [w] * 4, wall, sum(K) / 4 - w, (0, 1, 0, 1), 2)
-# ---------------------------------------------------------------- the steel of the head follows the traced outline itself: no outline of its own
-LINE = ((-33, 2.3), (-28.6, 2.2), (-26, .5), (-23.6, 1.3), (-20.6, -.7), (-18, .2), (-14, .1), (-10, -1.0), (-6, -2.1), (-1, -3.2), (4, -4.2)); seam = lambda z: np.interp(z, [a for a, _ in LINE], [b for _, b in LINE])
-def outline():
-    from scipy.ndimage import gaussian_filter1d; Z = np.linspace(-31, 4, 141); Y = np.linspace(-11, 13, 481); G = np.meshgrid(Y, Z, indexing="ij"); up = np.maximum(np.maximum(SKULLT(*G), LUMPT(*G)), HOOKT(*G)) > 0; lo = JAWT(*G) > 0
-    top = np.array([Y[up[:, i]].max() if up[:, i].any() else np.nan for i in range(len(Z))]); bot = np.array([Y[lo[:, i]].min() if lo[:, i].any() else np.nan for i in range(len(Z))]); k = ~np.isnan(top); top = np.interp(Z, np.r_[-31, Z[k]], np.r_[seam(-31) + .5, top[k]]); k = ~np.isnan(bot) & (Z < -7); bot = np.interp(Z, np.r_[-31.5, Z[k], 4], np.r_[seam(-31) - .5, bot[k], -6.2]); return Z, gaussian_filter1d(top, 3), gaussian_filter1d(bot, 3)
-OUT = outline()
-def breadth(z): return lin(z, (-31.5, .7), (-29, 2.0), (-26, 2.25), (-21, 2.45), (-16, 3.3), (-11, 4.9), (-5, 5.8), (0, 5.6), (4, 4.9))
-def jawsurf(up, z0, z1, AT):
-    """along 0..1 from the back to the tip; angle 0 .. pi from the right edge of the mouth over the top (or under the chin) to the left"""
-    def f(s, th):
-        z = z0 + (z1 - z0) * np.asarray(s, float); y0 = seam(z) + (.12 if up else -.12); H = np.maximum((np.interp(z, OUT[0], OUT[1]) - y0) if up else (y0 - np.interp(z, OUT[0], OUT[2])), .35); x = breadth(z) * np.sign(np.cos(th)) * np.abs(np.cos(th)) ** .80; y = y0 + (1 if up else -1) * H * np.abs(np.sin(th)) ** .86 * np.sign(np.sin(th)); return np.array([AT(*p) for p in zip(x, y, z)])
-    return f
-def lining(B, bone, surf, n=9, m=8):
-    """the inside of the steel, dark red: seen only when the mouth opens; and a thin black bed under the blocks"""
-    for off, paint, inw in ((-.05, paint_(lambda q: (ramp(LIVID, .20 + .5 * (fb(q.P, 3, 631, 2) - .5)), .2 * fb(q.P, 2, 633, 2), .3 + 0 * q.u), 2, .2), True), (.5, suit(), False)):
-        A, Z = np.meshgrid(np.linspace(0, 1, n), np.linspace(.0, np.pi, m), indexing="ij"); X = surf(A.ravel(), Z.ravel()).reshape(A.shape + (3,)); mid = X.mean(1, keepdims=True); mid = (X[:, :1] + X[:, -1:]) / 2; d = nrm_(X - mid + 1e-6); X = X + d * off
+        P = q.P; big, mid = fb(P, 9, 661, 3) - .5, fb(P, 2.2, 663, 3) - .5; ham = vn(P, .9, 665) - .5; up = q.N[..., 1]; d = np.minimum(np.minimum(q.u, 1 - q.u) * q.W, np.minimum(q.v, 1 - q.v) * q.L)
+        c = ramp(COLD, tone + .02 + .17 * big + .10 * mid + .05 * ham + .05 * up - (.13 if kind == "side" else 0)); h = .10 * ham + .10 * mid; pd, pn = dots(P, 1.1); pit = sm(pd, .26, .10) * (pn > .55) * sm(fb(P, 3, 669, 2), .44, .60); c = c * (1 - .34 * pit)[..., None]; h = h - .22 * pit
+        ru = sm(fb(P, 3.0, 671, 4) + .10 * sm(d, 1.2, 0) - .08 * up, .56, .74); run = sm(fb(P * (1.2, .16, 1.2), .8, 673, 2), .52, .68) * sm(fb(P, 4.2, 675, 2), .46, .62); c = mix(c, (74, 46, 33), ru * .46); c = mix(c, (38, 30, 28), run * .38)
+        if groove:                                                          # a groove follows the rim: the plate was cast in two thicknesses
+            g = sm(np.abs(d - 1.15), .17, .05); g2 = sm(np.abs(d - 1.42), .14, .03); c = c * (1 - .62 * g[..., None]); c = mix(c, (150, 158, 164), g2 * .28); h = h - .45 * g
+            if bolts:
+                a, b = np.abs((q.u - .5) * q.W), np.abs((q.v - .5) * q.L); k = np.hypot(a - (q.W / 2 - 2.0), b - (q.L / 2 - 2.0)); c = mix(c, (18, 20, 23), sm(np.abs(k - .50), .16, .04) * .8); c = mix(c, (128, 136, 142), sm(k, .42, .25) * .45); h = h + .4 * sm(k, .46, .30)
+        sc = sm(vein(P * (1, .30, 1), 1.7, 677), .016, .003) * sm(fb(P, 4, 679, 2), .46, .6); c = mix(c, (168, 176, 180), sc * .45)
+        wear = sm(d + .28 * mid * 2, .34, .05) * sm(fb(P, 1.8, 681, 2), .30, .48); c = c * (1 - .16 * sm(np.abs(d - .55), .32, .0))[..., None]; c = mix(c, (158, 167, 173), wear * .46); return c, h - .1 * sc, .34 * (1 - ru)
+    return paint_(f, 5., .2, .1)
+def put(B, bone, K, C, paint, s=1):
+    """one flat face; s -1: the same on the other side, with its corners in the same places, so that both can wear one paint"""
+    K = [np.array(p, float) for p in K]
+    if s < 0: M = np.array((-1., 1, 1)); K = [K[1] * M, K[0] * M, K[3] * M, K[2] * M]; C = np.array(C) * M
+    n = np.cross(K[2] - K[0], K[3] - K[1]); ln = np.linalg.norm(n)
+    if ln < .05: return
+    n = n / ln; n = n if n @ (sum(K) / 4 - C) > 0 else -n; W = (np.linalg.norm(K[1] - K[0]) + np.linalg.norm(K[2] - K[3])) / 2; L = (np.linalg.norm(K[3] - K[0]) + np.linalg.norm(K[2] - K[1])) / 2; k0 = len(B.quads)
+    B.face(bone, K, np.array(C, float), paint, lambda u, v: NS(N=np.broadcast_to(n, u.shape + (3,)).copy(), s=v, v=v, L=L, th=u, W=W, l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 5., grow=.06); B.iron += B.quads[k0:]
+def axis(pts, out, kind, far=17.):
+    """the surface of the sculpt round a line: f(along 0..1, degrees from `out`, how far off the surface) -> point (left side)"""
+    P = np.array(pts, float); a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; a = a / a[-1]; T = nrm_(np.gradient(P, axis=0) if len(P) > 2 else np.tile(P[1] - P[0], (2, 1))); g_ = flesh(kind)
+    def f(s, th, t):
+        p = np.array([np.interp(s, a, P[:, i]) for i in range(3)]); d = nrm_(np.array([np.interp(s, a, T[:, i]) for i in range(3)])); g = V(*out); g = un(g - d * (g @ d)); S = np.cross(d, g); u = g * math.cos(math.radians(th)) + S * math.sin(math.radians(th)); ts = np.linspace(.2, far, 260); v = g_(p + ts[:, None] * u); k = np.where(v > 0)[0]; h = ts[k[0]] if len(k) else far * .6; return p + u * (h + t)
+    f.mid = lambda s: np.array([np.interp(s, a, P[:, i]) for i in range(3)]); return f
+def plate(B, bone, surf, S, TH, thick=2.0, keel=0., bev=.85, base=.25, tone=.50, both=True, TH1=None, end=(1., 1.), bolts=False, groove=False, stack=()):
+    """a casting: S the piece along the line (two or three stations), TH the angles of its corners (the middle ones are ridges, raised by keel), TH1 those at the far end when it tapers. Top faces flat, flanks slope down to the skin. end: how high it still is at its ends. stack: (station, corner, how high, margins at the four sides, how much narrower at the far end): blocks on one of its flat faces"""
+    TH1 = TH1 or TH; n, m = len(S), len(TH); th = lambda i, j: TH[j] + (TH1[j] - TH[j]) * (i / (n - 1)); mid = surf.mid(sum(S) / n); paint, side = cast(tone, "top", bolts, groove or bolts), cast(tone, "side"); sm0 = (S[0] + S[-1]) / 2; Ls = np.linalg.norm(surf(S[-1], sum(TH) / m, 0) - surf(S[0], sum(TH) / m, 0)); Lt = sum(np.linalg.norm(surf(sm0, a, thick) - surf(sm0, b, thick)) for a, b in zip(TH, TH[1:])); ds, dt = (S[-1] - S[0]) * min(.3, bev / Ls), min(.5, 2 * bev / Lt)
+    lo = [[surf(S[i], th(i, j), base - .5) for j in range(m)] for i in range(n)]; hi = []
+    for i in range(n):
+        si = S[i] + (ds if i == 0 else -ds if i == n - 1 else 0); row = []
+        for j in range(m): c_ = (TH[0] + TH[-1]) / 2; tj = th(i, j); tj = tj + (c_ - tj) * dt if j in (0, m - 1) else tj; row.append(surf(si, tj, base + thick * (end[0] if i == 0 else end[1] if i == n - 1 else 1) + (keel if 0 < j < m - 1 else 0)))
+        hi.append(row)
+    for s in (1, -1) if both else (1,):
+        bn = bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone
         for i in range(n - 1):
-            for j in range(m - 1): K = [X[i, j], X[i, j + 1], X[i + 1, j + 1], X[i + 1, j]]; w = un(d[i, j] + d[i + 1, j + 1]) * (-1 if inw else 1); B.face(bone, K, sum(K) / 4 - w * 2, paint, lambda u, v, w=w: NS(N=np.broadcast_to(w, u.shape + (3,)).copy(), s=v * 3, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 2, grow=.05)
-def dressed(heads=14):
-    keep = naked.leather, naked.cloth, naked.sawn, naked.sawn_top; naked.leather = suit; naked.cloth = lambda *a, **k: None
-    try: S, B = naked.build(heads)
-    finally: naked.leather, naked.cloth, naked.sawn, naked.sawn_top = keep
-    drop = {"stub"}; PI = np.pi; T, W, D = TRUNK; tr = tube(T, W, D, (0, -1, 0), trunkform); Z = [p[2] for p in T]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(T, float), axis=0), axis=1))]; L = L / L[-1]; at = lambda z: float(np.interp(-z, [-a for a in Z], L))
-    # trunk: a heavy chest, a waist of three narrow ribs, a heavy pelvis; between them he bends
-    full = (0, 2 * PI); slab(B, "chest", tr, (at(-24.5), at(-2.5))[::1], full, 2.3, "gun", 3, 14, True, lines=(("t", .5), ("t", .28), ("t", .72)))
-    for z0, z1, b in ((0, 5.6, "belly"), (7.6, 13.2, "belly"), (15.2, 20.8, "belly")): slab(B, b, tr, (at(z0), at(z1)), full, 1.5, "red", 1, 12, True)
-    slab(B, "pelvis", tr, (at(23), at(43.5)), full, 2.1, "gun", 2, 12, True, lines=(("t", .5),))
-    for z0, z1, b in ((-21, -6, "chest"), (26, 38, "pelvis")): slab(B, b, tr, (at(z0), at(z1)), (PI - .34, PI + .34), 1.7, "red", 2, 2, base=2.0)                                                        # a second block along the spine
-    slab(B, "chest", tr, (at(-22), at(-9)), (-.62, .62), 1.8, "red", 2, 3, base=2.0)                                                                                                                # breastbone
-    nw = [(14.5, 21), (12.4, 16.5), (10.4, 13.6), (9.6, 12)]
-    for i in range(3): slab(B, f"neck{i+1}", tube([NECK[i], NECK[i + 1]], [nw[i][0], nw[i + 1][0]], [nw[i][1], nw[i + 1][1]], (0, -1, -.2)), (.10, .80), full, 1.5, "gun" if i != 1 else "red", 1, 10, True)
-    tw = [(11, 14), (8.4, 10), (5.8, 6.8), (3.6, 4.2), (.6, .7)]
-    for i in range(4): slab(B, f"tail{i+1}", tube([TAIL[i], TAIL[i + 1]], [tw[i][0], tw[i + 1][0]], [tw[i][1], tw[i + 1][1]], (0, -1, 0)), (.12 if i else .2, .88 if i < 3 else 1.0), full, 1.5 - .15 * i, "gun" if i % 2 == 0 else "red", 1, 8, True)
-    # head: crown, two cheeks, brow; chin, two sides. All of it on the bone it covers
-    U, J = jawsurf(True, 3.6, -31.2, HEAD_AT), jawsurf(False, -4.2, -31.6, JAW_AT); lining(B, "head", U, 11, 9); lining(B, "jaw", J, 9, 7); h = 1.7
-    slab(B, "head", U, (.02, .93), (1.00, PI - 1.00), h, "gun", 6, 3, base=.35, lines=(("s", .34),))
-    slab(B, "head", U, (.03, .40), (.05, .90), h, "gun", 3, 3, base=.35); slab(B, "head", U, (.03, .40), (PI - .90, PI - .05), h, "gun", 3, 3, base=.35)
-    for a, b in ((.03, .92), (PI - .92, PI - .03)): slab(B, "head", U, (.43, .985), (a, b), h, "gun", 5, 3, base=.35)
-    for a, b in ((.56, 1.12), (PI - 1.12, PI - .56)): slab(B, "head", U, (.10, .62), (a, b), 1.25, "red", 3, 1, base=1.7)                                                                          # the brow: a beam over a groove, and nothing in the groove
-    for a, b in ((.03, 1.02), (PI - 1.02, PI - .03)): slab(B, "jaw", J, (.04, .985), (a, b), h, "gun", 6, 3, base=.35)
-    slab(B, "jaw", J, (.05, .93), (1.12, PI - 1.12), h, "red", 5, 2, base=.35)
-    for s in (1, -1): p = HEAD_AT(5.9 * s, JP[1], JP[2] + .4); x = V(s, 0, 0); B.loft("head", [p - x * 2.0, p + x * 1.9, p + x * 2.7], [7.4, 7.0, 4.8], iron(.44, 3.5), sides=8, F=(0, 0, -1), dome=(0, .1)); B.loft("head", [p + x * 2.6, p + x * 3.5], [3.0, 2.4], bronze(.5), sides=6, F=(0, 0, -1), dome=(0, .3))      # the joint of the jaw, a bolt as thick as an arm
-    def side(s, n):
-        m = lambda p: V(p[0] * s, p[1], p[2]); L = lambda *p: [m(x) for x in p]; c = lambda *a, **k: slab(B, *a, **k); o = (PI / 2 if s > 0 else 3 * PI / 2)
-        sc = tube(L((5.0, 49.5, -5), (8.6, 46.5, -9.5), (12, 41, -14.5), (12.8, 32, -14)), [6, 9.5, 11.5, 8], [11, 18, 20, 13]); flip = lambda a, b: (a, b)
-        arm = tube(L((10.8, 43.5, -17), (14.5, 37.5, -10.5), (18.4, 32, -3.2), (21.5, 27, 3)), [12, 13, 10.4, 8.6], [14.5, 15.5, 12, 9.6]); fore = tube(L((21.5, 27, 3), (20.6, 22.6, -.8), (18.6, 15.4, -7.2), (17.4, 11.4, -10.7)), [9.0, 11.0, 8.0, 6.6], [10, 12, 8.8, 7.2])
-        q = lambda f, a: f(np.array([.4]), np.array([a]))[0][0] * s; y = o if q(sc, o) > q(sc, o + PI) else o + PI                                                                                   # which angle looks outwards
-        c("scap_" + n, sc, (.06, .84), (y - 1.25, y + 1.25), 2.4, "gun", 3, 4, lines=(("s", .62),)); c("scap_" + n, sc, (.20, .60), (y - .62, y + .62), 1.4, "red", 1, 2, base=2.2)
-        c("arm_" + n, arm, (.30, .80), full, 1.9, "gun", 2, 10, True); c("fore_" + n, fore, (.16, .97), full, 2.4, "gun", 3, 10, True, lines=(("s", .72),)); yy = o if q(fore, o) > q(fore, o + PI) else o + PI; c("fore_" + n, fore, (.26, .84), (yy - .7, yy + .7), 1.5, "red", 2, 2, base=2.2)
-        B.loft("arm_" + n, [m(ELBOW + V(-5.4, 0, 0)), m(ELBOW + V(5.4, 0, 0)), m(ELBOW + V(6.4, 0, 0))], [7.6, 7.6, 5.4], iron(.42, 3.5), sides=8, F=(0, 0, -1), dome=(0, .1))
-        u = un(STUB - STUB0); st = tube([m(STUB0 - u * 1), m(STUB0 + u * 2.4), m(STUB0 + u * 6), m(STUB - u * 2.0)], [10.5, 8.6, 6.6, 6.2], [12.4, 10.4, 7.6, 7.2]); c("stub_" + n, st, (.10, .66), full, 2.2, "red", 2, 8, True)                                                                      # a collar round the stump, up to the cap
-        th = tube(L((5.6, 35, 35), (8, 30, 33), (10.8, 24, 28.5), (12.5, 18.5, 24)), [9, 12, 11, 7.4], [15, 17, 14, 8.6]); yt = o if q(th, o) > q(th, o + PI) else o + PI; c("thigh_" + n, th, (.20, .80), full, 2.0, "gun", 2, 10, True); c("thigh_" + n, th, (.28, .70), (yt - .7, yt + .7), 1.3, "red", 1, 2, base=1.8)
-        c("shin_" + n, tube(L((12.5, 18.5, 24), (12.4, 16.6, 27), (11.5, 13, 31), (11, 10.5, 34)), [7.0, 7.6, 5.2, 4.4], [8, 8.6, 5.8, 5.0], (0, .7, -.7)), (.18, .84), full, 1.6, "gun", 2, 8, True); c("foot_" + n, tube(L((11, 10.8, 34.2), (11.2, 6.8, 30.8), (11.5, 3.4, 27.5)), [4.8, 4.2, 5.2], [5.2, 4.6, 5.0]), (.22, .80), full, 1.3, "red", 1, 8, True)
-    mirror(side); return S, B
+            for j in range(m - 1): put(B, bn, [hi[i][j], hi[i][j + 1], hi[i + 1][j + 1], hi[i + 1][j]], mid, paint, s)
+            for j, k in ((0, 1), (m - 1, m - 2)): c_ = (hi[i][k] + hi[i + 1][k]) / 2 * .5 + mid * .5; put(B, bn, [lo[i][j], hi[i][j], hi[i + 1][j], lo[i + 1][j]], c_, side, s)
+        for i, j, up_, (a0, a1, b0, b1), nar in stack:
+            Q = lambda a, b: (np.array(hi[i][j]) * (1 - a) + np.array(hi[i][j + 1]) * a) * (1 - b) + (np.array(hi[i + 1][j]) * (1 - a) + np.array(hi[i + 1][j + 1]) * a) * b; nn = np.cross(Q(1, 0) - Q(0, 1), Q(1, 1) - Q(0, 0)); nn = un(nn if nn @ (Q(.5, .5) - mid) > 0 else -nn); lo_ = [Q(a0, b0), Q(1 - a1, b0), Q(1 - a1 - nar, 1 - b1), Q(a0 + nar, 1 - b1)]; ce = sum(lo_) / 4; tp = [x + (ce - x) * min(.35, .7 / np.linalg.norm(ce - x)) + nn * up_ for x in lo_]; put(B, bn, tp, ce - nn * 3, cast(tone - .08, "top", bolts), s)
+            for x in range(4): y = (x + 1) % 4; put(B, bn, [lo_[x] - nn * .3, lo_[y] - nn * .3, tp[y], tp[x]], ce, side, s)
+        for i, k in ((0, 1), (n - 1, n - 2)):
+            for j in range(m - 1): c_ = (hi[k][j] + hi[k][j + 1]) / 2 * .5 + mid * .5; put(B, bn, [lo[i][j], lo[i][j + 1], hi[i][j + 1], hi[i][j]], c_, side, s)
+def lames(B, bones, pts, surf, out0, out1, sides=8, turn=.5, tone=.48, flare=1.1, lap=.16, crest=0.):
+    """rings like the tail of a lobster: each angular, its front edge lifted over the back of the next, every one on its own bone"""
+    n = len(bones); A = [360 * (k + turn) / sides for k in range(sides)]
+    for i, bn in enumerate(bones):
+        a, b = i / n, (i + 1) / n + (lap / n if i < n - 1 else 0); t = out0 + (out1 - out0) * i / max(1, n - 1); kl = lambda x: crest if abs(x) < 1 else 0; R0 = [surf(a, x, t + kl(x) * .6) for x in A]; R1 = [surf(min(b, 1), x, t + flare + kl(x)) for x in A]; R2 = [surf(min(b, 1), x, t - .6) for x in A]; mid = surf.mid((a + b) / 2); top, side = cast(tone + (.03 if i % 2 else 0)), cast(tone - .05, "side")
+        for k in range(sides): j = (k + 1) % sides; put(B, bn, [R0[k], R0[j], R1[j], R1[k]], mid, top); e = un(surf.mid(1.) - surf.mid(0.)); put(B, bn, [R1[k], R1[j], R2[j], R2[k]], (R1[k] + R2[j]) / 2 - e * 3, side)
+# ---------------------------------------------------------------- the helm: his own outline, cut into flat faces. It has no eyes, for he has none. The edge of the mouth is one ragged line, where the two halves meet
+LINE = ((4, -4.2), (-1, -3.2), (-6, -2.1), (-10, -1.0), (-14, .1), (-18, .2), (-20.6, -.7), (-23.6, 1.3), (-26, .5), (-28.6, 2.2), (-31.2, 2.3)); seam = lambda z: float(np.interp(-z, [-a for a, _ in LINE], [b for _, b in LINE]))
+def outline():
+    from scipy.ndimage import gaussian_filter1d; Z = np.linspace(-31, 4, 141); Y = np.linspace(-11, 13, 481); G_ = np.meshgrid(Y, Z, indexing="ij"); up = np.maximum(np.maximum(SKULLT(*G_), LUMPT(*G_)), HOOKT(*G_)) > 0; lo = JAWT(*G_) > 0
+    top = np.array([Y[up[:, i]].max() if up[:, i].any() else np.nan for i in range(len(Z))]); bot = np.array([Y[lo[:, i]].min() if lo[:, i].any() else np.nan for i in range(len(Z))]); k = ~np.isnan(top); top = np.interp(Z, np.r_[-31, Z[k]], np.r_[seam(-31) + .5, top[k]]); k = ~np.isnan(bot) & (Z < -7); bot = np.interp(Z, np.r_[-31.5, Z[k], 4], np.r_[seam(-31) - .5, bot[k], -6.2]); return Z, gaussian_filter1d(top, 3), gaussian_filter1d(bot, 3)
+OUT = outline(); breadth = lambda z: float(lin(z, (-31.5, .9), (-29, 2.1), (-26, 2.5), (-21, 2.8), (-16, 3.5), (-11, 4.7), (-5, 5.5), (0, 5.3), (4, 4.6)))
+KNOT = (4., -5., -14.5, -23., -31.2)                                                                    # the great faces of the helm; only the edge of the mouth is finer
+def helm(B):
+    ZU = (4, -1, -6, -10, -14, -18, -20.6, -23.6, -26, -28.6, -31.2); top, side = cast(.52), cast(.44, "side"); tipup = lambda z: float(lin(z, (-31, 1.3), (-27, 1.9), (-23, 1.9), (-17, .7), (-12, .2), (-2, .2), (4, 1.0)))
+    def coarse(g, z):
+        k = max(i for i in range(len(KNOT)) if KNOT[i] >= z - 1e-6); k = min(k, len(KNOT) - 2); w_ = (KNOT[k] - z) / (KNOT[k] - KNOT[k + 1]); return np.array(g(KNOT[k])) * (1 - w_) + np.array(g(KNOT[k + 1])) * w_
+    H_ = lambda z: float(np.interp(z, OUT[0], OUT[1])) - seam(z) + tipup(z); D_ = lambda z: seam(z) - float(np.interp(z, OUT[0], OUT[2])) + float(lin(z, (-31, .8), (-27, 1.9), (-21, 1.3), (-14, .2)))
+    def up(z, a, t): return HEAD_AT(*((breadth(z) * .93 + t * .5, seam(z), z) if a == 0 else coarse(lambda y: {1: (breadth(y) * 1.10 + t, seam(y) + H_(y) * .36, y), 2: (breadth(y) * .56 + t * .7, seam(y) + H_(y) * .84 + t * .5, y), 3: (0., seam(y) + H_(y) + t * 1.2, y)}[a], z)))
+    def dn(z, a, t): return JAW_AT(*((breadth(z) * .93 + t * .5, seam(z) - .08, z) if a == 0 else coarse(lambda y: {1: (breadth(y) * .95 + t, seam(y) - D_(y) * .55, y), 2: (breadth(y) * .34 + t * .4, seam(y) - D_(y) - t * .9, y)}[a], z)))
+    def skin_(bone, f, m, c, Z0):
+        big = [z for z in KNOT if z <= Z0]; fine = [z for z in ZU if z <= Z0]; big = ([Z0] if big[0] != Z0 else []) + big
+        for s in (1, -1):
+            k0 = len(B.quads); [put(B, bone, [f(a, 0, .5), f(a, 1, .5), f(b, 1, .5), f(b, 0, .5)], c((a + b) / 2), side, s) for a, b in zip(fine, fine[1:])]
+            for j in range(1, m - 1): [put(B, bone, [f(a, j, .5), f(a, j + 1, .5), f(b, j + 1, .5), f(b, j, .5)], c((a + b) / 2), top, s) for a, b in zip(big, big[1:])]
+            for q in B.quads[k0:]: q.two = True                                                             # when the mouth opens the inside is seen as well
+        if bone == "jaw": M = np.array((-1, 1, 1)); [put(B, bone, [f(a, 2, .5), f(a, 2, .5) * M, f(b, 2, .5) * M, f(b, 2, .5)], c((a + b) / 2), top) for a, b in zip(big, big[1:])]
+        z = ZU[-1]; E = [f(z, j, .5) for j in range(m)]; tip = (HEAD_AT if bone == "mask" else JAW_AT)(0, seam(z) + (.5 if bone == "mask" else -.4), z - 1.6)
+        for s in (1, -1): [put(B, bone, [E[j], E[j + 1], tip, tip], c(z), side, s) for j in range(m - 1)]
+    skin_("mask", up, 4, lambda z: HEAD_AT(0, seam(z) + .4, z), 4); skin_("jaw", dn, 3, lambda z: JAW_AT(0, seam(z) - .6, z), -6)
+    def block(bone, f, Z_, J, thick, tone=.56, J1=None):                                                    # a second casting on the first, from corner line J[0] to J[1], narrowing to J1
+        J1 = J1 or J; w_ = lambda i: i / (len(Z_) - 1); ja = lambda i, k: J[k] + (J1[k] - J[k]) * w_(i); g = lambda z, x, h: f(z, int(x), h) * (1 - x % 1) + (f(z, min(int(x) + 1, 3), h) if x % 1 else 0) * (x % 1); mid = HEAD_AT(0, 1, sum(Z_) / len(Z_)); pt, sd = cast(tone), cast(tone - .05, "side"); zi = lambda i: Z_[i] + (-.6 if i == 0 else .6 if i == len(Z_) - 1 else 0); e = .09; n = len(Z_); hi = [[g(zi(i), ja(i, 0) + e, .5 + thick), g(zi(i), ja(i, 1) - e, .5 + thick)] for i in range(n)]; lo = [[g(Z_[i], ja(i, 0), .2), g(Z_[i], ja(i, 1), .2)] for i in range(n)]
+        for s in (1, -1):
+            for i in range(n - 1): put(B, bone, [hi[i][0], hi[i][1], hi[i + 1][1], hi[i + 1][0]], mid, pt, s); [put(B, bone, [lo[i][k], hi[i][k], hi[i + 1][k], lo[i + 1][k]], sum(lo[i]) / 4 + sum(lo[i + 1]) / 4, sd, s) for k in (0, 1)]
+            for i, d in ((0, 1), (n - 1, n - 2)): put(B, bone, [lo[i][0], lo[i][1], hi[i][1], hi[i][0]], sum(lo[d]) / 2, sd, s)
+    block("mask", up, (3.4, -5, -14.5, -24), (1.98, 2.86), 1.0, .54, (2.2, 2.9)); block("mask", up, (2.5, -5, -14.5, -26.5), (.55, 1.72), .9, .57, (.95, 1.25))                                  # a brow over each side, running out to a point; between the two a dark furrow where eyes would be, and there are none
+    for s in (1, -1): x = V(s, 0, 0); p = JC + x * 6.6; B.loft("mask", [p, p + x * 1.4, p + x * 2.3, p + x * 2.4], [8.4, 8.0, 6.0, .2], iron(.50), sides=8, F=(0, 0, -1)); B.loft("mask", [p + x * 2.2, p + x * 3.0, p + x * 3.3], [3.2, 2.7, .1], bronze(.5), sides=6, F=(0, 0, -1))                      # the bolt the jaw turns on
+def dressed(heads=10):
+    keep = naked.hide_at, naked.leather, naked.gullet, naked.fan, naked.peel, naked.flap; naked.hide_at, naked.leather, naked.gullet = suit_at, suit, suit; naked.fan = lambda *a: None; naked.mesh.finer(1.)
+    try:
+        S = skeleton(); B = Body(lo=(-52, -6, -96), hi=(52, 76, 84), step=.8); B.iron = []; naked.onehide(B, n=430, res=3.0); hide = list(B.hide); naked.sleeve(B, 8, 3.0); k0 = len(B.quads); naked.head_(B, heads); B.quads[k0:] = [q for q in B.quads[k0:] if q.bone.startswith("tongue") or (q.bone == "head" and q.res > 6 and q.n[1] < -.25 and (q.o + (q.eu + q.ev) / 2)[2] < -52) or (q.bone == "jaw" and (q.n[1] > .15 or q.res > 7.5))]                       # of the beak only what is seen through the open steel
+        def side(s, n):
+            m = lambda p: V(p[0] * s, p[1], p[2]); naked.lining(B, "arm_" + n, [m(x) for x in ((12.8, 41.0, -14.2), (15.4, 36.4, -9.6), (18.2, 32.0, -4.0), (21.9, 26.6, 3.4))], (10.6, 11.4, 10.4, 5.4), (13.6, 14.4, 13, 6.4), 7, (0, 0, -1), 1.35, caps=(1, 1)); naked.lining(B, "fore_" + n, [m(x) for x in ((21.7, 28.4, 3.2), (19.8, 19.6, -3.8), (17.0, 10.4, -11.6))], (5.8, 9.0, 5.8), (6.2, 9.6, 6.2), 7, (0, 0, -1), 1.35, caps=(1, 0)); naked.lining(B, "thigh_" + n, [m(x) for x in ((6.6, 35.6, 34.6), (10.4, 26.0, 29.2), (12.7, 17.9, 23.6))], (11, 10.6, 5.0), (15, 14, 5.8), 7, (0, 0, -1), 1.35, caps=(1, 1))
+            for bn, j, r_ in (("scap_" + n, SHO + V(.6, -1.2, 1.5), 5.4), ("hh_" + n, LEG[0] + V(1.2, -1, -1), 5.2)): B.loft(bn, [m(j + V(0, y_, 0) * r_) for y_ in (-.8, -.2, .5, .85)], [2 * r_ * math.sqrt(1 - y_ * y_) for y_ in (-.8, -.2, .5, .85)], suit(), sides=7, F=(0, 0, -1))
+            naked.iron_hand(B, n, s); naked.cap_(B, n, s); naked.legs_(B, n, s)
+        mirror(side)
+    finally: naked.hide_at, naked.leather, naked.gullet, naked.fan, naked.peel, naked.flap = keep; naked.mesh.finer(1.4)
+    helm(B); top, side = cast(.48), cast(.42, "side"); A_ = [22.5 + 45 * k for k in range(8)]                                       # the throat: three bands of iron from the jaw to the first ring of the neck, fixed below the helm
+    for i, (y0, z0, w0, d0, y1, z1, w1, d1) in enumerate(((30.2, -39.5, 5.4, 5.4, 28.8, -44.6, 6.6, 6.2), (28.9, -44.2, 6.0, 5.6, 26.9, -49.2, 7.2, 6.8), (27.0, -48.8, 6.6, 6.0, 25.2, -54.0, 7.4, 6.4))):
+        pt = lambda y, z, w, d, a: V(w * math.sin(math.radians(a)), y + d * math.cos(math.radians(a)), z); R0, R1, R2 = ([pt(y, z, w, d, a) for a in A_] for y, z, w, d in ((y0, z0, w0, d0), (y1, z1, w1, d1), (y1, z1, w1 - 1.6, d1 - 1.6)))
+        for k in range(8):
+            j = (k + 1) % 8
+            if k in (7, 0): continue                                                                       # above it lies the skull
+            put(B, "mask", [R0[k], R0[j], R1[j], R1[k]], V(0, (y0 + y1) / 2, (z0 + z1) / 2), top); put(B, "mask", [R1[k], R1[j], R2[j], R2[k]], V(0, y1, z1 + 4), side)
+    T, _, _ = TRUNK; zs = [p[2] for p in T]; cum = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(T, float), axis=0), axis=1))]; L = lambda z: float(np.interp(-z, [-a for a in zs], cum / cum[-1])); tr = axis(T, (0, 1, 0), "core"); P = lambda bone, a, b, TH, th=2.0, **k: plate(B, bone, tr, (L(a), L(b)), TH, th, **k)
+    # neck: six rings like a lobster's tail with a ridge along the nape, and a gorget they run out of
+    nk = axis(NZ, (0, 1, 0), "core"); lames(B, [f"neck{i+1}" for i in range(NN)], NZ, nk, 1.1, .8, 8, 0., crest=1.3); P("chest", -14.5, -25.8, (23, 66, 106, 143), 3.0, keel=.5, end=(1., .9), stack=((0, 1, 1.0, (.14, .14, .16, .16), .05),))
+    # back: one keel of seven pieces, edge to edge
+    for bn, a, b, w in (("chest", -14.2, -25.4, 21), ("chest", -3.6, -13.6, 22), ("chest", 6.2, -3.0, 27), ("belly", 14.2, 6.8, 37), ("belly", 22.2, 14.8, 38), ("pelvis", 31.8, 22.8, 37), ("pelvis", 41.8, 32.4, 35)): P(bn, a, b, (-w, 0, w), 1.7, keel=1.5, both=False, tone=.55)
+    # breast: a prow; belly and flanks: bands that close round him
+    P("chest", 6.2, -13.8, (126, 180, 234), 2.4, keel=1.0, both=False, TH1=(112, 180, 248)); P("chest", -14.5, -25.4, (145, 180, 215), 2.4, keel=1.0, both=False)
+    P("chest", 6.2, -6.5, (58, 92, 124), 1.9, TH1=(70, 92, 110))
+    for a, b in ((14.2, 6.8), (22.2, 14.8)): P("belly", a, b, (39, 90, 139), 1.7, keel=.5, tone=.47); P("belly", a, b, (141, 180, 219), 1.5, keel=.5, both=False, tone=.46)
+    P("pelvis", 33.4, 22.8, (39, 82), 2.2, TH1=(39, 92), stack=((0, 0, 1.0, (.16, .16, .16, .16), .06),)); P("pelvis", 44.5, 34.0, (37, 88, 140), 2.0, keel=.5, TH1=(37, 74, 120)); P("pelvis", 32, 22.8, (141, 180, 219), 1.5, keel=.5, both=False, tone=.46)
+    # shoulder, arm, forearm
+    X = (1, 0, 0); sh = axis([(7.6, 49.0, -8.2), (11.2, 43.4, -12.4), (15.0, 36.6, -9.6)], X, "all", 15); ar = axis([(13.4, 40, -12.4), (15.4, 36.4, -9.6), (18.2, 32.0, -4.0), (21.6, 27.2, 2.6)], X, "limbs", 13); fo = axis([(21.5, 27, 2.4), (21.0, 24.4, .2), (19.8, 19.6, -3.8), (18.2, 14.6, -8.0), (17.2, 11.4, -10.8)], X, "limbs", 11)
+    plate(B, "hs_", sh, (.24, .58, 1.), (-80, -28, 34, 78), 2.7, .9, tone=.54, end=(.8, 1.), bev=1.1, stack=((1, 1, 1.2, (.13, .13, .14, .16), .10),))
+    plate(B, "arm_", ar, (.40, .90), (-118, -36, 36, 112), 2.0, .5); plate(B, "arm_", ar, (.46, .88), (116, 180, 238), 1.4, tone=.44)
+    plate(B, "fore_", fo, (.10, .44, .76), (-112, -36, 30, 106), 2.7, .6, tone=.54, end=(1., .7), bev=1.1, stack=((0, 1, 1.2, (.14, .14, .14, .04), .04), (1, 1, 1.0, (.18, .18, .10, .18), .10))); plate(B, "fore_", fo, (.16, .74), (110, 178, 244), 1.8, tone=.44)
+    el = axis([(20.2, 29.4, -.4), (22.2, 24.6, 1.4)], (0, .2, 1), "limbs", 9); plate(B, "he_", el, (.0, 1.), (-70, 0, 70), 2.0, 1.8, tone=.56)
+    # hind leg
+    th_ = axis([(7.4, 33.4, 33.4), (8.4, 31.2, 32.4), (10.4, 26.0, 29.2), (11.9, 21.0, 25.8), (12.7, 17.9, 23.6)], X, "limbs", 13); plate(B, "thigh_", th_, (.10, .46, .86), (-108, -26, 42, 112), 2.3, .6, tone=.53, end=(.8, .8), bev=1.1, stack=((0, 1, 1.2, (.14, .14, .18, .08), .03), (1, 1, 1.0, (.17, .17, .10, .22), .12))); plate(B, "thigh_", th_, (.34, .84), (116, 180, 248), 1.4, tone=.44)
+    kn = axis([(12.3, 21.2, 24.0), (12.5, 15.8, 23.8)], (0, 0, -1), "limbs", 8); plate(B, "hk_", kn, (.05, .9), (-66, 0, 66), 1.8, 1.4, tone=.56); si = axis([(12.5, 18.4, 24.6), (12.4, 16.6, 27), (11.9, 13.8, 30.6), (11.0, 10.7, 34.4)], (.2, -.7, -.7), "limbs", 8); plate(B, "shin_", si, (.16, .96), (-116, -40, 40, 116), 1.5, .4); plate(B, "shin_", si, (.3, .9), (122, 180, 238), 1.1, tone=.44)
+    ft = axis([(11.0, 10.6, 34.3), (11.5, 3.6, 27.9)], (0, .5, -.9), "limbs", 7); plate(B, "foot_", ft, (.10, .94), (-100, 0, 100), 1.2, .7)
+    # tail: rings to the end
+    tl = axis(TAIL, (0, 1, 0), "core", 12); lames(B, [f"tail{i+1}" for i in range(4)], TAIL, tl, 1.0, .5, 8, 0., flare=-.5, lap=.10, crest=1.0); d = un(TAIL[4] - TAIL[3]); a = TAIL[4]; B.loft("tail4", [a - d * 2, a + d * 1.2, a + d * 2.2, a + d * 2.3], [6.4, 6.0, 4.2, .1], iron(.46), sides=8, F=(0, 1, 0))
+    return S, B.twins(middle=hide + B.iron)

@@ -98,3 +98,14 @@ Every bone is stiff, so parts must be cut so that turning does not show. All in 
 - **Shoulder, hip, elbow, knee:** small pieces of hide near the joint on a bone of their own that turns half as far (`HALF`, `JOINT`; the turn is worked out in `pose`). Only small ones: a long one swings out like a thorn.
 - **Sockets:** a ball round the joint, never as far out as the hide (`ballhide`).
 - **Look at the widest moments of each move, close up.** At rest everything looks whole. The page draws both sides of a face, the game one: check that faces look outwards.
+
+## Armour on a sculpt (Ares, 2027-01-01)
+
+[armour.py](../../../tools/ares/armour.py): `axis(points, outwards, sculpt)` gives the surface round a limb, `plate(bone, surface, stations, angles, thickness, keel)` stands a casting on it: flat top faces, flanks down to the skin. Snug comes by itself, because the corners lie on the sculpt.
+
+- **Few and large, edge to edge.** Small plates with gaps, bolts and bright rims read as crates. A bolt only where something turns.
+- **Flat faces stay flat** (no `even`): that is what makes it look like metal. The body below is soft, the iron is hard.
+- **A second layer stands on ONE flat face of the first** (`stack`), never on the round body, or the two cut into each other.
+- **Two tones:** great castings lighter, the bands between them darker.
+- Neck and tail: `lames`, rings that lift over each other. Throw out of the body below what nobody can see (`seen`): body and armour together cost no more than the naked one.
+- **Trap:** a paint runs when the picture is made, not when the face is laid. Whoever swaps a function for a while (`naked.hide_at`) must have the face keep the one it was laid with.

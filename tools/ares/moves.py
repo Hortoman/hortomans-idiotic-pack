@@ -10,7 +10,8 @@ def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 
     P.turn("belly", ry(c[1]) @ rx(c[0]) @ rz(c[2])); P.turn("chest", ry(c[1]) @ rx(c[0]) @ rz(c[2])); k = (V(*neck) + .45 * V(*head) + V(3. if SHUT[0] else 0., 0, 0)) / NN; head = tuple(.55 * V(*head))             # the neck takes part in every turn of the head
     for i in range(NN): P.turn(f"neck{i+1}", ry(k[1]) @ rx(k[0]) @ rz(k[2]))
     P.turn("head", ry(head[1]) @ rx(head[0]) @ rz(head[2])); k = min(1., max(0., maskjaw / 12)); P.turn("jaw", rx(-((1 - k) * -SHUT[0] + k * max(-SHUT[0], jaw)) if SHUT[0] else -jaw)); P.turn("mask"); P.turn("maskjaw")
-    for i in range(3): P.turn(f"tongue{i+1}"); P.H[f"tongue{i+1}"] = P.H[f"tongue{i+1}"] + P.R["head"] @ TAX * TL * .92 * tongue * (.55 if i == 0 else 1)
+    P.turn("cheek", rx(-.5 * (-SHUT[0] if SHUT[0] and maskjaw <= 0 else jaw)))
+    for i in range(NT): P.turn(f"tongue{i+1}"); P.H[f"tongue{i+1}"] = P.H[f"tongue{i+1}"] + P.R["head"] @ TAX * TL * .90 * tongue * (.55 if i == 0 else 1)
     for i in range(4): P.turn(f"tail{i+1}", ry(tail[0] * (.4 + .25 * i) * math.sin(t * 2 * math.pi - i * .7)) @ rx(tail[1] / 4))
     for n in "lr":
         P.turn("scap_" + n); P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); w = V(*(hands or {}).get(n, S["fore_" + n]["tail"])); P.limb(("arm_" + n, "fore_" + n), w, SW[n] * V(.35, .1, 1)); b = (blades or {}).get(n, 0.); b = b if isinstance(b, (tuple, list)) else (b, 0, 0); P.world("scythe_" + n, ry(b[1] * SW[n][0]) @ rz(b[2] * SW[n][0]) @ rx(b[0]))

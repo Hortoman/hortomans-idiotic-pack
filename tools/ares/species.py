@@ -34,7 +34,7 @@ def swirl(n=24):
 def bones_():
     S = Skeleton(); A = S.add; A("root", None, (0, 0, 0), (0, 4, 0)); A("pelvis", "root", (0, 34, 33), (0, 37, 20)); A("belly", "pelvis", (0, 38, 20), (0, 40, 4)); A("chest", "belly", (0, 40, 4), (0, 37, -22))
     for i in range(3): A(f"neck{i+1}", f"neck{i}" if i else "chest", NECK[i], NECK[i + 1])
-    A("head", "neck3", NECK[-1], NECK[-1] + V(0, -4, -24)); A("jaw", "head", HEAD_AT(*JP), JAW_AT(0, -5, -22)); [A(f"tongue{i+1}", f"tongue{i}" if i else "head", TON, TON + TAX * TL) for i in range(3)]; Q = swirl()
+    A("head", "neck3", NECK[-1], NECK[-1] + V(0, -4, -24)); A("jaw", "head", HEAD_AT(*JP), JAW_AT(0, -5, -22)); [A(f"tongue{i+1}", f"tongue{i}" if i else "head", TON, TON + TAX * TL) for i in range(NT)]; Q = swirl()
     for i in range(len(Q) - 1): A(f"tail{i+1}", f"tail{i}" if i else "pelvis", Q[i], Q[i + 1])
     for n, s in (("l", 1), ("r", -1)):
         m = lambda p: V(p[0] * s, p[1], p[2])

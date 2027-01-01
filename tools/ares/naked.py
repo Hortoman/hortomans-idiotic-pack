@@ -12,7 +12,7 @@ from ik import Skeleton, Pose, V, rx, ry, rz, spin, periodic, through, Gait, Lim
 import bedrock; bedrock.INSET = .10
 from bedrock import write, check
 HIDE = hx("2c1b22", "5c3a40", "936562", "c19286", "dcb7a6", "edd6c6", "f9eee4"); BACK = hx("18171e", "302f3a", "535363", "7d7c8a", "a7a3ab", "cec8c8"); LIVID = hx("16060a", "3a1018", "6e2430", "9c4a4c", "c48478", "e4bca8")
-IRON = hx("08080a", "17181b", "2b2d31", "474a4e", "6f7376", "a3a6a5", "dfe2de"); BRONZE = hx("120b06", "33200f", "5e3d1c", "8a6230", "b48c4c", "e0c488"); SKULL = hx("0e0a09", "2c211b", "5a4736", "8c7558", "b8a27c", "dccba4", "f5ecd2"); CHAR = hx("060405", "120c0c", "241716", "43261f")
+IRON = hx("08080a", "17181b", "2b2d31", "474a4e", "6f7376", "a3a6a5", "dfe2de"); BRONZE = hx("100d0a", "2b2118", "4d3c2a", "726046", "9a8868", "cdbf9e"); SKULL = hx("0e0a09", "2c211b", "5a4736", "8c7558", "b8a27c", "dccba4", "f5ecd2"); CHAR = hx("060405", "120c0c", "241716", "43261f")
 G = lambda s: (V(s, 1, 1), s)
 STUB = V(14.5, 60, 1); STUB0 = V(7.5, 50, -7); WRIST = V(16, 6.5, -15); ELBOW = V(21.5, 27, 3); SHO = V(11.5, 41, -15)
 def near_(P, a, r): return np.clip(1 - np.linalg.norm(half(P) - a, axis=-1) / r, 0, 1)
@@ -23,7 +23,7 @@ def soft(p): p.even = True; return p                                            
 def leather(*a, res=4.6, **k): f = paint_(lambda q: hide_at(q.P, q.N, 0., .1), res, .5); f.even = True; return f
 def iron(tone=.46, res=4.5, rust=.5, groove=False):
     def f(q):
-        P = loc(q); ham = vn(P, 1.5, 331) - .5; big = fb(P, 4, 333, 3) - .5; scr = sm(vein(P * (1, .22, 1), 1.3, 335), .02, .002); c = ramp(IRON, tone + .28 * ham + .4 * big); e = np.clip(np.minimum(q.v, 1 - q.v) * 9, 0, 1); ru = sm(fb(P, 3.2, 337, 4) + .16 * (1 - e), .54, .82); c = mix(c, ramp(hx("1c0b06", "3c1d10", "5e3219", "84522e"), .5 + 1.2 * ham), ru * .60); c = mix(c, (196, 200, 196), scr * .35 * (1 - ru)); return c, .30 * ham + .2 * big - .12 * scr - .1 * ru, 1.1 * (1 - ru)
+        P = loc(q); ham = vn(P, 1.5, 331) - .5; big = fb(P, 4, 333, 3) - .5; scr = sm(vein(P * (1, .22, 1), 1.3, 335), .02, .002); c = ramp(IRON, tone + .05 + .20 * ham + .34 * big); e = np.clip(np.minimum(q.v, 1 - q.v) * 9, 0, 1); ru = sm(fb(P, 3.2, 337, 4) + .16 * (1 - e), .54, .82); c = mix(c, ramp(hx("1c0b06", "3c1d10", "5e3219", "84522e"), .5 + 1.2 * ham), ru * .60); c = mix(c, (196, 200, 196), scr * .35 * (1 - ru)); return c, .16 * ham + .2 * big - .12 * scr - .1 * ru, .50 * (1 - ru)
     return soft(paint_(f, res, .4, .15))
 def ballhide(): f = paint_(lambda q: hide_at(q.P, q.N, .05, .15), 3.0, .5); return soft(f)
 def bronze(tone=.5, res=5.):
@@ -51,13 +51,13 @@ def px(a, b):
 TILT = rx(-15); HK = 1.40; JO = rx(-7); JP = V(0, *px(668, 1022))
 def HEAD_AT(*p): return NECK[-1] + TILT @ (V(*p) * HK)
 def JAW_AT(*p): return HEAD_AT(*(JO @ (V(*p) - JP) + JP))
-TAX = TILT @ rx(3) @ V(0, 0, -1); TON = HEAD_AT(0, -1.6, -5.6); TL = 17.0                               # the tongue: three lengths, one inside the other, on this line
+TAX = TILT @ rx(3) @ V(0, 0, -1); TON = HEAD_AT(0, -1.6, -5.6); TL = 9.6; NT = 6                               # the tongue: three lengths, one inside the other, on this line
 NN = 6; NZ = [V(0, float(np.interp(-z, [25, 30.5, 35.5, 40.5], [35, 33, 31.5, 31.5])), z) for z in np.linspace(-25.6, -41.0, NN + 1)]          # six short pieces: each bends so little that nothing has to cut through its neighbour
 def skeleton():
     S = Skeleton(); A = S.add; A("root", None, (0, 0, 0), (0, 4, 0)); A("pelvis", "root", (0, 32, 33), (0, 34, 20)); A("belly", "pelvis", (0, 35, 20), (0, 36, 4)); A("chest", "belly", (0, 36, 4), (0, 35, -22))
     for i in range(NN): A(f"neck{i+1}", f"neck{i}" if i else "chest", NZ[i], NZ[i + 1])
-    A("head", f"neck{NN}", NECK[-1], NECK[-1] + V(0, -4, -24)); A("jaw", "head", HEAD_AT(*JP), JAW_AT(0, -5, -22)); [A(f"tongue{i+1}", f"tongue{i}" if i else "head", TON, TON + TAX * TL) for i in range(3)]
-    A("mask", "head", HEAD_AT(0, 5, 6), HEAD_AT(0, 5, -20)); A("maskjaw", "head", HEAD_AT(0, -3.6, 4), HEAD_AT(0, -6, -20))                                                                      # the steel, empty in the naked one
+    A("head", f"neck{NN}", NECK[-1], NECK[-1] + V(0, -4, -24)); A("jaw", "head", HEAD_AT(*JP), JAW_AT(0, -5, -22)); [A(f"tongue{i+1}", f"tongue{i}" if i else "head", TON, TON + TAX * TL) for i in range(NT)]
+    A("cheek", "head", HEAD_AT(*JP), HEAD_AT(*JP) + V(0, -3, 0)); A("mask", "head", HEAD_AT(0, 5, 6), HEAD_AT(0, 5, -20)); A("maskjaw", "head", HEAD_AT(0, -3.6, 4), HEAD_AT(0, -6, -20))                                                                      # the steel, empty in the naked one
     for i in range(4): A(f"tail{i+1}", f"tail{i}" if i else "pelvis", TAIL[i], TAIL[i + 1])
     for n, s in (("l", 1), ("r", -1)):
         m = lambda p: V(p[0] * s, p[1], p[2]); A("scap_" + n, "chest", m((7, 49, -9)), m(SHO), (0, 0, -1)); A("arm_" + n, "scap_" + n, m(SHO), m(ELBOW)); A("fore_" + n, "arm_" + n, m(ELBOW), m(WRIST)); A("scythe_" + n, "fore_" + n, m(WRIST), m(WRIST + V(1, 1, 10)), (0, 1, 0)); A("stub_" + n, "chest", m(STUB0), m(STUB))
@@ -195,24 +195,20 @@ def gullet():
     def f(q):
         P = q.P; d = P - JC; r = np.hypot(d[..., 1], d[..., 2]); a = np.stack((P[..., 0] * 1.0, P[..., 1] * .55 + P[..., 2] * .16, 0 * r), -1); w = fb(P, 2.6, 591, 2) - .5; fib = fb(a + .5 * w[..., None], .42, 593, 3) - .5; b = np.abs(vn(a + .7 * w[..., None], 1.15, 595) - .5) * 2; c = ramp(FLESH_, .47 + .62 * fib + .20 * (b - .5) + .30 * w); c = mix(c, (176, 128, 118), .30 + .45 * sm(fb(P, 2.6, 597, 3), .40, .66)); c = mix(c, (206, 176, 130), sm(fb(P, 1.5, 599, 2), .62, .74) * .30); c = mix(c, (84, 24, 24), sm(fb(P * (1, .5, 1), 2.2, 611, 3), .52, .66) * .60); c = mix(c, (28, 6, 8), sm(b, .16, .02) * .60); c = mix(c, (92, 64, 96), sm(vein(P, 2.6, 601), .024, .006) * .55); return c, .34 * b + .22 * fib, .40 + 0 * r
     return soft(paint_(f, 5, .1))
-def rope(low):
-    """the muscle that shuts the jaw, in strands that run in circles round the joint. Two sheets: the upper hangs on the skull, the lower on the jaw, and because both are circles round the same point they slide past each other and never cut"""
+def rope(k):
+    """the small muscle in the corner of the mouth, in strands that run in circles round the joint. Three sheets, on the skull, half way and on the jaw; the pattern depends on the distance from the joint ALONE, so when they slide nothing is seen to slip: it only gets longer"""
     def f(q):
-        P = q.P; d = P - JC; r = np.hypot(d[..., 1], d[..., 2]); th = np.degrees(np.arctan2(-d[..., 1], -d[..., 2])); a = r * .82 + .45 * np.sin(r * 1.3 + 1) + 1.5 * (fb(P, 4.0, 603, 2) - .5) + .5 * (fb(P, 1.4, 613, 2) - .5); i = np.floor(a); t = a - i; own = np.mod(np.sin(i * 12.99 + 2.3) * 43758.5, 1); own2 = np.mod(own * 7.13, 1); rd = np.sqrt(np.clip(1 - (2 * t - 1) ** 2, 0, 1)); s_ = np.stack((r * 2.3, th * r * .0045, 0 * r), -1); fib = fb(s_ + 11, .5, 605, 3) - .5
-        end = sm(th, 20, 40) if low else sm(th, -34, -62); c = ramp(FLESH_, .52 + .34 * (own - .5) + .18 * (rd - .5) + .85 * fib); c = mix(c, (198, 146, 130), sm(fb(P, 2.4, 615, 3), .44, .66) * .50); c = mix(c, (232, 208, 182), end * (.45 + .6 * fib)); c = mix(c, (212, 178, 114), sm(fb(P, 1.5, 607, 2), .60, .72) * .40); c = mix(c, (44, 10, 12), sm(rd, .50, .05) * (.35 + .45 * own2)); c = mix(c, (90, 16, 16), sm(fb(P, 2.2, 609, 2), .52, .66) * .45)
-        if low: cut = th > 29 + 8 * own + 4 * fib
-        else: cut = (th > -2 + 24 * own2 + 8 * fib) | ((rd < .42 * own) & (th > -26 - 10 * own)) | (r > 9.1 + 1.6 * (fb(P, 1.1, 617, 2) - .5) * 2)
-        return c, .42 * rd + .30 * fib, .62 + 0 * r, cut
+        d = q.P - JC; r = np.hypot(d[..., 1], d[..., 2]); th = np.degrees(np.arctan2(-d[..., 1], -d[..., 2])); R1 = lambda a, b: np.stack((r * a, 0 * r + b, 0 * r), -1); a = r * 1.05 + .30 * np.sin(r * 2.3 + 1); i = np.floor(a); t = a - i; own = np.mod(np.sin(i * 12.99 + 2.3) * 43758.5, 1); rd = np.sqrt(np.clip(1 - (2 * t - 1) ** 2, 0, 1)); fib = fb(R1(2.3, 4), .5, 605, 3) - .5; c = ramp(FLESH_, .38 + .30 * (own - .5) + .18 * (rd - .5) + .70 * fib); c = mix(c, (190, 138, 122), .10 + .3 * sm(own, .5, .8)); c = mix(c, (52, 14, 16), sm(rd, .50, .05) * .45); c = mix(c, (70, 18, 18), sm(r, 6.9, 7.7) * .7)
+        end = sm(th, -24, -44) if k == 0 else sm(th, 14, 30) if k == 2 else 0 * r; c = mix(c, (214, 186, 158), end * (.35 + .6 * fib)); return c, .30 * rd + .25 * fib, .45 + 0 * r
     return soft(paint_(f, 6.5, .1))
 def fan(B, s):
-    """one corner of the mouth: both sheets, in rings round the joint"""
-    X = lambda r: float(np.interp(r, (3.2, 5.4, 7.8, 10.4), (5.75, 5.5, 4.6, 3.5))); at = lambda r, t, o, k=1.: JC + V(s * (X(r) + o) * k, -r * math.sin(math.radians(t)), -r * math.cos(math.radians(t))); RR = (3.2, 5.6, 8.0, 10.4)
-    for low, bone, T in ((False, "head", (-64, -24, 24)), (True, "jaw", (-20, 16, 46))):
-        pt = rope(low); o = -.38 if low else 0.
+    """one corner of the mouth, in rings round the joint"""
+    RR = (2.4, 4.9, 7.3); X = lambda r: float(np.interp(r, RR, (5.1, 3.9, 2.5))); at = lambda r, t, o, k=1.: JC + V(s * (X(r) + o) * k, -r * math.sin(math.radians(t)), -r * math.cos(math.radians(t)))
+    for k, (bone, T) in enumerate((("head", (-52, -24, 4)), ("cheek", (-22, 0, 20)), ("jaw", (-8, 12, 32)))):
+        pt = rope(k); o = (0., -.10, -.20)[k]
         for i in range(2):
-            for k in range(3):
-                kk = [(.78 if low and i == 1 else 1.)] * 2; k0 = .66 if not low and i == 0 else 1.; K = [at(RR[k], T[i], o, k0), at(RR[k + 1], T[i], o, k0), at(RR[k + 1], T[i + 1], o, kk[0]), at(RR[k], T[i + 1], o, kk[1])]; N_ = V(s, 0, 0)
-                B.face(bone, K, sum(K) / 4 - N_ * 2, pt, lambda u, v: NS_(N=np.broadcast_to(N_, u.shape + (3,)).copy(), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 6.5, two=True, grow=.12)
+            a, b = (.72 if k == 0 and i == 0 else 1.), (.72 if k == 2 and i == 1 else 1.)
+            for g in range(2): K = [at(RR[g], T[i], o, a), at(RR[g + 1], T[i], o, a), at(RR[g + 1], T[i + 1], o, b), at(RR[g], T[i + 1], o, b)]; N_ = V(s, 0, 0); B.face(bone, K, sum(K) / 4 - N_ * 2, pt, lambda u, v, N_=N_: NS_(N=np.broadcast_to(N_, u.shape + (3,)).copy(), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 6.5, two=True, grow=.10)
 from types import SimpleNamespace as NS_
 def peel():
     """the rim of his hide, where they pulled the face off: turned inside out, yellow fat, white web, torn vessels, black along the cut"""
@@ -239,17 +235,18 @@ def head_(B, heads, cheeks=True):
     bonehead(B, heads, cheeks)
     ridge_(B, "head", UPEDGE, SKULLT, HEAD_AT, TILT, .34, 3.5, .86); ridge_(B, "jaw", LOWEDGE, JAWT, JAW_AT, TILT @ JO, -.34, 2.5, .92)        # no teeth, no gum, no palate
     u = un(TAX); up = un(np.cross(V(1, 0, 0), u))                                                      # the tongue
-    for i, (w0, w1) in enumerate(((2.5, 2.1), (1.9, 1.6), (1.45, 1.1))): B.loft(f"tongue{i+1}", [TON + u * .4 * i, TON + u * TL * .5, TON + u * (TL + (.6 * i if i < 2 else 0))], [w0, (w0 + w1) / 2, w1], wetrope(.46 + .05 * i), sides=5, F=up, dome=(.4, .5 if i < 2 else 0), solid=False)
-    e = TON + u * TL; B.loft("tongue3", [e - u * 1.2, e + u * 1.6, e + u * 6.4], [1.4, 1.9, .1], horn(6, .34, .95), [1.4, 1.7, .1], sides=4, F=up, turn=0, solid=False)
-    for k in range(3):
-        for a in ((1, .4), (-1, .4), (0, 1)): o = V(a[0], 0, 0) + up * a[1] * (1 if a[0] else 1.0); c = e + u * (.4 + 1.5 * k); B.loft("tongue3", [c + o * .4, c + o * (2.3 - .4 * k) - u * 2.3], [1.0, .1], horn(6, .5, .9), [.7, .1], sides=3, F=up, solid=False)
+    for i in range(NT): w0 = 2.5 - .24 * i; w1 = w0 - .2; B.loft(f"tongue{i+1}", [TON + u * .3 * i, TON + u * TL * .5, TON + u * (TL + (.4 * i if i < NT - 1 else 0))], [w0, (w0 + w1) / 2, w1], wetrope(.46 + .03 * i), sides=5, F=up, dome=(.3, .4 if i < NT - 1 else 0), solid=False)      # short enough to lie behind the blades; six lengths, one in the other, give it its reach
+    e = TON + u * TL; last = f"tongue{NT}"; B.loft(last, [e - u * 1.0, e + u * .9, e + u * 4.2], [1.0, 1.4, .1], horn(6, .34, .95), [1.0, 1.25, .1], sides=4, F=up, turn=0, solid=False)
+    for k in range(2):
+        for a in ((1, .4), (-1, .4), (0, 1)): o = V(a[0], 0, 0) + up * a[1]; c = e + u * (.3 + 1.2 * k); B.loft(last, [c + o * .3, c + o * (1.6 - .35 * k) - u * 1.6], [.75, .1], horn(6, .5, .9), [.55, .1], sides=3, F=up, solid=False)
 def iron_hand(B, n, s, blade=True):
     m = lambda p: V(p[0] * s, p[1], p[2]); L = lambda *p: [m(x) for x in p]; d = un(WRIST - ELBOW); w = WRIST
-    B.loft("fore_" + n, [m(w - d * 8.0), m(w - d * 7.0), m(w - d * 2.4), m(w - d * .6)], [8.1, 8.7, 8.1, 7.4], bronze(), [8.5, 9.1, 8.5, 7.8], sides=8, F=(0, 0, -1)); B.loft("fore_" + n, [m(w - d * 8.9), m(w - d * 7.6)], [8.4, 9.4], iron(.40), [8.8, 9.8], sides=8, F=(0, 0, -1))
-    for u, r in ((12.2, 7.0), (10.2, 7.4)): c = w - d * u; x = un(np.cross(d, V(0, 0, 1)) + (0, 0, .5 if u > 12 else -.5)); [B.loft("fore_" + n, [m(c - x * r), m(c - x * (r - 1)), m(c + x * (r - 1)), m(c + x * r)], [1.9, 1.5, 1.5, 1.9], iron(.52, 5), sides=5, dome=(.7, .7))]
-    B.loft("scythe_" + n, [m(w + V(-4.9, -.4, 0)), m(w + V(-3.6, -.4, 0)), m(w + V(3.6, -.4, 0)), m(w + V(4.9, -.4, 0))], [7.4, 10, 10, 7.4], iron(.5), [8.4, 11, 11, 8.4], sides=6, F=(0, 0, -1), turn=0); [B.loft("scythe_" + n, [m(w + V(x, 4.4, -3.4)), m(w + V(x, 1, -6.4)), m(w + V(x, -3.6, -5.4)), m(w + V(x, -5.6, -1))], [2.0, 2.3, 2.3, 1.8], iron(.66), [1.2, 2.2, 2.2, 1.2], sides=4, F=(0, .2, -1)) for x in (-2.6, 0, 2.6)]
+    B.loft("fore_" + n, [m(w - d * q) for q in (9.6, 9.5, 8.2, 7.8, 3.4, 2.4, 2.3)], [3.0, 9.0, 9.6, 8.6, 9.2, 8.2, 2.0], iron(.44), [3.2, 9.6, 10.2, 9.2, 9.8, 8.8, 2.0], sides=8, F=(0, 0, -1))           # the cuff: one heavy casting, shut at both ends
+    for x in (-4.7, 4.7): k = 1 if x > 0 else -1; B.loft("fore_" + n, [m(w + V(x - .9 * k, 0, 0)), m(w + V(x + .8 * k, 0, 0)), m(w + V(x + 1.25 * k, 0, 0)), m(w + V(x + 1.3 * k, 0, 0))], [9.4, 9.4, 7.4, 1], iron(.46), [10.2, 10.2, 8.2, 1], sides=8, F=(0, 0, -1)); B.loft("fore_" + n, [m(w + V(x + 1.0 * k, 0, 0)), m(w + V(x + 2.2 * k, 0, 0)), m(w + V(x + 2.6 * k, 0, 0))], [4.0, 3.2, .1], bronze(.5), [4.0, 3.2, .1], sides=6, F=(0, 0, -1)); B.loft("fore_" + n, [m(w - d * 5.4 + V(x * .94, 0, 0)), m(w - d * .6 + V(x * .98, 0, 0))], [2.2, 2.2], iron(.46), [8.4, 9.0], sides=4, F=(0, 0, -1), turn=.5)     # two cheeks that hold the hinge, and the bolt through it
+    B.loft("scythe_" + n, [m(w + V(-3.9, 0, 0)), m(w + V(-3.8, 0, 0)), m(w + V(3.8, 0, 0)), m(w + V(3.9, 0, 0))], [1, 8.6, 8.6, 1], iron(.40), [1, 9.2, 9.2, 1], sides=8, F=(0, 0, -1))
+    for x in (-2.55, 0, 2.55): B.loft("scythe_" + n, [m(w + V(x, 5.2, -2.6)), m(w + V(x, 3.4, -5.6)), m(w + V(x, -1.2, -6.9)), m(w + V(x, -4.9, -4.4)), m(w + V(x, -5.9, -.4))], [2.3, 2.45, 2.45, 2.45, 2.2], iron(.56), [2.0, 2.8, 2.9, 2.7, 1.8], sides=4, F=(0, .2, -1), dome=(.2, .2))                 # three knuckles of iron: he walks on them
     Bl = L(w + V(.6, .4, 1), w + V(2.4, -.4, 9), w + V(4.8, -.2, 18), w + V(7.0, 1.4, 27), w + V(8.6, 4.6, 35.5), w + V(9.2, 9.6, 43)); B.loft("scythe_" + n, Bl, [3.4, 3.2, 2.8, 2.4, 1.8, .15], edge(), [8.4, 10.4, 11.2, 10.0, 6.6, .3], sides=4, F=(0, .95, -.3), turn=0, smooth=9)                  # as he drew it: the back curved, the edge nearly straight, flat behind him
-    B.loft("scythe_" + n, [m(w + V(1, .1, 3)), m(w + V(1.7, -.2, 7.4))], [4.8, 4.0], bronze(.42), [10.2, 11.0], sides=6, F=(0, 1, 0))
+    B.loft("scythe_" + n, [m(w + V(1, .1, 3)), m(w + V(1.7, -.2, 7.4))], [4.8, 4.0], iron(.5), [10.2, 11.0], sides=6, F=(0, 1, 0), dome=(.1, .1))
     for x, z in ((-2.9, -4.2), (.2, -4.9), (3.2, -4.0)): B.loft("fore_" + n, [m(w - d * 8.4 + V(x, .6, z * .95)), m(w - d * 5.8 + V(x * 1.15, .4, z * 1.16))], [2.5, 2.1], sawn(), [2.5, 2.1], sides=5, F=(0, 0, -1))      # what is left of his own claws
 def cap_(B, n, s):
     m = lambda p: V(p[0] * s, p[1], p[2]); u = un(STUB - STUB0); B.loft("stub_" + n, [m(STUB - u * 5.0), m(STUB - u * 5.2), m(STUB - u * 4.0)], [6.4, 9.0, 9.0], iron(.36, 5), [7, 10, 10], sides=8, F=(0, 0, -1)); B.loft("stub_" + n, [m(STUB - u * 4.4), m(STUB - u * .6), m(STUB + u * .6), m(STUB + u * .9)], [7.6, 7.2, 5.4, .4], iron(.52, 5), [8.6, 8.2, 6.2, .4], sides=8, F=(0, 0, -1)); e1 = un(np.cross(u, V(0, 0, 1))); e2 = np.cross(u, e1)
@@ -358,11 +355,12 @@ def sleeve(B, sides=13, res=4.8):
     def ring(p, deep): return [p + u * (ts[np.where(f(p + ts[:, None] * u) > 0)[0][0]] - deep) for k in range(sides) for u in [V(math.sin(2 * np.pi * k / sides), math.cos(2 * np.pi * k / sides), 0)] for ts in [np.linspace(2, 17, 220)]]
     for i in range(NN): e = un(NZ[i + 1] - NZ[i]); R_ += [ring(NZ[i], 0.), ring(NZ[i + 1] + e * (.9 if i < NN - 1 else 0), .22)]
     V_ = np.concatenate([np.array(x) for x in R_]); NV = C.N(V_, .5); real = B.face; B.face = lambda *a, **k: real(*a, **{**k, "grow": .14})
-    for i in range(NN): a = 2 * i * sides; C.dress(B, f"neck{i+1}", V_, [[a + k, a + (k + 1) % sides, a + sides + (k + 1) % sides, a + sides + k] for k in range(sides)], lambda x, y, z: V(x, y, z), np.eye(3), 1.0, lambda nm, P, N, e, o: hide_at(P, N, e, np.minimum(o, .45)), res, weld="near", dim=.36, NV=NV)
+    hide_ = hide_at
+    for i in range(NN): a = 2 * i * sides; C.dress(B, f"neck{i+1}", V_, [[a + k, a + (k + 1) % sides, a + sides + (k + 1) % sides, a + sides + k] for k in range(sides)], lambda x, y, z: V(x, y, z), np.eye(3), 1.0, lambda nm, P, N, e, o: hide_(P, N, e, np.minimum(o, .45)), res, weld="near", dim=.36, NV=NV)
     B.face = real
 JOINT = {"hs_": (SHO, 9.5), "he_": (ELBOW, 6.5), "hh_": (LEG[0], 11.), "hk_": (LEG[1], 5.5), "ht": (TAIL[0], 11.)}
 HALF = {("chest", "arm_"): ("hs_", 3.0), ("arm_", "fore_"): ("he_", 1.7), ("pelvis", "thigh_"): ("hh_", 2.8), ("belly", "thigh_"): ("hh_", 2.8), ("shin_", "thigh_"): ("hk_", 1.4), ("pelvis", "tail1"): ("ht", 1.8)}; HALF = {tuple(sorted(k)): v for k, v in HALF.items()}
-def onehide(B, n=920, res=4.8):
+def onehide(B, n=850, res=4.8):
     """the whole hide as ONE mesh over the one sculpt (his word, 2027-01-01, 03:13: he still saw where boxes begin and end). Every triangle lies flat on its own corners, so neighbours meet exactly; each hangs on the bone it is nearest to. The limbs in rings (skinned) lie below as a lining and are only seen where a joint opens"""
     import hashlib, tempfile, inspect, clay
     f = flesh(); C = Clay([("hide", f)]); key = hashlib.md5((repr(MUSCLES) + repr(TRUNK) + inspect.getsource(Flesh) + inspect.getsource(clay.thin) + inspect.getsource(onehide)[:1600]).encode()).hexdigest()[:12]; cache = Path(tempfile.gettempdir()) / f"ares_hide_{key}.npz"
