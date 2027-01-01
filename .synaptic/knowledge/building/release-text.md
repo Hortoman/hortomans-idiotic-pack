@@ -8,7 +8,7 @@ tags: [building, release]
 
 # How a big release is told
 
-**Big:** two or more new things to try. A preview, a fix or a test is not: its one line in `tools/NEXT.md` is enough, and nothing below concerns it.
+**Big:** two or more new things to try. A preview, a fix or a test is not: its one line in `tools/NEXT.md` is enough, and nothing below concerns it. One exception: a small version may carry the text of a big one that went out untold.
 
 Two people's work goes out in one release, and every commit has the same author. So the text says whose each thing is.
 
