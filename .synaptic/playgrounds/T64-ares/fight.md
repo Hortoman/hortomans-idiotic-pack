@@ -30,6 +30,8 @@
 
 **His order, 21:00, tidied:** the blades cannot be seen when he is folded; he had thought of the arms as a cross over the chest, does not insist, "as long as you make it look good" · build the bird and the entire sequence, he has given all the information · first the bird of the middle size, the one that comes out of the dying creature; the big one is the same, only scaled, "so that the proportions are exactly the same as the abomination. It has to be the same size when it grows up".
 
+**His order on the hanging, 21:56, tidied:** the chains have to **reach the walls** · he hangs **pretty high up**, so that it is a big fall · he **falls like a solid stone**, shut; then he goes **limp on his side**; **and that is when he wakes up**. What he saw opened before it reached the ground and hung far too low.
+
 **His look at the ending on the page, 21:51, tidied** ("in general really cool and pretty"):
 - When it pops out its wings shall **cover its head like an angel's**; it spreads them **while** it roars.
 - Flight: too slow and even. **Bursts of speed, from the first flap on**; each flap has weight; **the body pulses** up and down with the wings, as in birds and fish; quicker altogether.

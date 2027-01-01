@@ -18,7 +18,7 @@ const feathers = (b, n, r = 2) => { for (let i = 0; i < n; i++) puff(b, "minecra
 function act(b, name) { b.act = name; b.t = 0; try { b.e.setProperty("qol:act", ACTS[name].i); } catch (e) { warnOnce("phoenix-act", e); } }
 const go = (b, stage, name) => { b.stage = stage; b.since = 0; act(b, name); };
 const SAYS = {
-  squelch: (b) => { sound(b, "mob.slime.big", 0.45, 3); for (let i = 0; i < 5; i++) puff(b, "qol:gore", { x: b.loc.x + rnd(-1, 1), y: b.loc.y + 1.5, z: b.loc.z + rnd(-1, 1) }); }, rustle: (b) => sound(b, "mob.phantom.flap", 0.5, 2.5), unfold: (b) => { sound(b, "mob.phantom.flap", 0.35, 4); sound(b, "mob.enderdragon.flap", 0.6, 3); },
+  squelch: (b) => { sound(b, "mob.slime.big", 0.45, 3); for (let i = 0; i < 5; i++) puff(b, "qol:gore", { x: b.loc.x + rnd(-1, 1), y: b.loc.y + 1.5, z: b.loc.z + rnd(-1, 1) }); }, step: (b) => { sound(b, "mob.ravager.step", 0.9, 1.2); feathers(b, 2, 1.5); }, rustle: (b) => sound(b, "mob.phantom.flap", 0.5, 2.5), unfold: (b) => { sound(b, "mob.phantom.flap", 0.35, 4); sound(b, "mob.enderdragon.flap", 0.6, 3); },
   scream: (b) => { sound(b, "mob.enderdragon.growl", 1.25, 4); sound(b, "mob.phantom.death", 0.5, 5); try { b.dim.runCommand(`camerashake add @a[x=${b.loc.x.toFixed(0)},y=${b.loc.y.toFixed(0)},z=${b.loc.z.toFixed(0)},r=40] 0.4 1.2 positional`); } catch {} }, sniff: (b) => sound(b, "mob.horse.breathe", 1.3, 2), beat: (b) => { sound(b, "mob.enderdragon.flap", 0.8, 3); if (b.low) feathers(b, 8, 4); },
   clang: (b) => { const l = { ...b.loc, y: b.loc.y + 3 }; sound(b, "random.anvil_land", 0.35, 6, l); sound(b, "mob.phantom.hurt", 0.5, 5, l); feathers(b, 20); }, slam: (b) => { sound(b, "mace.heavy_smash_ground", 0.7, 3); feathers(b, 24, 4); }, thud: (b) => sound(b, "mob.ravager.step", 0.7, 2), moan: (b) => sound(b, "mob.phantom.idle", 0.5, 3), shriek: (b) => sound(b, "mob.phantom.hurt", 0.9, 4), wheeze: (b) => sound(b, "mob.horse.breathe", 0.8, 1.2), coo: (b) => sound(b, "mob.phantom.idle", 0.8, 1.6),
 };
@@ -36,7 +36,9 @@ const turn = (b, to, most) => { const d = off(b.yaw, facing(b.loc, to)); b.yaw =
 export function watched(b, p) { let h, v; try { h = p.getHeadLocation(); v = p.getViewDirection(); } catch { return false; } const x = b.loc.x - h.x, y = b.loc.y + 1 - h.y, z = b.loc.z - h.z, d = Math.hypot(x, y, z); return d < 48 && (x * v.x + y * v.y + z * v.z) / d > Math.cos(Math.max(15, 200 / d) * D2R); }
 /** where it comes down: near the middle, not on what it came out of, and on nobody's head */
 function bed(b) { const m = b.o.mid ?? b.from, all = people(b, 60); let best; for (let i = 0; i < 48; i++) { const a = i * 0.3927, r = 3 + Math.floor(i / 16) * 4.5, q = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r }, d = Math.min(10, Math.hypot(q.x - b.from.x, q.z - b.from.z)) * 2 + Math.min(9, ...all.map((p) => Math.hypot(q.x - p.location.x, q.z - p.location.z))) * 2 - r * 0.3; if (!best || d > best.d) best = { ...q, d }; } return { x: best.x, z: best.z }; }
-const climbing = (b, v) => { b.vy = Math.min(v, b.vy + 0.03); b.loc.y += b.vy; const m = b.o.mid; if (m) { b.loc.x += (m.x - b.loc.x) * 0.06; b.loc.z += (m.z - b.loc.z) * 0.06; } };
+/** Flight is blows, not a lift (his word, 2027-01-01, 21:51): while the wings go down it is thrown upwards, then it hangs, sinks a little, and is thrown again. tick: since the blow began; every BEAT ticks one (the clips climb and takeoff have the same) */
+export const BEAT = ACTS.climb.n, BLOW = 5;
+function thrown(b, tick, power) { const k = ((tick % BEAT) + BEAT) % BEAT; if (tick >= 0 && k < BLOW) b.vy += power; b.vy = (b.vy - 0.016) * 0.885; b.loc.y += b.vy; const m = b.o.mid; if (m) { b.loc.x += (m.x - b.loc.x) * 0.06; b.loc.z += (m.z - b.loc.z) * 0.06; } }
 const freed = (b) => !b.o.lid || b.o.isOpen?.();
 /** the two things that fall out of its flight */
 export const sparks = [];
@@ -48,12 +50,12 @@ function falling() {
 }
 const STAGE = {
   birth(b) { if (b.t >= ACTS.birth.n) { go(b, "takeoff", "takeoff"); if (b.o.lid && !freed(b)) tell(b, "§7§oIt has smelled the sky."); } },
-  takeoff(b) { b.low = true; if (b.t > 14) climbing(b, 0.3); if (b.t >= ACTS.takeoff.n) go(b, "climb", "climb"); },
+  takeoff(b) { b.low = true; if (b.t >= 8) thrown(b, b.t - 8, b.t < 8 + BEAT ? 0.42 : 0.34); if (b.t >= ACTS.takeoff.n) go(b, "climb", "climb"); },
   climb(b) {
-    b.low = b.since < 20; climbing(b, 0.42); const lid = b.o.lid ?? b.floor + 46; if (!freed(b) && b.loc.y > lid - 6) { b.loc.y = lid - 6; go(b, "bump", "bump"); return; }
+    b.low = b.since < 14; thrown(b, b.since, 0.34); const lid = b.o.lid ?? b.floor + 46; if (!freed(b) && b.loc.y > lid - 6) { b.loc.y = lid - 6; go(b, "bump", "bump"); return; }
     if (!freed(b)) return; if (b.loc.y > b.floor + (lid - b.floor) * 0.4) gifts(b); if (b.loc.y > lid - 22) go(b, "dart", "dart");          // it shuts its wings before the hole: the lid is narrower than it is wide
   },
-  dart(b) { b.vy = Math.min(1.5, b.vy + 0.06); b.loc.y += b.vy; const m = b.o.mid; if (m) { b.loc.x += (m.x - b.loc.x) * 0.2; b.loc.z += (m.z - b.loc.z) * 0.2; } gifts(b); if (b.loc.y > (b.o.lid ?? b.floor + 46) + 45) away(b); },
+  dart(b) { b.vy = Math.min(1.7, b.vy + 0.09); b.loc.y += b.vy; const m = b.o.mid; if (m) { b.loc.x += (m.x - b.loc.x) * 0.2; b.loc.z += (m.z - b.loc.z) * 0.2; } gifts(b); if (b.loc.y > (b.o.lid ?? b.floor + 46) + 45) away(b); },
   bump(b) { if (b.t >= ACTS.bump.n) { b.vy = 0; b.to = bed(b); tell(b, "§7§oThe lid was made for something stronger than it."); go(b, "fall", "tumble"); } },
   fall(b) { b.vy -= PULL; b.loc.y += b.vy; b.loc.x += (b.to.x - b.loc.x) * 0.05; b.loc.z += (b.to.z - b.loc.z) * 0.05; if (b.loc.y <= b.floor) { b.loc.y = b.floor; b.loc.x = b.to.x; b.loc.z = b.to.z; b.vy = 0; const p = nearest(b, 60); if (p) b.yaw = (facing(b.loc, p.location) + 340) % 360; go(b, "splat", "splat"); } },
   splat(b) { if (b.t >= ACTS.splat.n) go(b, "lie", "lie"); },
@@ -65,15 +67,28 @@ const STAGE = {
   /** and now from you to the lever, and back to you */
   hope(b) {
     const p = trusting(b); if (freed(b) && b.since > 20) return go(b, "rise", "rise"); const known = b.trust >= TRUST, l = b.o.lever;
-    if (known && !b.told) { b.told = true; b.o.arm?.(); tell(b, "§7§oIt looks at you. Then past you, at the lever. Then at you."); }
+    if (known && !b.told) { b.told = b.n; b.o.arm?.(); tell(b, "§7§oIt looks at you. Then past you, at the lever. Then at you."); }
     const at = known && l && b.since % 130 < 75 ? l : p?.location; if (at) { const d = looking(b, at); if (Math.abs(d) > 48) turn(b, at, 1.1); }
+    if (known && b.n - b.told > 130 && !b.there && way_(b)) go(b, "walk", "stalk");
+  },
+  /** on the wrists of its lower wings, as he went on his, to the lever it cannot pull */
+  walk(b) {
+    trusting(b); if (freed(b)) return go(b, "rise", "rise"); const w = way_(b); if (!w || b.since > 400) { b.there = true; return go(b, "hope", "hope"); }
+    const d = off(b.yaw, w.yaw); b.yaw = (b.yaw + Math.max(-2.2, Math.min(2.2, d)) + 360) % 360; looking(b, b.o.lever); if (Math.abs(d) > 50) return; const a = b.yaw * D2R; b.loc.x -= Math.sin(a) * PACE; b.loc.z += Math.cos(a) * PACE;
   },
   rise(b) { const p = nearest(b, 60); if (b.t < 24 || b.t > 64) looking(b, undefined); else if (p) looking(b, p.location); if (b.t === 30) tell(b, "§7§oLight. It had forgotten."); if (b.t >= ACTS.rise.n) { b.vy = 0; go(b, "takeoff", "takeoff"); } },
 };
+const PACE = 27 / 16 / 0.62 / ACTS.stalk.n;          // blocks a tick: as far as its wrists carry it (tools/ares/phoenix.py: STEP, DUTY, ROUND)
+/** which way to the lever, round what it came out of; nothing when it is there, or something stands before it */
+function way_(b) {
+  const l = b.o.lever; if (!l || Math.hypot(l.x - b.loc.x, l.z - b.loc.z) < 7) return undefined; const m = b.o.mid, r = m && Math.hypot(b.loc.x - m.x, b.loc.z - m.z), most = (b.o.ring ?? 30) - 8; if (r > most && Math.hypot(l.x - m.x, l.z - m.z) > r) return undefined;
+  let yaw = facing(b.loc, l); const h = Math.hypot(b.from.x - b.loc.x, b.from.z - b.loc.z), d = off(yaw, facing(b.loc, b.from)); if (b.husk && h < 11 && Math.abs(d) < 65) yaw += d > 0 ? d - 65 : d + 65;
+  const a = yaw * D2R; try { const q = b.dim.getBlock({ x: b.loc.x - Math.sin(a) * 3, y: b.loc.y + 1.3, z: b.loc.z + Math.cos(a) * 3 }); if (q && !q.isAir) return undefined; } catch { return undefined; } return { yaw };
+}
 function trusting(b) { b.calm++; const all = people(b, 48), p = nearest(b, 48), eyes = all.some((q) => watched(b, q)); b.trust += eyes ? 1 : all.length ? 0.15 : 0; if (eyes && !b.seen && b.calm > 20) { b.seen = true; tell(b, "§7§oYou look at it. It looks at you."); } return p; }
 /** somebody has struck it. It cannot be hurt any more than it is; but it notices */
 export function struck(b, by) {
-  if (b.stage === "lie" || b.stage === "hope" || b.stage === "lift" || b.stage === "flinch") { b.calm = 0; b.trust = 0; b.seen = false; if (b.stage === "flinch") return; if (b.calmer > b.n) return go(b, "flinch", "flinch"); b.calmer = b.n + 90; const q = by?.location ?? b.from, a = Math.atan2(b.loc.z - q.z, b.loc.x - q.x); b.push = { x: Math.cos(a) * 0.3, z: Math.sin(a) * 0.3 }; if (by) b.yaw = facing(b.loc, q); tell(b, "§c§oIt thinks you are one of them."); go(b, "recoil", "recoil"); }
+  if (b.stage === "lie" || b.stage === "hope" || b.stage === "lift" || b.stage === "walk" || b.stage === "flinch") { b.calm = 0; b.trust = 0; b.there = false; b.seen = false; if (b.stage === "flinch") return; if (b.calmer > b.n) return go(b, "flinch", "flinch"); b.calmer = b.n + 90; const q = by?.location ?? b.from, a = Math.atan2(b.loc.z - q.z, b.loc.x - q.x); b.push = { x: Math.cos(a) * 0.3, z: Math.sin(a) * 0.3 }; if (by) b.yaw = facing(b.loc, q); tell(b, "§c§oIt thinks you are one of them."); go(b, "recoil", "recoil"); }
 }
 function away(b) { const by = people(b, 120).map((p) => p.id); try { world.setDynamicProperty(MEMORY, JSON.stringify({ free: world.getDay?.() ?? 0, by })); } catch (e) { warnOnce("phoenix-memory", e); } tell(b, "§6§oIt does not look back. It will know you."); b.gone = true; drop(b); b.o.gone?.(b); }
 export function step(b) { let ok = true; try { ok = b.e.isValid !== false; } catch { ok = false; } if (!ok) { const i = birds.indexOf(b); if (i >= 0) birds.splice(i, 1); b.o.lost?.(b); return; } b.n++; for (const e of ACTS[b.act].ev ?? []) if (e[0] === b.t) try { SAYS[e[1]]?.(b); } catch (x) { warnOnce("phoenix-says", x); } STAGE[b.stage](b); if (b.gone) return; b.t++; b.since++; const a = ACTS[b.act]; if (a.loop) b.t %= a.n; move(b); }
