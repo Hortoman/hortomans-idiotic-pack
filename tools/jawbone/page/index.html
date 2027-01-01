@@ -46,7 +46,7 @@ dl{margin:0;display:grid;gap:10px}dl div{display:grid;grid-template-columns:6.4e
 #steps{display:grid;gap:6px}#steps button{display:grid;gap:3px;padding:12px 14px;font-weight:400;line-height:1.4}#steps b{font-size:19px}#steps button[aria-pressed=true]{font-weight:400}
 </style>
 <section id="fight"><div class="in"><h2>How a fight goes</h2><div class="in two" style="margin:0;align-items:start"><div class="stage"><canvas id="c-fight" tabindex="0" role="img" aria-label="Jawbone playing the step you picked. Drag to turn him."></canvas></div><div id="steps"></div></div>
-<p>There is no fixed beat to learn. A blow that keeps missing you gets used less, and after a few light ones he wants the heavy one. Several of them spread out around you and never strike in the same moment. Twelve seconds of walls between you and he gives up. He walks round lava, fire, magma and cactus.</p></div></section>
+<p>There is no fixed beat to learn. A blow that keeps missing you gets used less, and after a few light ones he wants the heavy one. Several of them fight as a group: one or two strike while the others run round behind you, and whoever has your back does not wait for his turn. If one knocks you over, the next two are already swinging. Twelve seconds of walls between you and he gives up. He walks round lava, fire, magma and cactus.</p></div></section>
 
 <section class="pit" id="manners"><div class="in"><h2>No manners whatsoever</h2><div class="row" id="rude"></div>
 <div class="in two" style="margin:0"><div class="stage"><canvas id="c-rude" tabindex="0" role="img" aria-label="The bad habit you picked. Drag to turn him."></canvas></div><div><h3 id="r-name"></h3><p id="r-what" style="margin-top:12px"></p></div></div></div></section>
@@ -56,11 +56,11 @@ dl{margin:0;display:grid;gap:10px}dl div{display:grid;grid-template-columns:6.4e
 #ranks canvas{height:clamp(190px,34vw,400px)}@media(max-width:600px){#ladder{font-size:14px}#ladder span{display:none}}
 #scene-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:6px}
 </style>
-<section class="pale" id="ranks"><div class="in"><h2>Everybody has somebody to kick</h2><p>Gangs of two to four share the dry lands and the caves, and groups that meet stand about together. Burnt beats whole, whole beats one arm, one arm beats no legs, and everybody beats the head on legs.</p>
+<section class="pale" id="ranks"><div class="in"><h2>Everybody has somebody to kick</h2><p>Where they live they stand about together. Burnt beats whole, whole beats one arm, one arm beats no legs, and everybody beats the head on legs.</p>
 <div><div class="stage"><canvas id="c-ranks" tabindex="0" role="img" aria-label="The five ranks in a line, highest first. Drag to turn them."></canvas></div>
 <ol id="ladder"><li><b>Marrow</b><span>over all of them</span></li><li><b>Whole</b><span>jaw or femur</span></li><li><b>One arm</b><span>holds the other</span></li><li><b>No legs</b><span>used as a stool</span></li><li><b>Skull on legs</b><span>used as a football</span></li></ol></div></div></section>
 
-<section id="scenes"><div class="in"><h2>Eighteen things they do when you are not there</h2><p>Left alone, they start one every 5 to 16 seconds. In the middle of one they only notice you from 8 blocks away instead of 18, which is your chance.</p>
+<section id="scenes"><div class="in"><h2>Eighteen things they do while you watch</h2><p>They need an audience. Look at them from a distance and they start one every 5 to 16 seconds; look away and it stops. In the middle of one they only notice you from 8 blocks away instead of 18, which is your chance.</p>
 <div class="in two" style="margin:0;align-items:start"><div><div class="stage"><canvas id="c-scene" tabindex="0" role="img" aria-label="The scene you picked. Drag to turn it."></canvas></div><p id="s-what" style="margin-top:12px;min-height:4.5em;font-size:19px"></p></div><div id="scene-list"></div></div></div></section>
 
 <style>
@@ -75,14 +75,16 @@ dl{margin:0;display:grid;gap:10px}dl div{display:grid;grid-template-columns:6.4e
 #homes{padding-inline:0;padding-bottom:0}#homes h2,#homes p{margin-inline:max(5vw,16px)}#homes .in{max-width:none;gap:20px}
 .layer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center;padding:18px max(5vw,16px)}.layer b{font-size:19px}.layer span{justify-self:start;padding:6px 12px;background:var(--bone);color:var(--ink);border-radius:3px;font-weight:700}.layer span.h{background:var(--ember);color:#1d0805}
 </style>
-<section class="pit" id="homes"><div class="in"><h2>Where you will meet them, top to bottom</h2><p>The usual ones in bone, Marrow in orange.</p><div>
-<div class="layer" style="background:#7d4c31"><b>Tower of Babel, above floor 27</b><span class="h">Marrow</span></div>
-<div class="layer" style="background:#693e29"><b>Tower of Babel, the other floors</b><span>Evil Fucking Skeleton</span></div>
-<div class="layer" style="background:#5f3824"><b>Deserts, badlands and savannas in the dark</b><span>Gangs of two to four</span></div>
-<div class="layer" style="background:#42302c"><b>Any cave</b><span>Evil Fucking Skeleton</span></div>
-<div class="layer" style="background:#33211f"><b>Caves below zero, within 10 blocks of lava</b><span class="h">Marrow</span></div>
-<div class="layer" style="background:#561712"><b>The Nether</b><span class="h">Marrow</span></div>
-<div class="layer" style="background:#7a1c0e"><b>The hell under the temple of Mars</b><span class="h">Marrow</span></div></div></div></section>
+<section class="pit" id="homes"><div class="in"><h2>Where you will meet them, top to bottom</h2><p>Never just so in a cave or in the night: only in these places, once each. The usual ones in bone, Marrow in orange.</p><div>
+<div class="layer" style="background:#7d4c31"><b>Tower of Babel, above floor 27</b><span class=h>Marrow</span></div>
+<div class="layer" style="background:#693e29"><b>Tower of Babel, the other floors</b><span>In the rooms</span></div>
+<div class="layer" style="background:#5f3824"><b>Abandoned camps</b><span>Round the fire, by bed and chest</span></div>
+<div class="layer" style="background:#533020"><b>Abandoned villages</b><span>At the bell, in the houses</span></div>
+<div class="layer" style="background:#42302c"><b>Monster rooms</b><span>In the corners</span></div>
+<div class="layer" style="background:#3a2927"><b>Monster rooms deep down beside lava</b><span class=h>Marrow</span></div>
+<div class="layer" style="background:#33211f"><b>Strongholds</b><span>Before the portal</span></div>
+<div class="layer" style="background:#561712"><b>Nether fortresses and bastions</b><span class=h>Marrow</span></div>
+<div class="layer" style="background:#7a1c0e"><b>The hell under the temple of Mars</b><span class=h>Marrow</span></div></div></div></section>
 
 <style>
 #waves{list-style:none;margin:0;padding:0;display:grid;gap:10px}#waves li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 14px;padding:14px;background:#2b0f1012}#waves b{font:600 24px/1.2 "Grenze Gotisch",Georgia,serif}#waves em{grid-column:2;color:#6d3a2b}
