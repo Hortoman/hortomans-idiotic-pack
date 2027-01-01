@@ -63,7 +63,7 @@
  {"id": "astronaut_parched", "hall": "basement", "family": "mars", "radar": "plain", "crowd": "star", "food": "none", "state": "leave", "nospawn": "lives on Mars, put there by scripts"},
  {"id": "tree_lurker", "hall": "basement", "family": "misc", "radar": "plain", "crowd": "herd", "food": "none", "state": "leave"},
  {"id": "rock_troll", "hall": "basement", "family": "misc", "radar": "plain", "crowd": "herd", "food": "none", "state": "leave"},
- {"id": "jawbone", "hall": "medium", "family": "misc", "radar": "plain", "crowd": "star", "food": "none", "state": "new", "note": "from his picture: nearly eight heads tall, drags the jaw of a donkey, two blows out of instinct", "nomuseum": "a figure of him comes after the owner has met him"},
+ {"id": "evil_skeleton", "hall": "medium", "family": "misc", "radar": "plain", "crowd": "star", "food": "none", "state": "new", "note": "one mob, four kinds: donkey jaw, snapped femur, his own arm, no legs", "nomuseum": "a figure of him comes after the owner has met him"},
  {"id": "devils_horse", "hall": "basement", "family": "misc", "radar": "plain", "crowd": "herd", "food": "none", "state": "leave"},
  {"id": "idiot", "hall": "basement", "family": "misc", "radar": "plain", "crowd": "star", "food": "none", "state": "leave", "nospawn": "comes with the idiot meter"},
  {"id": "look_humbaba_phase0", "hall": "large", "family": "misc", "radar": "plain", "crowd": "star", "food": "none", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: hung on his post", "nospawn": "the boss of Babel, to look at", "noicon": "the boss of Babel, to look at"},

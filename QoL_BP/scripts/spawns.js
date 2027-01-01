@@ -87,8 +87,8 @@ export const SPAWN_FAMILIES = [
   {
     id: "lurkers",
     title: "Lurkers, Bones & Marsupials",
-    sub: "Tree Lurker, Rock Troll, Jawbone & Kangaroo",
-    entities: ["qol:tree_lurker", "qol:rock_troll", "qol:jawbone", "qol:kangaroo"],
+    sub: "Tree Lurker, Rock Troll, Evil Fucking Skeleton & Kangaroo",
+    entities: ["qol:tree_lurker", "qol:rock_troll", "qol:evil_skeleton", "qol:kangaroo"],
   },
 ];
 
@@ -365,7 +365,7 @@ const GREEN_DAY_POOL = [
 // and is a card of the pool one time in three: the same cut as its weight, 6 to 2.
 const WOODS = /(^|:)(?!flower_)\w*(forest|taiga)|extreme_hills_plus_trees/;
 const NARROW = { "qol:look_therizinosaurus_canon": { biome: WOODS, day: true, green: true, share: 1 / 3 },
-  "qol:solifuge": { biome: /(^|:)desert/, day: true }, "qol:scorpion": { biome: /(^|:)desert/, day: false }, "qol:jawbone": { biome: /(^|:)(desert|mesa|savanna)|badlands/, day: false }, "qol:amblypygid": null, "qol:uropygid": null, "qol:mantis": null, "qol:mantis_male": null };
+  "qol:solifuge": { biome: /(^|:)desert/, day: true }, "qol:scorpion": { biome: /(^|:)desert/, day: false }, "qol:evil_skeleton": { biome: /(^|:)(desert|mesa|savanna)|badlands/, day: false }, "qol:amblypygid": null, "qol:uropygid": null, "qol:mantis": null, "qol:mantis_male": null };
 const NIGHT_POOL = ["qol:tree_lurker", "qol:komodo", "qol:spitter", "qol:chupacabra"];
 const BAD_GROUND = /leaves|water|lava|cactus|fire|magma|ice|lily|air$/;
 

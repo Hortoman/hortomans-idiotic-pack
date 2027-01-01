@@ -17,6 +17,7 @@ export function mobTable(n, kind) {
   else if (n <= 19) t = ["minecraft:vindicator", "minecraft:pillager", "minecraft:witch", "minecraft:stray", "minecraft:husk", "minecraft:cave_spider", ...(n >= 14 ? ["minecraft:creeper"] : [])];
   else if (n <= 27) t = ["minecraft:skeleton", "minecraft:vindicator", "minecraft:evoker", "minecraft:pillager", "minecraft:creeper", ...(n >= 24 ? ["minecraft:wither_skeleton"] : [])];
   else t = ["minecraft:wither_skeleton", "minecraft:blaze", "minecraft:evoker", "minecraft:vindicator", "minecraft:piglin_brute"];
+  for (let i = 0; i < (n > 19 ? 2 : 1); i++) t.push("qol:evil_skeleton");          // the owner, 2027-01-01: they populate Babel, from the first floor to the top
   if (kind === "nook") t = ["minecraft:wither_skeleton", "minecraft:blaze"];
   return t;
 }

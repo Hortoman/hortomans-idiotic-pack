@@ -1,0 +1,105 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:evil_skeleton",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "jawbone": "textures/entity/qol_evil_skeleton_jawbone",
+        "thighbone": "textures/entity/qol_evil_skeleton_thighbone",
+        "spare_arm": "textures/entity/qol_evil_skeleton_spare_arm",
+        "legless": "textures/entity/qol_evil_skeleton_legless"
+      },
+      "geometry": {
+        "jawbone": "geometry.qol_evil_skeleton_jawbone",
+        "thighbone": "geometry.qol_evil_skeleton_thighbone",
+        "spare_arm": "geometry.qol_evil_skeleton_spare_arm",
+        "legless": "geometry.qol_evil_skeleton_legless"
+      },
+      "animations": {
+        "jawbone_idle": "animation.qol_evil_skeleton.jawbone_idle",
+        "jawbone_walk": "animation.qol_evil_skeleton.jawbone_walk",
+        "jawbone_run": "animation.qol_evil_skeleton.jawbone_run",
+        "jawbone_stalk": "animation.qol_evil_skeleton.jawbone_stalk",
+        "jawbone_light": "animation.qol_evil_skeleton.jawbone_light",
+        "jawbone_heavy_up": "animation.qol_evil_skeleton.jawbone_heavy_up",
+        "jawbone_heavy_down": "animation.qol_evil_skeleton.jawbone_heavy_down",
+        "jawbone_mock": "animation.qol_evil_skeleton.jawbone_mock",
+        "jawbone_rise": "animation.qol_evil_skeleton.jawbone_rise",
+        "jawbone_quit": "animation.qol_evil_skeleton.jawbone_quit",
+        "jawbone_leave": "animation.qol_evil_skeleton.jawbone_leave",
+        "thighbone_idle": "animation.qol_evil_skeleton.thighbone_idle",
+        "thighbone_walk": "animation.qol_evil_skeleton.thighbone_walk",
+        "thighbone_run": "animation.qol_evil_skeleton.thighbone_run",
+        "thighbone_stalk": "animation.qol_evil_skeleton.thighbone_stalk",
+        "thighbone_light": "animation.qol_evil_skeleton.thighbone_light",
+        "thighbone_heavy_up": "animation.qol_evil_skeleton.thighbone_heavy_up",
+        "thighbone_heavy_down": "animation.qol_evil_skeleton.thighbone_heavy_down",
+        "thighbone_mock": "animation.qol_evil_skeleton.thighbone_mock",
+        "thighbone_rise": "animation.qol_evil_skeleton.thighbone_rise",
+        "thighbone_quit": "animation.qol_evil_skeleton.thighbone_quit",
+        "thighbone_leave": "animation.qol_evil_skeleton.thighbone_leave",
+        "spare_arm_idle": "animation.qol_evil_skeleton.spare_arm_idle",
+        "spare_arm_walk": "animation.qol_evil_skeleton.spare_arm_walk",
+        "spare_arm_run": "animation.qol_evil_skeleton.spare_arm_run",
+        "spare_arm_stalk": "animation.qol_evil_skeleton.spare_arm_stalk",
+        "spare_arm_light": "animation.qol_evil_skeleton.spare_arm_light",
+        "spare_arm_heavy_up": "animation.qol_evil_skeleton.spare_arm_heavy_up",
+        "spare_arm_heavy_down": "animation.qol_evil_skeleton.spare_arm_heavy_down",
+        "spare_arm_mock": "animation.qol_evil_skeleton.spare_arm_mock",
+        "spare_arm_rise": "animation.qol_evil_skeleton.spare_arm_rise",
+        "spare_arm_quit": "animation.qol_evil_skeleton.spare_arm_quit",
+        "spare_arm_leave": "animation.qol_evil_skeleton.spare_arm_leave",
+        "legless_idle": "animation.qol_evil_skeleton.legless_idle",
+        "legless_walk": "animation.qol_evil_skeleton.legless_walk",
+        "legless_run": "animation.qol_evil_skeleton.legless_run",
+        "legless_stalk": "animation.qol_evil_skeleton.legless_stalk",
+        "legless_light": "animation.qol_evil_skeleton.legless_light",
+        "legless_heavy_up": "animation.qol_evil_skeleton.legless_heavy_up",
+        "legless_heavy_down": "animation.qol_evil_skeleton.legless_heavy_down",
+        "legless_mock": "animation.qol_evil_skeleton.legless_mock",
+        "legless_rise": "animation.qol_evil_skeleton.legless_rise",
+        "legless_quit": "animation.qol_evil_skeleton.legless_quit",
+        "legless_leave": "animation.qol_evil_skeleton.legless_leave",
+        "look": "animation.qol_evil_skeleton.look",
+        "act_jawbone": "controller.animation.qol_evil_skeleton.jawbone",
+        "act_thighbone": "controller.animation.qol_evil_skeleton.thighbone",
+        "act_spare_arm": "controller.animation.qol_evil_skeleton.spare_arm",
+        "act_legless": "controller.animation.qol_evil_skeleton.legless"
+      },
+      "scripts": {
+        "scale": "0.54",
+        "pre_animation": [
+          "v.hy = (v.hy ?? query.target_y_rotation) + (query.target_y_rotation - (v.hy ?? query.target_y_rotation)) * math.min(1, query.delta_time * 5);"
+        ],
+        "animate": [
+          {
+            "act_jawbone": "query.property('qol:kind') == 0"
+          },
+          {
+            "act_thighbone": "query.property('qol:kind') == 1"
+          },
+          {
+            "act_spare_arm": "query.property('qol:kind') == 2"
+          },
+          {
+            "act_legless": "query.property('qol:kind') == 3"
+          },
+          {
+            "look": "query.property('qol:act') == 9 ? 0.0 : 1.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_evil_skeleton"
+      ],
+      "spawn_egg": {
+        "base_color": "#c9b48c",
+        "overlay_color": "#4a130d"
+      }
+    }
+  }
+}

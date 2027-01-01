@@ -116,19 +116,21 @@ Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it 
 
 Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds. Both attack on sight.
 
-#### The Jawbone (not in a release yet, untested in game)
-![the Jawbone: his gaze, hanging there, hauling the jaw, the light blow, the heavy one up and down, and laughing at you](images/f_jawbone.webp)
+#### The Evil Fucking Skeleton (not in a release yet, untested in game)
+![four kinds, one row each: with the jaw of a donkey, with a snapped femur, with his own arm, without legs](images/f_evil_skeleton.webp)
 
-A tall skeleton, nearly eight heads high, that drags the lower jaw of a donkey over the ground behind him and has its colours: ivory, earth, old blood. 36 health, out in the dark in deserts, badlands and savannas, and in the caves under them. Half of each eye is under the brow, from wherever you look; the eyes find you first, the skull turns after them. Not a boss, and nothing in him feels pain: he never guards, flinches or steps back, and hits hardly push him. He hauls himself near, stops dead, stares, and strikes the moment a blow would land.
+One mob, four kinds, by chance. Tall, in the colours of old bone, half of each eye under the brow from wherever you look. Out in the dark in deserts, badlands and savannas, in any cave, and on every floor of the **Tower of Babel**. Nothing in him feels pain: he never guards, flinches or steps back. He hauls himself near, stops dead, stares, and strikes the moment a blow would land. Drops 1 to 3 bones.
 
-| blow | damage | first sign to hit | reach | what sets it off |
+| kind | health | light blow | heavy blow | how to deal with it |
 |---|---|---|---|---|
-| light: he twists away, falls at you, and the jaw flies round after him on a long arm, chest high | 5 | 0.45 s | 2.3 blocks after a lunge of 1.8 | you stand close and look at him. A shield stops it. Then he hauls the jaw back round the front for over a second |
-| heavy: torn up over his back, then all of him goes down with it | 12 | 0.95 s or more: it hangs there for as long as 1.3 s until you are in reach | 2.3 blocks after a lunge of 2.6 | you eat, draw a bow, show your back or hide behind a shield (half comes through). Nothing stops it, but step aside as it falls and he is on his knees for over a second and a half |
+| Jawbone, drags the jaw of a donkey | 36 | 5, a wide sweep | 12, from over the skull | step aside as the heavy one falls |
+| Thighbone, a snapped femur as a spear | 30 | 6, a stab, far and narrow | 13, throws himself on the point | one step to the side |
+| Spare Arm, hits you with his own torn-off arm | 30 | 3, very wide, throws you back | 9 | keep off the edge |
+| Legless, hauls himself along with the jaw | 22 | 4, mows your ankles, slowness for 2.5 s | 10, rears up and falls on you | jump over the sweep |
 
-**When three or more others have you** within 6 blocks, he does not help them. He points, laughs, drops and does push-ups with his eyes on you, the last ones on one fist while the other hand goes on pointing. He stops when at most one is left, or the moment you hit him, and then he comes.
-
-He counts on where you are going, and the longer you are near, the less it takes. Drops 1 to 3 bones.
+* **Light** comes about half a second after the first sign and a shield stops it. **Heavy** hangs over him for up to 1.3 s until you are in reach; half of it goes through a shield, and after it he is down for over a second and a half.
+* **Three or more others have you** within 6 blocks: he points, laughs and does push-ups until at most one is left, or until you hit him.
+* **You kill something (8 health or more) with one blow in front of him:** three times in ten he has had enough. "pfff, fuck this", the weapon flies over his shoulder, a wave, and he leaves. Nothing brings him back, and once nobody is looking he is gone.
 
 #### Clawed mobs (2.31.0, works in the owner's test, 2026-12-30)
 ![the seven clawed mobs, each in three coats](images/f_claws.webp)
@@ -282,7 +284,7 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Gigantoraptor | plains, savanna | light | 1 | 1 |
 | Hatzegopteryx | plains, savanna | light | 2 | 1-2 |
 | Jaekelopterus | ocean, river, swamp | any | 2 | 1 |
-| Jawbone | badlands, desert, savanna, and the caves there | dark | 8 | 1 |
+| Evil Fucking Skeleton | badlands, desert, savanna, and any cave; Babel | dark | 8 | 1 |
 | Kangaroo | badlands, desert, savanna | light | 8 | 1-3 |
 | Komodo dragon | jungle, savanna | any | 8 | 1 |
 | Maip | cold biomes, savanna, taiga | light | 1 | 1 |

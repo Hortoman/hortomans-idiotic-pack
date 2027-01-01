@@ -297,6 +297,27 @@ export const ZOO = {
    "icon": "textures/ui/tome/elasmosaur"
   },
   {
+   "stages": [],
+   "id": "qol:evil_skeleton",
+   "name": "Evil Fucking Skeleton",
+   "water": false,
+   "large": false,
+   "w": 0.7,
+   "h": 2.0,
+   "hall": "medium",
+   "family": "misc",
+   "place": 64,
+   "radar": "plain",
+   "crowd": "star",
+   "food": "none",
+   "away": true,
+   "speed": 0.17,
+   "fly": false,
+   "hp": 36,
+   "bite": 0,
+   "icon": "textures/ui/tome/evil_skeleton"
+  },
+  {
    "stages": [
     "young"
    ],
@@ -430,27 +451,6 @@ export const ZOO = {
    "hp": 60,
    "bite": 9,
    "icon": "textures/ui/tome/jaekelopterus"
-  },
-  {
-   "stages": [],
-   "id": "qol:jawbone",
-   "name": "Jawbone",
-   "water": false,
-   "large": false,
-   "w": 0.7,
-   "h": 2.0,
-   "hall": "medium",
-   "family": "misc",
-   "place": 64,
-   "radar": "plain",
-   "crowd": "star",
-   "food": "none",
-   "away": true,
-   "speed": 0.17,
-   "fly": false,
-   "hp": 36,
-   "bite": 0,
-   "icon": "textures/ui/tome/jawbone"
   },
   {
    "stages": [

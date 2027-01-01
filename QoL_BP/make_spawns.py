@@ -65,6 +65,6 @@ def main():
     narrow("scorpion", 3, land=(DUNES, ["desert"], (0, 7)), caves=["desert", "mesa"])
     narrow("amblypygid", 3, caves=["jungle", "lush_caves", "dripstone_caves", "swamp"])
     narrow("uropygid", 3, caves=["mesa", "swamp", "savanna", "dripstone_caves"])
-    narrow("jawbone", 8, land=(DUNES + ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:hardened_clay", "minecraft:stained_hardened_clay"], ["desert", "mesa", "savanna"], (0, 7)), caves=["desert", "mesa", "savanna"])          # the burnt skeleton with the donkey's jaw: dry land, in the dark
+    narrow("evil_skeleton", 8, land=(DUNES + ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:hardened_clay", "minecraft:stained_hardened_clay"], ["desert", "mesa", "savanna"], (0, 7)), caves=["monster"])          # dry land in the dark, and any cave (tag `monster`, as the skeletons of the game); the Tower of Babel: scripts/babel_floors.js
     print("spawn rules made")
 if __name__ == "__main__": main()
