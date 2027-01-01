@@ -77,4 +77,12 @@ if HOT:
     W = "marrow_ash"; props = {"qol:kind": {"type": "int", "range": [0, 4], "default": 0, "client_sync": True}, "qol:arms": {"type": "int", "range": [0, 3], "default": 0, "client_sync": True}, "qol:act": {"type": "int", "range": [0, 80], "default": 0, "client_sync": True}}
     c = json.loads((RP / f"entity/{N}.entity.json").read_text()); d = c["minecraft:client_entity"]["description"]; d.update(identifier=f"qol:{W}", animations={f"{k}_crumble": f"animation.{G}.{k}_crumble" for k, *_ in KINDS}, scripts={"scale": "0.54", "animate": [{f"{k}_crumble": f"{pick} == {i}"} for i, (k, *_) in enumerate(KINDS)]}); d.pop("spawn_egg"); put(RP / f"entity/{W}.entity.json", c)
     e = json.loads((BP / f"entities/{T}.json").read_text()); e["minecraft:entity"]["description"].update(identifier=f"qol:{W}", properties=props); put(BP / f"entities/{W}.json", e)
+# ---- the sheets of the burnt ones are read by three things each (him, his weapon, his ashes), which trim_sheets.py leaves alone: the empty foot is cut here
+if HOT:
+    from PIL import Image
+    for k, *_ in KINDS:
+        M_ = [p for p in (RP / f"models/entity/{N}_{k}.geo.json", RP / f"models/entity/{T}_{k}.geo.json") if p.exists()]; D = [json.loads(p.read_text()) for p in M_]; foot = max(v["uv"][1] + v["uv_size"][1] for d in D for b in d["minecraft:geometry"][0]["bones"] for c in b.get("cubes", ()) for v in c["uv"].values()); h = -(-foot // 16) * 16; f = RP / f"textures/entity/{G}_{k}.png"; im = Image.open(f)
+        if h < im.height:
+            im.crop((0, 0, im.width, h)).save(f, optimize=True)
+            for p, d in zip(M_, D): d["minecraft:geometry"][0]["description"]["texture_height"] = h; put(p, d, True)
 print("installed", len(KINDS), "kinds,", len(A), "clips")

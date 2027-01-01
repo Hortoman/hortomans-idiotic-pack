@@ -93,6 +93,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Rhinoceros beetle: Female | 90 | 128x144 | 1 | wild |  |
 | New Rhinoceros beetle: Grub | 18 | 128x64 | 1 | zoo only |  |
 | Evil Fucking Skeleton | 2507 | 512x496 | 5 | wild | one mob, five kinds: donkey jaw, snapped femur, his own arm, no legs, a head on legs |
+| Marrow | 2574 | 512x512 | 5 | wild | the burnt Evil Fucking Skeleton: a small one of his kind as a flail, a femur as a blowpipe, his own burning arm, no legs, a head on legs |
 | New Humbaba: Hung skeleton | 1727 | 1024x992 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: hung on his post |
 | New Humbaba: Starved | 2424 | 1024x992 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: ten moves |
 | New Humbaba: Flayed | 2610 | 1024x1008 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: nine moves, falls apart |

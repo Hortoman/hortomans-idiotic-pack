@@ -35,9 +35,9 @@
 - [x] T63.17 (S10) Every join between two clips and every pace measured, the mind watched in long mock fights · `seams.py`; `learn`, `fellows`, `keep`, `LOST`, `free` in the script
 - [x] T63.18 (S11) The throw, the ribs as daggers, the fall of the Spare Arm, the feet on the head · `ribs.py`, `mocks.py` (`oops`), `extras.py` (`boo`); `hurl`, `flyStep`, `RIBS` in the script; entity `qol:evil_thrown`
 - [x] T63.19 (S12) The dance and the moon, each in turn with the push-ups · `mocks.py`, `MOCKS`
-- [ ] T63.16 (S11, S13) Marrow: body burnt with glowing cracks, the small skull on legs as a flail, the femur as spear and blowpipe, stronger, fire does nothing, falls into embers; four homes
-- [ ] T63.21 (S14) Ranks; they are born in groups, gather, stand about together; many little scenes of two, three and four
-- [ ] T63.20 (S13) The raid "Spooky scary" as a random event
+- [x] T63.16 (S11, S13) Marrow: body burnt with glowing cracks, the small skull on legs as a flail, the femur as spear and blowpipe, stronger, fire does nothing, falls into embers; four homes
+- [x] T63.21 (S14) · `gang.py`, `skeleton_gang.js` · Ranks; they are born in groups, gather, stand about together; many little scenes of two, three and four
+- [x] T63.20 (S13) The raid "Spooky scary" as a random event
 - [x] T63.13 (S7) "more places": he said a raid, T63.20
 - [ ] T63.4 He looks at the four and says go; then `hold/jawbone` goes into a version
 - [ ] T63.5 The official server: not tried, this session could not reach it
@@ -77,3 +77,9 @@
 - L26 [2027-01-01] **A hand that belongs to the hips** is set from the pelvis after the pelvis is set (`on` in `mocks.py`), not by keys of its own: it cannot lag.
 - L27 [2027-01-01] What a fist holds besides the weapon must be kept out of `unseen`, or it is cut away as hidden behind the weapon.
 - L28 [2027-01-01] My choices: one throw each; damage 7, 9, 5, 6; the thrown weapon cannot be picked up; the rider of a pair does not throw. The limp arm in the dance of the Spare Arm came out by itself and stayed. The moon of the Legless is the weakest: he has little to show. The clips of this mob are now 2.2 MB, the hydra has 7.4.
+- L29 [2027-01-01] **Marrow is paint, not a second mob to keep up:** `burn` lays chalk, soot and glowing cracks over the finished sheets, cut out of space, so they run on from face to face. All texels at once, or it takes a quarter of an hour. `vein` and `fb` take a SIZE, not a frequency. The glow: `entity_emissive_alpha` on the whole body, alpha 62 to 215 on the embers only.
+- L30 [2027-01-01] He shares every clip he can with the Evil Fucking Skeleton (same bones); his own file holds only what the small one in his fist changes.
+- L31 [2027-01-01] He falls apart as a thing of its own (`qol:marrow_ash`), because the game tips a dead mob over and nothing can stop that. In the game to look at: is the tipping body really gone at once.
+- L32 [2027-01-01] **Scenes:** written in the frame of the first actor; who touches somebody reaches for the bone as it is in that picture (`Actor.to`). So nothing has to be tuned by eye when a pose changes. Begin and end in one pose, `STAND`. A clip a role and a body, kept once for both mobs. Dictionary of the game: `CAST` who outranks whom, `CUES` sounds and things that fly.
+- L33 [2027-01-01] `theatre.py` welds six of them into one model for the live page, out of the files of the game: the only way to see a scene on a phone.
+- L34 [2027-01-01] My choices: 18 blocks of sight shrink to 12 when they stand about and 8 in a scene; two of the same rank do not play the games with a loser; the raid is at night and pays once; names of sounds are the game's own. His clip and his photo are not kept.

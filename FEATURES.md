@@ -138,6 +138,19 @@ One mob, five kinds, by chance: of 64 born, 39 walk about, 13 lie there as a pil
 * **The pair:** a Legless on the shoulders of a Jawbone. The lower one only carries; the upper one hits for 6, every three seconds or so. Kill the lower one and the upper one goes on crawling.
 * **The Legs** hurt nobody. They go off in any direction at 11 blocks a second (you sprint at 5.6), slide to a stop, stand about, sleep. Come from behind or while they sleep, within 3.5 blocks, and the eyes they do not have pop out of the skull, they drop on the floor and hold their head with both feet, then they are gone.
 
+![nine of the scenes: the slap, the skull on backwards, the xylophone, the eye socket, the handshake, the hat, the stool, the fright, the bite](images/f_skeleton_gang.webp)
+
+* **They have ranks** (Marrow over all others; whole ones over one arm, over no legs, over a head on legs), come in gangs of two to four in the dry lands and caves, and stand about together when they meet. While nobody disturbs them they play one of **eighteen little scenes** every 5 to 16 seconds: the ring game and the slap that knocks the skull off, ribs as a xylophone, a finger in the nose and then in somebody's eye socket (an ant larva lives there), a handshake that takes the arm off, a Legless as a stool, a head on legs as a hat or a football, a fright that makes all bones fall, knucklebones, an itch, a smoke lit at Marrow, a whisper, a skull spun on a finger, a tune on his own ribs, a bow, swapped skulls, a conga, and one who will not let go of an ankle. In the middle of a scene they notice you only from 8 blocks (otherwise 18), and then all of them do.
+
+#### Marrow (not in a release yet, untested in game)
+![the burnt one with his small prisoner, the one with his own arm, the head on legs](images/f_marrow.webp)
+
+The same five kinds, burnt to chalk, with the fire still glowing in the cracks. Everything above holds for him too, but his blows are half as hard again and set you on fire for 3 to 5 seconds, fire and lava do nothing to him, and he falls apart into embers when he dies. Health 60, 50, 50, 38 and 24.
+
+* Instead of the jaw: **a small head on legs, held by one ankle.** It kicks and shouts in everything he does.
+* Instead of the femur: **a burnt femur, hollow.** From 4 to 13 blocks, every nine seconds at most, he sets it to his mouth and blows three burning splinters: 2 each, and 4 seconds of fire.
+* He lives on the top floors of the Tower of Babel, in the Nether, in caves below zero within 10 blocks of lava, and in the hell under the temple of Mars. Drops bones and sometimes blaze powder.
+
 #### Clawed mobs (2.31.0, works in the owner's test, 2026-12-30)
 ![the seven clawed mobs, each in three coats](images/f_claws.webp)
 
@@ -770,7 +783,7 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 ## 4. Events
 ![what the timer can bring; War of the Worlds comes at night](images/f_timer.webp)
 
-**One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, My ANTagonist (by day), War of the Worlds and Arack Attack (both at night). Overworld only.
+**One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, My ANTagonist (by day), War of the Worlds, Arack Attack and Spooky Scary (all three at night). Overworld only.
 
 ### Arack Attack (untested)
 ![whip spider, whip scorpion, solifuge and scorpion: the raid](images/f_arack.webp)
@@ -779,6 +792,11 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 * A new wave comes when one is left of the last, or after 30 s.
 * **The last one leaves what tames the others:** glow berries, fermented spider eyes and spider eyes, three of each. The rest drop what wild ones drop. When it ends, or you leave, what is left of them goes; one you tamed stays.
 * **To try it:** the Trigger Events page of the menu, best at night (by day the game's own spiders stay calm). Its switch is with the other events.
+
+### Spooky Scary (not in a release yet, untested in game)
+![a pile of bones puts itself together](images/f_spooky.webp)
+
+A night raid of [Evil Fucking Skeletons](#the-evil-fucking-skeleton-not-in-a-release-yet-untested-in-game) in five waves, 19 in all, at most 7 at once: some come walking, some lie there as piles and get up, the last two waves bring a pair, and heads on legs run about in between and count for nothing. The last one leaves 6 bone blocks, a skeleton skull, a carved pumpkin and 8 bottles of experience. It ends after eight minutes at the latest.
 
 ### War of the Worlds (works in the owner's test, 2026-12-30)
 ![the saucer, its beam and the aliens that ride down it](images/f_war.webp)

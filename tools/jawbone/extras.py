@@ -80,7 +80,7 @@ def build_legs():
     for n in J.LEGS: T.b[n] = S[n]
     B.quads += G.quads
     for q in B.quads:
-        if q.bone not in ("eyeR", "eyeL"): q.tex = (q.tex * np.array((1.03, .99, .93), np.float32)).astype(np.float32)
+        if q.bone not in ("eyeR", "eyeL"): q.tex = np.clip(q.tex * np.array((1.03, .99, .93), np.float32), 0, 255).astype(np.float32)          # clipped: what is over white comes out green in the file
     k = [q for q in B.quads if q.two or q.tex.size]; n = len(B.quads); P = Pose(T); P.root("pelvis", np.eye(3), T["pelvis"]["head"]); Q = lpose(T, jaw=45, head=(0, 30, 0), fr=(4, 8, -14), fl=(-4, 12, 12)); c = J.seen(B.quads, [P.bones(), Q.bones()], [(y, p) for y in range(0, 360, 45) for p in (-25, 15, 55)], 11., 900); B.quads = [q for q, x in zip(B.quads, c) if x > (1 if q.bone in ("jaw", "eyeR", "eyeL") else 6)]; print("legs never seen", n - len(B.quads)); return T, B
 def lpose(S, y=0., z=0., x=0., tip=(0, 0, 0), head=(0, 0, 0), jaw=4., fr=(4.2, 3, 0), fl=(-4.2, 3, 0), tr=0., tl=0., yr=-10., yl=10., out=.12, grip=0., pole=None):
     """y, z, x: the hips moved; tip: the hips leaned (skull with them); head: on top of that, world turn of the skull; fr, fl ankles; out: knees apart"""
