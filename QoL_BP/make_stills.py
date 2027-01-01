@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """STILLS for the museum's dioramas (T39, his design 2026-12-30): "still models in action poses", like the American Museum of Natural History.
 Each mob of STILLS gets a second entity, qol:still_<mob>: same model, skin and size, no mind, no weight, cannot be hurt. Its poses are moments taken from the mob's own moves, frozen into plain numbers.
-A new pose: one entry here, [(move, second, weight)] and, if needed, bones turned by hand. Then: python3 make_stills.py. Who stands where: scripts/zoo_dioramas.js. Look: python3 tools/diorama_view.py OUTDIR"""
-import json, os, re, sys
+A new pose: one entry here, [(move, second, weight)] and, if needed, bones turned by hand. Then: python3 make_stills.py. Who stands where: scripts/zoo_dioramas.js. Look: python3 tools/diorama_view.py OUTDIR
+Over the pose lies a small motion, LIFE (head, neck, eyes, tail; never a leg nor what carries one, so the feet hold), played by the visitor's own device and only near him. SHOW: the moves behind "See It Move"."""
+import json, math, os, re, sys
+import numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, ".."); RP = os.path.join(R, "QoL_RP"); sys.path.insert(0, os.path.join(R, "tools"))
-from mob_raster import bake, client
+import mob_raster
+from mob_raster import bake, client, number
 W = lambda t, w=1: ("walk", t, w)
 SAT = {k: {"position": [0, -100, 0], "scale": [0, 0, 0]} for k in ("legR", "legL")}          # a sitting bird's move sends the legs far up; here they shrink instead
 STILLS = {
@@ -78,6 +81,160 @@ STILLS = {
     "idiot": {"stand": ([], {}), "fall": ([], {"body": {"rotation": [78, 0, 0], "position": [0, 5, 0]}}), "tilt": ([], {"body": [0, 0, 24]})},
     "devils_horse": {"rear": ([("attack", .3)], {}), "walk": ([W(.2)], {})},
 }
+# ---- LIFE: what moves while it stands. A clip of its own (the difference from the frozen moment, so nothing counts twice), or one written here for who has none.
+# look(chain, [(second, turn, nod)], how long a turn takes): it looks there and holds. sway: a slow wave down a chain. twitch: a short jerk at these seconds.
+def ease(a): return a * a * (3 - 2 * a)
+def look(chain, seq, slow): return lambda t, T: _look(t, T, chain, seq, slow)
+def _look(t, T, chain, seq, slow):
+    k = max((i for i, q in enumerate(seq) if q[0] <= t), default=-1); now = seq[k]; old = seq[k - 1]; a = ease(min(1, ((t - now[0]) % T) / slow)); y, x = (old[j] + (now[j] - old[j]) * a for j in (1, 2)); w = [1.0] * (len(chain) - 1) + [1.6 if len(chain) > 1 else 1]; n = sum(w)
+    return {b: ("rotation", [x * q / n, y * q / n, 0]) for b, q in zip(chain, w)}
+def sway(chain, axis, much, beats, lag=.6, start=0): return lambda t, T: {b: ("rotation", [much * math.sin(2 * math.pi * beats * t / T - i * lag - start) * (j == axis) for j in range(3)]) for i, b in enumerate(chain)}
+def twitch(bones, axis, much, at, long=.35): return lambda t, T: {b: ("rotation", [(much if i % 2 == 0 else -much) * sum(math.sin(math.pi * min(1, max(0, (t - a) / long))) for a in at) * (j == axis) for j in range(3)]) for i, b in enumerate(bones)}
+def nod(bones, axis, much, at, long): return lambda t, T: {b: ("rotation", [much * sum(math.sin(math.pi * min(1, max(0, (t - a) / long))) for a in at) * (j == axis) for j in range(3)]) for b in bones}
+N = lambda n, k="neck": [f"{k}{i}" for i in range(n)]
+HEAD = ["head"]
+LIFE = {
+    # the first bodies of the big ones: each its own way of looking
+    "therizinosaurus": (11, [look(N(5) + HEAD, [(0, 0, 0), (1.6, 24, -4), (4.1, 24, 8), (5.4, -20, 0), (8.2, -6, -8)], .45), sway(N(5, "tail"), 1, 2.2, 2), sway(["body0"], 0, .5, 4)]),
+    "gigantoraptor": (9, [look(N(4) + HEAD, [(0, 0, 0), (1.1, 18, 0), (2, 30, 6), (4.2, -14, 4), (5, -26, -6), (7.4, 4, 0)], .25), sway(N(6, "tail"), 1, 1.6, 2), sway(["armR", "armL"], 2, 1.5, 3, math.pi)]),
+    "deinocheirus": (14, [look(N(4) + HEAD, [(0, 0, 0), (2, 12, 10), (6, 16, 2), (8.5, -18, 0), (11.5, -6, 8)], 1.1), nod(["jaw"], 0, 7, [3, 3.9, 7, 12], .7), sway(N(7, "tail"), 1, 2, 2), sway(["body0"], 0, .6, 4)]),
+    "baryonyx": (13, [look(N(3) + HEAD, [(0, 0, 0), (1.5, 10, 8), (6, 14, 6), (7.2, -16, 0), (10.5, -4, 4)], .8), nod(["jaw"], 0, 5, [5, 8.6], .6), sway(N(8, "tail"), 1, 2.4, 2, .5), sway(["body0"], 0, .5, 4)]),
+    "saurophaganax": (12, [look(N(3) + HEAD, [(0, 0, 0), (2, 20, 2), (6.5, -18, 2)], 1.6), nod(["jaw"], 0, -6, [.5, 2.5, 4.5, 6.5, 8.5, 10.5], 1.4), sway(N(8, "tail"), 1, 2.6, 2, .45), sway(["body0"], 0, .7, 6)]),
+    "maip": (8, [look(N(3) + HEAD, [(0, 0, 0), (.9, 16, -4), (2.6, 22, 4), (3.4, -20, 0), (6.2, 0, -4)], .3), nod(["jaw"], 0, -5, [1.5, 4.6], .5), sway(N(8, "tail"), 1, 3, 2, .45)]),
+    "chupacabra": (7, [look(HEAD, [(0, 0, 0), (1, 20, -6), (3.2, -24, 4), (5.3, -6, -10)], .25), nod(["jaw"], 0, 8, [1.6, 1.9, 3.8], .25), sway(N(4, "tail"), 1, 5, 2, .7), twitch(["wingR", "wingL"], 2, 4, [2.4, 5.8])]),
+    "shrew": (4, [look(HEAD, [(0, 0, 0), (.5, 14, -8), (1.2, 4, 6), (1.7, -16, -4), (2.9, -4, 6)], .15), nod(HEAD, 0, 4, [.6, .8, 1, 1.9, 2.1, 2.3], .14), sway(N(5, "tail"), 1, 4, 2, .7)]),
+    "alien_dome": (9, [look(HEAD, [(0, 0, 0), (1.5, 28, 0), (4.5, -24, -6), (7.3, 4, 6)], .5), sway(["armR", "armL"], 0, 2.5, 3, math.pi)]),
+    "alien_gun": (7, [look(HEAD, [(0, 0, 0), (1, 18, 4), (2.8, -22, 0), (5, -8, -4)], .35)]),
+    "alien_cat": (8, [look(HEAD, [(0, 0, 0), (1.2, 26, 0), (3, 26, 12), (4.6, -22, 0)], .3), sway(["tail"], 1, 9, 3)]),
+    # the sea: who swims goes on swimming (LOOP); these stand on the bottom
+    "jaekelopterus": (8, [nod(["fingerR"], 1, -14, [.6, 4.4], 1), nod(["fingerL"], 1, 14, [1.4, 5], 1), sway(N(11, "tail"), 0, 1.1, 2, .4), sway(["paddleR", "paddleL"], 1, 6, 3, 1.2)]),
+    "mixopterus": (7, [sway(N(9, "tail") + ["sting0", "sting1"], 0, 1.3, 2, .35), nod(["arm0R", "arm1R"], 1, 9, [.8, 3.9], .9), nod(["arm0L", "arm1L"], 1, -9, [1.5, 4.8], .9), sway(["paddleR", "paddleL"], 1, 5, 3, 1)]),
+    "trilobite": (6, [sway(["antennaR"], 1, 12, 2), sway(["antennaL"], 1, 12, 3)]),
+    # many legs: no head to turn, each feels and works with what it has
+    "mantis": (10, [look(["head"], [(0, 0, 0), (1.2, 26, 0), (4.4, -30, 0), (7.5, -8, -6)], .2), sway(["neck"], 2, 1.6, 5), nod(["jawR"], 2, 10, [2, 2.4, 5.5], .3), nod(["jawL"], 2, -10, [2, 2.4, 5.5], .3), sway(N(5, "ring"), 0, .8, 3)]),
+    "mantis_male": (9, [look(["head"], [(0, 0, 0), (.9, -24, 0), (3.1, 22, 0), (6, 6, 6)], .2), sway(["neck"], 2, 2.2, 6), sway(N(5, "ring"), 0, 1, 4)]),
+    "scorpion": (8, [sway(N(5, "tail") + ["bulb"], 0, 1.5, 2, .5), sway(["tail0"], 1, 4, 1), nod(["fingerR"], 1, -16, [.8, 1.5, 5], .5), nod(["fingerL"], 1, 16, [2.6, 5.6, 6.2], .5)]),
+    "solifuge": (4, [sway(["fangLR", "fangLL"], 0, 11, 4, math.pi), sway(["jawR", "jawL"], 0, 3, 4, math.pi), sway(["palpR", "palpL"], 1, 5, 1, 1.6), sway(N(5, "ring"), 0, .8, 2)]),
+    "amblypygid": (9, [sway(["feelR"], 1, 24, 2), sway(["feelL"], 1, 20, 3, 0, 1.2), sway(["foreR", "foreL"], 1, 3, 2, math.pi), sway(["jawR", "jawL"], 0, 5, 6, math.pi)]),
+    "uropygid": (8, [sway(["tail1", "tail2", "tail3", "tail4", "tail5"], 1, 5, 2, .5), nod(["movR"], 1, 14, [1, 4.6], .6), nod(["movL"], 1, -14, [2, 5.4], .6), sway(["jawR", "jawL"], 0, 5, 5, math.pi)]),
+    # the fliers on the ground
+    "hatzegopteryx": (13, [look(N(3) + HEAD, [(0, 0, 0), (2, 14, 2), (5.2, 18, 14), (8, -16, 0), (11, -4, 4)], .7)]),
+    "microraptor": (6, [look(HEAD, [(0, 0, 0), (.7, 26, 0), (1.6, 34, -8), (2.9, -18, 4), (4.3, -30, 0)], .12), sway(N(3, "tail"), 0, 2, 3)]),
+    "sharovipteryx": (7, [look(HEAD, [(0, 0, 0), (1.9, 20, -6), (4, -18, 0)], .15), sway(N(5, "tail"), 1, 3, 1, .5)]),
+    "seagull": (6, [look(HEAD, [(0, 0, 0), (.6, 28, 0), (2, -22, 6), (3.1, -30, -4), (4.6, 8, 0)], .15)]),
+    # the basement
+    "tree_lurker": (12, [sway(["armR", "armL"], 2, 2, 2, 2), sway(["armR", "armL"], 0, 2.5, 3, 1.4)]),                             # as a tree in the wind
+    "rock_troll": (10, [sway(["arm_R", "arm_L"], 0, 5, 3, .8), nod(["arm_R"], 0, -16, [6.5], 1.6)]),
+    "astronaut_husk": (9, [look(HEAD, [(0, 0, 0), (2, 22, 4), (5, -20, -4)], .9), sway(["rightArm", "leftArm"], 0, 3, 3, 1.1)]),
+    "astronaut_parched": (11, [look(HEAD, [(0, 0, 0), (3, 12, 10), (7, -16, 4)], 1.2), sway(["rightArm", "leftArm"], 0, 2, 2, 1.5)]),
+    "devils_horse": (5, [twitch(["wing0", "wing1", "wing1_copy", "wing0_copy"], 2, 5, [.6, .8, 1, 3.1, 3.3], .12), sway(["tail"], 0, 2, 2)]),
+    "ant_larva": ("walk", .3),                                                                                                     # (its own clip, how fast)
+}
+# its own clips over any pose, for who has them; idiot: a flat card, it stays as it is
+OWN = ["idle", "life", "eyes"]
+# a pose that is a moment of work goes on with that work. AIR: with the whole body, for nothing of it stands on the ground
+WORK = {"eat", "sleep", "lay", "gnaw", "drum", "coil", "wait", "bow", "dig", "comb", "soft"}; AIR = {"swim", "fly", "air"}; WHOLE = {"anomalocaris": {"walk"}}
+# the button "See It Move": its best moves one after another, [clip, how many rounds]. "poses": through the moments above, for who has no such clip
+SHOW = {
+    "look_therizinosaurus_canon": ["warn", "slash"], "komodo": [["move", 2], ["angry", 2]], "spitter": [["angry", 2], ["move", 3]], "kangaroo": [["walk", 3]], "alien_dome": [["walk", 3]], "alien_gun": [["walk", 3]],
+    "mosasaur": [["swim", 1], ["attack", 2]], "elasmosaur": [["attack", 2], ["swim", 1]], "anomalocaris": [["walk", 2], ["attack", 3]], "trilobite": [["walk", 3]], "mantis": [["attack", 2], ["walk", 2]], "mantis_male": ["jump", ["walk", 2]],
+    "scorpion": ["attack", ["walk", 2]], "solifuge": [["walk", 4], ["attack", 2]], "uropygid": ["attack", "spray"], "worker_ant": [["walk", 2], ["attack", 3]], "soldier_ant": [["walk", 2], ["attack", 3]], "ant_queen": [["attack", 2], ["walk", 2]],
+    "look_termite_queen": ["lay", "lay"], "look_termite_king": ["bow", "bow"], "look_termite_jaws": ["drum", ["snap", 2]], "look_beetle_ball": ["dance", "walk"], "look_beetle_adult": ["toss", "dig"], "look_rhino_male": ["lift", "lift"], "look_rhino_female": ["dig"],
+    "look_diprotodon_adult": ["charge"], "look_megatherium_adult": ["harvest", "attack"], "look_thylacoleo_adult": ["bite", "drop"], "look_whollydooleya_adult": ["scream", "attack"], "look_palorchestes_adult": ["rake", "dig"], "look_pangolin_adult": ["tongue", "curl", "uncurl"], "look_echidna_adult": ["trunk"],
+    "look_humbaba_phase4": [["walk", 3]], "microraptor": [["air", 2], ["walk", 3]], "sharovipteryx": [["air", 2], ["walk", 3]], "pelican": [["walk", 2], ["fly", 2]], "frigatebird": [["fly", 2], ["walk", 2]], "seagull": [["walk", 3], ["fly", 3]], "hatzegopteryx": [["walk", 2], ["air", 2]],
+    "shrew": [["walk", 4], ["attack", 2]], "jaekelopterus": [["walk", 1], ["attack", 2]], "mixopterus": [["attack", 2], ["walk", 2]], "amblypygid": [["attack", 2], ["walk", 2]], "alien_cat": [["walk", 3]], "devils_horse": [["walk", 2], ["attack", 2]],
+    **{m: [["walk", 1], "attack"] for m in ("therizinosaurus", "baryonyx", "deinocheirus", "gigantoraptor", "saurophaganax", "maip", "chupacabra")},
+    "tree_lurker": "poses", "rock_troll": "poses", "astronaut_husk": "poses", "astronaut_parched": "poses", "idiot": "poses", "ant_larva": "poses",
+}
+NEAR = (12, 18)                                                 # blocks from the eye: all of the motion, none of it
+LEGS = re.compile(r"^(leg|shin|foot|feet|thigh|meta|toe|tibia|tarsus|t[ai]\d|hind|rightLeg|leftLeg|sail)", re.I)
+def tree(mob):
+    try: g = mob_raster.geometry(next(iter(client(mob)["geometry"].values())))["bones"]
+    except KeyError: return {}                                     # a body of the game itself
+    return {b["name"]: b.get("parent") for b in g}
+def planted(up):
+    """every leg, what hangs on it and what carries it"""
+    codes = {"HL", "HR", "FL", "FR"} if "HL" in up else {"TL", "TR"} if "TR" in up else set(); legs = {b for b in up if b in codes or LEGS.match(b)}; out = set()
+    for b in up:
+        c = b
+        while c:
+            if c in legs: out.add(b); break
+            c = up.get(c)
+    for b in legs:
+        while b: out.add(b); b = up.get(b)
+    return out
+def thin(ks, tol):
+    """keys of one channel without those a straight line gives anyway"""
+    keep = [0, len(ks) - 1]; todo = [(0, len(ks) - 1)]
+    while todo:
+        a, b = todo.pop()
+        if b - a < 2: continue
+        (ta, va), (tb, vb) = ks[a], ks[b]; d = [np.abs(v - (va + (vb - va) * (t - ta) / (tb - ta))).max() for t, v in ks[a + 1:b]]; i = int(np.argmax(d))
+        if d[i] > tol: keep.append(a + 1 + i); todo += [(a, a + 1 + i), (a + 1 + i, b)]
+    return [ks[i] for i in sorted(set(keep))]
+def clip(curves, T, pace=1):
+    """{bone: {channel: [(second, value)]}} -> a clip, only what moves"""
+    R = lambda v: [round(float(x), 2) + 0.0 for x in v]; bones = {}
+    for b, chs in curves.items():
+        for ch, ks in chs.items():
+            rest = 1 if ch == "scale" else 0; tol = {"rotation": .25, "position": .04, "scale": .02}[ch]
+            if max(np.abs(v - rest).max() for _, v in ks) < tol: continue
+            bones.setdefault(b, {})[ch] = {f"{t / pace:.2f}": R(v) for t, v in thin(ks, tol)}
+    return {"loop": True, "animation_length": round(T / pace, 2), "bones": bones}
+def moves(mob): bake(mob, []); return {n: mob_raster.ANIM[x] for n, x in client(mob).get("animations", {}).items() if x in mob_raster.ANIM}
+def value(a, b, ch, t): return number(a["bones"].get(b, {}).get(ch), t, (1, 1, 1) if ch == "scale" else (0, 0, 0))
+def own(mob, name, t0, free, pace=1):
+    """a clip of the mob, less the moment t0 that the pose already holds"""
+    a = moves(mob)[name]; T = float(a["animation_length"]); n = max(8, int(math.ceil(T / .1))); out = {}
+    for b, chs in a["bones"].items():
+        if b not in free: continue
+        for ch in ("rotation", "position", "scale"):
+            if not isinstance(chs.get(ch), dict): continue
+            z = value(a, b, ch, t0)
+            if ch == "scale" and abs(z - 1).max() > .01: continue    # the pose has made it smaller or larger: left alone
+            out.setdefault(b, {})[ch] = [(T * i / n, value(a, b, ch, T * i / n) - (z - 1 if ch == "scale" else z)) for i in range(n + 1)]
+    return clip(out, T, pace)
+def made(T, parts, free, up):
+    n = int(T * 10); out = {}
+    for i in range(n + 1):
+        t = T * i / n; now = {}
+        for f in parts:
+            for b, (ch, v) in f(t % T, T).items(): now[b] = now.get(b, 0) + np.array(v, float)
+        for b, v in now.items():
+            if up and b not in up: raise SystemExit(f"no bone {b}")
+            if b in free: out.setdefault(b, {"rotation": []})["rotation"].append((t, v))
+    return clip(out, T)
+def life(mob, poses):
+    """{name of a clip: clip}, and for each pose the names it plays"""
+    up = tree(mob); free = set(up) - planted(up) if up else {"head", "rightArm", "leftArm"}; M = moves(mob) if up else {}; clips, plays = {}, {}
+    base = []
+    if mob in LIFE and isinstance(LIFE[mob][0], str): base = ["live"]; clips["live"] = own(mob, LIFE[mob][0], poses["lie"][0][0][1], free, LIFE[mob][1])
+    elif mob in LIFE: base = ["live"]; clips["live"] = made(*LIFE[mob], free, up)
+    else:
+        for n in OWN:
+            if n in M and len(M[n].get("bones", {})): clips["live_" + n] = own(mob, n, 1, free); base.append("live_" + n)
+    for k, (parts, _) in poses.items():
+        plays[k] = [] if k in ("sleep", "curl") and mob != "ant_larva" else base                 # asleep, or rolled up: nobody looks about
+        if not parts or parts[-1][0] not in WORK | AIR | WHOLE.get(mob, set()): continue
+        n, t0 = parts[-1][:2]
+        if "animation_length" not in M[n]: continue
+        c = own(mob, n, t0, set(up) if n in AIR | WHOLE.get(mob, set()) else free, .8 if n in AIR else 1)
+        if c["bones"]: clips["work_" + k] = c; plays[k] = ["work_" + k] + [b for b in base if b in ("live_eyes",) and n not in AIR]
+    return {k: v for k, v in clips.items() if v["bones"] and any(k in p for p in plays.values())}, {k: [b for b in p if clips[b]["bones"]] for k, p in plays.items()}
+def show(mob, poses):
+    """[(name, clip, seconds)]: the moves behind the button, with no time or sound of their own"""
+    w = SHOW.get(mob, "poses")
+    if w == "poses":
+        ks = list(poses); still_ = {k: bake(mob, *poses[k]) for k in ks}; order = [ks[0], *ks[1:], ks[0]] if len(ks) > 1 else ks * 2; T = 1.6 * (len(order) - 1) + .8; out = {}
+        for b in {b for p in still_.values() for b in p}:
+            for ch in {c for p in still_.values() for c in p.get(b, {})}:
+                at = lambda t: (lambda i, a: (lambda u, v: u + (v - u) * ease(a))(*(np.array(still_[order[j]].get(b, {}).get(ch, (1, 1, 1) if ch == "scale" else (0, 0, 0)), float) for j in (i, min(i + 1, len(order) - 1)))))(min(int(t / 1.6), len(order) - 1), min(1, (t % 1.6) / .7) if int(t / 1.6) < len(order) - 1 else 0)
+                out.setdefault(b, {})[ch] = [(T * i / 60, at(T * i / 60)) for i in range(61)]
+        return [("act1", clip(out, T), T)]
+    M = moves(mob); out = []
+    for i, x in enumerate(w):
+        n, times = x if isinstance(x, list) else (x, 1); a = M[n]; T = float(a["animation_length"]); same = not {"anim_time_update", "sound_effects", "particle_effects", "timeline", "blend_weight"} & set(a) and a.get("loop") is True; c = client(mob)["animations"][n] if same else {"loop": True if times > 1 else "hold_on_last_frame", "animation_length": T, "bones": a["bones"]}; out.append((f"act{i + 1}", c, round(T * times, 2)))
+    return out
 AGES = ("young", "teen", "adult")
 def dump(path, d): os.makedirs(os.path.dirname(path), exist_ok=True); open(path, "w").write(json.dumps(d, separators=(",", ":")) + "\n")
 def build(mob, poses):
@@ -86,7 +243,7 @@ def build(mob, poses):
     rcs = {}
     for f in os.listdir(f"{RP}/render_controllers"): rcs.update(json.load(open(f"{RP}/render_controllers/{f}")).get("render_controllers", {}))
     coats = max(len(c["textures"]), 1); names = list(poses); rcn = c["render_controllers"]; rcn = [x if isinstance(x, str) else next(iter(x)) for x in rcn]
-    props = {"qol:pose": {"type": "int", "range": [0, max(1, len(names) - 1)], "default": 0, "client_sync": True}, "qol:coat": {"type": "int", "range": [0, max(1, coats - 1)], "default": 0, "client_sync": True}}
+    props = {"qol:pose": {"type": "int", "range": [0, max(1, len(names) - 1)], "default": 0, "client_sync": True}, "qol:coat": {"type": "int", "range": [0, max(1, coats - 1)], "default": 0, "client_sync": True}, "qol:show": {"type": "int", "range": [0, 3], "default": 0, "client_sync": True}}
     size = e["components"].get("minecraft:collision_box", {"width": 1, "height": 1}); comp = {"minecraft:type_family": {"family": ["qol_still", "inanimate"]}, "minecraft:health": {"value": 20, "max": 20}, "minecraft:collision_box": size, "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:nameable": {}, "minecraft:persistent": {}, "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no" if src["format_version"] >= "1.26" else False}]}, "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True, "breathes_air": True}, "minecraft:fire_immune": {}, "minecraft:body_rotation_blocked": {}, "minecraft:conditional_bandwidth_optimization": {}}
     if e["components"].get("minecraft:scale"): comp["minecraft:scale"] = e["components"]["minecraft:scale"]
     d = {"description": {"identifier": f"qol:{n}", "is_spawnable": False, "is_summonable": True, "is_experimental": False, "properties": props}, "components": comp}
@@ -97,16 +254,41 @@ def build(mob, poses):
     for r in rcn:
         if r not in rcs: new.append(r); continue
         t = json.dumps(rcs[r], separators=(",", ":")); t = re.sub(r"(?:query|q)\.variant|(?:query|q)\.property\('qol:look_coat'\)", "query.property('qol:coat')", t); t = re.sub(r"(?:query|q)\.property\('(?!qol:coat)[^']+'\)", "0.0", t); m = f"controller.render.qol_{n}" + (f"_{len(new)}" if new else ""); new.append(m); dump(f"{RP}/render_controllers/{n}{'_' + str(len(new) - 1) if len(new) > 1 else ''}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {m: json.loads(t)}})
-    an, short = {}, {}
-    for k, (parts, extra) in poses.items(): full = f"animation.qol_{n}.{k}"; an[full] = {"loop": True, "animation_length": 1.0, "bones": {b: v for b, v in bake(mob, parts, extra).items() if v}}; short[k] = full
+    an, short = {}, {}; add = lambda k, a: (an.__setitem__(f"animation.qol_{n}.{k}", a), short.__setitem__(k, f"animation.qol_{n}.{k}"))
+    for k, (parts, extra) in poses.items(): add(k, {"loop": True, "animation_length": 1.0, "bones": {b: v for b, v in bake(mob, parts, extra).items() if v}})
+    clips, plays = life(mob, poses); acts = show(mob, poses)
+    for k, a in clips.items(): add(k, {**a, "anim_time_update": "query.life_time + variable.phase"})
+    for k, a, _ in acts:
+        if isinstance(a, str): short[k] = a                      # its own clip, as it is
+        else: add(k, a)
     dump(f"{RP}/animations/{n}.animation.json", {"format_version": "1.8.0", "animations": an})
-    v = {"identifier": f"qol:{n}", "materials": c["materials"], "textures": c["textures"], "geometry": c["geometry"], "animations": short, "scripts": {"animate": [{k: f"query.property('qol:pose') == {i}"} for i, k in enumerate(names)]}, "render_controllers": new}
+    near = f"math.clamp(({NEAR[1]} - query.distance_from_camera) / {NEAR[1] - NEAR[0]}, 0.0, 1.0)"; on = {k: [i for i, p in enumerate(names) if k in plays[p]] for k in clips}; cond = lambda l: " || ".join(f"query.property('qol:pose') == {i}" for i in l)
+    go = lambda here: [{"rest" if j == 0 else f"show{j}": f"query.property('qol:show') == {j}"} for j in range(len(acts) + 1) if j != here]
+    states = {"rest": {"animations": [{k: cond([i])} for i, k in enumerate(names)] + [{k: f"({cond(l)}) ? {near} : 0.0"} for k, l in on.items()], "transitions": go(0), "blend_transition": .4}, **{f"show{j + 1}": {"animations": [f"act{j + 1}"], "transitions": go(j + 1), "blend_transition": .4} for j in range(len(acts))}}
+    dump(f"{RP}/animation_controllers/{n}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {f"controller.animation.qol_{n}": {"initial_state": "rest", "states": states}}}); short["scene"] = f"controller.animation.qol_{n}"
+    v = {"identifier": f"qol:{n}", "materials": c["materials"], "textures": c["textures"], "geometry": c["geometry"], "animations": short, "scripts": {"initialize": ["variable.phase = math.random(0.0, 60.0);"], "animate": ["scene"]}, "render_controllers": new}
     if "scale" in c.get("scripts", {}): v["scripts"]["scale"] = c["scripts"]["scale"]
     dump(f"{RP}/entity/{n}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": v}})
-    return {"poses": names, "coats": coats, "ages": list(ages), "w": size["width"], "h": size["height"]}
+    return {"poses": names, "coats": coats, "ages": list(ages), "show": [q for *_, q in acts], "tone": tones(mob, coats), "w": size["width"], "h": size["height"]}
+GROUNDS = "snow calcite diorite smooth_sandstone packed_ice grass_block podzol moss_block coarse_dirt dirt dirt_with_roots mud packed_mud sand red_sand red_sandstone gravel clay stone tuff andesite cobbled_deepslate green_concrete green_terracotta lime_terracotta brown_terracotta red_terracotta orange_terracotta yellow_terracotta cyan_terracotta gray_terracotta light_gray_terracotta white_terracotta blue_terracotta light_blue_terracotta pink_terracotta hardened_clay black_concrete gray_concrete light_gray_concrete brown_concrete blue_concrete light_blue_concrete orange_concrete sandstone smooth_sandstone smooth_stone".split()
+def lab(c):
+    c = np.array(c, float) / 255; c = np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92) @ np.array([[.4124, .2126, .0193], [.3576, .7152, .1192], [.1805, .0722, .9505]]) / (.9505, 1, 1.089); f = np.where(c > .008856, np.cbrt(c), 7.787 * c + 16 / 116); return [round(float(x)) for x in (116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2]))]
+def tones(mob, coats):
+    """the mean colour of each coat, as much of every face as one sees from the side and the front (CIELAB): the scene picks floor and backdrop by it"""
+    out = []
+    for c in range(coats):
+        n = np.zeros(3); k = 0
+        for P, T in mob_raster.faces(mob, c, {}):
+            N = np.cross(P[1] - P[0], P[3] - P[0]); a = np.linalg.norm(N)
+            if a < 1e-9 or N[1] / a < -.5: continue                # the belly is not seen
+            on = T[..., 3] > 127
+            if on.any(): a *= on.mean(); n += T[..., :3][on].mean(0) * a; k += a
+        out.append(lab(n / max(k, 1e-9)))
+    return out
 if __name__ == "__main__":
+    from zoo_common import color
     out = {m: build(m, p) for m, p in STILLS.items()}
-    open(f"{H}/scripts/zoo_stills.js", "w").write("// GENERATED by make_stills.py. Do not edit. What each still can do: its poses in order, how many coats, its ages, its size.\nexport const STILLS = " + json.dumps(out, indent=1) + ";\n")
+    open(f"{H}/scripts/zoo_stills.js", "w").write("// GENERATED by make_stills.py. Do not edit. What each still can do: its poses in order, how many coats, its ages, its size, how long its moves take, its colour (CIELAB).\nexport const STILLS = {\n" + ",\n".join(f" {json.dumps(k)}: {json.dumps(v)}" for k, v in out.items()) + "\n};\n// the colour of the blocks that lie under and behind them\nexport const TONES = " + json.dumps({b: lab(color(b)) for b in GROUNDS}) + ";\n")
     p = f"{RP}/texts/en_US.lang"; t = open(p, encoding="utf-8").read(); keep = [l for l in t.split("\n") if not l.startswith("entity.qol:still_")]; name = {m: next((l.split("=", 1)[1] for l in keep if l.startswith(f"entity.qol:{m}.name=")), m) for m in STILLS}
     while keep and not keep[-1].strip(): keep.pop()
     open(p, "w", encoding="utf-8").write("\n".join(keep + [f"entity.qol:still_{m}.name={v.strip()}, still" for m, v in name.items()]) + "\n"); print(len(out), "stills,", sum(len(v["poses"]) for v in out.values()), "poses")
