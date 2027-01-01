@@ -34,6 +34,8 @@
 
 **22:27:** the bird's rig and proportions are the abomination's, so it gets *the same flowing walk and run as the abomination*, to be used as a mount on land as well. No claw attacks nor anything that is only for the boss.
 
+**His order, 23:19, tidied:** build the nest on Pavonis, the egg and the **rearing** of the phoenix. The grab: **letting go is another long press; a short one chews the mob, up to twice, before it slips away. Otherwise it holds for ever.** (He asked whether the grab works in the game: not known.) The yes to 3.0 has not been given.
+
 **Built, 2027-01-01, 22:25 to 23:30** (mocks, pictures and the private page; never in the game):
 - **Main chain:** from his tail (`OUTWARD["t"]`) straight up to the gate, 26 pieces of body 5; above the gate it is blocks (`mars_factory.py`). The lever shuts the gate first; its last row cuts the chain and only then `wake`. He swings in the other two, they fail at 1.00 and 1.28 s, he strikes at 2.29 s and is limp 0.07 s later, neck first (`fall.py`). The 60 blocks of chain come down on him and tear off as he gets up.
 - **Lava:** from two thirds of phase 2 on no rim holds him (`mad`, `rim`, `plunge` in `ares.js`): in 7 of 8 mock fights his own charge takes him in. Otherwise the last blow sends him on one last charge that ends there. Sinking 6.5 s, bar gone, 3.2 s nothing, `breach` 1.2 s, then `ram` at once. My reading of his sentence ("now completely off the rails"), told to him.
