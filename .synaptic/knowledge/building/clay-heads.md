@@ -88,3 +88,13 @@ Limbs as tubes that run into the trunk always show their ends, however well they
 - `free=True` overlaps go round corners, or sharp triangles stick out like thorns.
 - **Trap that cost two rounds:** the paint of a face runs later than the loop that made it. Whatever it uses must be bound (`def f(q, W=W, mid=mid)`), or every face gets the corners of the last one.
 - Judge by the page at phone size and close up (zoom .2), not by small pictures.
+
+## Joints that do not clip (Ares, round 10, 2027-01-01)
+
+Every bone is stiff, so parts must be cut so that turning does not show. All in [naked.py](../../../tools/ares/naked.py):
+
+- **Neck or tail:** many short rings (`sleeve`), each running on a little below the next; give the neck a share of every turn of the head.
+- **Jaw, or anything on a hinge:** cut both sides as circles round the hinge itself (`fan`, `rope`): they slide like a fan, however far it opens. Never a sheet that hangs on one side only.
+- **Shoulder, hip, elbow, knee:** small pieces of hide near the joint on a bone of their own that turns half as far (`HALF`, `JOINT`; the turn is worked out in `pose`). Only small ones: a long one swings out like a thorn.
+- **Sockets:** a ball round the joint, never as far out as the hide (`ballhide`).
+- **Look at the widest moments of each move, close up.** At rest everything looks whole. The page draws both sides of a face, the game one: check that faces look outwards.

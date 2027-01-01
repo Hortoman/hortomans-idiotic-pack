@@ -1,20 +1,24 @@
 """First moves of the naked Ares, only to judge the body in motion (station 2; the real set is station 3).
     python3 moves.py [naked] [armour]           sheets to /tmp      python3 moves.py write       game files, read back and measured"""
 from naked import *
+from scipy.spatial.transform import Rotation as Rot
 FPS = 20; SHUT = [0.]                                                                               # under steel the beak stays shut until the steel opens
 SW = {n: V(1, 1, 1) if n == "l" else V(-1, 1, 1) for n in "lr"}
 def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0.):
     """hands, feet: {l, r: where the wrist, the ankle of the toes is}; blades: how far the scythe is unfolded, 0 folded back, 180 straight ahead"""
     P = Pose(S); H = S["pelvis"]["head"]; P.root("root", np.eye(3), V(0, 0, 0)); P.root("pelvis", ry(yaw) @ rx(pitch) @ rz(roll), H + V(0, y, z)); c = V(*chest) / 2
-    P.turn("belly", ry(c[1]) @ rx(c[0]) @ rz(c[2])); P.turn("chest", ry(c[1]) @ rx(c[0]) @ rz(c[2])); k = (V(*neck) + V(3. if SHUT[0] else 0., 0, 0)) / 3
-    for i in range(3): P.turn(f"neck{i+1}", ry(k[1]) @ rx(k[0]) @ rz(k[2]))
+    P.turn("belly", ry(c[1]) @ rx(c[0]) @ rz(c[2])); P.turn("chest", ry(c[1]) @ rx(c[0]) @ rz(c[2])); k = (V(*neck) + .45 * V(*head) + V(3. if SHUT[0] else 0., 0, 0)) / NN; head = tuple(.55 * V(*head))             # the neck takes part in every turn of the head
+    for i in range(NN): P.turn(f"neck{i+1}", ry(k[1]) @ rx(k[0]) @ rz(k[2]))
     P.turn("head", ry(head[1]) @ rx(head[0]) @ rz(head[2])); k = min(1., max(0., maskjaw / 12)); P.turn("jaw", rx(-((1 - k) * -SHUT[0] + k * max(-SHUT[0], jaw)) if SHUT[0] else -jaw)); P.turn("mask"); P.turn("maskjaw")
     for i in range(3): P.turn(f"tongue{i+1}"); P.H[f"tongue{i+1}"] = P.H[f"tongue{i+1}"] + P.R["head"] @ TAX * TL * .92 * tongue * (.55 if i == 0 else 1)
     for i in range(4): P.turn(f"tail{i+1}", ry(tail[0] * (.4 + .25 * i) * math.sin(t * 2 * math.pi - i * .7)) @ rx(tail[1] / 4))
     for n in "lr":
         P.turn("scap_" + n); P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); w = V(*(hands or {}).get(n, S["fore_" + n]["tail"])); P.limb(("arm_" + n, "fore_" + n), w, SW[n] * V(.35, .1, 1)); b = (blades or {}).get(n, 0.); b = b if isinstance(b, (tuple, list)) else (b, 0, 0); P.world("scythe_" + n, ry(b[1] * SW[n][0]) @ rz(b[2] * SW[n][0]) @ rx(b[0]))
         f = V(*(feet or {}).get(n, S["foot_" + n]["tail"])); P.chain(("thigh_" + n, "shin_" + n, "foot_" + n), f); P.world("toes_" + n, rx(-min(38, max(0, f[1] - 2.9) * 6)));
-    P.turn("wattle1", rx(3 * flutter * math.sin(t * 4 * math.pi)) @ rz(6 * flutter * math.sin(t * 2 * math.pi - .6))); P.turn("apron", rz(6 * flutter * math.sin(t * 2 * math.pi - 1.6))); return P
+    for i in range(3): P.turn(f"wattle{i+1}", rx(3 * flutter * math.sin(t * 4 * math.pi)) @ rz(6 * flutter * math.sin(t * 2 * math.pi - .6 - .3 * i)))
+    for h, (a, b, j) in dict(ht=("pelvis", "tail1", 0), **{k + n: (x if x in ("chest", "pelvis") else x + n, y + n, 0) for n in "lr" for k, x, y in (("hs_", "chest", "arm_"), ("he_", "arm_", "fore_"), ("hh_", "pelvis", "thigh_"), ("hk_", "thigh_", "shin_"))}).items():
+        v = Rot.from_matrix(P.R[a].T @ P.R[b]).as_rotvec(); P.world(h, P.R[a] @ Rot.from_rotvec(v * .5).as_matrix())
+    P.turn("apron", rz(6 * flutter * math.sin(t * 2 * math.pi - 1.6))); return P
 def keyed(S, sec, K):
     """K: name -> [(second, value)]"""
     n = round(sec * FPS) + 1; tr = {k: through([(a * FPS, v) for a, v in ks], n) for k, ks in K.items()}; out = []

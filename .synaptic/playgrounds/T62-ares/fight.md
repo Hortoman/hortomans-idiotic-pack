@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: naked body, **round 9** (one single hide, finer sheet), waits for his look; the living species: "looks great" (2027-01-01, 02:20). **The whole fight is told, below.** No metal until he says the naked one is done (01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body, **round 10** (joints that do not clip), waits for his look; the living species: "looks great" (2027-01-01, 02:20). **The whole fight is told, below.** No metal until he says the naked one is done (01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
@@ -85,6 +85,10 @@ His word on round 7 (03:01): "now you just need to polish the head", with a stan
 ## Round 9, one hide (2027-01-01)
 
 His word on round 8 (03:13): blend the textures a bit more; he still sees where plenty of boxes begin and end, and plenty of the textures look low-fi. Right on both. [Now](../../../tools/ares/pictures/round_9_naked.jpg) neck, trunk, tail, arms, thighs and shins are **one single mesh** cut from the sculpt (`onehide`), no longer tubes pushed into each other; the old limbs lie below as a lining for when a joint opens. The sheet is 2048 x 1024 like the hydra's, left and right share their paint, so the skin has some twice as many points and the head more as well. About 2500 faces. Feathers lie on the skin; the black quill stumps are gone (they read as slashes); goosebumps are round. Not opened in the game. What a big swing of an arm shows at the joint is to be looked at again with the real moves.
+
+## Round 10, the joints (2027-01-01)
+
+His word on round 9 (04:02): "muuuch better"; now the other things, like the corners of the mouth and the neck, which are made of parts that clip when moving. [Now](../../../tools/ares/pictures/round_10_naked.jpg): the neck is a sleeve of six short rings (it was three stiff blocks) and takes 45 % of every turn of the head; the cheek is two sheets of muscle in circles round the joint of the jaw, one on the skull, one on the jaw, that slide past each other; the throat is one closed pad of flesh and the jaw comes out of it; shoulder, elbow, hip, knee and root of the tail have a piece of hide that turns half as far; balls of flesh in the sockets of shoulder and hip. 2445 faces, 52 bones. Still to see: in reap, arms right up, folds and ragged edges at the armpit and the hip. Not opened in the game.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 
