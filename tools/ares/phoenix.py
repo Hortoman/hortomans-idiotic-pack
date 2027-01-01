@@ -160,23 +160,31 @@ def held(P):
     return P
 def soar(S): return [held(P) for P in glide(S)]
 FLAP = 26
-def flap(S):
-    """one beat out of the glide and back into it: first pair, second pair (phoenix_ride.js pushes at the same ticks)"""
-    G, out = glide(S), []
-    for i, P in enumerate(strokes(S, FLAP, 2., 8., (1.45, 1.35), .45, 3.0, neck=5., arch=4., head=-4., swing=9.)):
-        k = ease(min(1., (i + 1) / 3)) * ease(min(1., (FLAP - i) / 7)); held(P); Q = held(G[i]); N = Pose(S)
-        for b in S.names(): P.need(b); Q.need(b)
-        for b in S.names():
-            par = S[b]["par"]
-            if par is None: N.R[b], N.H[b] = P.R[b], P.H[b]; continue
-            la, lb = Q.R[par].T @ Q.R[b], P.R[par].T @ P.R[b]; N.R[b] = N.R[par] @ between(la, lb, k); oa, ob = Q.R[par].T @ (Q.H[b] - Q.H[par]), P.R[par].T @ (P.H[b] - P.H[par]); N.H[b] = N.H[par] + N.R[par] @ (oa * (1 - k) + ob * k)
-        out.append(held(N))
-    return out
+def beats(S):
+    """one beat, first pair, second pair, and its end is its beginning: held down it goes on and on without a seam, and out of the glide and back into it the game blends (ridden() in install.py). phoenix_ride.js pushes at the same ticks"""
+    return [held(P) for P in strokes(S, FLAP, 2., 8., (1.4, 1.3), .45, 3.0, neck=5., arch=4., head=-4., swing=8.)]
 def stoop(S): return [held(bird(S, pitch=2 + 1.2 * SIN(u), roll=1.5 * SIN(u, .2), neck=(4, 2 * SIN(u, .3), 0), head=(-3, 0, 0), jaw=3, wave=.9, stream=1., kick=.8, t=u, now=u, ph=2 * u, shiver=.4, beat=(.06, .06), wings={w: [(0, {q: dict(R=[between(a, b, .30) for a, b in zip(posture("dart")[q]["R"], posture("out")[q]["R"])], close=.75, sec=.6) for q in "fb"})] for w in "fb"})) for u in np.arange(40) / 40]
 def maw(S):
     """only the neck and the head, laid over whatever it does: the bite, the mouth held open to take hold, and shut on what it holds"""
-    Z = dict(neck=(0, 0, 0), head=(0, 0, 0), jaw=0.); f = lambda **k: bird(S, **{**Z, **k}); K = dict(neck=[(0, (0, 0, 0)), (.15, (24, 0, 0)), (.27, (-16, 0, 0)), (.40, (-10, 0, 0)), (.65, (0, 0, 0))], head=[(0, (0, 0, 0)), (.15, (14, 0, 0)), (.27, (-6, 0, 0)), (.65, (0, 0, 0))], jaw=[(0, 0), (.14, 62), (.22, 58), (.28, -3), (.45, -2), (.65, 0)], arch=[(0, 0), (.15, 16), (.27, -6), (.65, 0)])
-    C = dict(neck=[(0, (-10, 0, 0)), (.14, (6, 6, 0)), (.26, (-14, -4, 0)), (.38, (2, -7, 0)), (.5, (-13, 3, 0)), (.7, (-10, 0, 0))], head=[(0, (-8, 0, 0)), (.14, (6, 0, 14)), (.26, (-10, 0, -6)), (.38, (4, 0, -14)), (.5, (-10, 0, 4)), (.7, (-8, 0, 0))], jaw=[(0, 13), (.13, 40), (.25, 4), (.37, 34), (.49, 5), (.7, 13)]); return dict(chew=(clip(S, .7, C, [(0, "out")]), .7, False), bite=(clip(S, .65, K, [(0, "out")]), .65, False), reach=([f(neck=(-14, 0, 0), head=(-4, 0, 0), jaw=46.)] * 4, .2, True), grip=([f(neck=(-10, 0, 0), head=(-8, 0, 0), jaw=13.)] * 4, .2, True))
+    Z = dict(neck=(0, 0, 0), head=(0, 0, 0), jaw=0.); f = lambda **k: bird(S, **{**Z, **k}); D_, G_ = DOWN_, GRIP_
+    K = dict(neck=[(0, (0, 0, 0)), (.13, (22, 0, 0)), (.27, D_["neck"]), (.38, (-50, 0, 0)), (.75, (0, 0, 0))], head=[(0, (0, 0, 0)), (.13, (16, 0, 0)), (.27, D_["head"]), (.75, (0, 0, 0))], jaw=[(0, 0), (.13, 62), (.22, 60), (.28, -3), (.5, -2), (.75, 0)], arch=[(0, 0), (.13, 14), (.27, -5), (.75, 0)])
+    C = dict(neck=[(0, G_["neck"]), (.14, (-12, 6, 0)), (.26, (-34, -4, 0)), (.38, (-16, -7, 0)), (.5, (-33, 3, 0)), (.7, G_["neck"])], head=[(0, G_["head"]), (.14, (6, 0, 14)), (.26, (-8, 0, -6)), (.38, (4, 0, -14)), (.5, (-8, 0, 4)), (.7, G_["head"])], jaw=[(0, 13), (.13, 40), (.25, 4), (.37, 34), (.49, 5), (.7, 13)])
+    return dict(chew=(clip(S, .7, C, [(0, "out")]), .7, False), bite=(clip(S, .75, K, [(0, "out")]), .75, False), reach=([f(**D_)] * 4, .2, True), grip=([f(**G_)] * 4, .2, True))
+DOWN_, GRIP_ = dict(neck=(-62, 0, 0), head=(-4, 0, 0), jaw=48.), dict(neck=(-30, 0, 0), head=(-6, 0, 0), jaw=13.)          # the neck goes down for what is under it (the owner, 23:30), and holds it where one sees it
+def beaks(S):
+    """where the middle of the beak is, blocks from the saddle (ahead, up), grown: with the neck stretched down, and with something in it. In the glide, in every tick of a beat, and on its feet. The script puts the prey exactly there"""
+    def at(P, L):
+        Q = {b: P.R[b].copy() for b in P.S.names()}; N = Pose(P.S); A, Z = bird(S, neck=L["neck"], head=L["head"], jaw=L["jaw"]), bird(S)
+        for b in P.S.names():
+            par = P.S[b]["par"]
+            if par is None: N.R[b], N.H[b] = P.R[b], P.H[b]; continue
+            l = P.R[par].T @ P.R[b]
+            if b.startswith(("neck", "head", "jaw")): l = (A.R[par].T @ A.R[b]) @ (Z.R[par].T @ Z.R[b]).T @ l
+            N.R[b] = N.R[par] @ l; N.H[b] = N.H[par] + N.R[par] @ (P.R[par].T @ (P.H[b] - P.H[par]))
+        m = (N.at("head", HEAD_AT(0, -3, -25)) + N.at("jaw", JAW_AT(0, -3, -20))) / 2 - SADDLE; return [round(-float(m[2]) / 8, 2), round(float(m[1]) / 8, 2)]
+    mean = lambda F, L: np.round(np.mean([at(P, L) for P in F], 0), 2).tolist(); out = {}
+    for k, L in (("down", DOWN_), ("grip", GRIP_)): out[k] = dict(air=mean(soar(S)[::12], L), beat=[at(P, L) for P in beats(S)], foot=mean([held(P) if False else P for P in hope(S)[::20]], L))
+    return out
 def dart(S): return [bird(S, pitch=80 + 1.5 * SIN(u), neck=(6, 0, 0), head=(-2, 0, 0), wave=.5, stream=1., kick=1.2, t=u, now=u, ph=2 * u, shiver=.5, wings=dict(f=[(0, "dart")], b=[(0, "dart")])) for u in np.arange(20) / 20]
 def bump(S):
     """the lid. Skull first, then everything behind it"""
@@ -244,7 +252,7 @@ def gaze(S, a): return [bird(S, neck=(0, a * .75, 0), head=(0, a * .35, 0))] * 4
 EVENTS = dict(stands=[(10, "rustle"), (26, "thud")], back=[(13, "step"), (26, "step"), (39, "step"), (51, "step")], bow=[(20, "coo")], threat=[(12, "unfold"), (17, "scream"), (31, "gust"), (43, "gust")], brood=[(40, "coo")], birth=[(5, "squelch"), (22, "squelch"), (30, "rustle"), (70, "unfold"), (73, "scream"), (116, "sniff")], takeoff=[(8, "beat"), (15, "beat"), (24, "beat"), (31, "beat"), (40, "beat"), (47, "beat")], climb=[(0, "beat"), (7, "beat")], fly=[(0, "beat"), (11, "beat")], hover=[(0, "beat"), (8, "beat")], bump=[(1, "clang")], splat=[(1, "slam"), (8, "thud"), (35, "moan")], flinch=[(1, "shriek")], recoil=[(3, "scream"), (8, "beat"), (17, "beat"), (31, "thud")], lie=[(20, "wheeze"), (80, "wheeze")], hope=[(30, "coo")], lift=[(15, "thud"), (28, "thud")], stalk=[(6, "step"), (12, "step"), (18, "step"), (23, "step")], trot=[(6, "step"), (13, "step")], run=[(0, "step"), (2, "step"), (6, "step"), (8, "step")], rise=[(8, "coo"), (21, "rustle"), (29, "rustle"), (52, "unfold")])
 def all_(S):
     """name: (poses, seconds, loops, what the script knows)"""
-    M = dict(idle=(hope(S), 5.0, True), fly=(fly(S), 1.3, True), glide=(glide(S), 6.0, True), hover=(hover(S), .9, True), climb=(climb(S), .8, True), dart=(dart(S), 1.0, True), brood=(brood(S), 6.0, True), stands=(stands(S), 2.4, False), back=(back(S), BACKN / FPS, True), bow=(bow(S), 5.0, True), threat=(threat(S), 3.4, False), peep=(peep(S), 6.0, True), patter=(patter(S), .45, True), soar=(soar(S), 6.0, True), flap=(flap(S), 1.25, False), stoop=(stoop(S), 2.0, True), birth=(birth(S), 7.2, False), takeoff=(takeoff(S), 2.8, False), bump=(bump(S), 1.0, False), tumble=(tumble(S), 1.0, True), splat=(splat(S), 3.0, False), lie=(lie(S), 6.0, True), flinch=(flinch(S), .7, False), recoil=(recoil(S), 2.4, False), lift=(lift(S), 2.0, False), stalk=(stalk(S), 1.2, True), trot=(trot(S), .7, True), run=(run(S), .7, True), hope=(hope(S), 5.0, True), rise=(rise(S), 3.2, False))
+    M = dict(idle=(hope(S), 5.0, True), fly=(fly(S), 1.3, True), glide=(glide(S), 6.0, True), hover=(hover(S), .9, True), climb=(climb(S), .8, True), dart=(dart(S), 1.0, True), brood=(brood(S), 6.0, True), stands=(stands(S), 2.4, False), back=(back(S), BACKN / FPS, True), bow=(bow(S), 5.0, True), threat=(threat(S), 3.4, False), peep=(peep(S), 6.0, True), patter=(patter(S), .45, True), soar=(soar(S), 6.0, True), beats=(beats(S), FLAP / FPS, True), stoop=(stoop(S), 2.0, True), birth=(birth(S), 7.2, False), takeoff=(takeoff(S), 2.8, False), bump=(bump(S), 1.0, False), tumble=(tumble(S), 1.0, True), splat=(splat(S), 3.0, False), lie=(lie(S), 6.0, True), flinch=(flinch(S), .7, False), recoil=(recoil(S), 2.4, False), lift=(lift(S), 2.0, False), stalk=(stalk(S), 1.2, True), trot=(trot(S), .7, True), run=(run(S), .7, True), hope=(hope(S), 5.0, True), rise=(rise(S), 3.2, False))
     return {k: (*v, dict(events=EVENTS.get(k, []))) for k, v in M.items()}
 # ---- young: the same bones in other measures; `young` 1 when it hatches, 0 when it is grown (ridden() in install.py writes it into the game)
 CHICK = dict(pelvis=(1.02, 1.02, .86), neck1=.9, head=(1.62, 1.66, 1.30), f_arm_l=.40, f_arm_r=.40, b_arm_l=.34, b_arm_r=.34, tail1=.42, thigh_l=1.12, thigh_r=1.12); TINY = .34          # how much larger or smaller each grows, with everything that hangs on it; how big the whole bird is then (grown: 2)

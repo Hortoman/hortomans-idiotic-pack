@@ -4,7 +4,7 @@
 
 **Row:** T64 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
-## The cocoon, the death and the bird (his order, 2027-01-01, 20:04). Points 1 to 5 built, 6 (Pavonis Mons) not yet
+## The cocoon, the death and the bird (his order, 2027-01-01, 20:04). Points 1 to 6 built
 
 **His words, tidied:**
 1. **Map:** a complete map of Mars with everything, trails, biomes, underworld too, on the features page.
@@ -37,6 +37,16 @@
 **His order, 23:19, tidied:** build the nest on Pavonis, the egg and the **rearing** of the phoenix. The grab: **letting go is another long press; a short one chews the mob, up to twice, before it slips away. Otherwise it holds for ever.** (He asked whether the grab works in the game: not known.) The yes to 3.0 has not been given.
 
 **23:23:** players can be grabbed too; they get free by **crouching**.
+
+**23:30:** one wingbeat must run better into the next; the neck **reaches down** when it bites or grabs, so that it is easier to use, and what it holds must be **exactly where the beak is**. And: **"if i like the nest and rearing were ready to push"**: 3.0 goes live when he has seen nest and rearing and likes them. Until then nothing on main.
+
+**Built, 2027-01-01, 23:20 to 2027-01-02, 00:00** (mocks and the private page; never in the game):
+- **Nest** (`phoenix_nest.js`): highest point of the rim of Pavonis, laid in about 1900 blocks the first time somebody comes near after the bird is free: black stems, basalt, bones, iron from the factory, magma under the egg. He who saved it (`by`): it gets up, turns to him, backs 9.5 blocks off, bows; he takes the egg; it looks at him, rears, flies off, and is back after two minutes. Others: screamed at and blown back, no damage. Struck by its friend: a stranger for a minute. My choices: next egg after 8 days; the last words in the factory name Pavonis.
+- **Egg** (`phoenix_egg.js`, `make_phoenix_egg.py`): needs fire, lava, magma or a campfire within two blocks, one day of it, half a day with two kinds.
+- **Rearing:** one entity (`qol:black_phoenix`) from hen size to full size, its measures change as it grows (`CHICK`, `peep`, `patter` in `phoenix.py`). Fed (a meal lasts a day) it needs three days; stuffed every two minutes 26 minutes. Chick, fledgling at 40 %, grown at 100 % with the saddle. It fights for its owner from the start.
+- **Ride:** the beat is one clip that runs round and round; the neck goes down to just under its feet; where the beak is comes from the drawing (`beaks`, `phoenix_ride_data.js`), so the prey sits in it.
+- **Cheat menu,** Mars & Lasers: Nest of the phoenix, Phoenix Egg, Hurry my phoenix, Black Phoenix.
+- **Page:** "5 The nest", "6 Rearing", "Ride the phoenix".
 
 **Built, 2027-01-01, 22:25 to 23:30** (mocks, pictures and the private page; never in the game):
 - **Main chain:** from his tail (`OUTWARD["t"]`) straight up to the gate, 26 pieces of body 5; above the gate it is blocks (`mars_factory.py`). The lever shuts the gate first; its last row cuts the chain and only then `wake`. He swings in the other two, they fail at 1.00 and 1.28 s, he strikes at 2.29 s and is limp 0.07 s later, neck first (`fall.py`). The 60 blocks of chain come down on him and tear off as he gets up.
@@ -80,7 +90,7 @@
 - **Private page "Fight Ares":** buttons "0 In his chains" and "4 The end".
 - **To see in the game:** does the boss bar come with the spawn event, are the long chains drawn when one looks away from their middle, how the armour sits, whether `damage` may be raised in `beforeEvents.entityHurt`.
 
-**Still to do:** Pavonis Mons: nest, grown bird, take-off from the wild, egg, backing off the egg for who saved it, chick that fights along, own rideable phoenix · voices and songs · fewer faces · at the release: FEATURES.md, zoo list, guide.
+**Still to do:** voices and songs · fewer faces · at the release: FEATURES.md, zoo list, guide.
 
 **His sketch** ([picture](../../../tools/ares/pictures/his_sketch_ending.jpg)), as I read it: stops (head sinks, legs fold) → spews blood (neck bowed, a pool) → falls on his belly → a long slit opens along the top of the back → from the front: his head on the floor, the split a V between the shoulders, in it the wings closed like a bud of three leaves → roar: the bird stands up out of the V, neck in an S, wings wide → tries to leave → fails. Box 1: the folded form.
 

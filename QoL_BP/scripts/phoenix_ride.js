@@ -4,12 +4,13 @@
 import { system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { gripped } from "./thirdview.js";
+import { BEAK, SADDLE } from "./phoenix_ride_data.js";
 export const PHOENIX = "qol:black_phoenix", PHOENIX_REINS = "qol:phoenix_reins";
 export const FLAP = 26, BLOWS = [[3, 9], [12, 18]];          // ticks of one beat (tools/ares/phoenix.py: FLAP), and when each pair of wings strikes down
 export const QUICK = 1.12, ROCKET = 1.67;          // a little quicker than an elytra; blocks a tick towards which a rocket pulls
 const PULL = 1 - 0.68 ** (1 / 6);          // so much of the way to there is made in a tick of a blow: what comes out of its six ticks is half of what a rocket gives (phoenix_ride_test.mjs measures it)
 export const BITE = 28, GRIP = 1, CHEW = 12, CHEWS = 2, HOLD = 7, STRIKE = 5, EVERY = 14, HUGE = 260;          // damage of the bite, of the grab; ticks after which a tap is a grab; from the tap to the snap; between two bites; what has more health than this it cannot lift
-const SEAT = 6.1, AHEAD = 7.1, BELOW = 3.3, GAPE = 2.9;          // blocks: saddle over its feet; the beak before and under the saddle; how far round the beak the mouth reaches
+const GAPE = 3.1;          // blocks: how far round the beak the mouth reaches. Where the beak is: phoenix_ride_data.js, from the drawing
 const flying = new Map(), mouths = new Map(), heldJump = new Set();          // mount id ->
 const valid = (e) => { try { return !!e && (e.isValid === true || e.isValid?.() === true); } catch { return false; } };
 const riderOf = (p) => { try { return p.getComponent("minecraft:riding")?.entityRidingOn?.id; } catch { return undefined; } };
@@ -25,11 +26,11 @@ export function wind(v, look) {
 /** and one tick of a blow */
 export function blow(v, look) { const k = ROCKET * QUICK, f = (a, l) => a + (l * k - a) * PULL + l * 0.03; return { x: f(v.x, look.x), y: f(v.y, look.y), z: f(v.z, look.z) }; }
 export const aloft = (m) => flying.has(m?.id);
-function beat(f) { f.t = 0; f.beat = f.beat === 1 ? 2 : 1; show(f, "qol:beat", f.beat); }
+function beat(f) { f.t = 0; show(f, "qol:beat", 1); }          // the clip goes round and round as long as this stays 1: nothing starts anew between two beats
 /** the jump button, pressed or let go */
 export function flapKey(m, p, down) {
   if (!down) { heldJump.delete(p.id); return; } heldJump.add(p.id); const f = flying.get(m.id);
-  if (f) { if (f.t === undefined) beat(f); else if (f.t > BLOWS[1][1] - 4) f.more = true; return; }
+  if (f) { if (f.t === undefined) beat(f); else if (f.t > BLOWS[0][1]) f.more = true; return; }
   let d = { x: 0, y: 0, z: 1 }; try { d = p.getViewDirection(); } catch {} const n = Math.hypot(d.x, d.z) || 1, ground = m.isOnGround !== false; try { m.triggerEvent("qol:open"); } catch (e) { warnOnce("phoenix-open", e); return; }
   const g = { m, p, age: 0, v: { x: d.x / n * 0.45, y: ground ? 0.55 : 0.1, z: d.z / n * 0.45 } }; flying.set(m.id, g); beat(g);
 }
@@ -49,11 +50,15 @@ function fly(f, drift) {
     if (++f.t >= FLAP) { f.t = undefined; if (f.more || heldJump.has(p.id)) { f.more = false; beat(f); } else show(f, "qol:beat", 0); } }
   m.clearVelocity(); m.applyImpulse(f.v);
   const want = p.getRotation().y, have = m.getRotation().y, d = ((want - have + 540) % 360) - 180, step = Math.max(-9, Math.min(9, d * 0.35)); if (Math.abs(d) > 1) m.setRotation({ x: 0, y: have + step });
-  f.lean = (f.lean ?? 0) + (step * 6 - (f.lean ?? 0)) * 0.2; const flat = Math.hypot(f.v.x, f.v.z), up = Math.atan2(f.v.y, flat) * 180 / Math.PI; show(f, "qol:bank", whole(-f.lean, 50)); show(f, "qol:climb", whole(up * 0.8, 65)); show(f, "qol:dive", f.t === undefined ? whole(Math.max(0, -up - 12) * 2.6, 100) : 0);
+  f.lean = (f.lean ?? 0) + (step * 6 - (f.lean ?? 0)) * 0.2; const flat = Math.hypot(f.v.x, f.v.z), up = Math.atan2(f.v.y, flat) * 180 / Math.PI; show(f, "qol:bank", whole(-f.lean, 50)); show(f, "qol:climb", whole(up * 0.8, 65)); for (const [k, n] of [["cs", "qol:climb"], ["ls", "qol:bank"]]) f[k] = (f[k] ?? 0) + (f[n] - (f[k] ?? 0)) * 0.33;          // as softly as the game shows it
+  show(f, "qol:dive", f.t === undefined ? whole(Math.max(0, -up - 12) * 2.6, 100) : 0);
 }
 // ---- the mouth
-/** where the beak is: before the saddle, turned with the body */
-export function beak(m) { let yaw = 0; try { yaw = m.getRotation().y; } catch {} const f = flying.get(m.id), up = (f?.["qol:climb"] ?? 0) * Math.PI / 180, a = yaw * Math.PI / 180, go = AHEAD * Math.cos(up) + BELOW * Math.sin(up), h = SEAT + AHEAD * Math.sin(up) - BELOW * Math.cos(up) - (f ? 0 : 1); return { x: m.location.x - Math.sin(a) * go, y: m.location.y + h, z: m.location.z + Math.cos(a) * go }; }
+/** where the middle of the beak is, as it is drawn: stretched down, or holding something. Turned with the body, and with how steeply it flies and how far it leans */
+export function beak(m, how = "down") {
+  let yaw = 0; try { yaw = m.getRotation().y; } catch {} const f = flying.get(m.id), [go, up] = !f ? BEAK[how].foot : f.t === undefined ? BEAK[how].air : BEAK[how].beat[Math.min(f.t, FLAP - 1)], c = (f?.cs ?? 0) * Math.PI / 180, l = (f?.ls ?? 0) * Math.PI / 180, a = yaw * Math.PI / 180;
+  const u = up * Math.cos(l), side = -up * Math.sin(l), x = go * Math.cos(c) - u * Math.sin(c) + SADDLE[2] * -1, y = go * Math.sin(c) + u * Math.cos(c) + SADDLE[1]; return { x: m.location.x - Math.sin(a) * x - Math.cos(a) * side, y: m.location.y + y, z: m.location.z + Math.cos(a) * x - Math.sin(a) * side };
+}
 const mid = (e) => { const l = e.location; try { const h = e.getHeadLocation(); return { x: l.x, y: (l.y + h.y) / 2, z: l.z }; } catch { return l; } };
 function near(m, r, spare) { const q = beak(m); try { return m.dimension.getEntities({ location: { ...q, y: q.y - 1 }, maxDistance: r + 3 }).filter((e) => !spare(e, m) && !String(e.typeId).startsWith("qol:phoenix_egg")).map((e) => ({ e, l: mid(e) })).map((o) => ({ ...o, d: Math.hypot(o.l.x - q.x, (o.l.y - q.y) * 0.8, o.l.z - q.z) })).filter((o) => o.d < r).sort((a, b) => a.d - b.d).map((o) => o.e); } catch { return []; } }
 const isPlayer = (e) => e?.typeId === "minecraft:player", mode = (p) => { try { return String(p.getGameMode?.() ?? "survival").toLowerCase(); } catch { return "survival"; } }, bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
@@ -81,7 +86,7 @@ function jaws(o, now, spare) {
   if (o.down !== undefined && !o.prey && now - o.down >= HOLD) {
     if (now - o.down === HOLD) { set(m, "qol:maw", 1); sound(m, "mob.phantom.idle", 0.6); }
     const v = near(m, GAPE + 0.4, grabs(o, spare)).find((e) => health(e) <= HUGE); if (v) { o.prey = v; o.chewed = 0; o.down = undefined; set(m, "qol:maw", 2); try { v.applyDamage(GRIP, { cause: "entityAttack", damagingEntity: m }); } catch {} sound(m, "mob.phantom.bite", 0.8, 2); if (isPlayer(v)) bar(v, "§7It has you. §fCrouch§7 to get free."); } }
-  if (o.prey) { const v = o.prey; if (!valid(v) || v.dimension.id !== m.dimension.id) { o.prey = undefined; set(m, "qol:maw", 0); return; } if (isPlayer(v)) { let down = false; try { down = v.isSneaking; } catch {} if (down || health(v) <= 0) { (o.free ??= {})[v.id] = now + 40; drop(o); bar(o.p, "§7He has wriggled free."); return; } gripped(v); if (now % 30 === 0) bar(v, "§7Crouch to get free."); } const q = beak(m), f = flying.get(m.id); let h = 1; try { h = Math.max(0.3, v.getHeadLocation().y - v.location.y); } catch {} try { v.teleport({ x: q.x + (f?.v.x ?? 0), y: q.y - h * 0.8 + (f?.v.y ?? 0), z: q.z + (f?.v.z ?? 0) }, { keepVelocity: false }); } catch (e) { warnOnce("phoenix-carry", e); drop(o); } }
+  if (o.prey) { const v = o.prey; if (!valid(v) || v.dimension.id !== m.dimension.id) { o.prey = undefined; set(m, "qol:maw", 0); return; } if (isPlayer(v)) { let down = false; try { down = v.isSneaking; } catch {} if (down || health(v) <= 0) { (o.free ??= {})[v.id] = now + 40; drop(o); bar(o.p, "§7He has wriggled free."); return; } gripped(v); if (now % 30 === 0) bar(v, "§7Crouch to get free."); } const q = beak(m, "grip"), f = flying.get(m.id); let h = 1; try { h = Math.max(0.3, v.getHeadLocation().y - v.location.y); } catch {} try { v.teleport({ x: q.x + (f?.v.x ?? 0), y: q.y - h * 0.62 + (f?.v.y ?? 0), z: q.z + (f?.v.z ?? 0) }, { keepVelocity: false }); } catch (e) { warnOnce("phoenix-carry", e); drop(o); } }
 }
 export const carries = (m) => mouths.get(m?.id)?.prey;
 /** every tick. drift: lets down softly who got off in the air; spare: whom it never touches (both from mounts.js) */

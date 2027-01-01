@@ -13,7 +13,7 @@ export const NEST = { x: X0 + 3345, y: 239, z: Z0 + 2047 }, EGG_DAYS = 8, AWAY =
 const ACTS = BODIES[4].acts, MID = { x: NEST.x + 0.5, y: NEST.y, z: NEST.z + 0.5 }, R_IN = 6.6, R_OUT = 10, BACK_TO = 9.5, D2R = Math.PI / 180;
 const hash = (x, y, z) => { let h = Math.imul(x * 374761393 ^ y * 1103515245 ^ z * 668265263, 1274126177); h ^= h >>> 13; h = Math.imul(h, 2147483647); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 /** What it is woven of: black stems and basalt, bones, iron it has carried here from the factory. ax: which way a stick lies */
-function stick(x, y, z, ax) { const h = hash(x, y, z), s = (id) => `${id}["pillar_axis"="${ax}"]`; return h < 0.34 ? s("crimson_stem") : h < 0.52 ? s("basalt") : h < 0.62 ? s("stripped_crimson_stem") : h < 0.74 ? s("bone_block") : h < 0.84 ? "qol:waxed_rusted_iron_girder" : h < 0.90 ? "qol:waxed_corroded_iron_plating" : h < 0.95 ? "coal_block" : s("polished_basalt"); }
+function stick(x, y, z, ax) { const k = ax === "x" ? [x + y * 2 + z >> 2, y, z] : [x, y, z + y * 2 + x >> 2], h = hash(...k), s = (id) => `${id}["pillar_axis"="${ax}"]`; return h < 0.46 ? s("crimson_stem") : h < 0.68 ? s("basalt") : h < 0.75 ? s("stripped_crimson_stem") : h < 0.81 ? s("bone_block") : h < 0.88 ? "qol:waxed_rusted_iron_girder" : h < 0.91 ? "qol:waxed_corroded_iron_plating" : h < 0.95 ? "coal_block" : s("polished_basalt"); }          // one stick is four blocks long
 /** @returns [[x, y, z, block], ...], world places. top(x, z): the highest block of the mountain there */
 export function nestBlocks(top) {
   const out = [], F = NEST.y - 1, lie = (x, z) => (Math.abs(x) > Math.abs(z) ? "z" : "x");          // the sticks lie round the bowl
