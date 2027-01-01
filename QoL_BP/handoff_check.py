@@ -76,7 +76,7 @@ for f in glob.glob(os.path.join(here, "..", "QoL_RP", "**", "*.json"), recursive
 
 # 4. imports / exports ----------------------------------------------------------------------------------
 src = {os.path.basename(f): open(f, encoding="utf-8").read() for f in scripts}
-exports = {n: set(re.findall(r"export\s+(?:const|function\*?|let|class)\s+(\w+)", s)) for n, s in src.items()}
+exports = {n: set(re.findall(r"export\s+(?:const|(?:async\s+)?function\*?|let|class)\s+(\w+)", s)) for n, s in src.items()}
 imported = {n: set() for n in src}
 for n, s in src.items():
     for names, mod in re.findall(r'import\s*\{([^}]+)\}\s*from\s*"([^"]+)"', s):
