@@ -1,4 +1,5 @@
-// The zoo's performance hall (beside the platforms). One button at the post, and the test does everything by itself: put the phone down and come back.
+// The zoo's test hall (beside the platforms) and the one menu of its post. Two kinds of tests: MECHANICS, short scenes that set themselves up before him (lab_scenes.js plays on lab_stage.js), and PERFORMANCE, all of this file.
+// Performance: one button, and the test does everything by itself: put the phone down and come back.
 // It stands the player on one spot and works through the rows. A row is one question in four columns: the thing as it is, changed, changed, as it is again. The board stays until he walks out. Two kinds of figures:
 // - the board (qol:lab_board, made by make_zoo_lab.py) counts frames on each player's own device. Scripts never see those numbers: take a picture of it, whenever.
 // - the results page has what a script can time: our loops, the world's speed and the longest tick. Animals' own minds only show in the last two, and only past 50 ms a tick.
@@ -15,9 +16,11 @@ import { PACK_VERSION } from "./pack_diag.js";
 import { getCfg } from "./config.js";
 import { rulerStart, rulerStop, timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
+import { SCENES, OUTSIDE } from "./lab_scenes.js";
+import { TAG, WORDS, askAgain, fresh, initStage, marksOf, marksQr, playing, playScenes, secondsOf, stageForget, stopScenes, sweepPen, toSee } from "./lab_stage.js";
 
 export const POST = "qol:lab_post", BOARD = "qol:lab_board", BUSH = "qol:lab_bush", SAMPLE = "qol:tint_sample";
-const TAG = "qolzoo_lab", LAST = "qol:lab_last";               // a rebuild of the zoo clears whatever carries the tag; the board comes back by itself
+const LAST = "qol:lab_last";                                   // TAG: a rebuild of the zoo clears whatever carries the tag; the board comes back by itself
 // ticks: for the place to load before the first row; after things only changed their looks; after some came or went; after the first of a kind, when the device reads its model and paint; measured; between the end of a count and the next change
 export const ARRIVE = 200, SETTLE = 40, CAME = 60, FIRST = 100, MEASURE = 110, HOLD = 5, MOST = 40;   // MOST: animals by hand
 const PHOTO = { x: LAB.stand.x, y: LAB.stand.y, z: 93.7 }, LOW = 3.9;   // where he stands for the picture, and how far the board comes down for it: right before his eyes. High enough to clear the line of text under it, narrow enough to clear the buttons for jumping: measured on the first picture of a phone. From the spot of the test one dot of a letter is one dot of a picture sent by chat
@@ -196,7 +199,7 @@ export function startTest(player, kind = "auto", id = DIPROTODON, told = false) 
   if (!dim || !near(player, 12)) { say(player, "§7The performance test runs in the zoo's hall, beside the platforms."); return false; }
   if (!ready()) { say(player, "§7The zoo is still being built: try again when it says it is complete."); return false; }
   if (!open(dim)) { say(player, "§7The hall is not loaded yet: try again in a moment."); return false; }
-  if (run && run.player.id !== player.id) { say(player, "§7Somebody else is running a test."); return false; }
+  if ((run && run.player.id !== player.id) || playing()) { say(player, "§7Somebody else is running a test."); return false; }
   stop(); empty(dim); byHand = null; finished = null;
   try { hang(dim); } catch (e) { warnOnce("lab-board", e); }
   const steps = stepsOf(kind, id);
@@ -366,45 +369,76 @@ function howMany(player, id) {
   const f = new ModalFormData().title(nameOf(id)).slider("How many", 1, MOST, { defaultValue: 10, valueStep: 1 });
   showWithRetry(player, f, (a) => { if (!a.canceled) byHandNow(player, many([id], Math.round(a.formValues[0]))); }, (e) => warnOnce("lab-many", e));
 }
+const count = (marks, m) => Object.values(marks).filter((x) => x.m === m).length;
+const tally = (marks) => ["good", "odd", "skip"].map((m) => [count(marks, m), WORDS[m].toLowerCase()]).filter(([n]) => n).map(([n, w]) => `${w.slice(0, 2)}${n} ${w.slice(2)}`).join("§7, ");
+const markOf = (m) => (m ? `${WORDS[m.m]}${m.ok === false ? " §6(measured: no)" : ""}${fresh(m) ? "" : ` §8in ${m.v}`}` : "§eNot seen yet");
+/** Everything both kinds have found, in words, and the way to their two pictures. */
 export function openResults(player, back) {
-  const again = () => openResults(player, back), r = lastTest(player);
-  showActions(player, "lab-last", "Performance Results", [...labLines(player), "", deviceLine(r?.device ?? device(player)), "§7Frames per second are only on the board: your device counts them, and scripts cannot read them."].join("\n"), [
-    ...(r ? [["§f§lQR Code§r\n§7One picture with every figure", "diag", () => { showActions(player, "lab-qr", "§q§x§rPerformance Test QR", qrText(labQrPayload(player, PACK_VERSION)), [["§f§lBack", "back"]], again); return true; }]] : []),
+  const again = () => openResults(player, back), r = lastTest(player), marks = marksOf(player);
+  showActions(player, "lab-last", "Test Results", ["§b§lMechanics§r", ...SCENES.map((s) => `§f${s.name}: ${markOf(marks[s.id])}${marks[s.id] ? `\n  §7${marks[s.id].text}` : ""}`), "§7Outside the hall, to be seen where they live:", ...OUTSIDE.map(([name, why]) => `§7${name}: ${why}.`), "", "§b§lPerformance§r", ...labLines(player), deviceLine(r?.device ?? device(player)), "§7Frames per second are only on the board: your device counts them, and scripts cannot read them."].join("\n"), [
+    ...(Object.keys(marks).length ? [["§f§lMechanics Report§r\n§7One picture with every mark", "diag", () => { openReport(player, again); return true; }]] : []),
+    ...(r ? [["§f§lPerformance QR§r\n§7One picture with every figure", "diag", () => { showActions(player, "lab-qr", "§q§x§rPerformance Test QR", qrText(labQrPayload(player, PACK_VERSION)), [["§f§lBack", "back"]], again); return true; }]] : []),
     ["§f§lBack", "back"]], back);
 }
+/** The final board: the QR, and beside it every scene with its mark, the version and the device. One picture is the whole report. A tap on the scenes opens them in words. */
+export function openReport(player, back = () => openPost(player)) {
+  const marks = marksOf(player), d = device(player), rows = [], words = () => { openResults(player, back); return true; };
+  rows.push([`§f${tally(marks) || "§7Nothing yet"}\n§7${PACK_VERSION} · ${d.os ?? "?"}`, "diag", words]);
+  for (let i = 0; i < SCENES.length; i += 2) rows.push([SCENES.slice(i, i + 2).map((s) => `§f${s.name}: ${marks[s.id] ? WORDS[marks[s.id].m] : "§8-"}`).join("\n"), SCENES[i].icon, words]);
+  showActions(player, "lab-report", "§q§x§rMechanics Report", qrText(marksQr(player, d, PACK_VERSION)), [...rows, ["§f§lBack", "back"]], back);
+}
+const longer = (secs) => (secs < 90 ? `${Math.round(secs / 5) * 5} s` : `${Math.round(secs / 60)} min`);
+/** One list for both kinds: each row with its length and its last mark. */
 export function openPost(player) {
-  const again = () => openPost(player), last = lastTest(player), rows = [];
+  if (askAgain(player)) return;
+  const again = () => openPost(player), last = lastTest(player), marks = marksOf(player), left = toSee(player), rows = [], lastOf = (kind) => (last?.kind === kind ? `§7last: world ${pct(Math.min(...last.rows.map((x) => x.tps)))}%, longest tick ${Math.max(...last.rows.map((x) => x.gap))} ms` : "§eNot run yet");
   if (run) rows.push([`§f§lStop the Test§r\n§7Row ${run.plan[run.i].i + 1} of ${run.steps.length}`, "back", () => stop("stopped at the post.")]);
-  else rows.push([`§f§lAutomatic Test§r\n§7Everything by itself, ${minutes("auto")} min, one picture`, "probe", () => startTest(player)],
-    [`§f§lOne Animal, More and More§r\n§75, 10, 20 and 40 of it, ${minutes("one")} min`, "probe", () => pickAnimal(player, "One Animal, More and More", (id) => startTest(player, "one", id))],
-    ["§f§lBy Hand§r\n§7Any animal, any number, live figures", "mobs", () => pickAnimal(player, "By Hand", (id) => howMany(player, id))]);
+  else {
+    const all = left.length ? left : SCENES;
+    rows.push([`§f§l${left.length === SCENES.length ? "Play Every Scene" : left.length ? `Go On: ${left.length} Left` : "Play Them All Again"}§r\n§bMechanics §7· ${longer(secondsOf(all))} · you only watch`, "quick", () => startScenes(player, all.map((s) => s.id))],
+      ...SCENES.map((s) => [`§f§l${s.name}§r\n§bMechanics §7· ${longer(s.secs)} · ${markOf(marks[s.id])}`, s.icon, () => startScenes(player, [s.id])]),
+      [`§f§lAutomatic Test§r\n§dPerformance §7· ${minutes("auto")} min · ${lastOf("auto")}`, "probe", () => startTest(player)],
+      [`§f§lOne Animal, More and More§r\n§dPerformance §7· ${minutes("one")} min · ${lastOf("one")}`, "probe", () => pickAnimal(player, "One Animal, More and More", (id) => startTest(player, "one", id))],
+      ["§f§lBy Hand§r\n§dPerformance §7· any animal, any number, live figures", "mobs", () => pickAnimal(player, "By Hand", (id) => howMany(player, id))]);
+  }
   if (byHand) rows.push([`§f§lEmpty the Hall§r\n§7${byHand.n} × ${nameOf(byHand.id)} in it now`, "clear_wild", () => { const d = hall(); if (d) empty(d); byHand = null; }]);
-  if (last) rows.push(["§f§lLast Results§r\n§7Step by step, and the QR code", "diag", () => openResults(player, again)]);
-  const f = new ActionFormData().title("Performance Post")
-    .body(`${last ? `§fLast test: ${verdict(last.rows)}\n\n` : ""}§fThe board shows how long §lyour§r§f device takes for a frame: less is better, 16.7 is 60 a second. Each row: as it is, changed, changed, as it is.\n§7Put the device down with the screen on. A sound tells when it is over: one picture.`);
+  if (last || Object.keys(marks).length) rows.push(["§f§lLast Results§r\n§7Both kinds in words, and their QR codes", "diag", () => openResults(player, again)]);
+  const f = new ActionFormData().title("Test Hall")
+    .body(run ? "§fA performance test is running. §7Put the device down with the screen on." : `§bMechanics: §7short scenes, and after each one you press Good, Odd or Skip. They cost you nothing. ${tally(marks)}\n§dPerformance: §7put the device down; the board counts how long it takes for a frame. Less is better, 16.7 is 60 a second.`);
   for (const [label, icon] of rows) f.button(label, `textures/ui/menu/${icon}`);
   showWithRetry(player, f, (a) => { if (!a.canceled) rows[a.selection]?.[2](); }, (e) => warnOnce("lab-post", e));
 }
 
+/** From the post: the scenes, if the hall is free. Whatever a test by hand left goes first. */
+function startScenes(player, ids) {
+  const dim = hall();
+  if (!dim || !ready() || !open(dim)) { say(player, "§7The hall is not ready yet: try again in a moment."); return; }
+  if (run) { say(player, "§7Somebody else is running a test."); return; }
+  if (!playing()) { empty(dim); byHand = null; finished = null; }
+  playScenes(player, dim, device(player), ids, (p) => openReport(p));
+}
+
 function tend() {
   if (waiting.size) arrivals();
+  const scene = playing(); if (scene && (!ready() || (scene.ask && !near(scene.player, 12)))) stopScenes(ready() ? "" : "the zoo is being built.");
   const inside = world.getAllPlayers().filter((p) => near(p, 0));
   if (!inside.length) { finished = null; if (low) rehang(false); if (byHand && ++away > COOLING / 20) { const d = hall(); if (d) empty(d); byHand = null; } return; }
   away = 0;
   if (!ready()) { board = null; return; }
   const dim = hall();
   if (!open(dim)) return;
-  if (!run) plant(dim, 0);
-  if (!board) { if (!run && !byHand) empty(dim); hang(dim); if (!run) list(stepsOf("auto")); }
+  if (!run) { plant(dim, 0); sweepPen(dim); }
+  if (!board) { if (!run && !byHand && !playing()) empty(dim); hang(dim); if (!run) list(stepsOf("auto")); }
   else if (board.some((e) => !e.isValid)) hang(dim);
   for (let n = 0; n < SLOTS; n++) paint(n);
   const him = !run && finished && inside.find((p) => p.id === finished.id);
   if (him) bar(him, finished.line);
 }
 export function labForget(id) {
-  if (run?.player.id === id) stop(); results.delete(id); waiting.delete(id); chosen.delete(id);
+  if (run?.player.id === id) stop(); stageForget(id); results.delete(id); waiting.delete(id); chosen.delete(id);
 }
 export function initLab() {
+  initStage();
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
     try {
       if (e.block.typeId !== POST) return;

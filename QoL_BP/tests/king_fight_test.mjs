@@ -53,7 +53,7 @@ ok(Math.abs(Number(clip("run").anim_time_update.match(/ground_speed \* ([\d.]+)/
   wait(30); k.props["qol:look_move"] = 3; wait(5); ok(plays(k) === "warn", "a tap does not change what it means");
   k.location.x = 16; wait(5); ok(plays(k) === "snub", "you step back, it turns its face away"); wait(C.KING_SNUB + 5); ok(plays(k) === "calm" && only(k, "qol:roam") && !p.took.length, "then it strolls again, and nobody was hurt"); }
 { const k = fresh(-10); p.mode = "creative"; wait(80); hit(k); ok(!k.events.length, "it does not mind who builds"); }
-{ const k = fresh(-10, ["qolzoo_calm"]); wait(80); hit(k); ok(!k.events.length, "one of the zoo stays an exhibit"); const q = fresh(-10, ["qolzoo_lab", "qolzoo_wild"]); wait(20); ok(plays(q) === "warn", "but the one the lab lets loose is as in the wild"); }
+{ const k = fresh(-10, ["qolzoo_calm"]); wait(80); hit(k); ok(!k.events.length, "one of the zoo stays an exhibit"); }
 
 // ---- first it wants you gone
 { const k = fresh(12); still = false; wait(20); wait(C.WARNING - 15); ok(plays(k) === "warn", "three seconds are three seconds"); ok(until(() => state(k) === "angry", 30) && plays(k) === "run" && only(k, "qol:chase", "qol:chase_player", "qol:flat"), "you stayed: it runs at you");

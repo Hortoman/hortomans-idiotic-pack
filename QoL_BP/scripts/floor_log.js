@@ -121,6 +121,11 @@ export function lay(dim, log, part) {
   return change(dim, log, 0, log[0], part);
 }
 shapes[0] = new Map();
+/** For the scene of the zoo's hall (lab_scenes.js), on any ground: brings a log of no record to a stage, the way it ages in the woods. Returns how much of it stands there, from 0 to 1. */
+export function logStage(dim, log, stage) {
+  for (let k = 0; k < PARTS; k++) if (log[0]) change(dim, log, log[0], stage, k); else lay(dim, [stage, ...log.slice(1)], k);
+  log[0] = stage; const all = cells(shape(stage)); return all.filter(([, u, v, h, spec]) => ours(dim.getBlock(at(log, u, v, h)), spec)).length / all.length;
+}
 const inner = (v) => { const a = v - squareOf(v) * SQUARE; return a >= EDGE && a < SQUARE - EDGE; };
 /** Many spots at random, cheap questions first: most land here is slope or trees. Only a few questions for each tick. */
 function layNear(c) { for (let n = 0; n < TURNS; n++) later(() => seek(c)); }

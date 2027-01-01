@@ -32,6 +32,19 @@ Nothing from here sees the game. There are four levels, never mixed up:
 - He sends a narrated recording: [how to read it](video-feedback-playbook.md). A build or land, seen from here: [the tools that draw it](generation-handoff.md).
 - What he has to try: [game tests](../../playgrounds/T3-game-tests/tasks.md). What he already confirmed is at the top of that page.
 
+## A scene for the test hall
+
+The zoo's hall has two kinds of tests on one list. **Performance** counts what a device can carry. **Mechanics** saves whoever tests the walk, the commands and the waiting: a scene sets itself up before him in 10 to 20 seconds, he looks, and presses Good, Odd or Skip. On a branch since 2027-01-01, mock-tested, not seen in the game yet.
+
+1. Add a row to `SCENES` in `lab_scenes.js`. Its head says what each field is; the menu, the marks, the board and the QR come by themselves.
+2. **Run the code of the game, never a copy.** If it has no way in, give it a narrow one that takes an animal, a player or a place (`kingLab` in `claws.js`, `logStage` in `floor_log.js`, `graveStep` in `floor_grave.js`).
+3. Use only what `c` offers. Animals and blocks go by themselves, and health, hunger, armour, game mode and difficulty come back, also after he walks out, dies or the game closes. **A scene that changes anything else must add it to `keep` and `giveBack` in `lab_stage.js`.**
+4. Let the script judge what it can measure, and return `ok: null` where only eyes can tell. Scripts cannot see how a move looks.
+5. `lab_scene_test` plays every row, breaks it off at many moments and compares the hall block by block. *It worked when no line says FAIL and the length it prints fits `secs`.*
+6. What the hall cannot show honestly goes into `OUTSIDE` with the reason, and is not faked.
+
+What the pen has: 23 by 18 blocks, seven high under the lamps, a hard floor. Two traps: **lines of invisible light stand in it** (x 101, 107, 113, 119, 4 and 7 above the floor), so clear them where blocks must lie; and an animal of 4.3 blocks on a hill of 4 touches a lamp unless it keeps to the lane between two rows of them.
+
 ## Which tests for which area
 
 The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: `grep -l <script or animal> QoL_BP/tests/*_test.mjs`. Before a release GitHub runs them all.
@@ -50,7 +63,7 @@ The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: 
 | events | `events2`, `leap_events`, `days`, and its own (`arack`, `ufo`, `banner`) |
 | religion | `faith`, and its own (`communion`, `kippa`, `mecca`, `satanist`, `diet`, `daybuff`, `shear`) |
 | ants | `nest`, `nests`, `colony`, `queen`, `larder` |
-| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `insect_house`, `scenes`, `mural`, `visit`, `race`; its speed test `lab`, `lab_photo` |
+| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `insect_house`, `scenes`, `mural`, `visit`, `race`; its test hall `lab`, `lab_photo`, `lab_scene` |
 | Mars, the tower, the cenote | `mars`, `marsgeo`, `aliens`; `babel`; `cenote` |
 | the floor of the woods | `floor`, `floor_grave`, `floor_fire`, `floor_together` |
 | speed | `cost`, `fewer_searches`, `ruler`, `rush` |

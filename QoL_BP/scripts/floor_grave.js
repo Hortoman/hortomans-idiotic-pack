@@ -64,6 +64,12 @@ function advance(dim, g, to) {
     b.setType(AIR); sprout(dim, b.location.x, b.location.y, b.location.z, FERN, under);
   }
 }
+/** For the scene of the zoo's hall (lab_scenes.js), on any ground: brings a grave of no record to a step, the way it does in the woods. Returns what of it stands there. */
+export function graveStep(dim, g, step) {
+  if (step === BODY) put(dim.getBlock({ x: g[2], y: g[3], z: g[4] }), body(g, BODY)); else advance(dim, g, step);
+  const ids = [[0, 0], ...ROUND].map(([a, b]) => dim.getBlock({ x: g[2] + a, y: g[3], z: g[4] + b })?.typeId), many = (id) => ids.filter((x) => x === id).length;
+  return { body: ids[0] === CARCASS, litter: many(LITTER), soil: many(SIGN), ferns: many(FERN) };
+}
 const loaded = (dim, x, y, z, d) => [[-d, -d], [d, -d], [-d, d], [d, d]].every(([a, b]) => dim.isChunkLoaded({ x: x + a, y, z: z + b }));
 /** A body near the player that no record knows, left from a floor that was switched off while its land was not loaded, or dropped from a full record: it would never sink, so it goes. */
 function strays(c) {

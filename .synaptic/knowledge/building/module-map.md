@@ -137,7 +137,9 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | radio_data.js | the songs of the two stations (empty until they arrive) |
 | zoo_pick.js | the pictured pick list of the race and arena posts |
 | zoo_catalog.js | museum: who shares an exhibit, each one's biome, and the kinds the map sorts them by (hall, family and order are in tools/roster.json) |
-| zoo_lab.js | the zoo's performance hall: post menu, the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), the Automatic Test and its bodies (made by `make_cost_bodies.py`), the colour samples over the board (`make_tint_samples.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
+| zoo_lab.js | the zoo's test hall: the one menu of its post for both kinds of tests (mechanics: the two rows below), the results and the final board; and performance whole: the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), the Automatic Test and its bodies (made by `make_cost_bodies.py`), the colour samples over the board (`make_tint_samples.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
+| lab_scenes.js | the scenes of the test hall, one row of data each (name, line, seconds, what happens, what a script can judge), and what the hall cannot show. A new one is a new row: see [testing](testing.md#a-scene-for-the-test-hall) |
+| lab_stage.js | plays those scenes: writes down what it borrows from the player and the world, asks Good, Odd or Skip, gives everything back however it ends, keeps the marks and makes their QR |
 | zoo_race.js | the zoo race track: race post menu, animals moved along their lanes by script, your own lap time (lap line and track box: `TRACK` in zoo_land.js) |
 | rush.js | land is made in bursts while everybody stands still and has agreed; the order in which land is made (`rank`) |
 | zoo_mars.js | alien towns on the zoo's Mars: their houses, stores and settlers |

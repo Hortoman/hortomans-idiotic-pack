@@ -381,7 +381,7 @@ export const NEAR_IN = 26, NEAR_OUT = 40;
 const gap = (e, q) => Math.hypot(Math.max(e.x0 - q.x, 0, q.x - e.x1), Math.max(e.z0 - q.z, 0, q.z - e.z1), e.y - q.y);
 /** The boxes of every exhibit within `range` blocks of any of these places. */
 export const nearBoxes = (p, places, range = NEAR_IN) => [...p.exhibits, ...p.safari, ...p.house].filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
-const OTHERS = /^qolzoo_(race|fight|lab|mural|calm|tame|wild|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
+const OTHERS = /^qolzoo_(race|fight|lab|mural|calm|tame|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
 /** Fills the near ones, empties the far ones. The band between the two ranges stays as it is. */
 export function tend(dim, p, places, open = () => true) {
   const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Set(p.boxes.map(tagOf));

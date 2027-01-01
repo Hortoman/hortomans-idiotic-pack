@@ -85,8 +85,7 @@ const cried = new Map();     // id -> tick of its last cry of pain; the other ca
 const EVENT = { warn: "qol:hold", stand: "qol:hold", blow: "qol:hold", spent: "qol:hold", slap: "qol:hold", snub: "qol:hold", calm: "qol:calm" };
 const MOVE = { angry: "run", stand: "warn", spent: "calm" };   // a state that shows the clip of another
 const kings = new Map();     // id -> { m, s, at, foe, move, event, hit, was, shoved, out, rolled, way, climbs }
-const LIVING = "qolzoo_wild";                                  // the zoo's lab lets its own behave as in the wild
-const exhibit = (m) => { try { const tags = m.getTags(); return !tags.includes(LIVING) && tags.some((t) => t.startsWith("qolzoo_")); } catch { return false; } };
+const exhibit = (m) => { try { return m.getTags().some((t) => t.startsWith("qolzoo_")); } catch { return false; } };
 const man = (e) => e?.typeId === "minecraft:player";
 const there = (e, m) => { try { return valid(e) && e.dimension.id === m.dimension.id && (man(e) ? prey(e) : true) && (e.getComponent("minecraft:health")?.currentValue ?? 1) > 0; } catch { return false; } };
 /** In which state it is, for the lab and the tests. */
@@ -112,7 +111,7 @@ function harm(m, e, kind) {
 function kingCut(k, at, cut) {
   if (k.s !== "blow" || k.at !== at || !valid(k.m)) return;
   const m = k.m, near = new Map(there(k.foe, m) ? [[k.foe.id, k.foe]] : []);
-  for (const p of world.getAllPlayers()) if (there(p, m)) near.set(p.id, p);
+  if (!k.only) for (const p of world.getAllPlayers()) if (there(p, m)) near.set(p.id, p);
   for (const e of near.values()) {
     const f = facing(m, e);
     if (cut.has(e.id) || f.d > KING_REACH || f.high || f.front < 0) continue;
@@ -189,6 +188,11 @@ function kingThink(k, now) {
   }
   // a hand that taps for the next move changes nothing while it means it
   if (kings.has(m.id)) try { const have = m.getProperty("qol:look_move"); if (have !== k.move) { if (k.s === "angry" && [KING_MOVE.run, KING_MOVE.calm].includes(have)) m.setProperty("qol:look_move", k.move); else { show(k, k.move, k.event); k.climbs = false; } } } catch { /* */ }
+}
+/** For the scenes of the zoo's hall (lab_scenes.js): this animal does this to this player now, and only to them. From here on it is the same fight as in the wild. shoved: it has pushed them away already, so the blow comes next. */
+export function kingLab(m, foe, s, shoved = true) {
+  const k = Object.assign(kings.get(m.id) ?? { m }, { foe, shoved, hit: system.currentTick, only: true, rolled: true, out: false });
+  if (s === "blow") kingBlow(k); else if (s === "slap") kingSlap(k); else kingTo(k, s);
 }
 export function kingStep() {
   const now = system.currentTick;
