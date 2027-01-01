@@ -267,6 +267,7 @@ def tailend(B, far=0.):
     B.loft("tail4", [a - d * (1.5 + 2 * far), a + d * .9, a + d * 1.5], [4.6 + far, 4.9 + far * .6, 4.2], burnt, sides=8, F=F, dome=(0, .2))
     B.loft("tail4", [a + d * .35, a + d * .4, a + d * 1.7, a + d * 1.75, a + d * 4.1, a + d * 5.0, a + d * 5.05], [3.0, 6.3, 6.3, 5.4, 4.9, 3.4, .1], iron(.46), sides=8, F=F)          # a collar, the cap itself, its blunt end
     e = a + d * 5.0; B.loft("tail4", [e - d * .2, e + d * .7, e + d * .75], [2.0, 1.7, .1], bronze(.5), sides=6, F=F)          # and the bolt that holds it in the bone
+    side = V(1, 0, 0); ring = [e + d * (1.5 + 1.7 * math.sin(t)) + side * 1.9 * math.cos(t) for t in np.linspace(-.7, math.pi + .7, 6)]; B.loft("tail4", ring, .9, iron(.5, 5), sides=4, F=np.cross(side, d), solid=False)          # the eye for the third chain (his word, 2027-01-01, 20:20: "chained from three stumps")
 def iron_hand(B, n, s, blade=True):
     m = lambda p: V(p[0] * s, p[1], p[2]); L = lambda *p: [m(x) for x in p]; d = un(WRIST - ELBOW); w = WRIST
     B.loft("fore_" + n, [m(w - d * q) for q in (9.6, 9.5, 8.2, 7.8, 3.4, 2.4, 2.3)], [3.0, 9.0, 9.6, 8.6, 9.2, 8.2, 2.0], iron(.44), [3.2, 9.6, 10.2, 9.2, 9.8, 8.8, 2.0], sides=8, F=(0, 0, -1))           # the cuff: one heavy casting, shut at both ends
