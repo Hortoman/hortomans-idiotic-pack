@@ -213,8 +213,8 @@ ok(SP.spawnStats.assisted === 1, "spawnsTick spawns on tick 200 when under cap")
 
 // 6b. Latest Kings replace legacy blocky Kings in Overworld (zero duplicates, despawn, coat randomize, legacy guard)
 ok(!existsSync(`${BP}/spawn_rules/therizinosaurus.json`) && !existsSync(`${BP}/spawn_rules/baryonyx.json`), "legacy therizinosaurus & baryonyx spawn rules removed");
-for (const [name, wantBiomes, minWeight, checkCoat] of [
-  ["look_therizinosaurus_canon", ["forest", "taiga", "birch", "roofed"], 5, true],
+for (const [name, wantBiomes, minWeight, checkCoat, maxWeight = Infinity] of [
+  ["look_therizinosaurus_canon", ["forest", "taiga", "birch", "roofed"], 2, true, 2],
   ["look_baryonyx_concept", ["river", "swamp", "mangrove_swamp", "jungle"], 5, true],
   ["look_baryonyx_fossil_mix", ["river", "swamp", "mangrove_swamp"], 4, false],
 ]) {
@@ -227,9 +227,9 @@ for (const [name, wantBiomes, minWeight, checkCoat] of [
   ok(
     desc?.population_control === "animal" &&
     cond?.["minecraft:density_limit"]?.surface === 1 &&
-    cond?.["minecraft:weight"]?.default >= minWeight &&
+    cond?.["minecraft:weight"]?.default >= minWeight && cond["minecraft:weight"].default <= maxWeight &&
     wantBiomes.every((b) => gotBiomes.includes(b)),
-    `spawn_rules/${name}.json valid animal rule (density=1, weight>=${minWeight}, biomes=${gotBiomes.join(",")})`,
+    `spawn_rules/${name}.json valid animal rule (density=1, weight ${cond?.["minecraft:weight"]?.default}, at least ${minWeight}${maxWeight < Infinity ? ` and at most ${maxWeight}` : ""}, biomes=${gotBiomes.join(",")})`,
   );
   const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
   const comps = ent["minecraft:entity"]?.components ?? {};
@@ -244,6 +244,33 @@ for (const name of ["look_therizinosaurus_condor", "look_therizinosaurus_cassowa
   ok(!existsSync(`${BP}/spawn_rules/${name}.json`), `no Overworld spawn rule for Zoo showcase ${name}`);
   const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
   ok(Boolean(ent["minecraft:entity"]?.components?.["minecraft:persistent"]), `${name} remains persistent (Zoo-only)`);
+}
+// The helper brings the Therizinosaurus only to the woods, and there a third as often as its neighbours. The dice are fixed: the counts below never change by luck.
+{
+  const KING = "qol:look_therizinosaurus_canon", GRASS = "minecraft:grass_block", TRIES = 6000, dice = Math.random;
+  const picks = (biome, ground, tod, off = []) => {
+    let s = 7; Math.random = () => (s = (s * 48271) % 2147483647) / 2147483647;
+    SP.spawnsReset(); SP.saveSpawnCfg({ enabled: true, rate: 2, off: Object.fromEntries(off.map((f) => [f, true])) });
+    const w = new World(), p = mkPlayer("k1", w, 0, 0), got = {}; w.m.clear();
+    const base = w.base.bind(w); w.base = (x, y, z) => (y === 63 ? ground : base(x, y, z));
+    w.getTopmostBlock = ({ x, z }) => w.getBlock({ x, y: 63, z });
+    w.getBiome = () => { if (biome === null) throw new Error("land not loaded"); return { id: `minecraft:${biome}` }; };
+    globalThis.__tod = tod;
+    for (let i = 0; i < TRIES; i++) { globalThis.__ents.length = 0; const r = SP.tryAmbientSpawn(p, true); if (r.ok) got[r.id] = (got[r.id] ?? 0) + 1; }
+    return got;
+  };
+  for (const biome of ["plains", "savanna", "swampland", "jungle", "meadow", "flower_forest", "mangrove_swamp", "cherry_grove", null]) {
+    const day = picks(biome, GRASS, 6000), night = picks(biome, GRASS, 18000);
+    ok(!day[KING] && !night[KING] && Object.keys(day).length === 14, `${biome ?? "biome that cannot be read"}: no Therizinosaurus by the helper, the 14 others of the green land come`);
+  }
+  for (const biome of ["forest", "birch_forest", "roofed_forest", "dappled_forest", "taiga", "cold_taiga", "mega_taiga", "redwood_taiga_mutated", "extreme_hills_plus_trees"]) {
+    const got = picks(biome, GRASS, 6000), others = Object.entries(got).filter(([id]) => id !== KING).map(([, n]) => n), mean = others.reduce((a, b) => a + b, 0) / others.length, part = (got[KING] ?? 0) / mean;
+    ok(others.length === 14 && part > 0.2 && part < 0.5, `${biome}: the Therizinosaurus comes ${part.toFixed(2)} times as often as another animal (wanted: a third)`);
+  }
+  ok(!picks("forest", "minecraft:sand", 6000)[KING] && !picks("taiga", "minecraft:stone", 6000)[KING], "in the woods only on green ground, as before");
+  const only = SP.SPAWN_FAMILIES.map((f) => f.id).filter((f) => f !== "kings");
+  ok(!picks("desert", "minecraft:sand", 6000, only)[KING] && !picks("extreme_hills", "minecraft:stone", 6000, only)[KING], "only the kings switched on: the last resort of the helper does not bring it out of the woods");
+  Math.random = dice; globalThis.__tod = undefined; globalThis.__ents.length = 0; SP.spawnsReset(); SP.saveSpawnCfg({ enabled: true, rate: 2, off: {} });
 }
 const kingsFam = SP.SPAWN_FAMILIES.find((f) => f.id === "kings");
 ok(
