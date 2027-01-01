@@ -93,7 +93,7 @@ function during(f, p, m) { if (p) again(f, p); if (f.act === "ram" && f.t === 1)
 // ---- from one body to the next. A scene is a stage of its own: he neither thinks nor can be hurt
 function scene(f, name, then) { K.freeHeld(f); f.stage = "scene"; f.mode = undefined; f.move = undefined; f.then = then; f.vx = f.vz = undefined; K.setAct(f, name); }
 function stage(f, a) {
-  if (f.stage === "sleep") { for (const e of a.ev ?? []) if (e[0] === f.t) event(f, e[1]); f.t = (f.t + 1) % a.n; if (f.clock % 5 === 0 && prey(f, 11).some((p) => fair(p) && p.location.y < f.base.y + 4)) wake(f); return true; }
+  if (f.stage === "sleep") { for (const e of a.ev ?? []) if (e[0] === f.t) event(f, e[1]); f.t = (f.t + 1) % a.n; return true; }
   if (f.stage !== "scene") return false; K.drive(f, 0, 0); if (f.road) { const r = f.road, k = Math.max(0, Math.min(1, (f.t - r.a) / (r.b - r.a))), h = Math.max(0, Math.min(1, (f.t - r.c) / (r.d - r.c))); f.loc.x = r.from.x + (r.to.x - r.from.x) * k; f.loc.z = r.from.z + (r.to.z - r.from.z) * k; f.loc.y = r.from.y + (r.to.y - r.from.y) * h; try { f.e.teleport(f.loc, { rotation: { x: 0, y: f.yaw } }); } catch {} } for (const e of a.ev ?? []) if (e[0] === f.t) event(f, e[1]); f.t++; if (f.act === "topple" && f.t > 20 && f.t % 4 === 0) { smoke(f, f.loc, 4, 2.4); dust(f, "minecraft:lava_particle", { x: f.loc.x + rnd(-2, 2), y: f.loc.y + 0.4, z: f.loc.z + rnd(-3, 3) }); }
   if (f.t >= a.n && f.then) { const g = f.then; f.then = undefined; g(); } return true;
 }
@@ -120,7 +120,7 @@ const K = bossKit({
   reach: 24, fury: 0.45, rage: 0.45,
   tread: 3.2, lap: 5.5, hind: 12, gap: 20, hand: 4.5, lift: 1.25, floor: 0.95, long: 14, gaze: { from: 4, joints: [5, 6, 7, 20], most: 48, acts: { idle: 1, walk: 1, trot: 1, run: 1, ram: 1, skid: 1, spill_l: 1, spill_r: 1, pant: 1 } }, feet: { 1: [10, 15], 2: [10, 15], 3: [10, 15] },
   on: {
-    event, during, stage, change, tick, woken: wake, lost: (f) => { if (f.foes) { f.alone = 0; return; } K.drop(f); },
+    event, during, stage, change, tick, lost: (f) => { if (f.foes) { f.alone = 0; return; } K.drop(f); },
     cue: (f, m) => { if (!m.grab) sound(f, m.heavy ? "mob.ravager.roar" : "mob.hoglin.angry", f.loc, (f.ph === "1" ? 0.5 : 0.7) + Math.random() * 0.1, m.heavy ? 2.4 : 1.4); }, step: (f, q) => { sound(f, "mob.ravager.step", q, 0.6, 1.4); if (iron(f)) sound(f, "mob.irongolem.walk", q, 0.6, 1); shake(f, q, 0.06, 0.12, 14); },
     hurt: (f, part, q) => { if (iron(f) && !(f.ph === "2" && part === "head")) { sparks(f, q); sound(f, "mob.irongolem.hit", q, rnd(0.7, 0.9), 1.4); } else dust(f, "qol:gore", q); }, broken: (f, part, q) => { sparks(f, q ?? f.loc, 14); sound(f, iron(f) ? "mob.irongolem.crack" : "mob.zombie.woodbreak", f.loc, 0.5, 4); }, slam: (f, q) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35); },
     tired: (f) => all(f, "§7§oHe has run himself empty."), rage: (f) => all(f, { 1: "§4§oThe steel is shaking.", 2: "§4§oHe no longer feels the walls.", 3: "§4§oThere is nobody in there to stop." }[f.ph]), bit: (f, p) => dust(f, "qol:gore", { ...p.location, y: p.location.y + 1 }),

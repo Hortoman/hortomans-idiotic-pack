@@ -1,13 +1,13 @@
 // FOR CLAUDE: the abandoned factory on Mars (T64; his order, 2027-01-01, 17:10). The build is made by ../mars_factory.py (one structure per chunk, placed by mars.js); this is what lives in it:
-// - He hangs limp from his chains over the arena until somebody comes close. Then they snap (ares.js: hangHere, wake).
-// - The lever on the console closes a real circuit. Any redstone that lights the console's lamp counts. While he lives the line is dead. When the last phase has come, lamp after lamp takes the current up the wall and the shaft, and
-//   the two leaves of the lid draw apart: that is the pit open to the sky, the way out for the Black Phoenix (his ending, not built yet: arm() is the place to call when it is).
-// State, one for the world, in the property "qol:factory": hanging, fight, final, open. Not tested in game.
+// - Two seals made by those who caught him: the chains, and the lid over the shaft. He hangs limp and nothing but the lever on the console wakes him (his word, 2027-01-01).
+// - One lever, a real circuit: any redstone that lights the console's lamp counts. First pull: the chains let go of him and the two leaves of the lid draw shut over the pit. While he lives it does nothing. When the last phase has come, the next pull sends
+//   the current lamp after lamp up the wall and the shaft, and the leaves draw apart: the way out for the Black Phoenix (his ending, not built yet: arm() is the place to call when it is). People always have the ramp, beside the lid.
+// State, one for the world, in the property "qol:factory": hanging (lid open), fight (shut), final (shut, the lever lives), open. Not tested in game.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { MARS_ID, PAD } from "./mars.js";
 import { PITMID, ARENA, LID, CHAINS, LEVER, LAMP, LINE } from "./mars_factory_data.js";
-import { hangHere, kit } from "./ares.js";
+import { hangHere, wake, kit } from "./ares.js";
 const KEY = "qol:factory", BACK = 4.9;          // so far behind his middle his stumps hang: the chains come down through the centre of the shaft
 const at = ([x, y, z]) => ({ x: PAD.x + x, y, z: PAD.z + z }), mid = { x: PAD.x + PITMID[0] + 0.5, y: PITMID[1], z: PAD.z + PITMID[2] + 0.5 };
 export const MID = mid;
@@ -23,32 +23,35 @@ const fight = () => kit.fights.get("factory");
 const chains = (d, whole) => { for (const s of [-CHAINS.dx, CHAINS.dx]) { const a = at([PITMID[0] + s, CHAINS.from_, PITMID[2]]), b = { ...a, y: CHAINS.to }; if (whole) fill(d, a, b, 'iron_chain ["pillar_axis"="y"]'); else fill(d, a, { ...a, y: a.y + (s < 0 ? 9 : 4) }, "air"); } };
 // ---- the lid: two leaves that draw apart from the middle, a row at a time
 export const rows = (r = LID.r) => { const out = []; for (let s = 0; s <= r; s++) { const w = Math.floor(Math.sqrt((r + 0.3) ** 2 - s * s)); out.push((s ? [-s, s] : [0]).map((x) => [[LID.x + x, LID.y, LID.z - w], [LID.x + x, LID.y, LID.z + w]])); } return out; };
-const shut = (d) => { rows().forEach((r, i) => r.forEach(([a, b]) => fill(d, at(a), at(b), i % 4 ? "qol:waxed_rusted_iron_plating" : "qol:waxed_rusted_riveted_iron"))); };
-let work;          // what the current is doing: { n, lit, open }
+const leaf = (d, r, t) => { for (const [a, b] of r) fill(d, at(a), at(b), t); }, grind = (d, pitch) => { const l = at([LID.x, LID.y, LID.z]); sound(d, "tile.piston.out", l, pitch, 5); sound(d, "mob.irongolem.repair", l, 0.5, 3); return l; };
+const apart = (d) => rows().forEach((r) => leaf(d, r, "air"));
+let work;          // what the lid is doing: { n, lit, open } drawing apart, { n, shut } drawing shut
+function shutting(d) { if (work.n % 5) return; const all = rows(), i = all.length - 1 - work.shut++; leaf(d, all[i], i % 4 ? "qol:waxed_rusted_iron_plating" : "qol:waxed_rusted_riveted_iron"); const l = grind(d, 0.4); if (i) return; sound(d, "random.anvil_land", l, 0.4, 6); work = undefined; tell("§7§oThe lid is shut. It was never meant to keep you out."); }
 function current(d) {
-  if (!work) return; work.n++;
+  if (!work) return; work.n++; if (work.shut !== undefined) { shutting(d); return; }
   if (work.lit < LINE.length) { if (work.n % 5) return; const [lamp, feed] = LINE[work.lit++]; try { block(d, feed)?.setType("minecraft:redstone_block"); } catch (e) { warnOnce("factory-line", e); } sound(d, "random.click", at(lamp), 0.6 + work.lit * 0.04); return; }
-  if (work.n % 7) return; const all = rows(), r = all[work.open++]; if (r) { for (const [a, b] of r) fill(d, at(a), at(b), "air"); const l = at([LID.x, LID.y, LID.z]); sound(d, "tile.piston.out", l, 0.5, 5); sound(d, "mob.irongolem.repair", l, 0.5, 3); for (let i = 0; i < 6; i++) puff(d, "minecraft:basic_smoke_particle", { x: l.x + (Math.random() - 0.5) * 14, y: l.y - 0.5, z: l.z + (Math.random() - 0.5) * 14 }); }
+  if (work.n % 7) return; const all = rows(), r = all[work.open++]; if (r) { leaf(d, r, "air"); const l = grind(d, 0.5); for (let i = 0; i < 6; i++) puff(d, "minecraft:basic_smoke_particle", { x: l.x + (Math.random() - 0.5) * 14, y: l.y - 0.5, z: l.z + (Math.random() - 0.5) * 14 }); }
   if (work.open >= all.length) { work = undefined; turn("open"); tell("§7§oDaylight falls into the pit."); }
 }
 /** the last phase has begun: from now on the lever does something */
 export function arm() { if (state() === "open") return; turn("final"); tell("§7§oSomewhere in the wall a relay has closed."); }
 export function openPit(d) { if (work || state() !== "final") return false; work = { n: 0, lit: 0, open: 0 }; tell("§7§oThe line takes the current."); return true; }
-let was = false;
+let was;          // how the current stood when last looked at; not known yet: the first look only looks
 function lever(d) {
-  const b = block(d, LAMP); if (!b) return; let on = false; try { on = (b.getRedstonePower() ?? 0) > 0; } catch {} if (on === was) return; was = on; if (!on) return;
-  if (openPit(d)) return; if (state() === "open" || work) return; sound(d, "random.anvil_land", at(LEVER), 0.5, 1); tell("§7§oThe lever moves. The line is dead.");
+  const b = block(d, LAMP); if (!b) return; let on = false; try { on = (b.getRedstonePower() ?? 0) > 0; } catch {} if (was === undefined) { was = on; return; } if (on === was) return; was = on;
+  if (openPit(d)) return; if (state() === "open" || work) return;          // in the last phase any move of the lever counts: it was left pulled down at the first
+  if (!on) return; const f = fight(); if (state() === "hanging" && f?.stage === "sleep") { wake(f); work = { n: 0, shut: 0 }; return; } sound(d, "random.anvil_land", at(LEVER), 0.5, 1); tell("§7§oThe lever moves. The seal holds.");
 }
 // ---- him
 function hang(d) {
   for (const e of d.getEntities({ location: mid, maxDistance: 60, families: ["qol_ares"] })) try { e.remove(); } catch {}
   chains(d, true); hangHere(d, { x: mid.x, y: mid.y, z: mid.z + BACK }, { yaw: 0, mid, ring: ARENA + 2.5, woke: () => { turn("fight"); chains(d, false); }, over: arm });
 }
-/** as he was found: chains, lid, line and lever too */
-export function reset(d) { const f = fight(); if (f) kit.drop(f); work = undefined; was = false; for (const [, feed] of LINE) try { block(d, feed)?.setType("qol:waxed_rusted_riveted_iron"); } catch {} shut(d); const l = at(LEVER); cmd(d, `setblock ${l.x} ${l.y} ${l.z} lever ["lever_direction"="north","open_bit"=false]`); turn("hanging"); }
+/** as he was found: chains whole, lid open, line dark, lever up */
+export function reset(d) { const f = fight(); if (f) kit.drop(f); work = undefined; was = undefined; for (const [, feed] of LINE) try { block(d, feed)?.setType("qol:waxed_rusted_riveted_iron"); } catch {} apart(d); const l = at(LEVER); cmd(d, `setblock ${l.x} ${l.y} ${l.z} lever ["lever_direction"="north","open_bit"=false]`); turn("hanging"); }
 export function factoryTick(tick) {
   if (work) { const d = world.getDimension(MARS_ID); current(d); } if (tick % 5) return; const who = there(); if (!who.length) return; const d = who[0].dimension; lever(d); if (tick % 20) return;
-  const s = state(), f = fight(); if (f) return; if (s === "fight") { turn("hanging"); return; }          // everybody left or died: by the time somebody comes again he hangs there as before
+  const s = state(), f = fight(); if (f) return; if (s === "fight") { reset(d); return; }          // everybody left or died: by the time somebody comes again he hangs there as before
   if (s === "hanging" && /^qol:waxed/.test(block(d, [PITMID[0], PITMID[1] - 1, PITMID[2]])?.typeId ?? "")) hang(d);
 }
 export function initFactory() { let n = 0; system.runInterval(() => { try { factoryTick(n++); } catch (e) { warnOnce("factory", e); } }, 1); }

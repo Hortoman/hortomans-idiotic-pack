@@ -948,7 +948,7 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
     page("The factory", "Where Ares hangs, east of the landing", "textures/blocks/qol_rusted_riveted_iron", [
       ...[["factory", "The gate"], ["factory_hall", "The hall"], ["factory_bridge", "The bridge over the pit"], ["factory_gallery", "The gallery round the arena"]].map(([k, name]) => action(name, "Jump there", ICON("mars"), (player) => { marsGo(player, k); return "close"; })),
       action("Hang him up again", "Chains, lid, lever and Ares as they were", ICON("back"), (player) => { hangAgain(player.dimension); return "close"; }),
-      action("Last phase: wake the lever", "Then pull it on the console", ICON("tools"), () => { armPit(); return "close"; }),
+      action("Last phase: wake the lever", "Then move it again on the console", ICON("tools"), () => { armPit(); return "close"; }),
       action("Build the factory again", "Laid anew as you come near", ICON("tools"), () => { rebuildFactory(); return "close"; }),
     ]),
     action("Rebuild temple & town", "Wipes what stands there", ICON("tools"), (player) => { try { rebuildTemple(player); } catch (e) { warnOnce("mars-temple", e); } return "close"; }),

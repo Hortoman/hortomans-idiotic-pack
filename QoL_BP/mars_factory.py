@@ -191,8 +191,8 @@ def rooms():
             T.chest(x1 - 2, f + 1, CZ, "foundry"); one(x1 - 2, f + 1, CZ - 2, "anvil", **{"minecraft:cardinal_direction": "north"}); one(x1 - 2, f + 1, CZ + 2, "anvil", **{"minecraft:cardinal_direction": "north"})
         T.sites[name] = [x0 + 8, f + 1, CZ]
 def lid():
-    """what keeps the sky out: two leaves of iron across the opening. scripts/factory.js draws them apart"""
-    for x, z in disc(CORE): fe(x, TOP - 2, z, "riveted_iron" if x == CX or z % 4 == 0 else "iron_plating", .1)
+    """the opening for the two leaves of iron. It is built OPEN: scripts/factory.js draws them shut when the lever cuts him down, and apart again in the last phase"""
+    for x, z in disc(CORE): air(x, TOP - 2, z, x, TOP - 2, z)
     for x, z in disc(SH + 1):
         r = R(x, z)
         if SH + .3 < r and not (abs(x - CX) <= 2 and z < CZ): one(x, TOP + 1, z, "iron_bars")
@@ -349,6 +349,9 @@ def walk(start, lid_open=False):
                 break
     return seen
 def check():
+    for x, z in disc(CORE): one(x, TOP - 2, z, "stone")          # shut: whoever is down there with him still has the ramp
+    shut_ = walk(T.sites["arena"]); g = T.sites["gate"]; assert shut_[g[0] + XA, g[2] + ZA, g[1]], "with the lid shut there is no way home"
+    for x, z in disc(CORE): air(x, TOP - 2, z, x, TOP - 2, z)
     seen = walk(T.sites["gate"]); at = lambda p: seen[p[0] + XA, p[2] + ZA, p[1]]
     for k, p in T.sites.items():
         if k != "outflow": assert at(p), ("cannot be walked to", k, p, T.now(*p), T.now(p[0], p[1] - 1, p[2]))
