@@ -81,6 +81,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 
 **Start: [release steps](release-steps.md)**, whenever the game changed.
 
+- [how a big release is told](release-text.md): the order of its text, with a template; also for a pull request
 - **[from a bug to its proof](bug-playbook.md)**: he says something is broken
 - [testing](testing.md): what can be proved from here, what cannot, and how to run it · [checks on the finished files](../../../tools/check/README.md)
 - [his narrated videos](video-feedback-playbook.md): he sends a recording of a test
