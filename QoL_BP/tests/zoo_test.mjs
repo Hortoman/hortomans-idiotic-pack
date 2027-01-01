@@ -66,6 +66,7 @@ for (const b of p.boxes.filter((q) => !q.still)) {
 }
 for (const e of p.exhibits) {
   if (!is(e.sign.x, e.sign.y, e.sign.z, "wall_sign") || !is(e.button.x, e.button.y, e.button.z, "stone_button")) unsigned.push(e.title);
+  if (e.still) continue;                                       // a scene is open to the front; tests/scenes_test.mjs closes the rooms of the living
   // flood from an animal: it must never reach the hallway, the sky or another exhibit
   const m = e.members[0], seen = new Set(), todo = [[Math.floor(m.spot.x), Math.floor(m.y) + (e.still ? 2 : 0), Math.floor(m.spot.z)]];
   while (todo.length && seen.size < 20000) {
@@ -77,7 +78,7 @@ for (const e of p.exhibits) {
   if (seen.size >= 20000 || [...seen].some((k) => { const [x, , z] = k.split(",").map(Number); return x < e.x0 || x > e.x1 || z < e.z0 || z > e.z1; })) shut.push(e.title);
 }
 ok(!blocked.length, "everyone stands free, swimmers in water " + blocked);
-ok(!shut.length, "every exhibit is closed " + shut);
+ok(!shut.length, "every exhibit with living animals is closed " + shut);
 ok(!unsigned.length, "every exhibit has its sign and button " + unsigned);
 ok([...Array(9).keys()].every((i) => is(14, F - i, 3 + i, "air") && is(14, F - i - 1, 3 + i, "smooth_quartz")), "stairs lead down to the basement");
 // on foot from the spawn, one step up or down at a time, never onto a railing: every sign on both floors, and the gallery
@@ -177,10 +178,10 @@ const near = Z.nearBoxes(p, [far], Z.NEAR_OUT);
 ok(lazy.ents.filter((e) => e.isValid !== false && e.alive !== false).length <= near.length, "walking to the end of a wing empties the ones left behind");
 Z.tend(lazy, p, [{ x: 900, y: F, z: 900 }]); system.__flush();
 ok(!lazy.ents.filter((e) => e.isValid !== false && e.alive !== false).length, "nobody near: no animals at all");
-const walk = (dx, dz, n) => [...Array(n).keys()].every((i) => ["air"].some((t) => is(i * dx, F + 1, i * dz, t)));
 { const put = (tags) => { const e = lazy.spawnEntity("qol:maip", { x: 40, y: F + 1, z: 9 }); for (const t of tags) e.addTag(t); return e; }, here = (e) => e.isValid !== false && lazy.ents.includes(e);
   const gone = [["qolzoo_maip"], ["qolzoo_look_termite_king", "qolzoo_calm"], ["qolzoo_safari_valley_maip_0"], ["qolzoo_still_east0a92_1"]].map(put), stay = [["qolzoo_race"], ["qolzoo_fight", "qol_arena_red"], ["qolzoo_lab"], ["qolzoo_mural"], ["qolzoo_tame", "qolzoo_calm"], ["qolzoo_settler_3"], ["pet"], []].map(put);
   Z.tend(lazy, p, [{ x: 900, y: F, z: 900 }]); system.__flush(); ok(!gone.some(here), `what an older zoo left standing goes: ${gone.filter(here).map((e) => [...e.tags])}`); ok(stay.every(here), "racers, fighters, the lab's, the map, settlers, and everybody's own animals stay"); for (const e of stay) e.remove(); }
+const walk = (dx, dz, n) => [...Array(n).keys()].every((i) => ["air"].some((t) => is(i * dx, F + 1, i * dz, t)));
 ok([["east", 1, 0], ["west", -1, 0], ["south", 0, 1], ["north", 0, -1]].every(([n, x, z]) => walk(x, z, p.ends[n] + L.DOME.cap - 1)), "from spawn you can walk all four wings and out of their far ends");
 ok([[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([x, z]) => walk(x, z, 29)), "and diagonally to all four corners");
 ok(L.CHESTS.every((c) => is(c.x, c.y, c.z, "air") || w.typeAt(c.x, c.y, c.z) === "minecraft:air"), "the chest places are free: " + L.CHESTS.length);

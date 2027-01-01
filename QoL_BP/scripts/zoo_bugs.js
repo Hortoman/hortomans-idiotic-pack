@@ -101,8 +101,8 @@ export function insectHouse({ box, stair, slab, F }) {
   for (const e of housePlan(F)) {
     const s = SCENES[e.title], end = !!s.end, W = e.u1 - e.u0 - 1, D = e.back - e.front - 1, where = cell(e, e.front), wood = (t) => (end ? t : t.replace('"pillar_axis"="x"', '"pillar_axis"="z"'));
     for (const u of [e.u0, e.u1]) if (end) at(u, u, GLASS, H.z1 - 1, 1, 5, PLANK); else if (u > H.z0) at(-s.side * FRONT, -s.side * (H.half - 1), u, u, 1, 5, PLANK);
-    if (end) { at(e.u0 + 1, e.u1 - 1, GLASS, GLASS, 1, 4, "glass"); at(e.u0, e.u1, GLASS, GLASS, 5, 5, FRAME + ' ["pillar_axis"="x"]'); for (const u of [e.u0, e.u1]) at(u, u, GLASS, GLASS, 1, 4, FRAME); }
-    else { const f = -s.side * FRONT; at(f, f, e.u0 + 1, e.u1 - 1, 1, 4, "glass"); at(f, f, e.u0, e.u1, 5, 5, FRAME + ' ["pillar_axis"="z"]'); for (const u of [e.u0, e.u1]) at(f, f, u, u, 1, 4, FRAME); }
+    if (end) { at(e.u0 + 1, e.u1 - 1, GLASS, GLASS, 1, 1, slab("dark_oak", false)); at(e.u0, e.u1, GLASS, GLASS, 5, 5, FRAME + ' ["pillar_axis"="x"]'); for (const u of [e.u0, e.u1]) at(u, u, GLASS, GLASS, 1, 4, FRAME); }
+    else { const f = -s.side * FRONT; at(f, f, e.u0 + 1, e.u1 - 1, 1, 1, slab("dark_oak", false)); at(f, f, e.u0, e.u1, 5, 5, FRAME + ' ["pillar_axis"="z"]'); for (const u of [e.u0, e.u1]) at(f, f, u, u, 1, 4, FRAME); }
     const put = (x, v, x2, v2, y0, y1, t) => { const [ax, az] = where(x, v), [bx, bz] = where(x2, v2); box(X + Math.min(ax, bx), F + y0, Math.min(az, bz), X + Math.max(ax, bx), F + y1, Math.max(az, bz), wood(t)); };
     stage(e.title, put, W, D, 6, s);
     put(W >> 1, 1, W >> 1, 1, 0, 0, LAMP); put(W >> 1, 1, W >> 1, 1, 1, 1, "air"); for (let v = 2; v < D; v += 4) put(1, v, W - 2, v, WALL - 1, WALL - 1, "light_block_15");      // seen by nobody, as in the museum

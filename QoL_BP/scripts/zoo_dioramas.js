@@ -16,7 +16,7 @@ const reef = (t, x, v, r, h, seed) => { for (let y = 1; y <= h; y++) for (let a 
 export const strew = (t, n, seed, list) => { for (let i = 0; i < n; i++) { const x = (hash(i, 1, seed) * t.W) | 0, v = (hash(i, 2, seed) * t.D) | 0; t.plant(x, v, list[i % list.length]); } };
 
 export const DIORAMAS = {
-  // a mother between her young and a Maip that has come too close
+  // a pair between its young and a Maip that has come too close. The body that lives in the wild has no young of its own yet, so theirs still wear the first one
   "Therizinosaurus": { sky: "dawn", far: "forest", skin: ["grass_block", "podzol", "moss_block"], ground: rise(6, 12, 2),
     cast: [["look_therizinosaurus_canon", "warn", "adult", 0, 5.8, 6.8, 62, 0], ["therizinosaurus", "stand", "young", 1, 2.2, 8.4, 50, 0], ["therizinosaurus", "feed", "young", 0, 3.4, 10.4, 20, 0], ["look_therizinosaurus_canon", "stand", "adult", 1, 3.4, 4.4, 62, 0], ["maip", "step", "teen", 0, 11.2, 4.4, -62, 0]],
     dress(t) { fernTree(t, 1, 11, 5); fernTree(t, 9, 11, 4); fernTree(t, 13, 9, 5); rock(t, 11, 9, 1, 2, "mossy_cobblestone"); t.at(6, 11, 9, 11, t.g(7, 11) + 1, t.g(7, 11) + 1, 'jungle_log ["pillar_axis"="x"]'); strew(t, 26, 1, ["fern", "short_grass", "fern", "short_grass", "brown_mushroom"]); } },
@@ -126,14 +126,14 @@ export const DIORAMAS = {
     cast: [["look_thylacoleo_adult", "drop", "adult", 0, 4.4, 5.4, 70, 2.4], ["kangaroo", "alert", "adult", 0, 8.2, 4, 40, 0], ["look_thylacoleo_adult", "climb", "adult", 2, 8, 9, 100, 0.4]],
     dress(t) { const w = "acacia_log"; t.at(1, 5, 1, 5, 1, 6, w); t.at(1, 5, 5, 5, 3, 3, 'acacia_log ["pillar_axis"="x"]'); for (const [x, v] of [[1, 4], [2, 5], [0, 5], [1, 6]]) t.soft(x, v, x, v, 6, 7, leaf("acacia")); t.at(9, 9, 9, 9, 1, 7, w); for (const [x, v] of [[9, 9], [8, 9], [10, 9], [9, 10], [9, 8]]) t.soft(x, v, x, v, 7, 8, leaf("acacia")); strew(t, 26, 34, ["short_grass", "short_grass", "fern"]); } },
   "New Whollydooleya": { sky: "storm", far: "jungle", skin: ["mud", "grass_block", "coarse_dirt"], ground: rise(5, 10, 1),
-    cast: [["look_whollydooleya_adult", "scream", "adult", 0, 3.4, 3.4, 80, 0], ["look_whollydooleya_adult", "brawl", "adult", 1, 7.4, 3.4, -80, 0], ["look_whollydooleya_adult", "eat", "adult", 2, 5.4, 6.6, 20, 0]],
+    cast: [["look_whollydooleya_adult", "scream", "adult", 0, 3.4, 3.4, 80, 0], ["look_whollydooleya_adult", "brawl", "adult", 1, 7.4, 3.4, -80, 0], ["look_whollydooleya_adult", "eat", "adult", 2, 9.2, 5.6, -84, 0]],
     dress(t) { t.at(4, 5, 7, 5, 1, 1, 'bone_block ["pillar_axis"="x"]'); t.at(5, 4, 5, 4, 1, 1, "bone_block"); t.at(7, 6, 7, 6, t.g(7, 6) + 1, t.g(7, 6) + 1, "red_terracotta"); fernTree(t, 0, 10, 4, "mangrove"); fernTree(t, 10, 10, 5, "mangrove"); strew(t, 26, 35, ["fern", "short_grass", "brown_mushroom"]); } },
   "New Palorchestes": { sky: "day", far: "forest", skin: ["podzol", "grass_block", "coarse_dirt"], ground: rise(8, 12, 1),
     cast: [["look_palorchestes_adult", "rake", "adult", 0, 4.2, 5, 74, 0], ["look_palorchestes_adult", "sleep", "adult", 2, 7.4, 9.8, 60, 0]],
     dress(t) { t.at(8, 4, 8, 5, 1, 7, "stripped_oak_log"); t.at(8, 4, 8, 5, 6, 8, "oak_log"); t.at(7, 3, 9, 3, 1, 1, "oak_wood"); fernTree(t, 0, 11, 4, "oak"); strew(t, 24, 36, ["fern", "short_grass", "fern"]); } },
   // dinner at the mound; the other one has met somebody worse and is a ball now
   "New Pangolin": { sky: "night", far: "jungle", skin: ["dirt_with_roots", "moss_block", "podzol"], ground: rise(8, 12, 1),
-    cast: [["look_pangolin_adult", "tongue", "adult", 0, 3, 4.4, 70, 0], ["look_termite_jaws", "drum", "adult", 0, 5.6, 2.6, -60, 0], ["look_termite_worker", "walk", "adult", 0, 8.8, 3, 40, 0], ["look_pangolin_adult", "curl", "adult", 2, 8, 9, 0, 0], ["look_whollydooleya_adult", "eat", "adult", 1, 4.6, 9.4, 86, 0]],
+    cast: [["look_pangolin_adult", "tongue", "adult", 0, 3, 4.4, 70, 0], ["look_termite_jaws", "drum", "adult", 0, 5.6, 2.6, -60, 0], ["look_termite_worker", "walk", "adult", 0, 8.8, 3, 40, 0], ["look_pangolin_adult", "curl", "adult", 2, 9.6, 8.2, 0, 0], ["look_whollydooleya_adult", "eat", "adult", 1, 4.6, 9.4, 86, 0]],
     dress(t) { t.at(7, 4, 7, 6, 1, 3, "packed_mud"); t.at(6, 5, 8, 5, 1, 2, "packed_mud"); t.at(7, 5, 7, 5, 4, 5, "packed_mud"); fernTree(t, 0, 11, 4); strew(t, 20, 37, ["fern", "brown_mushroom", "fern"]); } },
   // the echidna train: she walks in front, everybody else hopes
   "New Echidna": { sky: "dawn", far: "forest", skin: ["podzol", "grass_block", "coarse_dirt"], ground: rise(6, 11, 1),
@@ -214,13 +214,28 @@ export function backdrop(at, n, high, sky, far, seed) {
     at(i, 1, t1, S[0]); if (t2 > t1) at(i, t1 + 1, t2, S[1]); if (high > t2) at(i, t2 + 1, high, S[2]); at(i, 1, h2, back); at(i, 1, h1, near); if (sky === "night" && hash(i, seed, 3) < 0.4) at(i, high - 1 - ((hash(i, seed, 4) * 3) | 0), high - 1 - ((hash(i, seed, 4) * 3) | 0), "white_concrete"); }
   if (sky === "evening" || sky === "night") { const m = 2 + ((hash(seed, 1, 5) * (n - 5)) | 0), y = Math.round(high * 0.62); at(m, y, y + 1, sky === "night" ? "white_concrete" : "yellow_concrete"); at(m + 1, y, y + 1, sky === "night" ? "white_concrete" : "yellow_concrete"); }
 }
+// What grows by itself in each kind of land, after the scene's own things: [low plants for the front corners, a tall one for the sides and the back]. No flowers, so nothing blooms beside an animal that never saw a flower. Mars and the nests stay bare.
+const GROWS = { forest: [["fern", "short_grass", "moss_carpet"], "large_fern"], jungle: [["fern", "moss_carpet", "fern"], "large_fern"], hills: [["short_grass", "fern", "short_grass"], "tall_grass"], mesa: [["short_dry_grass", "deadbush"], "tall_dry_grass"], dunes: [["short_dry_grass", "deadbush"], "tall_dry_grass"], reef: [["seagrass"], "kelp"], rocks: [["moss_carpet"], undefined] };
+const EARTH = /^(grass_block|podzol|moss_block|mud|dirt_with_roots|coarse_dirt)$/, SANDY = /^(sand|red_sand|coarse_dirt)$/;
+/** Plants a little of it: never on the scene's own things, never where it would stand before a figure. */
+function garden(d, W, D, { soil, clear, lay }) {
+  const [low, tall] = (d.sky !== "mars" && GROWS[d.far]) || [[]], wild = (x, v, k) => hash(x * 3 + k, v * 5 + 1, d.cast.length * 7 + d.cast[0][0].length);
+  const fits = (t, x, v) => (t === "moss_carpet" ? !SANDY.test(soil(x, v)) : /dry|deadbush/.test(t) ? SANDY.test(soil(x, v)) : /seagrass|kelp/.test(t) || EARTH.test(soil(x, v)));
+  for (let v = 0; v < D; v++) for (let x = 0; x < W; x++) {
+    const side = Math.min(x, W - 1 - x), front = v <= 2 && side <= 2, far = v > 2 && (side === 0 || v >= D - 2), t = front ? low[(wild(x, v, 1) * low.length) | 0] : far ? tall : undefined;
+    if (t && wild(x, v, 2) < (front ? 0.5 - side * 0.1 : 0.3) && fits(t, x, v) && clear(x, v)) lay(x, v, t, t === "kelp" ? 2 + ((wild(x, v, 3) * 3) | 0) : /^(large_fern|tall_grass)$/.test(t) ? 2 : 1);
+  }
+}
 /** Ground, water and things of one scene. put(x, v, x2, v2, y0, y1, block) in the visitor's terms; W wide, deep D, high H. */
 export function stage(title, put, W, D, H, d = DIORAMAS[title]) {
-  const g = heights(d), wet = (x, v) => (d.pool ? Math.hypot((x - d.pool[0]) / d.pool[2], (v - d.pool[1]) / d.pool[3]) < 1 : d.stream ? v >= d.stream[0] && v <= d.stream[1] - 1 + Math.sin(x / 2.2) && g(x, v) === (d.raised ? 1 : 0) : false), soft = [], firm = [], taken = new Set(d.cast.flatMap((c) => { const r = Math.min(2, Math.ceil(STILLS[c[0]].w * 0.6)); const out = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) out.push(Math.floor(c[4]) + a + "," + (Math.floor(c[5]) + b)); return out; }));
+  const g = heights(d), skins = (x, v) => d.skin[(hash(x >> 1, v >> 1, title.length) * d.skin.length) | 0], wet = (x, v) => (d.pool ? Math.hypot((x - d.pool[0]) / d.pool[2], (v - d.pool[1]) / d.pool[3]) < 1 : d.stream ? v >= d.stream[0] && v <= d.stream[1] - 1 + Math.sin(x / 2.2) && g(x, v) === (d.raised ? 1 : 0) : false), soft = [], firm = [], taken = new Set(d.cast.flatMap((c) => { const r = Math.min(2, Math.ceil(STILLS[c[0]].w * 0.6)); const out = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) out.push(Math.floor(c[4]) + a + "," + (Math.floor(c[5]) + b)); return out; }));
   if (d.sea) put(0, 0, W - 1, D - 1, 1, Math.min(d.sea, H - 1), "water");                // the ground then takes its place
-  for (let v = 0; v < D; v++) for (let x = 0; x < W; x++) { const h = g(x, v), skin = d.skin[(hash(x >> 1, v >> 1, title.length) * d.skin.length) | 0]; if (wet(x, v)) { if (d.raised) put(x, v, x, v, 0, 0, "stone"); put(x, v, x, v, h, h, "water"); continue; } if (h > 0) put(x, v, x, v, 0, h - 1, /sand/.test(skin) ? "sandstone" : "dirt"); put(x, v, x, v, h, h, skin); }
+  for (let v = 0; v < D; v++) for (let x = 0; x < W; x++) { const h = g(x, v), skin = skins(x, v); if (wet(x, v)) { if (d.raised) put(x, v, x, v, 0, 0, "stone"); put(x, v, x, v, h, h, "water"); continue; } if (h > 0) put(x, v, x, v, 0, h - 1, /sand/.test(skin) ? "sandstone" : "dirt"); put(x, v, x, v, h, h, skin); }
+  const before = (x, v) => d.cast.some((c) => c[5] > v && c[5] - v < 5 && Math.abs(c[4] - x - 0.5) < 1 + Math.min(1, STILLS[c[0]].w * 0.3));
   const clip = (l) => (x, v, x2, v2, y0, y1, t) => { x = Math.max(0, x); v = Math.max(0, v); x2 = Math.min(W - 1, x2); v2 = Math.min(D - 1, v2); y1 = Math.min(H - 1, y1); if (x <= x2 && v <= v2 && y0 <= y1) l.push([x, v, x2, v2, y0, y1, t]); };
   const at = clip(firm); d.dress({ W, D, H, g: (x, v) => g(Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(D - 1, v))), at: (x, v, x2, v2, y0, y1, t, under) => { at(x, v, x2, v2, y0, y1, t); if (under) put(x, v, x2, v2, y0 - 1, y0 - 1, under); for (let a = x; a <= x2; a++) for (let b = v; b <= v2; b++) taken.add(a + "," + b); }, soft: clip(soft),
-    plant: (x, v, t) => { const k = x + "," + v; if (taken.has(k) || (t === "waterlily") !== wet(x, v)) return; taken.add(k); soft.unshift([x, v, x, v, g(x, v) + 1, g(x, v) + 1, t]); } });
+    plant: (x, v, t) => { const k = x + "," + v; if (taken.has(k) || (t === "waterlily") !== wet(x, v) || (t !== "waterlily" && before(x, v))) return; taken.add(k); soft.unshift([x, v, x, v, g(x, v) + 1, g(x, v) + 1, t]); } });
+  garden(d, W, D, { soil: (x, v) => (H < 7 && /sand$/.test(skins(x, v)) ? "sandstone" : skins(x, v)), clear: (x, v) => !taken.has(x + "," + v) && !wet(x, v) && !before(x, v) && !(d.sea && g(x, v) + 2 > d.sea),
+    lay: (x, v, t, high) => { const y = g(x, v) + 1; if (high === 1) return soft.unshift([x, v, x, v, y, y, t]); if (t === "kelp") return soft.unshift([x, v, x, v, y, Math.min(y + high, d.sea - 1), t]); soft.unshift([x, v, x, v, y, y, t], [x, v, x, v, y + 1, y + 1, `${t} ["upper_block_bit"=true]`]); } });
   for (const o of soft) put(...o); for (const o of firm) put(...o);
 }

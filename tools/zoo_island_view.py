@@ -28,6 +28,7 @@ VIEWS = {"air_sw": ((-300, 190, 330), (0, 60, 0), 62), "air_ne": ((290, 180, -31
 SEWER = {"sewer_long": ((-120.5, 42.2, 57), (-129.5, 42, 20), 88), "sewer_hall": ((-118, 44.5, -23), (-131, 44, -46), 96), "sewer_bay": ((-134.5, 41.8, 14), (-118, 42.5, 26), 88), "sewer_swim": ((-127, 36.5, 49), (-128.2, 41.5, 20), 90), "sewer_cave": ((-93, 59.5, 77), (-113, 54, 69), 80)}
 LAMPS = {"lantern": (1, .62, .3), "sea_lantern": (.13, .25, .27), "shroomlight": (1, .5, .2)}
 THIN_TOO = {"moss_carpet", "hanging_roots", "web", "iron_bars", "iron_chain", "lantern", "lightning_rod", "grindstone", "stone_brick_wall", "spruce_fence"}
+LOW = {"short_grass", "fern", "deadbush", "short_dry_grass", "poppy", "dandelion", "oxeye_daisy", "azure_bluet", "cornflower", "brown_mushroom", "red_mushroom", "seagrass"}; TALL = {"large_fern", "tall_grass", "tall_dry_grass", "kelp"}
 def halves(ops, x0, x1, y0, y1, z0, z1):
     """the same blocks in half blocks, so that slabs, stairs, bars, chains and lanterns have their shape"""
     g = np.zeros(((x1 - x0) * 2, (y1 - y0) * 2, (z1 - z0) * 2), np.uint8); names = [""]; SIDE = {0: (1, None), 1: (0, None), 2: (None, 1), 3: (None, 0)}
@@ -40,6 +41,9 @@ def halves(ops, x0, x1, y0, y1, z0, z1):
         cell = np.ones((2, 2, 2), bool)
         if n.endswith("_slab"): cell[:, 0 if '"top"' in t else 1] = False
         elif n.endswith("_stairs"): way, up = int(t.split('"weirdo_direction"=')[1][0]), 'upside_down_bit"=true' in t; cell[:] = False; cell[:, 1 if up else 0] = True; xs, zs = SIDE[way]; cell[xs if xs is not None else slice(None), 0 if up else 1, zs if zs is not None else slice(None)] = True
+        elif n in LOW: cell[:] = False; cell[0, 0, 0] = cell[1, 0, 1] = True
+        elif n in TALL: cell[:] = False; cell[0, :, 0] = cell[1, :, 1] = True
+        elif n == "moss_carpet": continue                                   # a sixteenth of a block: less than a half block can show
         elif n in ("lantern", "hanging_roots", "web"): cell[:] = False; cell[0, 1, 0] = True
         elif n in ("iron_chain", "lightning_rod", "stone_brick_wall", "spruce_fence"): cell[:] = False; cell[0, :, 0] = True
         elif n == "iron_bars": cell[:] = False; cell[0, :, 0] = True; cell[1, 1, 1] = True

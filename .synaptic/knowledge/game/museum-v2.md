@@ -2,7 +2,7 @@
 description: "The zoo museum since 2.69.0: two floors like a mall, Victorian stone, iron and glass. Design, his decisions, how it is built and checked"
 type: note
 status: active
-updated: "2026-12-30"
+updated: "2027-01-01"
 tags: [zoo, museum]
 ---
 
@@ -16,7 +16,7 @@ Proposals P42 and P43. **Built and released in 2.69.0 (2026-12-30), mock-tested,
 - `zoo_land.js`: `plan()` places exhibits (wing, floor, side), `shell`, `atrium`, `museum` draw them; `ribShapes()` samples the arch; `nameplate()` the wing names. Room lengths `LENGTH`, floor heights `UP`, `SPRING`.
 - East kings and claws, north sea, south arthropods, west megafauna, fliers and the rest; `hall: small` and the small-clawed go upstairs.
 - Arched glass barrel roofs replaced the domes (I told him; he did not object). Say so if he asks for domes.
-- Spawning by distance: `tend` in `zoo.js`, `NEAR_IN` 26, `NEAR_OUT` 40.
+- Spawning by distance: `tend` in `zoo.js`, `NEAR_IN` 26, `NEAR_OUT` 40. It also removes an animal that an older zoo left behind: its tag begins with `qolzoo_` and no room of today knows it. **A new helper in the zoo that tags its own entities `qolzoo_...` must be added to `OTHERS` in `tend`**, or it is swept away.
 - Look at it without the game: `python3 tools/zoo_view.py OUTDIR` (four views), `python3 tools/zoo_map.py` (the map).
 
 ## Dioramas (T39: east wing 2.82.0, everything else 2.84.0; 46 scenes)
@@ -24,12 +24,17 @@ Proposals P42 and P43. **Built and released in 2.69.0 (2026-12-30), mock-tested,
 - His design: still models in action poses like the American Museum of Natural History, "a small scene and every age, mixed. A humanoid or another animal may join".
 - `make_stills.py` makes a second entity `qol:still_<mob>`: same model and skins, no mind, no weight, cannot be hurt; its poses are moments of the mob's own moves frozen into numbers. 68 stills, 177 poses. Look at all poses: `python3 tools/pose_sheet.py OUT.png [mob]`.
 - `zoo_dioramas.js`: one entry per scene, in the visitor's terms (left to right, steps in from the glass). `sea` = height of the water, `raised` = upstairs scene with water (its bed needs a block under it, or it runs into the room below).
-- **A new animal** without a scene still appears, alive, behind glass as before. To give it one: poses in `make_stills.py`, a scene in `zoo_dioramas.js`, then `python3 QoL_BP/make_stills.py`, `python3 QoL_BP/make_zoo.py`. **If a model or its moves change** (Humbaba is being worked on elsewhere), run `make_stills.py` again.
+- **A new animal** without a scene still appears, alive, behind glass (the builder gives glass and a lid to whatever lives, and to nothing else). To give it one: poses in `make_stills.py`, a scene in `zoo_dioramas.js`, then `python3 QoL_BP/make_stills.py`, `python3 QoL_BP/make_zoo.py`. **If a model or its moves change** (Humbaba is being worked on elsewhere), run `make_stills.py` again.
+- **Open fronts** (2027-01-01, on a branch, his design changed, so his word is needed): a still scene cannot be hurt, pushed or let out, so its glass only stood before it. Now it has a low edge of half a block (`EDGE` in `zoo_land.js`): one sees where the room begins and may step in and out. Glass stays where it holds something: the water of a sea scene (as high as the water) and anything alive. `tests/scenes_test.mjs` and `insect_house_test` hold the rule.
+- **Plants** come with the biome: `GROWS` and `garden()` in `zoo_dioramas.js`, low ones in front, tall ones at the sides and the back, never before a figure. A scene that needs something else says so in its own entry.
+- The Therizinosaurus room shows today's animal (`look_therizinosaurus_canon`), a pair, in two coats; its two young keep the older body, because the new one has no ages yet.
+- What it costs, counted in the plan, old and new: glass in the rooms 8342 and 3213 blocks, plants 671 and 1211, fills of the whole zoo 162850 and 163293. So it is a clearer view, not a lighter zoo.
 - Look: `python3 tools/diorama_view.py OUTDIR [title ...]` draws them with the real models and says what sticks out of a room (6 s each).
 - Scenes are my choice: he can swap any. The Idiot is a flat card: turn him to the visitor (face near 0).
 
 ## The map on the wall
-West of the north wing's door, 12 by 6.75 blocks, seen from the hub. Left the island from above with sun and shadows, right the portraits by wing, basement and safari: all read from the plan, nothing typed by hand but the names of the places outside (`PLACES`). One picture of 1280 x 720 (3.7 MB unpacked) on one flat sheet, so it costs a phone next to nothing. `zoo_mural.js` hangs it when somebody is in the hub; it comes back by itself after a rebuild of the zoo. Full as it is now: one more row of portraits fits, after that they get smaller (`step`). Proposed and built by the guest side, he has not seen it yet.
+West of the north wing's door, 12 by 6.75 blocks, seen from the hub. Left the island from above with sun and shadows, right the portraits on the shelves of its menu, each with the letter of its wing: all read from the plan, nothing typed by hand but the names of the places outside (`PLACES`). One picture of 1280 x 720 (3.7 MB unpacked) on one flat sheet, so it costs a phone next to nothing. `zoo_mural.js` hangs it when somebody is in the hub; it comes back by itself after a rebuild of the zoo. Full as it is now: a shelf that passes ten, or a seventh kind, makes them smaller (`step`). Proposed and built by the guest side, he has not seen it yet.
+**Sorted by what an animal is**, not by the wing that had room for it: `KINDS` in `zoo_catalog.js`, in the order of the alphabet, the same for menu and picture. A new animal falls into its kind by its family in the roster. The rooms themselves have not moved. "New" before a name told a repainted animal from an old one that is gone; signs, map and menu leave it out (`plain`).
 **A tap takes you there** (2027-01-01 on a branch, not yet his word): choose a part, then an animal or a place, and you stand before it, on your feet, looking at it, its sign in view. `guide()` in `zoo_guide.js` works out the spot of every room from its sign, so a new room gets one by itself; a place outside has its `to` and `look` by hand in `OUTSIDE`. `zooVisit` in `zoo.js` loads the land first, looks for firm ground within two blocks and moves nobody if there is none. The star of the minimap stays for one case, a part that is still being built. `tests/visit_test.mjs` measures all of it in the blocks the builder lays: **a new place outside fails there until its spot is good.** In the zoo its key stands in the first wheel, in the Creaturepedia's place (with a mount or a gun it is in World & Cheats).
 
 ## What he decided (2026-12-29)

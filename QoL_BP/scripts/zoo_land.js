@@ -283,6 +283,7 @@ const sign = (box, e) => {
   box(e.sign.x, e.sign.y, e.sign.z, e.sign.x, e.sign.y, e.sign.z, `wall_sign ["facing_direction"=${e.face}]`);
   box(e.button.x, e.button.y, e.button.z, e.button.x, e.button.y, e.button.z, `stone_button ["facing_direction"=${e.face}]`);
 };
+const EDGE = slab("deepslate_tile", false);                                                   // half a block: one sees over it, and can step over it
 function museum(p, box) {
   const leaf = (t) => `${t} ["persistent_bit"=true]`;
   for (const e of p.exhibits.filter((x) => x.wing !== "basement")) {
@@ -296,8 +297,11 @@ function museum(p, box) {
     if (e.water) for (let v = front + 1; v < BACK - 1; v++) part(u0 + 1, u1 - 1, s * v, s * v, y + 1, y + (floor ? 3 : 6), "water");
     else if (b.pool && !floor) part(u0 + 2, u1 - 2, s * 12, s * 15, y, y, "water");
     for (const u of [u0, u1]) part(u, u, s * front, s * (BACK - 2), y + 1, top, b.wall);
-    if (floor) part(u0, u1, s * front, s * (BACK - 1), top + 1, top + 1, "glass");          // a lid, so fliers stay in
-    part(u0 + 1, u1 - 1, s * front, s * front, y + 1, top - 1, "glass");
+    // glass only where it holds something in: the living (and a lid over them upstairs, for the fliers), and the water of a sea. A still scene is open, with a low edge
+    const sea = e.still && DIORAMAS[e.title].sea;
+    if (floor && !e.still) part(u0, u1, s * front, s * (BACK - 1), top + 1, top + 1, "glass");
+    if (e.still && !sea) part(u0 + 1, u1 - 1, s * front, s * front, y + 1, y + 1, EDGE);
+    else part(u0 + 1, u1 - 1, s * front, s * front, y + 1, sea ? y + Math.min(sea, top - y - 1) : top - 1, "glass");
     part(u0, u1, s * front, s * front, top, top, BUFF);                                   // the lintel, its corners rounded
     for (const [u, towards] of [[u0 + 1, -1], [u1 - 1, 1]]) at(u, front, top - 1, top - 1, stair(BUFF, dirOf(e.wing, towards, 0), true));
     for (const u of [u0, u1]) at(u, front, y + 1, top, BUFF);
@@ -339,7 +343,7 @@ function basement(p, box) {
     box(e.x0 + 1, F - 9, 17, e.x1 - 1, F - 9, 28, b.floor);
     box(e.x0 + 1, F - 8, 17, e.x1 - 1, F - 2, 28, "air");
     box(e.x0 + 1, F - 4, 22, e.x1 - 1, F - 4, 22, "light_block_15");
-    box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "glass");
+    if (e.still) { box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "air"); box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 8, 16, slab("stone_brick", false)); } else box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "glass");
     if (e.still) {
       const D = DIORAMAS[e.title], y = F - 9, at = cell(e, 16);
       backdrop((i, y0, y1, t) => box(e.x0 + 1 + i, y + y0, 28, e.x0 + 1 + i, y + y1, 28, t), ROOM - 1, 7, D.sky, D.far, i0++);

@@ -13,7 +13,7 @@ He asked for this page (2026-12-30): "Condense and clean up the 'spirit of the z
 **What it is.** The place where everything in the pack can be seen and tried without searching a world for it. It updates itself: what the pack gains appears here on the next visit. It should feel like a real institution in a real landscape, not a test map: a Victorian natural history museum on an island where four worlds meet.
 
 **The three ways to meet an animal**
-1. **Museum**, above ground: one diorama per species, still scenes behind glass. Every age, a small story.
+1. **Museum**, above ground: one diorama per species, still scenes, open at the front. Every age, a small story.
 2. **Safari**, below: special biomes, alive, that Alfaromega makes; for now only the Outback. Other animals are met alive through the button under their diorama.
 3. **Amenities**, outside: do something with them. Race, fight, swim, fly, climb, measure.
 
