@@ -93,4 +93,8 @@ If something still fails without a reason, the game's own list says it: Settings
 
 **Asking the land from a script (official server, 2026-12-31).** A question about land that is not loaded is refused, and costs about seventy times a good one: `isChunkLoaded` first. One `containsBlock` over 9,000 blocks is about .03 ms, `getBlocks` over the same box about 1 ms; one unknown block name and the whole question is refused. Saplings, ferns and litter hold on mud; on stone the first two fall.
 
+**What a script cannot do (types and change log of 26.70, read 2027-01-01).** Hear a vibration: no event tells it. Know when a piece of land loads or unloads: `chunkLoad` and `chunkUnload` are only in the beta of the 27.0 preview. Order an animal to walk somewhere: only its own goals do it (a hidden lure, above). Read whom it hunts, `Entity.target`, outside the beta.
+
+**Silence that looks like success (official server, 2027-01-01).** `getComponent("minecraft:tamemount")?.…` on a foal does nothing and says nothing: a foal cannot be tamed. Check what the call returns. A name given by script does not keep an animal: [who stays and who leaves](spawns.md#who-stays-and-who-leaves).
+
 **When an animal dies (official server, 2026-12-31).** Our health bar borrows `nameTag` from whatever a player hits: read `qol:orig` before you call an animal named. A lead is off by the time the hurt or death event comes: look for the lead lying beside it. `/kill` hides both, so test with a player's blow too. A block with `placement_filter` falls when its ground goes; one without stays in the air.

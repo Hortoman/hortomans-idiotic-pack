@@ -1,5 +1,5 @@
 ---
-description: "Where and how often an animal is born: the three hands that put animals in the world, how to change one, and what proves that it appears"
+description: "Where and how often an animal is born: the three hands that put animals in the world, how to change one, what proves that it appears, and who is still there when the player comes back"
 type: playbook
 status: draft
 updated: "2027-01-01"
@@ -62,6 +62,24 @@ With [the world that remembers](ecosystem.md) or the director on, the cap of 6 g
 | 5. **The game itself bears it** | he walks its biome in new land, at its hour | he has seen it. Only this closes the row |
 
 **What steps 1 to 4 do not prove:** that weight and light really let it be born beside the game's own animals. A count on the official server with a player made of script standing in the biome might show it; **not tried here.** It would need the land loaded, the right hour, and a second run without the rule.
+
+## Who stays and who leaves
+
+Measured on the official server 1.26.71 on 2027-01-01: flat land, simulation distance 4 (the smallest), a player made of script with its own patch of awake land. Nobody has tried it on a phone. Six of each, put there by a script or a command; the player goes 500 blocks away for 15 seconds and comes back. The same in all seven rounds.
+
+| Gone | Still there |
+|---|---|
+| a cow nobody touched, a wounded one, a wild wolf, an untamed foal | a tamed wolf or horse, a bee |
+| a cow **named by a script** (`nameTag`), or given a tag or a property | a cow named with the **name tag item**, or called with `/summon` and a name |
+| one of ours with `minecraft:despawn` | one of ours **without** it, or with it **and** `minecraft:persistent` |
+
+- **Distance,** one round, the player standing still: at 28 blocks all stay, at 36 they go one by one within two minutes, from 44 on within 20 seconds.
+- **While nobody is there its time stands still:** an effect lost 21 ticks in 1,123. Hunger, growth or healing has to be worked out on arrival.
+- **To keep one of ours:** `minecraft:persistent` in the group it gets when it is tamed or matters, as the `qol:tamed` of the pelican does. The name alone is not enough.
+- **Whoever has no `minecraft:despawn` never leaves by itself.** Read in our files: the wild seagull, pelican, frigatebird and kangaroo. Their `density_limit` of 2 or 3 holds back new births, but those already born stay in the save. Whether they pile up in a long game has not been looked at.
+- **The zoo counts on the name** (the comment over `populate` in `zoo.js`). It hardly shows, because the boxes near a visitor are filled again; the tame one from the button, for a kind that cannot be tamed, may be lost. Read in the code, not tried.
+
+Not tried: larger simulation distances, a lead, a saddle, feeding, the ceiling of animals of the game.
 
 ## It does not appear: look in this order
 

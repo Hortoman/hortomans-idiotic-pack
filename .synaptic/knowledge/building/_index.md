@@ -41,7 +41,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 
 *Moves and behaviour*
 - [motion](mob-motion.md): any clip, and why one looks rough · [a move looks wrong](move-faults.md): it does not play, jumps, spins, slides
-- [where an animal is born](spawns.md): its land, how common, and what proves that it appears
+- [where an animal is born](spawns.md): its land, how common, and what proves that it appears; who is still there when you come back
 - [dances](../../../tools/dance/README.md): every new body needs one; also how to put one move on many bodies
 - Solved in the game, ready to reuse: [grab and sting](piece-grab-sting.md) · [jaws](piece-jaws.md) · [wings](piece-wings.md) · [shooting and flying](piece-shoot-fly.md) · [mount](piece-mount.md) · [taming](piece-taming.md)
 

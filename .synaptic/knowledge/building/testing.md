@@ -2,7 +2,7 @@
 description: "What can be checked from here, how to run it and what only he can prove"
 type: knowledge
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, tests]
 ---
 
@@ -27,7 +27,8 @@ Nothing from here sees the game. There are four levels, never mixed up:
 - `handoff_check.py` only sees the first name of `export const A = 1, B = 2`: one export per line.
 - Mojang's sample files: `git clone` of `Mojang/bedrock-samples` works; so did single files from `raw.githubusercontent.com` (2026-12-31).
 - **Read on the official server without being fooled (2026-12-31):** a saved animal is not gone if its ground is not loaded: put a `tickingarea` there first, and restart once with the old pack to compare. A property that a script sets reads back only on a later tick.
-- **A player on the official server, without a phone:** a small pack of its own beside ours that depends on `@minecraft/server-gametest` and calls `spawnSimulatedPlayer`; the world needs the Beta APIs experiment. Turn fall damage off and give it resistance and regeneration first, or it dies of its own arrival and answers nothing. It walks, stands, enters the zoo and plays the Automatic Test; it draws nothing. Copy the packs into the server's folders, no `.mcaddon` needed.
+- **A player on the official server, without a phone:** a small pack of its own beside ours that depends on `@minecraft/server-gametest` and calls `spawnSimulatedPlayer`; the world needs the Beta APIs experiment. Turn fall damage off and give it resistance and regeneration first, or it dies of its own arrival and answers nothing. **It wakes hardly any land by itself** (1 or 2 chunks where it appears, none after it moves): give it a ticking area that goes with it, or its animals and blocks stand still and the test lies (2027-01-01). It walks, stands, enters the zoo and plays the Automatic Test; it draws nothing. Copy the packs into the server's folders, no `.mcaddon` needed.
+- **The official server sometimes dies while starting,** `free(): invalid next size`, before any script runs: about one start in ten on a Mac with ARM, where it runs translated (2027-01-01). It is not the pack: look for the line in the log, start again, and count it apart.
 - Tests with a time budget (`rush_test`; `minimap_ux_test` in its line of the scanner, about one run in ten on a busy computer, counted 2026-12-31) may fail when all run at once on a busy computer: run them alone before believing it.
 - He sends a narrated recording: [how to read it](video-feedback-playbook.md). A build or land, seen from here: [the tools that draw it](generation-handoff.md).
 - What he has to try: [game tests](../../playgrounds/T3-game-tests/tasks.md). What he already confirmed is at the top of that page.
