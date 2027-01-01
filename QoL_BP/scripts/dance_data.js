@@ -51,6 +51,7 @@ export const CLIP = {
   "qol:humbaba_1": "humbaba_phase1",
   "qol:humbaba_2": "humbaba_phase2",
   "qol:humbaba_4": "humbaba_phase4",
+  "qol:jawbone": "jawbone",
   "qol:kangaroo": "kangaroo",
   "qol:komodo": "komodo",
   "qol:look_baryonyx_concept": "look_baryonyx_concept",

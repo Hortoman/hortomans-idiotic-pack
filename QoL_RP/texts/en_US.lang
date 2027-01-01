@@ -350,3 +350,5 @@ item.spawn_egg.entity.qol:rock_troll.name=Rock Troll Spawn Egg
 item.spawn_egg.entity.qol:soldier_ant.name=Soldier Ant Spawn Egg
 item.spawn_egg.entity.qol:tree_lurker.name=Tree Lurker Spawn Egg
 item.spawn_egg.entity.qol:worker_ant.name=Worker Ant Spawn Egg
+entity.qol:jawbone.name=Jawbone
+item.spawn_egg.entity.qol:jawbone.name=Spawn Jawbone

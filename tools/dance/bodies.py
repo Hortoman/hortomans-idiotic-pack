@@ -32,6 +32,7 @@ def vanilla(root, file, name): return json.load(open(os.path.join(root, "models/
 CORDS = "cordA1 cordA2 cordA3 cordA4 cordB1 cordB2 cordB3 cordC1 cordC2 cordD1 cordD2 tongue1 tongue2 tongue3 tongue4 gut1 gut2 gut3".split()
 MOBS = {
     "dummy": dict(hands=[["handR", "handL"]], feet=["footR", "footL"], hip="hips"),
+    "jawbone": dict(hands=[["handR", "handL"]], feet=["footR", "footL"], hip="pelvis", pose=lambda: still("jawbone")),
     "zombie": dict(hands=[["rightArm", "leftArm"]], feet=["rightLeg", "leftLeg"], hip="waist"),
     "humbaba": dict(hands=[["handR", "handL"]], feet=["footR", "footL"], hip="hips", tilt=34, rise=1.14, loose=CORDS),
     "solifuge": dict(hands=[["palpBR", "palpBL"], ["tarsus0", "tarsus1"], ["tarsus2", "tarsus3"], ["tarsus4", "tarsus5"]], feet=["tarsus6", "tarsus7"], hip="ring0", tilt=78, tail=["ring0", "ring1", "ring2", "ring3", "ring4"]),
