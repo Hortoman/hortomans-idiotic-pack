@@ -6,6 +6,8 @@
 
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
+**The names of the phases** (his, 02:23): **1 War Engine Ares · 2 Runaway Ares · 3 Forgotten Abomination · 4 Black Phoenix.**
+
 **What it means:** a forgotten weapon, left behind by masters long gone, that could never die, found by a player who helps it **without knowing**.
 
 **Place:** he hangs by the stumps from chains in the middle of a giant room at the bottom of the factory. A shaft joins that pit to the rest of the factory.
@@ -17,7 +19,13 @@
 | 3, naked | loses the whole armour; lava, or bashing the walls: he is not sure | at the end he **fakes his death**; the player believes it |
 | 4, the original form | his back opens, **like a phoenix, and the original form flies out** ([species](#what-he-was-before-his-words-2027-01-01-0155-tidied)) | he wants ideas; "pretty straightforward and clean" |
 
-**The end: nobody dies.** When it has taken enough it comes down to the ground and **looks straight at the player, with the kind of plea a herd animal uses**; both understand that they were not meant to fight each other. It **drops what is expected of the fight** and flies away up the shaft.
+**The end: nobody dies. His last word on it (card, 02:22); it replaces a fight against the bird:** the Black Phoenix **tries to leave by the shaft, finds no way out, slams into it and falls**. There it lies **like a destitute, wet bird, turned to you**. **The longer you look at it instead of attacking, the sooner it understands** that you are not there to hurt it; then it begins to look **at a lever**. The lever opens a **system of pistons in the shaft**. It looks up, looks at you, flies away, and **in the middle of its flight two items drop**.
+
+- **Two items for every boss** from now on (his wish); which two here he does not know yet. Invent nothing.
+- **Blind**, as Ares is. It turns its head to you and listens.
+- **Hit it while it lies there:** it flinches, then leaps back screaming. (Mine, to be asked: does its trust start again from nothing?)
+- **The armour goes both ways:** his ramming cracks it on the walls in phase 2, molten metal finishes it, he tears off the glowing plates.
+- My eight ideas for a fight against the bird (clumsy flight, stoop, falling feathers, updraft, tail grab, chains, last iron, mercy) are **not taken**; the mercy lives on in his ending.
 
 ## His words (2027-01-01, 00:35), tidied
 
