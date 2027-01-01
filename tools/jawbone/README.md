@@ -17,6 +17,7 @@ One mob in five kinds, from his picture (2027-01-01): [task](../../.synaptic/pla
 | `marrow.py` | the burnt ones: paint, the small prisoner, the blowpipe, the ashes. `install.py marrow` puts them in |
 | `gang.py` | eighteen scenes for one to four of them; `write` before `install.py` |
 | `theatre.py` | all scenes as one model for the live page |
+| `page/` | the introduction page: `index.html`, `bones.js` (plays models and clips on a web page), `export.py REPOSITORY FOLDER` makes the data for it |
 | `seams.py` | jumps between clips and sliding feet, measured in the files of the game |
 | `install.py` | all five into the pack as one mob. Run `tools/trim_sheets.py` after it |
 

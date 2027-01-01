@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evil Fucking Skeletons</title>
+<meta name="claude:search" content="An illustrated introduction to the Evil Fucking Skeletons, an enemy for a crude Minecraft add-on. Living 3D skeletons play their real game moves: pick a kind, step through a fight, watch them mock you or loiter in eighteen little scenes, then meet Marrow, the burnt version, and the night raid Spooky Scary. Dark red and bone, like a bestiary or monster guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--blood:#5a141b;--pit:#210b0d;--bone:#e6d8ae;--ink:#2b0f10;--ember:#ff7a35;--soft:#d9b9a2}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--blood);color:var(--bone);font:17px/1.5 "Alegreya Sans","Gill Sans","Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Grenze Gotisch","UnifrakturCook",Georgia,serif;font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
+h2{font-size:clamp(36px,6vw,52px)}h3{font-size:28px;font-weight:600}p{margin:0;max-width:62ch}
+section,header,footer{padding:clamp(40px,6vw,76px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:clamp(18px,3vw,30px)}
+.pit{background:var(--pit)}.pale{background:var(--bone);color:var(--ink)}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:center}
+.stage{position:relative}.stage canvas{display:block;width:100%;height:clamp(330px,52vw,520px);touch-action:pan-y;cursor:grab}
+.stage::before{content:"Digging up the bones…";position:absolute;inset:0;display:grid;place-items:center;opacity:.75}.stage.up::before,.stage.no::before{content:none}
+.halt{position:absolute;right:0;bottom:0}
+button{font:500 16px/1.2 "Alegreya Sans","Gill Sans",sans-serif;color:inherit;background:#0003;border:0;border-radius:3px;min-height:44px;padding:8px 14px;cursor:pointer;text-align:left}
+.pale button{background:#2b0f1018}button[aria-pressed=true]{background:var(--bone);color:var(--ink);font-weight:700}.pale button[aria-pressed=true]{background:var(--blood);color:var(--bone)}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--ember);outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{padding-bottom:0;background:var(--blood)}header .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
+h1{font-size:clamp(44px,8vw,84px)}header p{font-size:19px;margin-top:16px}header canvas{height:clamp(380px,62vw,640px)}
+header .stage{margin-right:calc(-1*max(5vw,16px));background:url(hero.webp) center/contain no-repeat}header .stage::before{content:none}header .stage.up{background:none}
+@media(max-width:640px){header{padding-top:26px}header .in{grid-template-columns:minmax(0,1fr);gap:4px}header canvas{height:min(104vw,430px)}header p{font-size:17px;margin-top:10px}}
+</style>
+<header><div class="in"><div><h1>Evil Fucking Skeletons</h1>
+<p>Tall, dead and in no hurry. They drag their weapon behind them, stop in front of you, stare from under their brows and hit you when they feel like it. They feel no pain, so they never guard.</p></div>
+<div class="stage"><canvas id="hero" tabindex="0" role="img" aria-label="Jawbone in front, burnt Marrow behind him, and a skull on two legs. Drag to turn them."></canvas></div></div></header>
+
+<style>
+#kinds .in{align-items:start}#card{display:grid;gap:14px}#card b.hp{font:800 52px/1 "Grenze Gotisch",Georgia,serif}
+dl{margin:0;display:grid;gap:10px}dl div{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:12px}dt{font-weight:700}dd{margin:0}
+.bar{height:14px;background:#2b0f1022}.bar i{display:block;height:100%;background:var(--blood);transition:width .3s}.hot .bar i{background:#d4480c}
+</style>
+<section class="pale" id="kinds"><div class="in"><h2>One mob, five ways to be incomplete</h2>
+<div class="row" id="pick"></div>
+<div class="in two" style="margin:0"><div class="stage"><canvas id="c-kind" tabindex="0" role="img" aria-label="The kind you picked. Drag to turn it."></canvas></div>
+<div id="card"><div class="row" id="burnt"></div><h3 id="k-name"></h3><p id="k-what"></p><div><b class="hp" id="k-hp"></b> health<div class="bar"><i id="k-bar"></i></div></div><dl id="k-facts"></dl><div class="row" id="k-moves"></div></div></div>
+<p>Of every 64 born, 39 come walking, 13 lie about as a pile of bones, 7 are a head on legs and 5 are a pair. They drop one to three bones.</p></div></section>
+
+<style>
+#steps{display:grid;gap:6px}#steps button{display:grid;gap:3px;padding:12px 14px;font-weight:400;line-height:1.4}#steps b{font-size:19px}#steps button[aria-pressed=true]{font-weight:400}
+</style>
+<section id="fight"><div class="in"><h2>How a fight goes</h2><div class="in two" style="margin:0;align-items:start"><div class="stage"><canvas id="c-fight" tabindex="0" role="img" aria-label="Jawbone playing the step you picked. Drag to turn him."></canvas></div><div id="steps"></div></div>
+<p>There is no fixed beat to learn. A blow that keeps missing you gets used less, and after a few light ones he wants the heavy one. Several of them spread out around you and never strike in the same moment. Twelve seconds of walls between you and he gives up. He walks round lava, fire, magma and cactus.</p></div></section>
+
+<section class="pit" id="manners"><div class="in"><h2>No manners whatsoever</h2><div class="row" id="rude"></div>
+<div class="in two" style="margin:0"><div class="stage"><canvas id="c-rude" tabindex="0" role="img" aria-label="The bad habit you picked. Drag to turn him."></canvas></div><div><h3 id="r-name"></h3><p id="r-what" style="margin-top:12px"></p></div></div></div></section>
+
+<style>
+#ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none;text-align:center;line-height:1.2}#ladder b{display:block}#ladder li{padding:10px 2px;background:#2b0f1012}#ladder li:first-child{background:#d4480c;color:#fff}#ladder span{font-size:14px}
+#ranks canvas{height:clamp(190px,34vw,400px)}@media(max-width:600px){#ladder{font-size:14px}#ladder span{display:none}}
+#scene-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:6px}
+</style>
+<section class="pale" id="ranks"><div class="in"><h2>Everybody has somebody to kick</h2><p>Gangs of two to four share the dry lands and the caves, and groups that meet stand about together. Burnt beats whole, whole beats one arm, one arm beats no legs, and everybody beats the head on legs.</p>
+<div><div class="stage"><canvas id="c-ranks" tabindex="0" role="img" aria-label="The five ranks in a line, highest first. Drag to turn them."></canvas></div>
+<ol id="ladder"><li><b>Marrow</b><span>over all of them</span></li><li><b>Whole</b><span>jaw or femur</span></li><li><b>One arm</b><span>holds the other</span></li><li><b>No legs</b><span>used as a stool</span></li><li><b>Skull on legs</b><span>used as a football</span></li></ol></div></div></section>
+
+<section id="scenes"><div class="in"><h2>Eighteen things they do when you are not there</h2><p>Left alone, they start one every 5 to 16 seconds. In the middle of one they only notice you from 8 blocks away instead of 18, which is your chance.</p>
+<div class="in two" style="margin:0;align-items:start"><div><div class="stage"><canvas id="c-scene" tabindex="0" role="img" aria-label="The scene you picked. Drag to turn it."></canvas></div><p id="s-what" style="margin-top:12px;min-height:4.5em;font-size:19px"></p></div><div id="scene-list"></div></div></div></section>
+
+<style>
+#marrow{background:#d4480c;color:#1d0805}#marrow button{background:#1d080526}#marrow button[aria-pressed=true]{background:#1d0805;color:#ffd9b8}#marrow button:focus-visible,#marrow canvas:focus-visible{outline-color:#1d0805}
+#marrow .stage{background:#1d0805}#marrow .stage::before{color:#ffd9b8}#marrow .halt{background:#ffd9b826!important;color:#ffd9b8!important}
+#m-list{display:grid;gap:6px}#m-list button{display:grid;gap:3px;padding:12px 14px;font-weight:400;line-height:1.4}#m-list b{font-size:19px}
+</style>
+<section id="marrow"><div class="in"><h2>Marrow is what comes out of the fire</h2><p>The same five kinds, burnt to chalk and still glowing in the cracks. His blows are half as hard again and set you alight for 3 to 5 seconds. Fire and lava do nothing to him.</p>
+<div class="in two" style="margin:0;align-items:start"><div class="stage"><canvas id="c-marrow" tabindex="0" role="img" aria-label="Marrow, playing what you picked. Drag to turn him."></canvas></div><div id="m-list"></div></div></div></section>
+
+<style>
+#homes{padding-inline:0;padding-bottom:0}#homes h2,#homes p{margin-inline:max(5vw,16px)}#homes .in{max-width:none;gap:20px}
+.layer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center;padding:18px max(5vw,16px)}.layer b{font-size:19px}.layer span{justify-self:start;padding:6px 12px;background:var(--bone);color:var(--ink);border-radius:3px;font-weight:700}.layer span.h{background:var(--ember);color:#1d0805}
+</style>
+<section class="pit" id="homes"><div class="in"><h2>Where you will meet them, top to bottom</h2><p>The usual ones in bone, Marrow in orange.</p><div>
+<div class="layer" style="background:#7d4c31"><b>Tower of Babel, above floor 27</b><span class="h">Marrow</span></div>
+<div class="layer" style="background:#693e29"><b>Tower of Babel, the other floors</b><span>Evil Fucking Skeleton</span></div>
+<div class="layer" style="background:#5f3824"><b>Deserts, badlands and savannas in the dark</b><span>Gangs of two to four</span></div>
+<div class="layer" style="background:#42302c"><b>Any cave</b><span>Evil Fucking Skeleton</span></div>
+<div class="layer" style="background:#33211f"><b>Caves below zero, within 10 blocks of lava</b><span class="h">Marrow</span></div>
+<div class="layer" style="background:#561712"><b>The Nether</b><span class="h">Marrow</span></div>
+<div class="layer" style="background:#7a1c0e"><b>The hell under the temple of Mars</b><span class="h">Marrow</span></div></div></div></section>
+
+<style>
+#waves{list-style:none;margin:0;padding:0;display:grid;gap:10px}#waves li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 14px;padding:14px;background:#2b0f1012}#waves b{font:600 24px/1.2 "Grenze Gotisch",Georgia,serif}#waves em{grid-column:2;color:#6d3a2b}
+#loot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}#loot div{background:var(--blood);color:var(--bone);padding:14px}#loot b{display:block;font:800 44px/1 "Grenze Gotisch",Georgia,serif}
+</style>
+<section class="pale" id="raid"><div class="in"><h2>Spooky Scary, the raid</h2><p>On some nights in the Overworld they all come at once: five waves, with never more than seven fighters on you at the same time. If you take longer than eight minutes they lose interest and go.</p>
+<ol id="waves"><li><b>Wave 1</b><span>Legless and Spare Arm</span><em>Something rattles, and it is not the wind.</em></li>
+<li><b>Wave 2</b><span>Jawbone and Thighbone, both lying there as piles, and a skull on legs</span><em>Those bones were not there this morning.</em></li>
+<li><b>Wave 3</b><span>Jawbone, Spare Arm, Legless, and a skull on legs</span><em>They have brought friends. What is left of them.</em></li>
+<li><b>Wave 4</b><span>Thighbone, Legless as a pile, a pair, and a skull on legs</span><em>Two of them share a pair of legs.</em></li>
+<li><b>Wave 5</b><span>Jawbone, Thighbone, Spare Arm, a pair, and two skulls on legs</span><em>All of them now. Mind your ribs; they know what ribs are for.</em></li></ol>
+<h3>What you get for it</h3><div id="loot"><div><b>6</b>bone blocks</div><div><b>8</b>bottles of experience</div><div><b>1</b>skeleton skull</div><div><b>1</b>carved pumpkin</div></div></div></section>
+
+<footer class="pit"><div class="in"><h3>Not in the pack yet</h3><p>They are finished and waiting on the side. So far they have only been run in mock tests, never in the game itself, so numbers and moods can still change. Everything that moves on this page is the real model with its real game animation.</p></div></footer>
+
+<script type="module">
+import { Stage, able } from './bones.js';
+{
+const $ = i => document.getElementById(i), say = (i, t) => $(i).textContent = t;
+const st = (c, o = {}) => ({ c, ...o }), two = k => k === 'jawbone' || k === 'thighbone', R = k => two(k) ? 3 : 2;
+// what a move is made of: clips one after the other, with what he holds in them
+const THROW = k => [st('idle', { d: .8 }), st('throw', { arms: t => t < .7 ? 0 : 1, fly: .7, to: [0, 1.2, -9], spin: 700 })], TEAR = k => st('tear', { arms: t => t < .6 ? 1 : t < 1.35 || !two(k) ? 2 : 3 });
+const MOVES = {
+  stand: () => [st('idle')], walk: () => [st('walk')], run: () => [st('run')], light: () => [st('light'), st('idle', { d: .9 })], heavy: () => [st('heavy_up', { d: .9 }), st('heavy_down'), st('idle', { d: .9 })],
+  near: () => [st('run', { d: 2.2 }), st('idle', { d: 2.6 })], throw: k => [...THROW(k), st('idle', { arms: 1, d: .5 })], tear: k => [st('idle', { arms: 1, d: .5 }), TEAR(k), st('d_idle', { arms: R(k), d: 1 })],
+  stab: k => [st('d_light', { arms: R(k) }), st('d_idle', { arms: R(k), d: .5 }), st('d_heavy_up', { arms: R(k), d: .8 }), st('d_heavy_down', { arms: R(k) }), st('d_idle', { arms: R(k), d: .5 })],
+  pile: () => [st('heap', { d: 2 }), st('assemble'), st('idle', { d: 1.6 })], push: () => [st('mock')], dance: () => [st('dance')], dribs: k => [st('d_dance', { arms: R(k) })], moon: () => [st('moon')],
+  quit: () => [st('idle', { d: .8 }), st('quit', { arms: t => t < 1.65 ? 0 : 1, fly: 1.65, to: [-2.5, -1, -1], spin: 300 }), st('leave', { arms: 1, d: 3.3 })], sleep: () => [st('sleep')], boo: () => [st('sleep', { d: 1.6 }), st('boo'), st('run', { d: 1.4 }), st('skid')],
+  blow: () => [st('blow'), st('idle', { d: .6 })], crumble: () => [st('idle', { d: 1 }), st('crumble', { d: 2.6 })] };
+const one = (mob, kind, move) => [{ mob, kind, steps: MOVES[move](kind) }], PAIR = mob => [{ mob, kind: 'jawbone', steps: [st('walk')] }, { mob, kind: 'legless', y: 1.57, z: .15, steps: [st('perch')] }];
+const press = (box, b) => box.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b));
+const list = (id, items, pick, first = 0) => { const box = $(id); box.innerHTML = items.map((v, i) => `<button id="${id}-${i}" aria-pressed="${i === first}">${v}</button>`).join(''); box.onclick = e => { const b = e.target.closest('button'); if (b) { press(box, b); pick([...box.children].indexOf(b), true); } }; pick(first, false); };
+const stage = (id, o) => { const s = new Stage($(id), o), b = document.createElement('button'), w = $(id).parentNode; b.className = 'halt'; b.id = id + '-halt'; const name = () => b.textContent = s.on ? 'Pause' : 'Play'; b.onclick = () => { s.on = !s.on; s.dirty = true; name(); }; w.append(b); name(); if (!able) { w.classList.add('no'); w.insertAdjacentHTML('beforeend', '<p>This browser cannot draw the models.</p>'); } const show = s.show.bind(s); s.show = (a, v = {}) => { if (v.play) { s.on = true; name(); } return show(a, v); }; return s; };
+
+const hero = new Stage($('hero'), { yaw: 20, pitch: 4, zoom: 1.13 }); hero.show([{ mob: 'evil', kind: 'jawbone', steps: [st('idle')] }, { mob: 'marrow', kind: 'jawbone', x: .95, z: .9, yaw: -8, steps: [st('idle')] }, { mob: 'evil', kind: 'legs', x: -.72, z: -.5, yaw: 10, steps: [st('idle')] }]);
+
+// five kinds
+const KIND = [
+  ['jawbone', 'Jawbone', 'Carries the jaw of a donkey and lets it scrape along the floor.', 36, 60, '5, a wide sweep', '12, from over his skull', 'Step aside as the heavy one falls.', '8', '18'],
+  ['thighbone', 'Thighbone', 'A snapped femur, used as a spear. The longest reach of the lot, and he keeps his distance.', 30, 50, '6, a stab, far and narrow', '13, throws himself on the point', 'One step to the side.', '9', '20'],
+  ['spare_arm', 'Spare Arm', 'His left arm came off. He hits you with it.', 30, 50, '3, very wide, and it throws you back', '9', 'Keep away from edges.', '5', '14'],
+  ['legless', 'Legless', 'Nothing below the hips. Hauls himself along on his hands and goes for your ankles.', 22, 38, '4, and slows you for 2.5 seconds', '10, rears up and falls on you', 'Jump over the sweep.', '6', '15'],
+  ['legs', 'Legs', 'A skull on two legs. Hurts nobody, goes nowhere, and does it at 11 blocks a second. You sprint at 5.6.', 14, 24, '', '', 'There is nothing to deal with.'],
+  ['pair', 'The pair', 'A Legless on the shoulders of a Jawbone. The lower one only carries. Kill him and the upper one crawls on alone.', 0, 0, '', '', 'Shoot the one on top, or cut down the one below.']];
+let kind = 0, hot = 0; const ks = stage('c-kind', { yaw: 28 });
+const moves = () => { const k = KIND[kind][0], L = k === 'pair' ? [] : k === 'legs' ? [['stand', 'Stand'], ['run', 'Run'], ['sleep', 'Sleep'], ['boo', 'Sneak up on him']] : [['stand', 'Stand'], ['walk', 'Walk'], ['run', 'Chase'], ['light', 'Light blow'], ['heavy', 'Heavy blow'], ['pile', 'Born as a pile']]; list('k-moves', L.map(m => m[1]), (i, play) => { if (L[i]) ks.show(one(hot ? 'marrow' : 'evil', k, L[i][0]), { play }); }); if (k === 'pair') ks.show(PAIR(hot ? 'marrow' : 'evil')); };
+const card = () => { const [k, n, what, hp, mhp, l, h, how, ml, mh] = KIND[kind], v = hot ? mhp : hp; say('k-name', n); say('k-what', what); $('card').classList.toggle('hot', !!hot); $('k-hp').parentNode.hidden = !v; say('k-hp', v); $('k-bar').style.width = v / 60 * 100 + '%'; const swap = (t, m) => hot ? t.replace(/^\d+/, m) : t;
+  $('k-facts').innerHTML = [...(k === 'pair' ? [['Hits for', hot ? 'Half as much again as the usual 6' : '6, every three seconds or so']] : []), ...(l ? [['Light blow', swap(l, ml)], ['Heavy blow', swap(h, mh)]] : []), ['Your move', how]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); moves(); };
+$('burnt').innerHTML = ''; list('pick', KIND.map(k => k[1]), i => { kind = i; if ($('k-name').textContent || i) card(); }); list('burnt', ['Usual', 'Burnt'], i => { hot = i; card(); });
+
+// a fight
+const F = [['near', 'He drags himself up to you and stares', 'He sees you from 18 blocks. Close up he stops dead and waits for the moment a blow would land.'], ['light', 'The light blow', 'Comes about half a second after the first sign. A shield stops it.'], ['heavy', 'The heavy blow', 'Hangs over him for up to 1.3 seconds. Half of it goes through a shield, and afterwards he is down for over a second and a half. That is when you hit him.'], ['throw', 'You run, or draw a bow: he throws the thing at you', 'Once, from 4.5 to 13 blocks, for 5 to 9 damage. Step aside or hold up a shield.'], ['tear', 'Now he has no weapon, so he pulls out his ribs', 'Two if he has two hands for it, one if he has not.'], ['stab', 'And stabs you with them', 'Twice for 4 in one go, or from above for 10. With a single rib the big one does 8.']];
+const fs = stage('c-fight', { yaw: 52 }); list('steps', F.map(f => `<b>${f[1]}</b><span>${f[2]}</span>`), (i, play) => fs.show(one('evil', 'jawbone', F[i][0]), { play }));
+
+// manners
+const U = [['Push-ups', 'jawbone', 'push', 'If three or more other mobs are on you, he does not help them. He points, laughs, and does push-ups until at most one of them is left or until you hit him.', 62], ['One-armed push-ups', 'spare_arm', 'push', 'The Spare Arm tries the same and points at you with the only hand he was standing on. He hangs in the air for a moment, understands, falls flat on his face and gets up ashamed.', 62], ['Hip dance', 'jawbone', 'dance', 'Another thing he does while others beat you up. The weapon is held exactly where you think it is and follows the hips.', 14], ['Dance with ribs', 'thighbone', 'dribs', 'With no weapon left to hold there, he puts his hands on his chest.', 14], ['Mooning', 'jawbone', 'moon', 'He turns round, bends over and bobs at the knees. There is nothing there to show. He shows it anyway.', 20], ['Giving up', 'jawbone', 'quit', 'Kill something with a single blow in front of him and three times in ten he has had enough. “Pfff, fuck this.” He slaps the weapon away and leaves, and once nobody is looking he is gone.', 30], ['Caught unaware', 'legs', 'boo', 'Sneak up on a skull on legs from behind or in its sleep. The eyes it does not have pop out, it drops to the floor, holds its head with both feet and then bolts.', 24]];
+const rs = stage('c-rude'); list('rude', U.map(u => u[0]), (i, play) => { const [n, k, m, t, yaw] = U[i]; say('r-name', n); say('r-what', t); rs.show(one('evil', k, m), { play, yaw }); });
+
+// ranks: a line, highest first as you look at it
+stage('c-ranks', { yaw: 0, pitch: 5, zoom: 1.2 }).show([['marrow', 'jawbone'], ['evil', 'jawbone'], ['evil', 'spare_arm'], ['evil', 'legless'], ['evil', 'legs']].map(([mob, kind], i) => ({ mob, kind, x: (2 - i) * 1.75, steps: [st('idle')] })));
+
+// scenes
+const S = [['circle', 'The ring game', 'He makes you look at the ring he holds below the belt. You looked, so you get a smack. The skull comes off, slips through his fingers twice, goes back on the wrong way round, and that earns a second smack.'], ['xylo', 'Xylophone', 'Two hold a third one flat while the fourth plays his ribs.'], ['nose', 'Nose', 'A finger goes up the nose and then into somebody else’s eye socket. An ant larva lives in there.'], ['shake', 'Handshake', 'A friendly handshake, until the arm stays in the other one’s hand.'], ['stool', 'Stool', 'Legless has the right height to sit on. Nobody asked him.'], ['lift', 'New hat', 'Thighbone picks up a skull on legs and wears it.'], ['scare', 'Boo', 'One sneaks up on the other. All his bones fall down at once and he has to put himself together.'], ['dice', 'Knucklebones', 'Four of them gamble, with what they have at hand.'], ['scratch', 'The itch', 'An itch he cannot reach, and a friend who can.'], ['smoke', 'A light', 'Jawbone lights one at Marrow, who is always burning somewhere.'], ['whisper', 'Gossip', 'A secret into the hole where an ear used to be.'], ['spin', 'Showing off', 'His own skull, spinning on one finger.'], ['harp', 'Solo', 'Nobody to play with, so he plays a tune on his own ribs.'], ['greet', 'The bow', 'The lower rank bows when Marrow walks by.'], ['football', 'Football', 'The skull on legs is the ball. It bites the shin of whoever kicks.'], ['swap', 'Swap', 'Two of them trade skulls to see how the other one lives.'], ['conga', 'Conga', 'Three in a row, hands on hips that are only hips.'], ['tug', 'The ankle', 'Legless has got hold of an ankle and will not let go.']];
+const ss = stage('c-scene', { yaw: 24, pitch: 10 }); let want = 0;
+list('scene-list', S.map(s => s[1]), async (i, play) => { const my = ++want; say('s-what', S[i][2]); const go = async () => { const L = await (await fetch(`c/scene_${S[i][0]}.json`)).json(); if (my !== want) return; const mid = a => (Math.max(...L.map(r => r[a])) + Math.min(...L.map(r => r[a]))) / 2, mx = mid('x'), mz = mid('z'); ss.show(L.map(r => { const [mob, ...k] = r.body.split('_'); return { mob, kind: k.join('_'), x: r.x - mx, z: r.z - mz, yaw: r.yaw, steps: [{ c: r.role, clip: r.clip, ribs: r.role === 'xylo_play' ? 2 : r.role === 'smoke_low' ? 1 : 0 }] }; }), { play }); }; if (play || ss.near) go(); else ss.wake = () => { ss.wake = null; go(); }; });
+
+// Marrow
+const N = [['jawbone', 'light', 'His weapon is a prisoner', 'Instead of the jaw he swings a small skull on legs by one ankle. It kicks and shouts through everything he does.'], ['thighbone', 'blow', 'His femur is a blowpipe', 'Burnt hollow. From 4 to 13 blocks away, every nine seconds at most, he blows three burning splinters: 2 damage each and 4 seconds of fire.'], ['spare_arm', 'heavy', 'The arm still comes off', 'Now it is on fire as well.'], ['jawbone', 'crumble', 'He goes out like a log', 'Kill him and he falls apart into embers. He leaves bones and sometimes blaze powder.']];
+const ms = stage('c-marrow', { yaw: 40 }); list('m-list', N.map(n => `<b>${n[2]}</b><span>${n[3]}</span>`), (i, play) => ms.show(one('marrow', N[i][0], N[i][1]), { play }));
+}
+</script></body></html>
