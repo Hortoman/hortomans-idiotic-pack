@@ -169,31 +169,13 @@ def pant(mouth):
              hand_l=[(0, W0), (.12, W0), (.26, (22, 11, -19)), (.38, (26, 6.5, -21)), (3.02, (26, 6.5, -21)), (3.18, (21, 12, -18)), (3.32, W0), (3.6, W0)], hand_r=[(0, W0), (.26, W0), (.40, (21, 11, -12)), (.52, (25, 6.5, -10)), (3.2, (25, 6.5, -10)), (3.36, (20, 11, -13)), (3.5, W0), (3.6, W0)], tailup=[(0, 0), (.5, 16), (3.1, 16), (3.6, 0)], tailside=[(0, 6), (1.6, -5), (3.6, 6)], tongue=[(0, 0), (3.6, 0)])
     if mouth: K["tongue"] = [(0, 0), (.6, .05), (3.1, .06), (3.3, 0), (3.6, 0)]
     return sets(3.6, mouthed(K, mouth, [(0., 0.), (.4, 24.), *[(float(t) + .06, 18. + 16 * (i % 2)) for i, t in enumerate(T)][1:], (3.3, 6.), (3.5, 0.)])), dict(events=[(9, "thud"), *[(16 + 13 * i, "breath") for i in range(4)]], open=[4, 66])
-LIFTED = 90.          # so many units his hips hang above where they stand; 8 are one block in the game
 CROSS = {"l": (1., 136, 58, -112, 24), "r": (1., 136, 58, -112, 35)}          # his word, 21:00: the arms as a cross over the chest, the blades to be seen: one forearm lies on the other, the scythes stand in a V over the belly
 def dangle(t=0.):
     """rolled up, head down, on three chains by the stumps of tail and wings (his word, 2027-01-01, 20:04 and 20:20: "fold up in a snug position like a chrysalis", "head down"): the neck rolled in, the skull on the breast between the forearms,
     the arms crossed over the breast, the hind legs under the fists. One drop, heavy end down. t turns it a little"""
     w = math.sin(2 * math.pi * t); v = math.sin(2 * math.pi * t + 1.1)
-    return dict(y=LIFTED, pitch=-90 + .8 * v, roll=.9 * w, yaw=4.0 * v, chest=(-4, 0, 0), neck=(-96, 0, 0), head=(-88, 0, 0), jaw=0., fk_l=CROSS["l"], fk_r=CROSS["r"], blade_l=92., blade_r=92., foot_l=CURL, foot_r=CURL, tailup=.8 * v, tailside=0.)
+    return dict(y=90., pitch=-90 + .8 * v, roll=.9 * w, yaw=4.0 * v, chest=(-4, 0, 0), neck=(-96, 0, 0), head=(-88, 0, 0), jaw=0., fk_l=CROSS["l"], fk_r=CROSS["r"], blade_l=92., blade_r=92., foot_l=CURL, foot_r=CURL, tailup=.8 * v, tailside=0.)
 CURL = (0., 100., 14.5)          # where the hind feet lie then, from where they stand
-def hang(mouth):
-    """how the player finds him: shut like a fist, for who knows how long. He turns a little, he does not breathe, and the chains creak"""
-    n = 24; K = {}
-    for i in range(n + 1):
-        for k, v in dangle(i / n).items(): K.setdefault(k, []).append((8. * i / n, v))
-    return sets(8., K, True), dict(events=[(40, "creak"), (118, "creak")])
-def cut(mouth):
-    """the chains give way, the wings first, then the tail. He falls shut as he is, strikes the iron with the nape, stands on it for the blink of an eye and goes over; it throws him open. He lies there as long as it takes to hope, and then the arms push"""
-    D = dangle(); K = {k: [(0, v), (.30, v)] for k, v in D.items()}; a, b = .74, 1.22          # when the nape strikes, when the belly does
-    K["pitch"] = [(0, -90), (.10, -90), (.20, -84), (.30, -92), (a, -90), (a + .14, -84), (b - .10, -30), (b, 4), (b + .10, 9), (b + .24, -4), (2.6, -4), (3.2, 3), (3.8, 0)]; K["y"] = [(0, LIFTED), (.30, LIFTED - 1), (.54, 74), (a, 51), (a + .07, 54), (a + .17, 50), (a + .30, 34), (b, -15), (b + .10, -11), (b + .22, -16), (2.6, -16), (3.2, -7), (3.8, 0)]
-    K["roll"] += [(a, 0), (b, 6), (b + .25, 9), (2.6, 8), (3.1, -4), (3.8, 0)]; K["yaw"] += [(a, 3), (b, 2), (3.8, 0)]; K["z"] = [(0, 0), (a, 0), (b, 3), (2.6, 2), (3.8, 0)]
-    K["chest"] += [(a, (-4, 0, 0)), (b, (-8, 0, 0)), (1.7, (0, 0, 0)), (3.3, (6, 0, 0)), (3.8, (0, 0, 0))]; K["neck"] += [(a + .10, (-96, 0, 0)), (b - .04, (-22, 0, 0)), (b + .06, (-12, 0, 0)), (b + .18, (12, 4, 0)), (1.6, (2, 6, 0)), (2.55, (2, 6, 0)), (2.85, (10, -14, 0)), (3.2, (16, 8, 0)), (3.8, (0, 0, 0))]; K["head"] += [(a + .10, (-88, 0, 0)), (b - .04, (-20, 0, 0)), (b + .06, (-10, 0, 8)), (1.7, (0, 0, 16)), (2.55, (0, 0, 16)), (2.8, (4, 0, -14)), (3.0, (4, 0, 12)), (3.3, (0, 0, -6)), (3.8, (0, 0, 0))]
-    for n, (p, q) in dict(l=(29, -10), r=(26, -24)).items():
-        K["fk_" + n] += [(a + .10, CROSS[n]), (b - .14, (1., 96, 20, 40, 10)), (b - .03, (.6, 70, -30, 20, -30)), (b + .05, (0., 70, -30, 20, -30))]; K["hand_" + n] = [(0, (p, 6.5, q)), (2.65, (p, 6.5, q)), *([(2.8, (22, 12, -16)), (2.94, W0)] if n == "l" else [(3.06, (21, 12, -18)), (3.22, W0)]), (3.8, W0)]
-        K["blade_" + n] += [(a + .1, 92.), (b, 60.), (1.7, FOLD), (3.8, FOLD)]; K["foot_" + n] += [(a + .1, CURL), (b - .12, (2, 34, 12)), (b, (4, 0, 4)), (3.0, (4, 0, 4)), (3.15, (2, 4, 2)), (3.3, (0, 0, 0)), (3.8, (0, 0, 0))]
-    K["tailup"] += [(a, 14), (b - .1, -26), (b, 10), (b + .12, -6), (1.7, 16), (2.9, 14), (3.8, 0)]; K["tailside"] += [(1.9, 10), (3.8, 6)]; K["jaw"] = [(0, 0), (3.8, 0)]
-    return sets(3.8, K), dict(events=[(1, "snap_chain"), (6, "snap_chain"), (round(a * 20), "crash"), (round(b * 20), "stomp"), (round(b * 20) + 4, "thud"), (48, "groan"), (60, "swish")])
 def crash(mouth):
     """his own charge, stopped by something harder than he is. The skull stands still and the rest does not: the rump comes up behind it, falls back, he sits there; the head hangs and swings; he shakes it like a wet dog and gets up one arm after the other"""
     shake = [(1.62 + .09 * i, (-1) ** i * (20 - 1.5 * i)) for i in range(8)]
@@ -261,9 +243,12 @@ def all_(S, body):
         def old(f, x): was = MV.keyed; MV.keyed = lambda S_, sec, K: sets(sec, K); rows = f(S); MV.keyed = was; return lambda q: (rows, x)
         lay.update(scissor=old(MV.scissor, dict(strikes=[(12, 15, "skull", 4), (17, 19, "skull", 3)], events=[(11, "swish"), (13, "snap"), (18, "snap")], open=[22, 33], tells=[0, 12])), harpoon=harpoon, reap=blow(blows.reap), roar=blow(blows.roar, False, grab.WIDE), skewer=blow(blows.stab), devour=blow(blows.stab, False, True), chew=blow(blows.chew), bolt=blow(blows.chew, False, True))
     if body == 2: lay["topple"] = topple
-    if body == 1: lay.update(hang=hang, cut=cut)
+    if body == 1:          # how he hangs and how he comes down: fall.py
+        import fall
+        if not ONLY or "hang" in ONLY: out["hang"] = (fall.hang(S), 8.0, True, dict(events=[(40, "creak"), (118, "creak")]))
+        if not ONLY or "cut" in ONLY: out["cut"] = (fall.cut(S), fall.END, False, dict(events=fall.EVENTS))
     if body == 3: lay.update(frenzy=frenzy, burst=blow(blows.burst, False, grab.WIDE), die=die, split=split, husk=husk)
-    done = {}; still = ("topple", "burst", "die", "split", "husk", "rub", "pant", "hang", "cut")
+    done = {}; still = ("topple", "burst", "die", "split", "husk", "rub", "pant")
     for k, f in lay.items():
         r, x = f(m); done[k] = (r, x)
         if ONLY and k not in ONLY: continue

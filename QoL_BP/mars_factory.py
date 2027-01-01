@@ -352,7 +352,7 @@ def furnish():
         x, z = CX + round((RC - .6) * math.cos(math.radians(a + 12))), CZ + round((RC - .6) * math.sin(math.radians(a + 12)))
         if not T.solid(x, PIT + 5, z): one(x, PIT + 5, z, "soul_lantern", hanging=False)
     T.sites["bridge"] = [CX - 24, CAGE + 1, CZ]; T.sites["gallery"] = [CX + RC - 3, PIT + 5, CZ]; T.sites["arena"] = [CX + 24, PIT + 1, CZ]
-CHAIN = ((0, 0, 59), (-2, 4, 49), (2, 4, 49)); LINE = []          # three: for the stump of his tail, for those of his wings (x, z from the axis, and how far down they are blocks; below that they are his own, tools/ares/fight.py LIFTED)
+CHAIN = (); LINE = []          # no chains of blocks any more: they go to the walls now, and a chain of blocks cannot run aslant (qol:ares_5, tools/ares/wall_chains.py; his word, 2027-01-01, 21:56)
 def bars():
     """iron bars know their neighbours by state; placed from a file nobody tells them"""
     full = np.where(T.grid > 0, T.grid, T.ground); base = [n.split("{")[0] for n in T.names]; holds = np.array([b not in ("", "air", "lava", "flowing_lava", "lantern", "soul_lantern", "iron_chain", "lever") and not b.endswith(("_slab", "_stairs")) for b in base]); k = [i for i, b in enumerate(base) if b == "iron_bars"]; cells = np.argwhere(np.isin(T.grid, k))
@@ -398,7 +398,7 @@ def check():
             i, j, k = a + p, b + q, c + r
             if 0 <= i < NX and 0 <= j < NZ and not hold[i, j, k]: leaks.append((int(a) - XA, int(c), int(b) - ZA, T.names[full[i, j, k]])); break
     assert not leaks, ("the iron runs out", len(leaks), leaks[:8])
-    clear = [(x, y, z) for x, z in disc(20) for y in range(PIT + 1, PIT + 12) if T.solid(x, y, z) and R(x, z) < 12]; assert not clear, ("something stands where he hangs", clear[:4])
+    clear = [(x, y, z) for x, z in disc(20) for y in range(PIT + 1, PIT + 36) if T.solid(x, y, z) and R(x, z) < (12 if y < PIT + 12 else 9 if y < CAGE - 1 else 7.5)]; assert not clear, ("something stands where he hangs", clear[:4])
     used = len(set(np.unique(T.grid))); assert len(T.names) < 255, len(T.names); return dict(cells=int(seen.sum()), chests=len(T.chests), blocks=int((T.grid > 1).sum()), cut=int((T.grid == 1).sum()), kinds=used)
 def emit():
     master(); proof = check(); pieces = []; base = [n.split("{")[0] for n in T.names]

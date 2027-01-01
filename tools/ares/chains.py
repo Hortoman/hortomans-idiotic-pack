@@ -19,6 +19,8 @@ def links(S, B):
             P = [c + up_ * h * y + w * b * x for y, x in ((-1, 0), (-.55, 1), (.55, 1), (1, 0), (.55, -1), (-.55, -1))]; loop = P + [P[0] + (P[1] - P[0]) * .05]
             if k == N_ - 1: loop = [P[2] + up_ * 1.1 + w * .9, P[1], P[0], P[5], P[4] * .6 + P[5] * .4]                        # the last one: torn open
             B.loft(bn, loop, [BAR] * len(loop), iron(.43, 5), sides=4, F=e1 if k % 2 == 0 else e2, solid=False)
+OUTWARD = {"l": V(0.856, 0.298, -0.422), "r": V(-0.851, 0.3, -0.431), "t": V(-0.0, 0.06, 0.998)}          # from his stumps to the walls (his word, 21:56): three ways, a third of a round apart. wall_chains.py goes on from there
+import fall as FALL
 def hang(S, moves, skin=1.3):
     """moves: name -> (frames, seconds, loops). skin: how far beyond his hide the iron lies"""
     if "link1_l" not in S.names(): return moves
@@ -51,7 +53,7 @@ def hang(S, moves, skin=1.3):
         F, sec, loops = moves[k]; down[0] = -1 if k == "hang" else 1          # there they are what he hangs on: they stand straight up
         for n in who:
             M = np.array((1 if n == "l" else -1, 1., 1)); eye_, _, _, _, bn_ = side(n); a = F[0].at(bn_, eye_)
-            if k in ("hang", "cut"): X = a + np.array([V(0, PITCH * i, 0) for i in range(N_ + 1)]); V_ = X * 0
+            if k in ("hang", "cut"): X = a + np.array([OUTWARD[n] * PITCH * i for i in range(N_ + 1)]); V_ = X * 0
             elif n in rest: X = rest[n] - rest[n][0] + a; V_ = X * 0
             elif n == "t": X = a + np.array([V(0, -.92, .39) * PITCH * i for i in range(N_ + 1)]); V_ = X * 0
             else: X = a + np.array([V(M[0] * .55, -.55, .62) * PITCH * i for i in range(N_ + 1)]); V_ = X * 0
@@ -59,7 +61,9 @@ def hang(S, moves, skin=1.3):
             rounds = 3 if loops else 1; rec = []
             for c in range(rounds):
                 rec = []
-                for i, P in enumerate(F): X, V_ = step(X, V_, F[i - 1] if i else (F[-1] if loops and c else F[0]), P, n); rec.append(X.copy())
+                for i, P in enumerate(F):
+                    if k == "hang" or k == "cut" and i < round(FALL.SNAP[n] * FPS): X = P.at(bn_, eye_) + np.array([OUTWARD[n] * PITCH * j for j in range(N_ + 1)]); V_ = X * 0; rec.append(X.copy()); continue          # still held: drawn tight towards the wall
+                    X, V_ = step(X, V_, F[i - 1] if i else (F[-1] if loops and c else F[0]), P, n); rec.append(X.copy())
             z = len(F); w_ = 10
             if loops:                                                                                 # the end runs into the beginning
                 for j in range(w_): t = (j + 1) / (w_ + 1); rec[z - w_ + j] = rec[z - w_ + j] * (1 - t * t * (3 - 2 * t)) + (rec[0] - rec[0][0] + rec[z - w_ + j][0]) * t * t * (3 - 2 * t)
