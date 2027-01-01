@@ -11,7 +11,8 @@ import { qrPayload } from "./diag_qr.js";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 
-export const TAG = "qolzoo_lab", KEPT = "qol:lab_kept", WORLD = "qol:lab_world", MARKS = "qol:lab_marks";
+// WILD: on animals that must not take themselves for an exhibit: the Evil Fucking Skeletons leave everybody alone while a tag of theirs begins with qolzoo_.
+export const TAG = "qolzoo_lab", WILD = "qol_lab_wild", KEPT = "qol:lab_kept", WORLD = "qol:lab_world", MARKS = "qol:lab_marks";
 const LEAD = 50, QUESTION = 5, LATE = 3;                       // ticks to read the line before it begins; seconds for the answer; a scene that takes so many times its length is stopped
 const PEN = { x0: LAB.pen.x0, x1: LAB.pen.x1, z0: LAB.front + 1, z1: LAB.z1 - 2, y0: FLOOR + 1, y1: FLOOR + 8 }, LAMPS = [101, 107, 113, 119];      // all a scene may fill; over it hang the lamps, and in it stand four lines of light that nobody sees
 const PARTS = { hunger: "minecraft:player.hunger", saturation: "minecraft:player.saturation", exhaustion: "minecraft:player.exhaustion", health: "minecraft:health" }, WORN = ["Head", "Chest", "Legs", "Feet"];
@@ -72,6 +73,7 @@ export function stopScenes(why = "") {
 }
 function close(r) {
   for (const e of r.c?.animals ?? []) try { e.remove(); } catch {}
+  for (const type of r.scene?.litter ?? []) try { for (const e of r.dim.getEntities({ type, location: { x: (PEN.x0 + PEN.x1) / 2, y: PEN.y0, z: (PEN.z0 + PEN.z1) / 2 }, maxDistance: 24 })) e.remove(); } catch (e) { warnOnce("lab-litter", e); }
   levelBack(); const was = run; run = null; try { sweepPen(r.dim); } catch (e) { warnOnce("lab-sweep", e); } run = was;
   if (gone(r.player) || health(r.player) <= 0) return;         // he left, or died: given back when he is here again
   giveBack(r.player);
@@ -90,6 +92,7 @@ function tools(r) {
     say: (t) => { r.text = t; show(r); },
     me: (x, z, yaw, y = FLOOR + 1) => { p.teleport({ x: x + 0.5, y, z: z + 0.5 }, { dimension: dim, rotation: { x: 0, y: yaw } }); },
     animal: (id, x, z, yaw, name) => { const m = dim.spawnEntity(id, { x: x + 0.5, y: FLOOR + 1, z: z + 0.5 }); c.animals.push(m); m.addTag(TAG); m.setRotation({ x: 0, y: yaw }); if (name) m.nameTag = name; return m; },
+    wild: (id, spawnEvent, x, z, yaw) => { const m = dim.spawnEntity(id, { x: x + 0.5, y: FLOOR + 1, z: z + 0.5 }, { spawnEvent }); c.animals.push(m); m.addTag(WILD); m.setRotation({ x: 0, y: yaw }); return m; },
     place: (m, x, z, yaw) => m.teleport({ x: x + 0.5, y: FLOOR + 1, z: z + 0.5 }, { dimension: dim, rotation: { x: 0, y: yaw } }),
     block: (x0, y0, z0, x1, y1, z1, id) => { blocks = true; if (!read(world, WORLD)?.blocks) borrow({ blocks: 1 }); dim.runCommand(`fill ${x0} ${y0} ${z0} ${x1} ${y1} ${z1} ${id.replace("minecraft:", "")}`); },
     level: () => world.getDifficulty(),

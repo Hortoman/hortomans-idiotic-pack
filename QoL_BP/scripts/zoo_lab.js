@@ -17,7 +17,7 @@ import { getCfg } from "./config.js";
 import { rulerStart, rulerStop, timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 import { SCENES, OUTSIDE } from "./lab_scenes.js";
-import { TAG, WORDS, askAgain, fresh, initStage, marksOf, marksQr, playing, playScenes, secondsOf, stageForget, stopScenes, sweepPen, toSee } from "./lab_stage.js";
+import { TAG, WILD, WORDS, askAgain, fresh, initStage, marksOf, marksQr, playing, playScenes, secondsOf, stageForget, stopScenes, sweepPen, toSee } from "./lab_stage.js";
 
 export const POST = "qol:lab_post", BOARD = "qol:lab_board", BUSH = "qol:lab_bush", SAMPLE = "qol:tint_sample";
 const LAST = "qol:lab_last";                                   // TAG: a rebuild of the zoo clears whatever carries the tag; the board comes back by itself
@@ -141,7 +141,7 @@ export function places(id) {
   return out;
 }
 const many = (ids, n) => Array.from({ length: n }, (_, i) => ids[i % ids.length]);
-const herd = (dim) => dim.getEntities({ tags: [TAG] }).filter((e) => e.typeId !== BOARD && e.typeId !== SAMPLE);
+const herd = (dim) => [TAG, WILD].flatMap((t) => dim.getEntities({ tags: [t] })).filter((e) => e.typeId !== BOARD && e.typeId !== SAMPLE);
 /** 200 blocks of the pen's floor, in one mixed order; nobody stands in the way of a bush, one walks through it. */
 export function beds() {
   const p = LAB.pen, wide = p.x1 - p.x0 - 1, deep = p.z1 - p.z0 - 1, all = wide * deep;
