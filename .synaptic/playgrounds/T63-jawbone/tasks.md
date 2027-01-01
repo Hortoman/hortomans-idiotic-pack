@@ -15,6 +15,7 @@
 - S10 (2027-01-01): "Carefully adjust the animations and ai".
 - S11 (2027-01-01): "Make all skeletons capable of throwing their weapon and then do the rib thing, using them as daggers. Make the spare arm skeleton mock animation have him attempt to point while doing the pushups and after a wile coyote short second he realizes he has no grip and falls flat then gets up embarrassed, make the legs skeleton grasp its head with its feet as if it were hands when hes shocked. Build the marrow skeletons that are calcinated and visibly still enkindled like an ember through glowing cracks but not before listing me some ideas for another set of weapons (there would be the same behaviours and variants as regular evil fucking skeletons, theyd just be stronger and immune to fire, crumbling into embers on death)".
 - S12 (2027-01-01): a second mockery for all but the Legs: point, laugh, the weapon held in front of the hips, or with ribs the hands on the chest, while the hips weave from side to side; "make it so the hand follows the hip placement"; "also one where they moon the player while bending their knees".
+- S13 (2027-01-01), his answers to my test. Marrow instead of the jaw: "A small marrow leg skull grabbed by one ankle, it is not happy by the arrangement". Instead of the spear: "a marrow femur and since its hot and hollow inside the skeleton uses it as a blowdart to hit the player with weak but burning projectiles sometimes". Where the normal ones live besides: "A raid of their own", "Raid named spooky scary as random event". Where Marrow lives: the top floors of Babel, the Nether, the hell under Mars, deep caves near lava.
 - S2, what the picture shows: a skull in black and white, half burnt black, a tall cracked forehead, hung forward; the eyes look up from under a brow that falls to the nose, one eye wider open than the other; a crooked grin. Only head and shoulders: everything below the collarbones is my guess.
 
 ## Tasks
@@ -33,8 +34,9 @@
 - [x] T63.17 (S10) Every join between two clips and every pace measured, the mind watched in long mock fights · `seams.py`; `learn`, `fellows`, `keep`, `LOST`, `free` in the script
 - [x] T63.18 (S11) The throw, the ribs as daggers, the fall of the Spare Arm, the feet on the head · `ribs.py`, `mocks.py` (`oops`), `extras.py` (`boo`); `hurl`, `flyStep`, `RIBS` in the script; entity `qol:evil_thrown`
 - [x] T63.19 (S12) The dance and the moon, each in turn with the push-ups · `mocks.py`, `MOCKS`
-- [ ] T63.16 (S11) Marrow: he picks the weapons first (P56)
-- [ ] T63.13 (S7) "more places": he says which (monster rooms, the hell under Mars, the cenote, a raid)
+- [ ] T63.16 (S11, S13) Marrow: body burnt with glowing cracks, the small skull on legs as a flail, the femur as spear and blowpipe, stronger, fire does nothing, falls into embers; four homes
+- [ ] T63.20 (S13) The raid "Spooky scary" as a random event
+- [x] T63.13 (S7) "more places": he said a raid, T63.20
 - [ ] T63.4 He looks at the four and says go; then `hold/jawbone` goes into a version
 - [ ] T63.5 The official server: not tried, this session could not reach it
 - [ ] T63.6 He tests it in the game. Look at: do the eyes shine at night and reach you before the skull does; is the lunge as far as it looks; do his feet slide while he hauls himself; is 12 for the heavy one right; does the rider of a pair sit on the shoulders and not in the air; does the sulk turn without a jerk; do the eyes of the Legs grow; does the Legs stay on the floor at that speed
