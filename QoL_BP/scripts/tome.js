@@ -1,5 +1,6 @@
 // T27: the tome & Creaturepedia. A page per animal: blank until seen. One that cannot be tamed is complete once seen;
 // a tameable one shows name and picture until investigated (crouch near it with the tome in hand; progress is a boss bar).
+// Inside the zoo it is the museum's copy: everything is in it, whoever opens it, and nothing they look at there goes into their own book.
 // Completed & previewed pages open in the landscape Creaturepedia specimen dossier (§q§f) with hero portrait + 4-slot dock.
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
@@ -37,7 +38,15 @@ function save(p) {
   try { p.setDynamicProperty("qol:tome", JSON.stringify({ seen: [...b.seen], done: [...b.done], target: b.target })); } catch (e) { warnOnce("tome.save", e); }
 }
 export const known = (p) => book(p);
-export const complete = (p, a) => book(p).seen.has(a.id) && (!a.tame || book(p).done.has(a.id));
+const ALL = new Set(ANIMALS.map((a) => a.id)), MUSEUM = { seen: ALL, done: ALL, target: null };
+export const inMuseum = (p) => { try { return p.dimension.id === "qol:zoo"; } catch { return false; } };
+/** What the book shows where this player stands: their own, or in the zoo the museum's. Only to read. */
+const view = (p) => (inMuseum(p) ? MUSEUM : book(p));
+export const complete = (p, a) => { const b = view(p); return b.seen.has(a.id) && (!a.tame || b.done.has(a.id)); };
+/** The page of an animal by its id, a still or a look of it as well. */
+export const pageOf = (id) => BY_ID.get(alias(id));
+let rooms = null;                                                               // { of(p, a): its room, if this player may go there from here, go(p, room) }; zoo_pedestal.js
+export const useRooms = (r) => { rooms = r; };
 
 /** Seconds a whole investigation takes from this far: 10 at 3 blocks, 20 at 10, 60 at 20, smooth between. */
 export function seconds(d) {
@@ -52,6 +61,7 @@ const holding = (p) => { try { return p.getComponent("minecraft:inventory").cont
 // seen = within SEE blocks and in front of you
 export function seeStep() {
   for (const p of world.getAllPlayers()) {
+    if (inMuseum(p)) continue;
     try {
       const b = book(p), v = p.getViewDirection(), o = p.location;
       let found = false;
@@ -85,7 +95,7 @@ export function studyStep() {
   for (const p of world.getAllPlayers()) {
     const b = book(p);
     let s = study.get(p.id);
-    if (!b.target || b.done.has(b.target)) { if (s) { dropBar(s); study.delete(p.id); } continue; }
+    if (inMuseum(p) || !b.target || b.done.has(b.target)) { if (s) { dropBar(s); study.delete(p.id); } continue; }
     if (!s || s.id !== b.target) { if (s) dropBar(s); s = { p, id: b.target, progress: 0, halt: 0, bar: null }; study.set(p.id, s); }
     s.p = p;
     const a = BY_ID.get(s.id);
@@ -114,13 +124,13 @@ export function onHurt(victim, by) {
   if (s && alias(by.typeId) === s.id) s.halt = system.currentTick + HALT;
 }
 
-export function formatFichaBody(a, { lookIdx = 0, seen = true, studied = true, preview = false } = {}) {
+export function formatFichaBody(a, { lookIdx = 0, seen = true, studied = true, preview = false, museum = false } = {}) {
   const looks = Array.isArray(a.looks) ? a.looks : [];
   const activeLook = looks.length ? looks[((lookIdx % looks.length) + looks.length) % looks.length] : null;
   const lines = [];
   if (a.rank || a.epithet) lines.push(`§6§l${a.rank ?? "CREATURE"}§r${a.epithet ? `  §7·  §f${a.epithet}` : ""}`);
   if (a.latin) lines.push(`§7§o${a.latin}§r`);
-  const status = studied ? "§a● Studied§r" : seen ? "§a● Seen§r" : preview ? "§b◈ Showcase Preview§r" : "§7○ Unseen§r";
+  const status = museum ? "§b◈ The Museum's Copy§r §7· your own book is as you left it" : studied ? "§a● Studied§r" : seen ? "§a● Seen§r" : preview ? "§b◈ Showcase Preview§r" : "§7○ Unseen§r";
   lines.push(status);
   lines.push("");
   const stats = [`§6HP:§r §f${a.health}§r`];
@@ -162,8 +172,10 @@ function giveTomeBook(p) {
   }
 }
 
+const GO = "Go to Its Room";
+/** One animal. opts.rows: [[label, run], [label, run]], what the pedestal of its room offers, in place of Prev and Next. */
 export async function openPage(p, a, opts = {}) {
-  const b = book(p);
+  const b = view(p), room = opts.rows ? undefined : rooms?.of(p, a), go = () => rooms.go(p, room);
   const preview = !!opts.preview;
   const isSeen = b.seen.has(a.id);
   const isDone = complete(p, a);
@@ -173,17 +185,21 @@ export async function openPage(p, a, opts = {}) {
   const goBack = () => (typeof opts.onBack === "function" ? opts.onBack() : openTome(p));
 
   if (!preview && !isSeen) {
-    const f = new ActionFormData().title("???").body(" ").button("Back");
+    const f = new ActionFormData().title("???").body(" ");
+    if (room) f.button(GO);
+    f.button("Back");
     const r = await askForm(p, f);
     if (r.canceled) return;
+    if (room && r.selection === 0) return go();
     return goBack();
   }
   if (!preview && !isDone) {
     const f = new ActionFormData()
       .title(a.name)
       .body(b.target === a.id ? "Crouch near it with the tome in hand. Closer is faster." : " ")
-      .button("Investigate", a.icon)
-      .button("Back");
+      .button("Investigate", a.icon);
+    if (room) f.button(GO);
+    f.button("Back");
     const r = await askForm(p, f);
     if (r.canceled) return;
     if (r.selection === 0) {
@@ -191,6 +207,7 @@ export async function openPage(p, a, opts = {}) {
       p.sendMessage(`§6Tome: §fcrouch near the ${a.name} with the tome in hand. Closer is faster.`);
       return;
     }
+    if (room && r.selection === 1) return go();
     return goBack();
   }
 
@@ -201,11 +218,11 @@ export async function openPage(p, a, opts = {}) {
     : `§h§f§l${a.name}§r\n§7${a.where}`;
   const f = new ActionFormData()
     .title(`§q§f§r${a.name}`)
-    .body(formatFichaBody(a, { lookIdx, seen: isSeen, studied: isDone, preview }))
+    .body(formatFichaBody(a, { lookIdx, seen: isSeen, studied: isDone, preview, museum: inMuseum(p) }))
     .button(heroLabel, activeIcon)
-    .button("§dPrev")
-    .button("§dNext")
-    .button(looks.length > 1 ? `§dLook ${lookIdx + 1}/${looks.length}` : "§dIndex")
+    .button(opts.rows ? `§d${opts.rows[0][0]}` : "§dPrev")
+    .button(opts.rows ? `§d${opts.rows[1][0]}` : "§dNext")
+    .button(room ? `§d${GO}` : looks.length > 1 ? `§dLook ${lookIdx + 1}/${looks.length}` : "§dIndex")
     .button("§dBack");
   const r = await askForm(p, f);
   if (r.canceled) return;
@@ -213,6 +230,7 @@ export async function openPage(p, a, opts = {}) {
     if (looks.length > 1) return openPage(p, a, { ...opts, lookIdx: (lookIdx + 1) % looks.length });
     return openPage(p, a, opts);
   }
+  if (opts.rows && (r.selection === 1 || r.selection === 2)) return opts.rows[r.selection - 1][1]();
   if (r.selection === 1 || r.selection === 2) {
     const step = r.selection === 2 ? 1 : -1;
     const pool = preview ? list : list.filter((x) => complete(p, x));
@@ -222,8 +240,9 @@ export async function openPage(p, a, opts = {}) {
     return openPage(p, next, { ...opts, list: pool, lookIdx: 0 });
   }
   if (r.selection === 3) {
+    if (room) return go();
     if (looks.length > 1) return openPage(p, a, { ...opts, lookIdx: (lookIdx + 1) % looks.length });
-    return goBack();
+    return opts.rows ? openTome(p) : goBack();
   }
   return goBack();
 }
@@ -233,7 +252,7 @@ export function openCreaturepedia(p, opts = {}) {
 }
 
 async function _openCreaturepedia(p, opts = {}) {
-  const b = book(p);
+  const b = view(p);
   const kings = KINGS_IDS.map((id) => BY_ID.get(id)).filter(Boolean);
   const theri = BY_ID.get("qol:therizinosaurus");
   const bary = BY_ID.get("qol:baryonyx");
@@ -262,7 +281,7 @@ async function _openCreaturepedia(p, opts = {}) {
 }
 
 export async function openTome(p, opts = {}) {
-  const b = book(p), f = new ActionFormData().title("Tome").body(`Seen ${b.seen.size} of ${ANIMALS.length}`);
+  const b = view(p), f = new ActionFormData().title("Tome").body(`Seen ${b.seen.size} of ${ANIMALS.length}`);
   // known pages first, blank ones after, so an unseen page gives nothing away
   const pages = [...ANIMALS.filter((a) => b.seen.has(a.id)), ...ANIMALS.filter((a) => !b.seen.has(a.id))];
   for (const a of pages) {

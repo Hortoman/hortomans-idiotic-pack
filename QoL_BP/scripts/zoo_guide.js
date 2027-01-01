@@ -45,21 +45,28 @@ export function placeName(x, y, z) {
 
 const OUT = { 2: [0, -1], 3: [0, 1], 4: [-1, 0], 5: [1, 0] };                                  // the way a sign looks: towards the visitor
 const size = (m) => (m.w ?? 1) ** 2 * (m.h ?? 1) * (m.still?.age === "young" ? 0.1 : m.still?.age === "teen" ? 0.4 : 1);
-/** Where one stands before a room: `back` steps from its sign, beside the post on the side of the animal that fills the room, and looking at it. */
+/** Where one stands before a room: `back` steps from its sign, a little to the side of the animal that fills the room (right beside a high post), and looking at it. */
 function before(e, back) {
   const [ox, oz] = OUT[e.face], sx = e.sign.x + 0.5, sz = e.sign.z + 0.5, main = [...e.members].sort((a, b) => size(b) - size(a))[0];
-  const look = { x: main.spot.x, y: (main.y ?? e.y + 1) + Math.min((main.h ?? 1) / 2, 2), z: main.spot.z }, side = (ox ? look.z - sz : look.x - sx) < 0 ? -2 : 2;
+  const look = { x: main.spot.x, y: (main.y ?? e.y + 1) + Math.min((main.h ?? 1) / 2, 2), z: main.spot.z }, side = ((ox ? look.z - sz : look.x - sx) < 0 ? -1 : 1) * (e.button.top ? 1 : 2);
   return { to: { x: sx + ox * back + (ox ? 0 : side), y: e.y + 1, z: sz + oz * back + (ox ? side : 0) }, look };
+}
+/** The goal that a room is. */
+const of = (e) => {
+  const bugs = e.floor === 9, down = e.wing === "basement" && !bugs, v = before(e, down ? 2.5 : e.floor > 0 ? 2 : 3);
+  return { title: plain(e.title), note: bugs ? "in the insect house" : down ? "in the basement" : `${WING[e.wing].toLowerCase()}, ${e.floor > 0 ? "upstairs" : "ground floor"}`, ...v.to, ...v, ids: e.members.map((m) => m.alive ?? m.id) };
+};
+const near = (g) => ({ ...g, at: rect(g.x - 6, g.x + 5, g.z - 6, g.z + 5) });
+/** The room of an animal: where `is` says yes to the star, else where it is shown with others. */
+export function roomOf(is) {
+  const p = planOf(); if (!p) return undefined;
+  const all = [...p.exhibits, ...p.house], e = all.find((x) => is(x.members[0]?.alive ?? x.members[0]?.id)) ?? all.find((x) => x.members.some((m) => is(m.alive ?? m.id)));
+  return e && near(of(e));
 }
 /** Everything one can go to, by kind of animal (zoo_catalog.js), then the living ones and the places outside: [{ title, face, goals: [{ title, note, x, y, z, ids, at, to, look }] }]. `to` is where the visitor arrives and `look` what they look at; x, y, z and `at` are the place and the ground the star of the minimap leads to. */
 export function guide() {
   const p = planOf(); if (!p) return [];
-  const of = (e) => {
-    const down = e.wing === "basement", v = before(e, down ? 2.5 : e.floor > 0 ? 2 : 3);
-    return { title: plain(e.title), note: down ? "in the basement" : `${WING[e.wing].toLowerCase()}, ${e.floor > 0 ? "upstairs" : "ground floor"}`, ...v.to, ...v, ids: e.members.map((m) => m.alive ?? m.id) };
-  };
   const landing = (r) => { const to = { x: r.sign.x + 1.5, y: r.y + 1, z: r.sign.z + 0.5 - r.into * 3 }; return { ...to, to, look: { x: r.sign.x + 8, y: r.y + 3, z: r.front + r.into * 20 } }; };      // right of the sign: left of it stands the lookout
-  const near = (g) => ({ ...g, at: rect(g.x - 6, g.x + 5, g.z - 6, g.z + 5) });
   return [...byKind(p.exhibits).map((k) => ({ key: "animals", title: k.title, face: k.face, goals: k.list.map((e) => near(of(e))) })),
     { key: "safari", title: "Living Animals", goals: p.safari.filter((r) => r.members.length).map((r) => near({ title: cleaned(r.title), note: "deep under the basement", ...landing(r), ids: r.members.map((m) => m.id) })) },
     { key: "outside", title: "Outside", goals: OUTSIDE.map((r) => ({ title: r.title, note: "on the island", x: (r.x0 + r.x1 + 1) / 2, y: r.y, z: (r.z0 + r.z1 + 1) / 2, ids: [], at: r, to: r.to, look: r.look })) }];

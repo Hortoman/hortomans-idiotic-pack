@@ -41,7 +41,7 @@ export function muralTick() {
 }
 
 /** Takes them there. Where the zoo is not built yet, the star on the minimap leads there instead. */
-function visit(p, g) {
+export function visit(p, g) {
   let waits = true; system.runTimeout(() => { if (waits) say(p, `§7On the way to §f${g.title}§7...`); }, 10);
   zooVisit(p, g, (why) => {
     waits = false; setGoal(p.id);
