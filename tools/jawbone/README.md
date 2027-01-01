@@ -3,7 +3,7 @@
 ![four kinds, one row each](pictures/four.jpg)
 ![the head on legs when it is caught, and the pair](pictures/extras.jpg)
 
-One mob in five kinds, from his picture (2027-01-01): [task](../../.synaptic/playgrounds/T63-jawbone/tasks.md). Its files for the pack wait on the branch `hold/jawbone`.
+One mob in five kinds, from his picture (2027-01-01): [task](../../.synaptic/playgrounds/T63-jawbone/tasks.md). In the pack since 2.108.0.
 
 | File | What |
 |---|---|

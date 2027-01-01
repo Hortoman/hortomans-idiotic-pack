@@ -20,7 +20,7 @@ Read from the code on 2026-12-31. **Nobody has yet followed one animal from its 
 
 With [the world that remembers](ecosystem.md) or the director on, the cap of 6 gives way to their own budget. Both are off by default. Guards of dungeons: `guards.js`. Herds: `herds.js`.
 
-**No rule, on purpose:** aliens (Mars, by script), ants (their event), idiots (their meter), looks that only stand in the zoo. The row in `tools/roster.json` says it: `nospawn`.
+**No rule, on purpose:** the skeletons (only on set places of structures: `bone_homes.js`, the way for any enemy that should belong to a place: [enemy behaviour](enemy-behaviour.md#5-where-they-are)), aliens (Mars, by script), ants (their event), idiots (their meter), looks that only stand in the zoo. The row in `tools/roster.json` says it: `nospawn`.
 
 ## Change one
 

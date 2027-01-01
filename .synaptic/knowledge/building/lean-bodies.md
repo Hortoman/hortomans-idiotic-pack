@@ -60,6 +60,7 @@ By the same rule (measured, not kept): Therizinosaurus canon 1,300 faces and Sco
 
 - **The look is good and the body heavy** (Baryonyx, Therizinosaurus): lighten it, minutes. `python3 tools/light/lean.py <animal> --faces 1300 --hold jaw,mouth,eyes,neck,nape --care head,jaw,mouth,eyes,claw,neck,nape,tail=8 --nest --out DIR`. The accepted files are not touched.
 - **The look is old** (one texel a unit, bristles of boxes): draw it anew. Lightening alone saves as much but leaves the old look.
+- **Many small loose plates** (the skeletons): `tools/jawbone/plates.py` lays those that lie nearly in one plane onto one painted plate, bone by bone; joints and clips stay. 2,559 to 1,057.
 - **Neither now:** only pack the sheet, in the pack itself: `tools/light/repack.py`. Done for 45 animals, 53.1 to 36.4 MB; [performance](performance.md).
 
 ## A new body of single plates
