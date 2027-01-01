@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:qol_cut_riveted_iron"
+    },
+    "tags": [
+      "stonecutter"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:iron_block"
+      }
+    ],
+    "result": {
+      "item": "qol:riveted_iron",
+      "count": 8
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

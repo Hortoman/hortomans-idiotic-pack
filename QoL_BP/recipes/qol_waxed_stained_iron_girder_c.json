@@ -1,0 +1,26 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:qol_waxed_stained_iron_girder_c"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "qol:stained_iron_girder"
+      },
+      {
+        "item": "minecraft:honeycomb"
+      }
+    ],
+    "result": {
+      "item": "qol:waxed_stained_iron_girder"
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "priority": 0
+  }
+}

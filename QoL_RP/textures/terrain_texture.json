@@ -81,6 +81,54 @@
     },
     "qol_floor_open_cone": {
       "textures": "textures/blocks/qol_floor_open_cone"
+    },
+    "qol_iron_plating": {
+      "textures": "textures/blocks/qol_iron_plating"
+    },
+    "qol_stained_iron_plating": {
+      "textures": "textures/blocks/qol_stained_iron_plating"
+    },
+    "qol_rusted_iron_plating": {
+      "textures": "textures/blocks/qol_rusted_iron_plating"
+    },
+    "qol_corroded_iron_plating": {
+      "textures": "textures/blocks/qol_corroded_iron_plating"
+    },
+    "qol_riveted_iron": {
+      "textures": "textures/blocks/qol_riveted_iron"
+    },
+    "qol_stained_riveted_iron": {
+      "textures": "textures/blocks/qol_stained_riveted_iron"
+    },
+    "qol_rusted_riveted_iron": {
+      "textures": "textures/blocks/qol_rusted_riveted_iron"
+    },
+    "qol_corroded_riveted_iron": {
+      "textures": "textures/blocks/qol_corroded_riveted_iron"
+    },
+    "qol_iron_grating": {
+      "textures": "textures/blocks/qol_iron_grating"
+    },
+    "qol_stained_iron_grating": {
+      "textures": "textures/blocks/qol_stained_iron_grating"
+    },
+    "qol_rusted_iron_grating": {
+      "textures": "textures/blocks/qol_rusted_iron_grating"
+    },
+    "qol_corroded_iron_grating": {
+      "textures": "textures/blocks/qol_corroded_iron_grating"
+    },
+    "qol_iron_girder": {
+      "textures": "textures/blocks/qol_iron_girder"
+    },
+    "qol_stained_iron_girder": {
+      "textures": "textures/blocks/qol_stained_iron_girder"
+    },
+    "qol_rusted_iron_girder": {
+      "textures": "textures/blocks/qol_rusted_iron_girder"
+    },
+    "qol_corroded_iron_girder": {
+      "textures": "textures/blocks/qol_corroded_iron_girder"
     }
   }
 }

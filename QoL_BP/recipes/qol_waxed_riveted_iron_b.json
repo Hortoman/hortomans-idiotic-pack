@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:qol_waxed_riveted_iron_b"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "qol:riveted_iron"
+      },
+      {
+        "item": "minecraft:honeycomb"
+      }
+    ],
+    "result": {
+      "item": "qol:waxed_riveted_iron"
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

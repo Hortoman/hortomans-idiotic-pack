@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:qol_cut_riveted_iron_from_iron_girder"
+    },
+    "tags": [
+      "stonecutter"
+    ],
+    "ingredients": [
+      {
+        "item": "qol:iron_girder"
+      }
+    ],
+    "result": {
+      "item": "qol:riveted_iron"
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

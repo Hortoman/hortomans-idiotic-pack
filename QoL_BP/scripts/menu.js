@@ -5,6 +5,8 @@ import { giveChain, giveEyes, SWORD, HILT } from "./chainsword.js";
 import { fightHere, stopHere, toSummit, summonHere } from "./humbaba.js";
 import { fightHere as hydraHere, stopHere as hydraAway } from "./hydra.js";
 import { fightHere as nyarHere, stopHere as nyarAway } from "./nyarlathotep.js";
+import { FORMS } from "./iron_data.js";
+import { ironId } from "./iron.js";
 import { fightHere as aresHere, stopHere as aresAway } from "./ares.js";
 import { digHere as caveHere, seek as caveSeek } from "./cenote.js";
 import { bossGear } from "./boss_gear.js";
@@ -1125,6 +1127,7 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
     give("Poop Bombs", "16; slows and poisons an area", "textures/items/qol_poop_bomb", (p) => giveChain(p, "qol:poop_bomb", 16)),
     give("64 Tantalum Nuggets", "Laser ammo", "textures/items/qol_tantalum_nugget", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
     give("Mars Ore Blocks", "Coltan, iron, gold & redstone ores", "textures/blocks/qol_coltan_ore", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
+    give("Rusting Iron", "4 cubes, 4 ages, honeycomb & an axe", "textures/blocks/qol_rusted_riveted_iron", (p) => { for (const form of FORMS) for (let age = 0; age < 4; age++) giveChain(p, ironId(form, age, false), 16); giveChain(p, "minecraft:honeycomb", 16); return giveChain(p, "minecraft:iron_axe"); }),
     give("Coltan & Tantalum", "8 coltan, 8 tantalum, 1 redstone", "textures/items/qol_raw_coltan", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),
     give("Glasses", "Tames a gun alien", "textures/items/qol_glasses", (p) => giveSatanItem(p, "qol:glasses")),
   ]),

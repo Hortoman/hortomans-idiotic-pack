@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:qol_waxed_corroded_iron_plating"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "qol:corroded_iron_plating"
+      },
+      {
+        "item": "minecraft:honeycomb"
+      }
+    ],
+    "result": {
+      "item": "qol:waxed_corroded_iron_plating"
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}
