@@ -86,7 +86,8 @@ export function spotFor(is) { const all = pantheon().spots.filter((s) => is(`qol
 
 // ---- the plate
 export const LIVES = { wild: "wild", event: "event", zoo: "only here", old: "old worlds" };
-export const livesIn = (b) => LIVES[b.lives] ?? b.lives;
+/** Archive is a place in this hall and no removal: whoever still lives out there says so on the plate. */
+export const livesIn = (b) => (b.show === "archive" && b.lives === "wild" ? "still wild" : LIVES[b.lives] ?? b.lives);
 const more = (b) => [[b.coats, "coat"], [b.ages, "age"]].filter(([n]) => n).map(([n, w]) => `+${n} ${w}${n > 1 ? "s" : ""}`).join(" ");
 /** The name on one or two lines that a sign can hold. */
 export function nameLines(b) {

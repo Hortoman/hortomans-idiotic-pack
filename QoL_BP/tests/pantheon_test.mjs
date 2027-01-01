@@ -45,6 +45,8 @@ const used = [...new Set(BODIES.filter((b) => b.nth?.[2] === "design").map((b) =
 // ---- the plates
 const wide = (t) => [...t.replace(/§./g, "")].reduce((n, c) => n + ("i!.,':|".includes(c) ? 2 : c === "l" ? 3 : "tI[] ".includes(c) ? 4 : "fk()".includes(c) ? 5 : 6), 0);      // in the dots of the game's letters; a sign holds 90
 const long = BODIES.filter((b) => { const l = P.plateText(b).split("\n"); return l.length > 4 || l.some((t) => wide(t) > 90); }).map((b) => P.plateText(b).replace(/\n/g, " / ")); ok(!long.length, `four short lines at most${fine(long)}`);
+const old = roster.filter((r) => r.state === "redo" && r.show !== "museum" && r.show !== "archive").map((r) => r.id); ok(!old.length, `an old body stands in the museum or in the Archive, never in Active${fine(old)}`);
+const wildOnes = new Set(readdirSync(`${BP}/spawn_rules`).map((f) => f.slice(0, -5))), mute = BODIES.filter((b) => b.show === "archive" && wildOnes.has(b.of) !== /still wild/.test(P.plateText(b))).map((b) => b.id); ok(wildOnes.size > 20 && !mute.length, `an archived one that still lives in the wild says so on its plate, and no other does${fine(mute)}`);
 const named = ["worker_ant", "ant_queen", "look_termite_king", "look_termite_worker"].map((id) => P.nameLines(BODIES.find((b) => b.id === id)).join(" ")); ok(new Set(named).size === 4, `ants and termites each by their own name: ${named}`);
 ok(new Set(BODIES.map(P.titleOf)).size === BODIES.length, "no two have the same name");
 
@@ -68,15 +70,15 @@ const twin = w.spawnEntity(up()[0].typeId, up()[0].location); for (const t of up
 // ---- what he would do with it: pressed at the plate, for real
 const turn = async () => { for (let i = 0; i < 12; i++) { await Promise.resolve(); system.__flush(); } }, press = (re) => (f) => ({ canceled: false, selection: f.buttons.findIndex((b) => re.test(b)) }), plain = (t) => t.replace(/^§c\d§r/, "").replace(/§./g, "");
 const tap = async (s, ...answers) => { globalThis.__shown = []; globalThis.__answers = answers; const e = { player: q, block: { location: s.button }, cancel: false, isFirstEvent: true }; for (const f of __subs["before.playerInteractWithBlock"]) f(e); await turn(); return [e.cancel, globalThis.__shown]; };
-const of = (id) => spots.find((s) => s.body.id === id), marks = () => JSON.parse(q.getDynamicProperty(K.MARKS) ?? "{}"); q.location = { ...of("maip").to };
-{ const [stopped, f] = await tap(of("maip"), press(/Archive/)); ok(stopped && /Maip/.test(f[0].title) && f[0].buttons.slice(0, 3).map(plain).map((t) => t.split("\n")[0]).join() === "Museum,● Active,Archive" && /as proposed/.test(f[0].buttons[1]), `the plate asks Museum, Active or Archive, with today's marked: ${f[0].buttons.map(plain).join(" | ").replace(/\n/g, " ")}`); }
-ok(JSON.stringify(marks()) === '{"maip":"archive"}', "a choice is kept"); const was = JSON.stringify(roster);
-{ const [, f] = await tap(of("maip")); ok(/● Archive\nyour choice/.test(plain(f[0].buttons[2])), "and shown the next time"); }
-await tap(of("maip"), press(/Active/)); ok(!Object.keys(marks()).length, "back to the proposal: nothing is kept");
-await tap(of("maip"), press(/Archive/)); await tap(of("therizinosaurus"), press(/Museum/));
-{ const [, f] = await tap(of("maip"), press(/My Choices/)); const r = f[1]; ok(/^§q§x§r/.test(r.title) && r.body.length > 400 && r.buttons.some((b) => /Archive: Maip/.test(plain(b))) && r.buttons.some((b) => /Museum: Therizinosaurus/.test(plain(b))) && r.buttons.length === 4, `one picture: the QR, and beside it what differs: ${r.buttons.map(plain).join(" | ").replace(/\n/g, " ")}`); }
+const of = (id) => spots.find((s) => s.body.id === id), marks = () => JSON.parse(q.getDynamicProperty(K.MARKS) ?? "{}"); q.location = { ...of("look_baryonyx_fossil_mix").to };
+{ const [stopped, f] = await tap(of("look_baryonyx_fossil_mix"), press(/Archive/)); ok(stopped && /Baryonyx/.test(f[0].title) && f[0].buttons.slice(0, 3).map(plain).map((t) => t.split("\n")[0]).join() === "Museum,● Active,Archive" && /as proposed/.test(f[0].buttons[1]), `the plate asks Museum, Active or Archive, with today's marked: ${f[0].buttons.map(plain).join(" | ").replace(/\n/g, " ")}`); }
+ok(JSON.stringify(marks()) === '{"look_baryonyx_fossil_mix":"archive"}', "a choice is kept"); const was = JSON.stringify(roster);
+{ const [, f] = await tap(of("look_baryonyx_fossil_mix")); ok(/● Archive\nyour choice/.test(plain(f[0].buttons[2])), "and shown the next time"); }
+await tap(of("look_baryonyx_fossil_mix"), press(/Active/)); ok(!Object.keys(marks()).length, "back to the proposal: nothing is kept");
+await tap(of("look_baryonyx_fossil_mix"), press(/Archive/)); await tap(of("therizinosaurus"), press(/Museum/));
+{ const [, f] = await tap(of("look_baryonyx_fossil_mix"), press(/My Choices/)); const r = f[1]; ok(/^§q§x§r/.test(r.title) && r.body.length > 400 && r.buttons.some((b) => /Archive: .*Fossil/.test(plain(b))) && r.buttons.some((b) => /Museum: Therizinosaurus/.test(plain(b))) && r.buttons.length === 4, `one picture: the QR, and beside it what differs: ${r.buttons.map(plain).join(" | ").replace(/\n/g, " ")}`); }
 ok(up().length === 0 || up().every((e) => e.isValid), "nothing in the game changes");
-const read = (all) => JSON.parse(execFileSync("python3", [`${BP}/../tools/read_choices.py`, K.choicesQr(all), "--json"], { encoding: "utf8" })), some = { maip: "archive", therizinosaurus: "museum", [BODIES.at(-1).id]: BODIES.at(-1).show === "archive" ? "active" : "archive" }, every = Object.fromEntries(BODIES.map((b) => [b.id, P.CHOICES.map(([k]) => k).find((k) => k !== b.show)]));
+const read = (all) => JSON.parse(execFileSync("python3", [`${BP}/../tools/read_choices.py`, K.choicesQr(all), "--json"], { encoding: "utf8" })), some = { look_baryonyx_fossil_mix: "archive", therizinosaurus: "museum", [BODIES.at(-1).id]: BODIES.at(-1).show === "archive" ? "active" : "archive" }, every = Object.fromEntries(BODIES.map((b) => [b.id, P.CHOICES.map(([k]) => k).find((k) => k !== b.show)]));
 ok(JSON.stringify(read(some)) === JSON.stringify(Object.fromEntries(BODIES.filter((b) => some[b.id]).map((b) => [b.id, some[b.id]]))) && Object.keys(read({})).length === 0, "tools/read_choices.py reads the same out of the QR");
 ok(JSON.stringify(read(every)) === JSON.stringify(every) && Buffer.byteLength(K.choicesQr(every)) <= Q.QR_MAX_BYTES, `also when every one differs: ${Buffer.byteLength(K.choicesQr(every))} of ${Q.QR_MAX_BYTES} bytes`);
 process.exit(bad ? 1 : 0);
