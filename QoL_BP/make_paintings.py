@@ -92,7 +92,7 @@ recipe("qol_foreskin_painting", [{"item": "minecraft:stick"}] * 8 + [{"item": "q
 # The NECKLACE is an item of its own again (his order, 2027-01-01, 20:04: totem, necklace and Phoenix Down "as separate items, not a reskin"). From 2.7.0 to here it was the vanilla totem repainted, for no script could stop a deadly blow then;
 # since @minecraft/server 2.6.0 one can: scripts/relics.js. The totem looks and is called as the game has it. Necklaces made before this are totems now.
 RELIC = {"minecraft:allow_off_hand": True, "minecraft:max_stack_size": 1, "minecraft:glint": False}
-wj(os.path.join(H, "items", "foreskin_necklace.json"), item("qol:foreskin_necklace", "qol_foreskin_necklace", RELIC)); wj(os.path.join(H, "items", "phoenix_down.json"), item("qol:phoenix_down", "qol_phoenix_down", {**RELIC, "minecraft:glint": True}))
+wj(os.path.join(H, "items", "foreskin_necklace.json"), item("qol:foreskin_necklace", "qol_foreskin_necklace", RELIC)); wj(os.path.join(H, "items", "phoenix_down.json"), item("qol:phoenix_down", "qol_phoenix_down", {**RELIC, "minecraft:glint": True})); wj(os.path.join(H, "items", "tantalum_upgrade.json"), item("qol:tantalum_upgrade", "qol_tantalum_upgrade", {"minecraft:max_stack_size": 64, "minecraft:tags": {"tags": ["minecraft:transform_templates"]}}))          # the second thing the Black Phoenix lets fall; its smithing recipes: not made yet
 recipe("qol_foreskin_necklace", [{"item": "qol:foreskin"}] * 5 + [{"item": "minecraft:string"}], "qol:foreskin_necklace")
 # ---- icons (16x16)
 os.makedirs(os.path.join(RP, "textures", "items"), exist_ok=True)
@@ -106,11 +106,11 @@ for x, y in [(5, 9), (7, 10), (8, 10), (10, 10), (11, 9)]: d.ellipse([x - 1, y -
 if os.path.exists(os.path.join(RP, "textures", "items", "totem.png")): os.remove(os.path.join(RP, "textures", "items", "totem.png"))
 tp = os.path.join(RP, "textures", "item_texture.json"); t = json.load(open(tp))
 t["texture_data"].pop("totem", None)
-for k in ("qol_foreskin_painting", "qol_foreskin_necklace", "qol_phoenix_down"): t["texture_data"][k] = {"textures": f"textures/items/{k}"}
+for k in ("qol_foreskin_painting", "qol_foreskin_necklace", "qol_phoenix_down", "qol_tantalum_upgrade"): t["texture_data"][k] = {"textures": f"textures/items/{k}"}
 json.dump(t, open(tp, "w"), indent=2)
 lp = os.path.join(RP, "texts", "en_US.lang"); L = open(lp).read().splitlines()
-L = [l for l in L if not l.startswith(("item.qol:foreskin_painting", "item.qol:foreskin_necklace", "item.qol:phoenix_down", "entity.qol:foreskin_painting", "item.totem"))]
-L += ["item.qol:foreskin_painting=Foreskin Painting", "item.qol:foreskin_necklace=Foreskin Necklace", "item.qol:phoenix_down=Phoenix Down", "entity.qol:foreskin_painting.name=Foreskin Painting"]
+L = [l for l in L if not l.startswith(("item.qol:foreskin_painting", "item.qol:foreskin_necklace", "item.qol:phoenix_down", "item.qol:tantalum_upgrade", "entity.qol:foreskin_painting", "item.totem"))]
+L += ["item.qol:foreskin_painting=Foreskin Painting", "item.qol:foreskin_necklace=Foreskin Necklace", "item.qol:phoenix_down=Phoenix Down", "item.qol:tantalum_upgrade=Tantalum Upgrade", "entity.qol:foreskin_painting.name=Foreskin Painting"]
 open(lp, "w").write("\n".join(L) + "\n")
 print("painting sizes px", sizes)
 __import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

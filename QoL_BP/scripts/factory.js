@@ -1,13 +1,14 @@
 // FOR CLAUDE: the abandoned factory on Mars (T64; his order, 2027-01-01, 17:10). The build is made by ../mars_factory.py (one structure per chunk, placed by mars.js); this is what lives in it:
 // - Two seals made by those who caught him: the chains, and the lid over the shaft. He hangs limp and nothing but the lever on the console wakes him (his word, 2027-01-01).
 // - One lever, a real circuit: any redstone that lights the console's lamp counts. First pull: the chains let go of him and the two leaves of the lid draw shut over the pit. While he lives it does nothing. When the last phase has come, the next pull sends
-//   the current lamp after lamp up the wall and the shaft, and the leaves draw apart: the way out for the Black Phoenix (his ending, not built yet: arm() is the place to call when it is). People always have the ramp, beside the lid.
-// State, one for the world, in the property "qol:factory": hanging (lid open), fight (shut), final (shut, the lever lives), open. Not tested in game.
+//   the current lamp after lamp up the wall and the shaft, and the leaves draw apart: the way out for the Black Phoenix (phoenix.js). The lever comes to life when the bird, lying there, has begun to trust you and looks at it: arm(). People always have the ramp, beside the lid.
+// State, one for the world, in the property "qol:factory": hanging (lid open), fight (shut), bird (shut: he is dead and it is out), final (shut, the lever lives), open. Not tested in game.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { MARS_ID, PAD } from "./mars.js";
 import { PITMID, ARENA, LID, CHAINS, LEVER, LAMP, LINE } from "./mars_factory_data.js";
 import { hangHere, wake, kit } from "./ares.js";
+import { hatch, birds, drop, memory, forget } from "./phoenix.js";
 const KEY = "qol:factory", BACK = -4.3;          // so far behind his middle the stump of his tail hangs, by which he hangs head down: its chain comes down through the centre of the shaft
 const at = ([x, y, z]) => ({ x: PAD.x + x, y, z: PAD.z + z }), mid = { x: PAD.x + PITMID[0] + 0.5, y: PITMID[1], z: PAD.z + PITMID[2] + 0.5 };
 export const MID = mid;
@@ -45,13 +46,18 @@ function lever(d) {
 // ---- him
 function hang(d) {
   for (const e of d.getEntities({ location: mid, maxDistance: 60, families: ["qol_ares"] })) try { e.remove(); } catch {}
-  chains(d, true); hangHere(d, { x: mid.x, y: mid.y, z: mid.z + BACK }, { yaw: 180, mid, ring: ARENA + 2.5, woke: () => { turn("fight"); chains(d, false); }, over: arm });
+  chains(d, true); hangHere(d, { x: mid.x, y: mid.y, z: mid.z + BACK }, { yaw: 180, mid, ring: ARENA + 2.5, woke: () => { turn("fight"); chains(d, false); }, bird: nest(), over: () => turn("bird") });
 }
+/** what the bird must know of this place */
+const nest = () => ({ mid, ring: ARENA + 2.5, lid: LID.y, lever: at(LEVER), isOpen: () => state() === "open" && !work, arm, gone: () => tell("§7§oThe chains hang empty.") });
+/** somebody left while it lay there, or the world was closed: it still lies there */
+function still(d) { if (birds.length || memory()) return; for (const e of d.getEntities({ location: mid, maxDistance: 100, families: ["qol_ares"] })) try { e.remove(); } catch {} hatch(d, { x: mid.x - 6, y: mid.y, z: mid.z + 4 }, 90, nest(), "lie"); }
 /** as he was found: chains whole, lid open, line dark, lever up */
-export function reset(d) { const f = fight(); if (f) kit.drop(f); work = undefined; was = undefined; for (const [, feed] of LINE) try { block(d, feed)?.setType("qol:waxed_rusted_riveted_iron"); } catch {} apart(d); const l = at(LEVER); cmd(d, `setblock ${l.x} ${l.y} ${l.z} lever ["lever_direction"="south","open_bit"=false]`); turn("hanging"); }
+export function reset(d) { const f = fight(); if (f) kit.drop(f); for (const b of [...birds]) drop(b); forget(); work = undefined; was = undefined; for (const [, feed] of LINE) try { block(d, feed)?.setType("qol:waxed_rusted_riveted_iron"); } catch {} apart(d); const l = at(LEVER); cmd(d, `setblock ${l.x} ${l.y} ${l.z} lever ["lever_direction"="south","open_bit"=false]`); turn("hanging"); }
 export function factoryTick(tick) {
   if (work) { const d = world.getDimension(MARS_ID); current(d); } if (tick % 5) return; const who = there(); if (!who.length) return; const d = who[0].dimension; lever(d); if (tick % 20) return;
   const s = state(), f = fight(); if (f) return; if (s === "fight") { reset(d); return; }          // everybody left or died: by the time somebody comes again he hangs there as before
+  if (s === "bird" || s === "final" || s === "open") { still(d); return; }
   if (s === "hanging" && /^qol:waxed/.test(block(d, [PITMID[0], PITMID[1] - 1, PITMID[2]])?.typeId ?? "")) hang(d);
 }
 export function initFactory() { let n = 0; system.runInterval(() => { try { factoryTick(n++); } catch (e) { warnOnce("factory", e); } }, 1); }

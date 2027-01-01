@@ -50,6 +50,7 @@ def living():
         skinned(B, ["pelvis"] * 3 + ["belly"] * 2 + ["chest"] * 4, list(zip([0] * 9, at([p[1] for p in T]), zs)), at(W), at(D), 14, (0, -1, 0), 1.32, res=3.4, caps=(0, 1), own="core", look=plumage)
         for i, (w, d) in enumerate((((15, 13, 11.6), (20, 17, 15)), ((12.2, 11.2, 10.4), (16, 14, 12.8)), ((10.8, 10.4, 10.6), (13.2, 12.4, 12.4)))): skinned(B, f"neck{i+1}", [mid(NECK[i], NECK[i + 1], -.22 if i else -.5), mid(NECK[i], NECK[i + 1], .4), mid(NECK[i], NECK[i + 1], 1.12)], w, d, 10, (0, -1, -.2), 1.3, res=3.4, own="core", look=plumage)
     finally: naked.flesh = keep
+    for bn, za, zb in (("belly", 27., -3.), ("pelvis", 30., 15.)): zz = np.linspace(za, zb, 4); B.loft(bn, [V(0, float(np.interp(z, Z, [p[1] for p in T][::-1])), z) for z in zz], [.90 * float(np.interp(z, Z, W[::-1])) for z in zz], quillbone(), [.90 * float(np.interp(z, Z, D[::-1])) for z in zz], sides=9, F=(0, -1, 0), solid=False)          # below the joints of the trunk, so that nothing gapes when it throws itself back
     k = naked.skulllook, naked.leather, naked.flap, naked.gullet; naked.gullet = lambda *a, **q: quillbone(); naked.skulllook = facecoat; naked.BEAK[0] = paint_(lambda q: (np.ones(q.P.shape) * SOLID, 0 * q.u, 1.3 + 0 * q.u), 8, 0.); naked.leather = lambda *a, **q: quillbone(); naked.flap = lambda *a, **q: quillbone()
     try: head_(B, 14, False)
     finally: naked.skulllook, naked.leather, naked.flap, naked.gullet = k; naked.BEAK[0] = None

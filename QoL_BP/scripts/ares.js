@@ -1,13 +1,14 @@
 // ARES, the war engine (T64), last of the four before the Demiurge. His orders: .synaptic/playgrounds/T64-ares/fight.md. The kit: boss_kit.js
 //   1 War Engine Ares        one body, one health bar. First his mouth is held shut by pistons: charges, sweeps and chops of the scythes, stamping. At half his health he rubs and claws the pistons off ("2" inside this file: the same entity with its mouth open, qol:dress 1): it bites, the tongue fetches you to be chewed, the blade runs you through
 //   3 Forgotten Abomination  out of the silence, naked, nothing left that holds him back
-//   4 the Black Phoenix      NOT BUILT YET: after his death he only lies there
+//   4 the Black Phoenix      his back splits open and it comes out: phoenix.js
 // The most blindly violent boss of the pack: what he runs into breaks him as well as you, and that is the way to beat him. Joints, blows, clips: ares_data.js, written by tools/ares/install.py. NOT TESTED IN GAME.
 import { system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 import { BODIES as DRAWN } from "./ares_data.js";
 import { base, flowing, joined } from "./boss_flow.js";
+import { hatch } from "./phoenix.js";
 import { bossKit, later, sound, dust, shake, facing, white, push, prey, fair, around, say, xyz, health, solid, rnd } from "./boss_kit.js";
 
 /** The one body of iron, seen twice: with the mouth shut, and open (clips `o_`). The gaits are the same, only the jaw hangs (a layer, qol:dress) */
@@ -55,6 +56,9 @@ const SAYS = {
   roar: (f) => { const open = f.ph !== "1"; sound(f, "mob.warden.roar", J(f, 6), open ? 0.72 : 0.5, open ? 5 : 2); if (open) sound(f, "mob.ravager.roar", J(f, 6), 0.55, 4); shake(f, f.loc, open ? 0.5 : 0.25, 1.2, 44); if (open) push(f, 7, 1.0); }, roarlet: (f) => sound(f, "mob.ravager.roar", J(f, 6), 0.9, 3), gulp: (f) => sound(f, "mob.slime.big", J(f, 4), 0.5, 2.6),
   /** it comes out of his mouth, and each time more: the ticks it runs for */
   blood: (f) => spew(f, 12), blood2: (f) => spew(f, 18), blood3: (f) => spew(f, 30),
+  knock: (f) => { const q = J(f, 0); sound(f, "mob.warden.heartbeat", q, 0.7, 5); sound(f, "dig.bone_block", q, 0.4, 3); shake(f, q, 0.15, 0.2, 30); }, rip: (f) => { const a = J(f, 0), b = J(f, 1); sound(f, "mob.sheep.shear", a, 0.35, 4); sound(f, "mob.slime.big", b, 0.4, 4); sound(f, "dig.bone_block", a, 0.6, 3); for (let i = 0; i < 9; i++) { const k = Math.random(); dust(f, "qol:gore", { x: a.x + (b.x - a.x) * k + rnd(-0.7, 0.7), y: a.y + 1.6 + rnd(0, 0.8), z: a.z + (b.z - a.z) * k + rnd(-0.7, 0.7) }); } shake(f, a, 0.25, 0.3, 30); },
+  /** out of the open back: the bird stands where the hollow is */
+  hatch: (f) => { const a = J(f, 0), b = J(f, 1), h = f.home; f.bird = hatch(f.dim, { x: (a.x + b.x) / 2, y: f.loc.y + 2, z: (a.z + b.z) / 2 }, f.yaw, { ...h?.bird, mid: h?.mid, ring: h?.ring, floor: f.loc.y }); },
   burst: (f) => { const q = J(f, 5); if (f.act === "rub") { f.torn = true; set(f); } sound(f, "random.explode", q, 0.9, 3); sparks(f, q, 16); smoke(f, q, 14, 2); shake(f, q, 0.7, 0.5, 44); white(f, 0.4); if (iron(f)) clang(f, q, 0.8); }, throw: (f) => hurl(f), swallow: (f) => swallow(f),
 };
 const spew = (f, n) => { f.gush = n; const q = J(f, 7); sound(f, "mob.slime.big", q, 0.45, 3); sound(f, "mob.ravager.stun", q, 0.55, 3); };
@@ -117,7 +121,10 @@ const set = (f) => { const d = f.ph === "2" || f.torn ? 1 : 0; if (f.dressed ===
 function tick(f, p) { set(f); flow(f, p); if (f.ph === "1" && !f.opened && f.mode === "think" && !f.held && f.e.getComponent("minecraft:health").currentValue < BODIES[1].health * OPENS) opens(f); }
 function change(f) {
   if (f.ph !== "3") { f.ph = "2"; set(f); all(f, "§7§oStill biting, he goes down."); f.song = null; shove(f, true); return scene(f, "topple", () => { f.then = undefined; later(f, 50, () => { f.song = undefined; next(f, "3", "burst"); shove(f, false); }); }); }          // silence: you think that was it
-  f.song = null; all(f, "§7§oHe stops."); scene(f, "die", () => { f.pool = undefined; all(f, "§7Nobody remembers who built him."); later(f, 60, () => { f.won = true; f.stage = "over"; smoke(f, f.loc, 20, 3); K.drop(f); f.home?.over?.(); }); });
+  f.song = null; all(f, "§7§oHe stops."); scene(f, "die", () => {
+    f.pool = undefined; f.won = true; const gone = () => { f.stage = "over"; K.drop(f); }; if (f.foes || !BODIES[3].acts.split) { smoke(f, f.loc, 20, 3); gone(); f.home?.over?.(); return; }
+    all(f, "§7Nobody remembers who built him."); later(f, 50, () => scene(f, "split", () => { const e = f.e; try { e.setProperty("qol:act", BODIES[3].acts.husk.i); e.triggerEvent("qol:dead"); } catch (x) { warnOnce("ares-husk", x); } if (f.bird) { f.bird.husk = e; f.e = undefined; } gone(); f.home?.over?.(f.bird); }));          // what is left of him lies there until the bird has flown
+  });
 }
 MOVES[2].ram.at = [6, 27]; Object.assign(MOVES[2].ram, { any: true, cost: 1, w: 600, cd: 4 }); for (const [k, w, cd] of [["harpoon", 190, 110], ["skewer", 190, 150], ["reap", 90, 120]]) for (const ph of [2, 3]) Object.assign(MOVES[ph][k], { w: ph === 2 ? w : w / 2, cd }); MOVES[2].stomp.w = 10; MOVES[2].stomp.cd = 220; MOVES[2].drop.cd = 360;          // his word: phase 2 is mostly charges. So he runs from wherever he stands
 const K = bossKit({

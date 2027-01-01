@@ -13,7 +13,7 @@ def opened(b):
 def between(a, b, k):
     """a direction on the way from a to b"""
     c = float(np.clip(a @ b, -1, 1)); g = math.acos(c); return b if g < 1e-4 else unit((math.sin((1 - k) * g) * a + math.sin(k * g) * b) / max(1e-6, math.sin(g)))
-def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0., x=0., fk=None, elbow=None):
+def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0., x=0., fk=None, elbow=None, rip=0.):
     """hands, feet: {l, r: where the wrist, the ankle of the toes is}; blades: how far the scythe stands open, 0 shut along the forearm, 180 straight on from it. IT IS A HINGE AND NOTHING ELSE (his word, 2027-01-01, 11:08: "the scythe should only move up and down relative to the forearm, to swipe the ground the arm needs to pivot, not the blade").
     fk: {l, r: (share, upper arm az, el, forearm az, el)}: the arm led by its own angles instead of by the hand. az 0 ahead, 90 outwards, 180 back; el up. That is how he swings"""
     P = Pose(S); H = S["pelvis"]["head"]; P.root("root", np.eye(3), V(0, 0, 0)); P.root("pelvis", ry(yaw) @ rx(pitch) @ rz(roll), H + V(x, y, z)); c = V(*chest) / 2
@@ -45,6 +45,7 @@ def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 
         m_ = getattr(S, "mids", {}).get(c_)
         if m_: P.world(m_, P.R[c_]); P.H[m_] = (P.at(A, a) + P.at(Bn, b)) / 2                          # the middle tube of a telescope
     if getattr(S, "torn", ()): import blown; blown.swing(S, P, t)
+    if "rip1_l" in S.names(): import rip as rip_; rip_.open_(P, rip)
     return P
 def keyed(S, sec, K):
     """K: name -> [(second, value)]"""
@@ -91,6 +92,8 @@ if __name__ == "__main__":
         S, B = WHO[who](); SHUT[0] = 7. if who != "naked" else 0.; M = all_(S); B.paint(); far = [M[k][0][int(i * len(M[k][0]))].bones() for k, i in (("idle", 0), ("reap", .25), ("reap", .37), ("reap", .47), ("scissor", .33), ("scissor", .5), ("walk", .15), ("walk", .65), ("harpoon", .42), ("reap", .30), ("reap", .42), ("reap", .8), ("reap", .7))]; import blown; far += [M["roar"][0][30].bones(), M["roar"][0][44].bones(), M["skewer"][0][11].bones(), M["devour"][0][36].bones()]
         if who in ("hull", "naked"):          # what the fight shows decides which faces are left out: arms in the air, standing up, lying
             import fight; fight.ONLY = {"sweep_l", "chop_l", "back_l", "stomp", "spill_l", "skewer"}; keep_ = SHUT[0]; Q = fight.all_(S, 2 if who == "hull" else 3); SHUT[0] = keep_; fight.ONLY = None; far += [Q[k][0][t].bones() for k, t in (("sweep_l", 7), ("sweep_l", 10), ("sweep_l", 15), ("sweep_l", 19), ("sweep_l", 26), ("chop_l", 10), ("chop_l", 15), ("chop_l", 24), ("back_l", 6), ("back_l", 14), ("stomp", 21), ("stomp", 26), ("stomp", 32), ("spill_l", 14), ("skewer", 11), ("skewer", 26))]; far += [Q["run"][0][i].bones() for i in (0, 4, 8, 11)]
+            if who == "hull": fight.ONLY = {"hang", "cut"}; Q = fight.all_(S, 1); fight.ONLY = None; far += [Q["hang"][0][0].bones(), Q["cut"][0][20].bones()]
+            if who == "naked": fight.ONLY = {"split"}; Q = fight.all_(S, 3); fight.ONLY = None; far += [Q["split"][0][t].bones() for t in (58, 66, 74, 100)]
         eyes = [(y, p) for y in range(0, 360, 45) for p in (6, 38)] + [(150, -30), (30, -30), (90, 75), (230, -30)]; look_ = lambda off: (lambda I: np.bincount(I, seen([B.quads[i] for i in I], far, eyes, 7.0, 1000), len(B.quads)).astype(int))(np.array([i for i, q in enumerate(B.quads) if not q.bone.startswith(off)])); v = look_(blown.BLOWN); v = np.maximum(v, look_(blown.WHOLE)) if getattr(S, "torn", ()) else v; B.quads = [q for q, n in zip(B.quads, v) if n > (110 if q.res < 4.3 else 2 if q.bone in ("head", "jaw") and 6 < q.res < 7.5 else 0 if q.bone == "prey" else 3 if q.bone == "tail4" or q.bone.startswith(blown.BLOWN) else 22 if who not in ("naked", "armour") else 5)]
         low = {k: round(min(float((R @ (q.o + q.eu * a + q.ev * b) + t)[1]) for f in M[k][0][::3] for bn in [f.bones()] for q in B.quads if q.bone != "prey" for R, t in [bn[q.bone]] for a in (0, 1) for b in (0, 1)), 1) for k in M}; print(who, len(B.quads), "faces", len(S.names()), "bones; lowest point", low)
         if "write" in sys.argv: D = HERE / "models/game" / (who + (f"_{look}" if look else "")); print(write(D, f"ares_{who}", S, B, M), check(D, f"ares_{who}", S, B, M))

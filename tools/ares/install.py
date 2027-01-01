@@ -11,7 +11,7 @@ NAMES = {"1": "War Engine Ares", "3": "Forgotten Abomination"}; HEALTH = {"1": 2
 # His word, 2027-01-01, 11:04: phases 1 and 2 share one health bar, and the opening of the mouth is only something that happens on the way. So they are ONE entity now: every blow is there twice, shut and open (`o_`), the gaits once with a layer for the loose jaw (`open_`), and the property qol:dress says which pistons are to be seen
 GAITS = ("walk", "trot", "run", "turn_r", "turn_l")
 SIZE = 2.0          # his word, 2027-01-01, 10:33: "needs to be like twice as big". The drawings stay as they are; here everything the script knows of them grows, and the game draws the model twice as large
-SLOW = lambda k: 1.3 if k.rstrip("+-") in (*GAITS, "idle") else 1.0 if k in ("rub", "topple", "burst", "die", "skid", "pant", "chew", "bolt", "roar") else 1.35 if k == "leap" else 1.55 if k == "drop" else 1.1 if k == "stomp" else 1.15          # twice as long is 1.41 times as slow in nature; a little less, or the fight falls asleep
+SLOW = lambda k: 1.3 if k.rstrip("+-") in (*GAITS, "idle") else 1.0 if k in ("rub", "topple", "burst", "die", "split", "husk", "skid", "pant", "chew", "bolt", "roar") else 1.35 if k == "leap" else 1.55 if k == "drop" else 1.1 if k == "stomp" else 1.15          # twice as long is 1.41 times as slow in nature; a little less, or the fight falls asleep
 CACHE = Path.home() / ".cache/ares"; N = fight.LIMBS
 def bodies():
     """only the skeletons are needed here, with every bone the model has"""
@@ -59,6 +59,23 @@ def reach(J, x):
 def twice(c):
     """the whole difference, not half of it"""
     f = lambda v: {t: [round(2 * x, 2) for x in q] for t, q in v.items()} if isinstance(v, dict) else [round(2 * x, 2) for x in v]; return {**c, "bones": {b: {k: f(v) for k, v in q.items()} for b, q in c["bones"].items()}}
+YOUNG = 1.0                   # the newborn: half of him, so that it fits inside him. Grown it has his scale, SIZE, and with it exactly his measures: the same skull, the same trunk (his word, 2027-01-01, 21:00)
+def bird(out):
+    """body 4, the Black Phoenix (phoenix.py). It never fights, so it is no boss for pack_boss; phoenix.js leads it"""
+    import phoenix; S = phoenix.bones_(); M = phoenix.all_(S); n = "ares_phoenix"; d = out / "phoenix"; d.mkdir(parents=True); src = HERE / "models/game/species"; clips, J, mv = {}, {}, {}
+    for k, (F, sec, loop, x) in M.items():
+        clips[f"animation.{n}.{k}"] = bedrock.animation(S, F, sec, loop, tol=(.4, .06)); J[k] = np.round(np.array([phoenix.points(S, P) for P in F]) * YOUNG, 3).tolist(); mv[k] = dict(seconds=round(len(F) / 20 if loop else (len(F) - 1) / 20, 4), loop=loop, events=[dict(frame=t, what=w) for t, w in x["events"]])
+    a, b = (bedrock.animation(S, phoenix.gaze(S, v), .2, True, tol=(.01, .01)) for v in (60., -60.)); clips[f"animation.{n}.gaze"] = gaits.layer(a, b, {**a, "bones": {k_: {c: [(x + y) / 2 for x, y in zip(first(v), first(b["bones"][k_][c]))] for c, v in q.items() if c in b["bones"].get(k_, {})} for k_, q in a["bones"].items()}})
+    GAZE[0] = {**clips[f"animation.{n}.gaze"], "loop": True}
+    g = json.loads((src / "ares_species.geo.json").read_text()); g["minecraft:geometry"][0]["description"].update(visible_bounds_width=24, visible_bounds_height=18, visible_bounds_offset=[0, 4, 0]); miss = {x for c in clips.values() for x in c["bones"]} - {e["name"] for e in g["minecraft:geometry"][0]["bones"]}; assert not miss, miss
+    (d / f"{n}.geo.json").write_text(json.dumps(g)); (d / f"{n}.animation.json").write_text(json.dumps(dict(format_version="1.8.0", animations=clips))); shutil.copy(src / "ares_species.png", d / f"qol_{n}_a.png"); (d / f"{n}.joints.json").write_text(json.dumps(J)); (d / f"{n}.moves.json").write_text(json.dumps(mv)); print("4", len(mv), "moves", flush=True)
+def grown():
+    """two sizes of one bird (qol:grown), and a head that looks where the script says (qol:look, twentieths of 60 degrees)"""
+    p = BP / "entities/ares_abomination.json"; d = json.loads(p.read_text()); m = d["minecraft:entity"]; bar = m["components"].pop("minecraft:boss"); m["component_groups"] = {"qol:bar": {"minecraft:boss": bar}}; m["events"]["minecraft:entity_spawned"] = {"add": {"component_groups": ["qol:bar"]}}; m["events"]["qol:dead"] = {"remove": {"component_groups": ["qol:bar"]}}; save(p, d)          # the carcass has no health bar
+    n = "ares_phoenix"; p = BP / f"entities/{n}.json"; d = json.loads(p.read_text()); q = d["minecraft:entity"]["description"]["properties"]; q["qol:grown"] = {"type": "bool", "default": False, "client_sync": True}; q["qol:look"] = {"type": "int", "range": [-20, 20], "default": 0, "client_sync": True}; d["minecraft:entity"]["component_groups"] = {"qol:big": {"minecraft:collision_box": {"width": 4.6, "height": 3.6}}}; d["minecraft:entity"]["events"]["qol:grow"] = {"add": {"component_groups": ["qol:big"]}, "set_property": {"qol:grown": True}}; d["minecraft:entity"]["components"]["minecraft:type_family"]["family"].append("qol_phoenix"); save(p, d)
+    p = RP / f"entity/{n}.entity.json"; d = json.loads(p.read_text()); e = d["minecraft:client_entity"]["description"]; e["scripts"]["scale"] = f"query.property('qol:grown') ? {SIZE} : {YOUNG}"; e["animations"]["gaze"] = f"animation.qol_{n}.gaze"; e["scripts"]["animate"].append({"gaze": "query.property('qol:look') / 20"}); save(p, d)
+    p = RP / f"animations/{n}.animation.json"; a = json.loads(p.read_text()); a["animations"][f"animation.qol_{n}.gaze"] = GAZE[0]; save(p, a)
+GAZE = [None]
 def main():
     want = {a.split(":")[0]: a.split(":")[1].split(",") for a in sys.argv[1:] if ":" in a}; S = bodies() if not want or True else {}; out = Path(tempfile.mkdtemp())
     made = {b: one(S[SRC[b]], b, want.get(b, [] if want else None)) for b in "123"}; (c1, j1, m1), (c2, j2, m2) = made["1"], made["2"]
@@ -69,7 +86,9 @@ def main():
             if e["name"] in grab.PREY: e.pop("cubes", None)
         q["bones"] = [e for e in q["bones"] if e["name"] not in grab.PREY]; q["description"].update(visible_bounds_width=18, visible_bounds_height=12, visible_bounds_offset=[0, 3, 0]); have = {e["name"] for e in q["bones"]}; miss = {x for c in clips.values() for x in c["bones"]} - have; assert not miss, (b, miss)
         (d / f"{n}.geo.json").write_text(json.dumps(g)); (d / f"{n}.animation.json").write_text(json.dumps(dict(format_version="1.8.0", animations={f"animation.{n}.{k}": v for k, v in clips.items()}))); shutil.copy(src / f"ares_{SRC[b]}.png", d / f"qol_{n}_a.png"); (d / f"{n}.joints.json").write_text(json.dumps(J)); (d / f"{n}.moves.json").write_text(json.dumps(mv)); print(b, len(mv), "moves", flush=True)
-    pack_boss(dict(name="ares", src=out, by="tools/ares/install.py", scale=SIZE, dark=(), surge=True, gaze=("idle", "walk", "trot", "run", *[o + k for o in ("", "o_") for k in ("idle", "ram", "skid", "spill_l", "spill_r", "pant")]), bodies=FOLDER, names=NAMES, health=HEALTH, box={b: (4.6, 5.2) for b in FOLDER}))
+    bird(out)
+    pack_boss(dict(name="ares", src=out, by="tools/ares/install.py", scale=SIZE, dark=(), surge=True, gaze=("idle", "walk", "trot", "run", *[o + k for o in ("", "o_") for k in ("idle", "ram", "skid", "spill_l", "spill_r", "pant")]), bodies={**FOLDER, "4": "phoenix"}, names={**NAMES, "4": "Black Phoenix"}, health=HEALTH, box={**{b: (4.6, 5.2) for b in FOLDER}, "4": (2.6, 1.8)}))
+    grown()
     n = "ares_engine"; p = RP / f"render_controllers/{n}.render_controllers.json"; r = json.loads(p.read_text()); r["render_controllers"][f"controller.render.qol_{n}"]["part_visibility"] = [{"*": True}, *[{x + s: f"query.property('qol:dress') == {v}"} for off, v in ((blown.BLOWN, 1), (blown.WHOLE, 0)) for x in off for s in "lr"]]; save(p, r)          # one model, two states of the mouth
     p = BP / f"entities/{n}.json"; d = json.loads(p.read_text()); d["minecraft:entity"]["description"]["properties"]["qol:dress"] = {"type": "int", "range": [0, 1], "default": 0, "client_sync": True}; save(p, d)
     p = RP / f"animations/{n}.animation.json"; d = json.loads(p.read_text()); A = d["animations"]; q = RP / f"entity/{n}.entity.json"; e = json.loads(q.read_text()); E = e["minecraft:client_entity"]["description"]["animations"]; c_ = RP / f"animation_controllers/{n}.animation_controllers.json"; c = json.loads(c_.read_text()); st = c["animation_controllers"][f"controller.animation.qol_{n}"]["states"]

@@ -175,6 +175,9 @@
     },
     "qol_phoenix_down": {
       "textures": "textures/items/qol_phoenix_down"
+    },
+    "qol_tantalum_upgrade": {
+      "textures": "textures/items/qol_tantalum_upgrade"
     }
   }
 }
