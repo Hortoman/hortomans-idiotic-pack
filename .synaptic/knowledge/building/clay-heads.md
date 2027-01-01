@@ -77,3 +77,14 @@ Measure it, do not only look: the jump across a shared edge against the change o
 ## A skull with a story (Ares against the hydra, 2027-01-01)
 
 The hydra's head is painted coarser than Ares's (3.3 points a unit against 5) and still looked far better: **it is not the number of points, every mark has a reason and a place.** `skulllook` in [naked.py](../../../tools/ares/naked.py) lays them in this order: bone with dark hollows and pale ridges, stain, pores in clusters, seams along drawn lines, horn with a broken rim, holes of nerves, knife cuts, flesh that is left (fibres run to the joint), blood that runs down from the flesh. First try was too much: even zigzag seams look like a zip, long even cuts like a tattoo, flat red on a blade like camouflage. Break every line with noise, let it fade out in places, halve what you first put down.
+
+## One hide instead of tubes (Ares, round 9, 2027-01-01)
+
+Limbs as tubes that run into the trunk always show their ends, however well they are painted. **For a naked body cut the whole hide as one mesh**: `onehide` in [naked.py](../../../tools/ares/naked.py): `Clay.mesh(..., twin=True, even=.012, fit=f, off=.75)` (`even`: faces of equal size; `fit`: no face may cut through the body, the plain thinning went right through a thigh), each face on the bone it is nearest to, tubes only as a lining, always below (`under`), and those never seen thrown out.
+
+- **The pattern comes from the place itself (P), the light from the sculpt below (H).** Both from H stretched the pattern into smears: that was the low-fi look.
+- A face is flat, its four corners seldom are: `dress` works out the exact place on the crooked face.
+- `mesh.finer(1.4)`: more points everywhere. `B.twins(middle=...)`: right wears the paint of left; that pays for it.
+- `free=True` overlaps go round corners, or sharp triangles stick out like thorns.
+- **Trap that cost two rounds:** the paint of a face runs later than the loop that made it. Whatever it uses must be bound (`def f(q, W=W, mid=mid)`), or every face gets the corners of the last one.
+- Judge by the page at phone size and close up (zoom .2), not by small pictures.

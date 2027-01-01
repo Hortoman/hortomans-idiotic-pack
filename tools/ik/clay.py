@@ -33,8 +33,8 @@ def both(a, b, k=.3): return -join(-a, -b, k)
 half = lambda P: np.stack((np.abs(P[..., 0]), P[..., 1], P[..., 2]), -1)
 lin = lambda x, *k: np.interp(x, [a for a, _ in k], [b for _, b in k])
 # ---- from clay to faces
-def thin(V, T, n, seam=False):
-    """fewer triangles, the least loss first (quadric errors)"""
+def thin(V, T, n, seam=False, even=1e-4, fit=None, off=1.0):
+    """fewer triangles, the least loss first (quadric errors). even: higher gives faces of more equal size; fit: the sculpt, no face may end up further from it than off, in its middle or on its sides"""
     on = [seam and abs(v[0]) < 1e-6 for v in V]; V = [np.array(v, float) for v in V]; T = [list(t) for t in T]; at = [set() for _ in V]; Q = [np.zeros((4, 4)) for _ in V]
     for i, t in enumerate(T):
         a, b, c = (V[k] for k in t); m = np.cross(b - a, c - a); L = np.linalg.norm(m); p = np.r_[m / (L + 1e-12), 0]; p[3] = -p[:3] @ a
@@ -46,7 +46,7 @@ def thin(V, T, n, seam=False):
         except Exception: x = (V[a] + V[b]) / 2
         if np.linalg.norm(x - (V[a] + V[b]) / 2) > 1.5 * np.linalg.norm(V[a] - V[b]): x = (V[a] + V[b]) / 2
         if on[a] or on[b]: x = V[a] if on[a] and not on[b] else V[b] if on[b] and not on[a] else min((V[a], V[b], (V[a] + V[b]) / 2), key=lambda m: float(np.r_[m, 1] @ q @ np.r_[m, 1]))                      # the seam keeps its own line
-        h = np.r_[x, 1]; return float(h @ q @ h) + 1e-4 * float((V[a] - V[b]) @ (V[a] - V[b])), x
+        h = np.r_[x, 1]; return float(h @ q @ h) + even * float((V[a] - V[b]) @ (V[a] - V[b])), x
     def push(a, b): c, x = cost(a, b); heapq.heappush(H, (c, a, b, ver[a], ver[b], tuple(x)))
     E = {tuple(sorted((t[i], t[i - 1]))) for t in T for i in range(3)}; [push(*e) for e in E]
     slack = 0
@@ -63,6 +63,9 @@ def thin(V, T, n, seam=False):
             o = [V[k] for k in T[i]]; m = [x if k in (a, b) else V[k] for k in T[i]]; n0, n1 = np.cross(o[1] - o[0], o[2] - o[0]), np.cross(m[1] - m[0], m[2] - m[0]); l = np.linalg.norm(n0) * np.linalg.norm(n1)
             if n0 @ n1 < (.25, .05, -.05, -.05)[slack] * l or np.linalg.norm(n1) < (.02, .006, .002, .001)[slack] * max(np.linalg.norm(m[1] - m[0]), np.linalg.norm(m[2] - m[0]), np.linalg.norm(m[2] - m[1])) ** 2 * 4: ok = False; break
         if not ok: continue
+        if fit is not None:
+            C_ = [[x if k in (a, b) else V[k] for k in T[i]] for i in (at[a] | at[b]) - sh]; C_ = np.array([p for o in C_ for p in ((o[0] + o[1] + o[2]) / 3, (o[0] + o[1]) / 2, (o[1] + o[2]) / 2, (o[2] + o[0]) / 2)])
+            if len(C_) and np.abs(fit(C_)).max() > off * (1 + .25 * slack): continue
         V[a] = x; on[a] = on[a] or on[b]; Q[a] = Q[a] + Q[b]; ver[a] += 1; ver[b] += 1
         for i in sh: dead[i] = True; live -= 1; [at[k].discard(i) for k in T[i]]
         for i in list(at[b]): T[i] = [a if k == b else k for k in T[i]]; at[a].add(i)
@@ -88,14 +91,14 @@ class Clay:
     def d(s, P): return np.min([f(P) for _, f in s.parts], 0)
     def who(s, P): return np.argmin([f(P) for _, f in s.parts], 0)
     def N(s, P, e=.14): I = np.eye(3) * e; return nrm_(np.stack([s.d(P + I[i]) - s.d(P - I[i]) for i in range(3)], -1))
-    def mesh(s, lo, hi, step, n, flat=.93, twin=False):
+    def mesh(s, lo, hi, step, n, flat=.93, twin=False, **k):
         """twin: only the half x > 0 is made and then mirrored; sockets stay equal and every face counts twice"""
         if twin: lo = (0.0,) + tuple(lo[1:]); n = n // 2
         from skimage.measure import marching_cubes
         lo, hi = np.array(lo, float), np.array(hi, float); X = [np.arange(lo[i], hi[i] + step, step) for i in range(3)]; G = np.stack(np.meshgrid(*X, indexing="ij"), -1); D = s.d(G); V, T, *_ = marching_cubes(D, 0.0, spacing=(step,) * 3); V = V + lo
         W_ = V[T]; m = np.cross(W_[:, 1] - W_[:, 0], W_[:, 2] - W_[:, 0]); g = s.N(W_.mean(1)); T = T if (m * g).sum() > 0 else T[:, [0, 2, 1]]                 # which way round: asked once for the whole, a single face can be mistaken
         from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
-        lab = cc(coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), shape=(len(V),) * 2), directed=False)[1]; big = np.bincount(lab[T[:, 0]]); T = T[big[lab[T[:, 0]]] > max(40, .03 * len(T))]; V[np.abs(V[:, 0]) < 1e-3, 0] = 0; V, keep = thin(V, T, n, twin)                                    # crumbs out
+        lab = cc(coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), shape=(len(V),) * 2), directed=False)[1]; big = np.bincount(lab[T[:, 0]]); T = T[big[lab[T[:, 0]]] > max(40, .03 * len(T))]; V[np.abs(V[:, 0]) < 1e-3, 0] = 0; V, keep = thin(V, T, n, twin, **k)                                    # crumbs out
         F = pair(V, keep, flat)
         if twin: m = len(V); V = np.concatenate((V, V * (-1, 1, 1))); F = F + [[i + m for i in f][::-1] for f in F]
         return V, F
@@ -105,10 +108,15 @@ class Clay:
         for t in F:
             K = [V[i] for i in t] if len(t) == 4 else [V[t[0]], V[t[1]], V[t[2]], V[t[2]]]; M = [NV[i] for i in t] if len(t) == 4 else [NV[t[0]], NV[t[1]], NV[t[2]], NV[t[2]]]; W = [place(*p) for p in K]; n0 = nrm_(np.cross(K[2] - K[0], K[3] - K[1])); mid = sum(W) / 4
             def args(u, v, M=M, n0=n0): A = (M[0] * (1 - u[..., None]) + M[1] * u[..., None]) * (1 - v[..., None]) + (M[3] * (1 - u[..., None]) + M[2] * u[..., None]) * v[..., None]; win = .6 if not weld else (.6 * np.clip(16 * u * (1 - u) * v * (1 - v), 0, 1) ** .5)[..., None]; return NS(smooth=nrm_(A), N=nrm_(A), aim=nrm_(A + win * n0), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u)
-            def f(q, n0=n0):
+            def f(q, n0=n0, W=W, mid=mid, args=args):
                 if not weld or getattr(q, "sub", False): return shade(q, n0)
+                ex = nrm_(W[1] - W[0] + W[2] - W[3]); ex = nrm_(ex - q.n * (ex @ q.n)); ey = np.cross(q.n, ex); c2 = np.array([((x - mid) @ ex, (x - mid) @ ey) for x in W]); hh = np.array([float((x - mid) @ q.n) for x in W]); X = np.stack(((q.P - mid) @ ex, (q.P - mid) @ ey), -1); u_, v_ = np.full(X.shape[:-1], .5), np.full(X.shape[:-1], .5)
+                for _ in range(7):                                                                       # where on the crooked face: solved exactly. mesh.face takes v from the height alone, which is wrong along every slanted edge
+                    F_ = (c2[0] * ((1 - u_) * (1 - v_))[..., None] + c2[1] * (u_ * (1 - v_))[..., None] + c2[2] * (u_ * v_)[..., None] + c2[3] * ((1 - u_) * v_)[..., None]) - X; Ju = (c2[1] - c2[0]) * (1 - v_)[..., None] + (c2[2] - c2[3]) * v_[..., None]; Jv = (c2[3] - c2[0]) * (1 - u_)[..., None] + (c2[2] - c2[1]) * u_[..., None]; det = Ju[..., 0] * Jv[..., 1] - Ju[..., 1] * Jv[..., 0]; det = np.where(np.abs(det) < 1e-4, 1e-4, det)
+                    u_ = np.clip(u_ - (F_[..., 0] * Jv[..., 1] - F_[..., 1] * Jv[..., 0]) / det, -.25, 1.25); v_ = np.clip(v_ - (Ju[..., 0] * F_[..., 1] - Ju[..., 1] * F_[..., 0]) / det, -.25, 1.25)
+                q.P = q.P + ((hh[0] * (1 - u_) + hh[1] * u_) * (1 - v_) + (hh[3] * (1 - u_) + hh[2] * u_) * v_)[..., None] * q.n; ku, kv = np.clip(u_, 0, 1), np.clip(v_, 0, 1); t_ = args(ku, kv); q.aim, q.smooth, q.u, q.v = t_.aim, t_.smooth, ku, kv      # the face is flat, its four corners seldom are: the paint is taken from the bent surface, so two neighbours agree along their edge
                 e1, e2 = axes(q.P); P0 = q.P; out_ = 0; q.sub = True                                                    # four looks for every point, or fine marks break up differently on each face
-                for a, b in ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25)): q.P = P0 + (e1 * a + e2 * b) / res; out_ = out_ + shade(q, n0) / 4
+                for a, b in ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25)): q.P = P0 + (e1 * a + e2 * b) / (res * __import__("brush").FINE); out_ = out_ + shade(q, n0) / 4
                 q.P = P0; return out_
             def shade(q, n0):
                 if over is None: return shot(q, s, look, n0)
@@ -124,23 +132,23 @@ class Clay:
                 c, h, wt = np.zeros(P.shape), np.zeros(w.shape), np.zeros(w.shape); raw = np.zeros(w.shape, bool)
                 for i, (nm, _) in enumerate(s.parts):
                     m = w == i
-                    if m.any(): c[m], h[m], wt[m] = look(nm, H[m], n[m], np.clip(edge[m] - .25, 0, 1), np.clip(oc[m] - .25, 0, 1)); raw |= m & (nm in ("fire", "void"))
+                    if m.any(): c[m], h[m], wt[m] = look(nm, (P if weld else H)[m], n[m], np.clip(edge[m] - .25, 0, 1), np.clip(oc[m] - .25, 0, 1)); raw |= m & (nm in ("fire", "void"))
                 q.N = nrm_(n @ turn.T); slope = None
                 if weld:
                     t1 = nrm_(np.cross(n, np.where(np.abs(n[..., 1:2]) < .8, np.array((0, 1., 0)), np.array((1., 0, 0))))); t2 = np.cross(n, t1); st_ = .2 / k; slope = 0
                     for t_ in (t1, t2):
-                        H2 = H + t_ * st_; H2 = H2 - n * np.clip(s.d(H2), -.2, .2)[..., None]; h2 = h.copy()
+                        H2 = P + t_ * st_; h2 = h.copy()
                         for i, (nm, _) in enumerate(s.parts):
                             m = w == i
                             if m.any(): h2[m] = look(nm, H2[m], n[m], np.clip(edge[m] - .25, 0, 1), np.clip(oc[m] - .25, 0, 1))[1]
                         slope = slope + np.clip((h2 - h) / (st_ * k), -3, 3)[..., None] * (t_ @ turn.T)
                 a = np.clip(oc * .80, 0, dim)[..., None] * (1 - raw[..., None]); keep_ = c.copy(); c = c * (1 - a * np.array((.90, .98, .96))); r = (c, h, wt * (1 - .7 * np.clip(oc, 0, 1)))
                 c = lit(c, h, r[2], q.N, *axes(q.P), res, sss, slope=slope); c = np.where(raw[..., None], keep_, c)
-                if weld: c = c * plate(q.smooth @ turn.T, q.n)[..., None]
+                if weld: c = c * np.clip(plate((s.N(H, .9) if weld == "near" else q.smooth) @ turn.T, q.n), .6, 1.45)[..., None]; top = c.max(-1, keepdims=True); c = c * np.where(top > 205, (205 + (top - 205) * .30) / np.maximum(top, 1), 1)
                 elif even: g = lambda y: .66 + .40 * np.clip(.5 + .5 * y, 0, 1); c = c * (1 + even * (np.clip(g(q.N[..., 1]) / g(float((turn @ n0)[1])), .72, 1.38) - 1))[..., None]       # the game lights each flat plate by itself; what it will do wrong is painted in the other way, so the seams go
                 if hole: c = c.copy(); c[hole(P) if callable(hole) else miss] = np.nan
                 return c
-            p = mat(f, res, True); tw = max(abs(float((x - mid) @ (turn @ n0))) for x in W) if weld else 0; B.face(bone, W, mid - turn @ n0 * 2, p, args, res, grow=(.15 if weld else .09) + min(.35, .7 * tw), two=two)
+            p = mat(f, res, True); tw = max(abs(float((x - mid) @ (turn @ n0))) for x in W) if weld else 0; B.face(bone, W, mid - turn @ n0 * 2, p, args, res, grow=(.16 if weld else .09) + min(.35, .7 * tw), two=two, free=bool(weld))
 def gamelight(N): return .725 + .275 * N[..., 1] - .1 * N[..., 0] ** 2 + .1 * N[..., 2] ** 2         # what the game does to a face that looks towards N; the page does nearly the same
 def plate(N, n): """what a flat face that looks towards n must be painted with, so that the game shows it as if it were round and looked towards N"""; return np.clip(gamelight(N) / gamelight(np.asarray(n, float)), .6, 1.7)
 def axes(P): u = P[-1, 0] - P[0, 0] if P.shape[0] > 1 else np.array((1., 0, 0)); v = P[0, -1] - P[0, 0] if P.shape[1] > 1 else np.array((0, 1., 0)); return u / (np.linalg.norm(u) + 1e-9), v / (np.linalg.norm(v) + 1e-9)

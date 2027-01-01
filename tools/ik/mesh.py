@@ -8,14 +8,19 @@ from types import SimpleNamespace as NS
 import numpy as np
 from scipy.ndimage import uniform_filter, map_coordinates, gaussian_filter
 unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+FINE = 1.0
+def finer(k):
+    """so many times as many points along every face"""
+    global FINE
+    import brush; FINE = brush.FINE = k
 class Quad: __slots__ = ("o", "eu", "ev", "f", "bone", "tex", "n", "res", "two", "src")
 class Body:
     def __init__(s, lo=(-52, -6, -52), hi=(52, 86, 44), step=.8): s.quads, s.occ, s.grid, s.lo, s.hi, s.st, s.seed, s.last = [], [], None, np.array(lo, float), np.array(hi, float), step, 0, None
-    def face(s, bone, K, C, paint, args, res, grow=.1, two=False):
+    def face(s, bone, K, C, paint, args, res, grow=.1, two=False, free=False):
         """K: corners a0 b0 b1 a1 (a, b round the limb; 0, 1 along it); C a point inside; args(u, v) with u, v in 0..1 -> what the paint needs"""
-        a0, b0, b1, a1 = K; m0, m1 = (a0 + b0) / 2, (a1 + b1) / 2; l = unit(m1 - m0); w = (b0 - a0) + (b1 - a1)
+        res = res * FINE; a0, b0, b1, a1 = K; m0, m1 = (a0 + b0) / 2, (a1 + b1) / 2; l = unit(m1 - m0); w = (b0 - a0) + (b1 - a1)
         if np.linalg.norm(w) < 1e-6 or np.linalg.norm(m1 - m0) < 1e-6: return
-        w = unit(w - l * (w @ l)); n = np.cross(l, w); mid = (m0 + m1) / 2; grow = min(grow, .07 * float(np.linalg.norm(b0 - a0) + np.linalg.norm(b1 - a1)) / 2 + .02)
+        w = unit(w - l * (w @ l)); n = np.cross(l, w); mid = (m0 + m1) / 2; grow = grow if free else min(grow, .07 * float(np.linalg.norm(b0 - a0) + np.linalg.norm(b1 - a1)) / 2 + .02)
         if n @ (mid - C) < 0: n = -n
         k = [((p - mid) @ w, (p - mid) @ l) for p in K]; W = max(abs(x) for x, _ in k) + grow; H = max(abs(y) for _, y in k) + grow; ni, nj = max(1, round(2 * W * res)), max(1, round(2 * H * res)); s.seed += 1
         def tex():
@@ -23,13 +28,21 @@ class Body:
             for (x0, y0), (x1, y1) in zip(kk, kk[1:] + kk[:1]):
                 L = math.hypot(x1 - x0, y1 - y0)
                 if L > .03: inn &= ((x1 - x0) * (T - y0) - (y1 - y0) * (U - x0)) / L > -max(grow, .22 / res)
+            if free:                                                                                  # the overlap goes round the corners: with straight sides a sharp corner would stick out like a thorn
+                far = np.full(U.shape, 1e9)
+                for (x0, y0), (x1, y1) in zip(kk, kk[1:] + kk[:1]): ex, ey = x1 - x0, y1 - y0; z = np.clip(((U - x0) * ex + (T - y0) * ey) / (ex * ex + ey * ey + 1e-9), 0, 1); far = np.minimum(far, np.hypot(U - x0 - z * ex, T - y0 - z * ey))
+                core = np.ones(U.shape, bool)
+                for (x0, y0), (x1, y1) in zip(kk, kk[1:] + kk[:1]):
+                    L = math.hypot(x1 - x0, y1 - y0)
+                    if L > .03: core &= ((x1 - x0) * (T - y0) - (y1 - y0) * (U - x0)) / L >= 0
+                inn &= core | (far <= max(grow, .36 / res))
             v = np.clip((T - (k[0][1] + k[1][1]) / 2) / max(1e-6, (k[2][1] + k[3][1]) / 2 - (k[0][1] + k[1][1]) / 2), 0, 1); xa, xb = k[0][0] + (k[3][0] - k[0][0]) * v, k[1][0] + (k[2][0] - k[1][0]) * v; u = np.clip((U - xa) / np.where(np.abs(xb - xa) < 1e-6, 1e-6, xb - xa), 0, 1)
             P = mid + U[..., None] * w + T[..., None] * l; q = args(u, v); q.P, q.n = P, n; ev = getattr(paint, "even", False); N0 = unit(q.N); q.N = N0 if ev else unit(q.N * .8 + n * .35); c = paint(q)
             if ev: from clay import plate; c = c * plate(N0, n)[..., None]                       # soft round things: painted so that the flat light of the game does not show the faces
             if not getattr(paint, "raw", False): c = s.light(c, q)
             if s.last: c = s.last(c, q, s.hidden(P, q.N), bool(getattr(paint, "raw", False)), getattr(paint, "soil", 1.0))      # a last coat over everything: dirt, blood
             c = np.clip(c, 0, 255); c[~inn] = np.nan; return c.astype(np.float32)
-        q = Quad(); q.o, q.eu, q.ev, q.f, q.bone, q.tex, q.n, q.res, q.two = mid - w * W - l * H, w * 2 * W, l * 2 * H, tex, bone, None, n, res, two; s.quads.append(q)
+        q = Quad(); q.o, q.eu, q.ev, q.f, q.bone, q.tex, q.n, q.res, q.two = mid - w * W - l * H, w * 2 * W, l * 2 * H, tex, bone, None, n, res, two; q.src = None; s.quads.append(q)
     def loft(s, bone, pts, W, paint, D=None, sides=6, F=(0, 0, -1), dome=(0, 0), res=None, solid=True, form=None, turn=.5, L=None, s0=0.0, smooth=0, cap=1):
         """a closed limb through rings. bone: one name, or a function of (piece, pieces). dome: round off the start and the end (1 a ball). form(v, th): swells and hollows, as a factor. smooth: so many rings laid along a curve through the points"""
         P = np.array(pts, float); n = len(P); W = np.full(n, W, float) if np.isscalar(W) else np.array(W, float); D = W * 1.0 if D is None else np.full(n, D, float) if np.isscalar(D) else np.array(D, float); F = np.array(F, float); F = np.tile(F, (n, 1)) if F.ndim == 1 else F
@@ -91,7 +104,27 @@ class Body:
     def paint(s):
         s.grid is None and s.bake()
         for q in s.quads:
-            if q.tex is None: q.tex = q.f()
+            if q.tex is None and q.src is None: q.tex = q.f()
+        for q in s.quads:
+            if q.tex is None: l, a, b = q.src; l.tex = l.f() if l.tex is None else l.tex; q.tex = l.tex[::a, ::b]
+        return s
+    def twins(s, left="_l", right="_r", middle=()):
+        """the right limb wears the paint of the left one, turned over: both lie once on the sheet, and the room goes into finer points"""
+        M = np.array((-1., 1, 1)); mid = lambda q: q.o + (q.eu + q.ev) / 2; L = {}
+        for q in s.quads:
+            if q.bone.endswith(left): L.setdefault(q.bone[:-len(left)], []).append(q)
+        for q in s.quads:
+            if not q.bone.endswith(right): continue
+            for l in L.get(q.bone[:-len(right)], ()):
+                if np.abs(mid(l) * M - mid(q)).max() < .02 and abs(l.n * M @ q.n) > .999 and abs(np.linalg.norm(l.eu) - np.linalg.norm(q.eu)) < .02 and abs(np.linalg.norm(l.ev) - np.linalg.norm(q.ev)) < .02 and abs(unit(l.eu * M) @ unit(q.eu)) > .999: q.src = (l, 1 if l.eu * M @ q.eu > 0 else -1, 1 if l.ev * M @ q.ev > 0 else -1); break
+        L = {}
+        for q in middle:
+            if mid(q)[0] > .05: L.setdefault((q.bone,) + tuple(np.round(mid(q)[1:]).astype(int)), []).append(q)
+        for q in middle:                                                                     # the halves of the trunk as well
+            if mid(q)[0] >= -.05 or q.src is not None: continue
+            y, z = np.round(mid(q)[1:]).astype(int)
+            for l in [l for dy in (-1, 0, 1) for dz in (-1, 0, 1) for l in L.get((q.bone, y + dy, z + dz), ())]:
+                if np.abs(mid(l) * M - mid(q)).max() < .02 and abs(l.n * M @ q.n) > .999 and abs(np.linalg.norm(l.eu) - np.linalg.norm(q.eu)) < .02 and abs(np.linalg.norm(l.ev) - np.linalg.norm(q.ev)) < .02 and abs(unit(l.eu * M) @ unit(q.eu)) > .999: q.src = (l, 1 if l.eu * M @ q.eu > 0 else -1, 1 if l.ev * M @ q.ev > 0 else -1); break
         return s
     def few(s, n=128, skip=()):
         """as the old engines did: the whole body with so many colours and no more"""
