@@ -37,8 +37,9 @@ Nothing from here sees the game. There are four levels, never mixed up:
 The zoo's hall has two kinds of tests on one list. **Performance** counts what a device can carry. **Mechanics** saves whoever tests the walk, the commands and the waiting: a scene sets itself up before him in 10 to 20 seconds, he looks, and presses Good, Odd or Skip. On a branch since 2027-01-01, mock-tested, not seen in the game yet.
 
 1. Add a row to `SCENES` in `lab_scenes.js`. Its head says what each field is; the menu, the marks, the board and the QR come by themselves.
-2. **Run the code of the game, never a copy.** If it has no way in, give it a narrow one that takes an animal, a player or a place (`kingLab` in `claws.js`, `logStage` in `floor_log.js`, `graveStep` in `floor_grave.js`).
+2. **Run the code of the game, never a copy.** If it has no way in, give it a narrow one that takes an animal, a player or a place (`kingLab` in `claws.js`, `logStage` in `floor_log.js`, `graveStep` in `floor_grave.js`). Look for one that is there already: the Evil Fucking Skeletons needed no line of their own file changed, `notice(m, player)` and `mindOf(m)` were exported.
 3. Use only what `c` offers. Animals and blocks go by themselves, and health, hunger, armour, game mode and difficulty come back, also after he walks out, dies or the game closes. **A scene that changes anything else must add it to `keep` and `giveBack` in `lab_stage.js`.**
+   **`c.animal` gives an exhibit, `c.wild` a wild one.** Some minds (the skeletons) leave everybody alone while a tag begins with `qolzoo_`; `c.wild` uses another tag and the spawn event you name. What such animals throw goes into the row's `litter`. Blows add up: `bear` waits and heals after each, or a test kills its visitor.
 4. Let the script judge what it can measure, and return `ok: null` where only eyes can tell. Scripts cannot see how a move looks.
 5. `lab_scene_test` plays every row, breaks it off at many moments and compares the hall block by block. *It worked when no line says FAIL and the length it prints fits `secs`.*
 6. What the hall cannot show honestly goes into `OUTSIDE` with the reason, and is not faked.
@@ -63,7 +64,7 @@ The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: 
 | events | `events2`, `leap_events`, `days`, and its own (`arack`, `ufo`, `banner`) |
 | religion | `faith`, and its own (`communion`, `kippa`, `mecca`, `satanist`, `diet`, `daybuff`, `shear`) |
 | ants | `nest`, `nests`, `colony`, `queen`, `larder` |
-| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `insect_house`, `scenes`, `mural`, `visit`, `race`; its test hall `lab`, `lab_photo`, `lab_scene` |
+| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `insect_house`, `scenes`, `living_museum`, `mural`, `visit`, `race`; its test hall `lab`, `lab_photo`, `lab_scene` |
 | Mars, the tower, the cenote | `mars`, `marsgeo`, `aliens`; `babel`; `cenote` |
 | the floor of the woods | `floor`, `floor_grave`, `floor_fire`, `floor_together` |
 | speed | `cost`, `fewer_searches`, `ruler`, `rush` |
