@@ -71,8 +71,8 @@ def drop(X0):
                     if not free: X[held] = pin
                     for k in range(N):
                         d = X[k + 1] - X[k]; l = np.linalg.norm(d)
-                        if main and l < L[k] and l > L[k] * .55: continue          # links push together: it piles up
-                        e = d * (1 - (L[k] if l > L[k] else L[k] * .55) / max(l, 1e-6)) if main else d * (1 - L[k] / l); w0 = (0. if k == 0 and not free else .5) if main else 1. if k + 1 == N else .5; X[k] += e * w0; X[k + 1] -= e * (1 - w0)
+                        if main and l < L[k] and l > L[k] * .8: continue          # links push together: it piles up
+                        e = d * (1 - (L[k] if l > L[k] else L[k] * .8) / max(l, 1e-6)) if main else d * (1 - L[k] / l); w0 = (0. if k == 0 and not free else .5) if main else 1. if k + 1 == N else .5; X[k] += e * w0; X[k + 1] -= e * (1 - w0)
                 H_ = X[:, (0, 2)] - (0, MID_Z * 2); r = np.linalg.norm(H_, axis=1); far = r > (RC - 2.) * 2
                 if not main: far[-1] = False
                 H_[far] *= ((RC - 2.) * 2 / r[far])[:, None]; X[:, 0], X[:, 2] = H_[:, 0], H_[:, 1] + MID_Z * 2; on = 0 * r > 1

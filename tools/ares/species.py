@@ -27,6 +27,8 @@ def plume(B, bones, path, width, up, res=3.2, ragged=0.):
         from types import SimpleNamespace as NS
         B.face(bones[min(i, len(bones) - 1)], K, sum(K) / 4 - N_, base, lambda u, v, a=a, b=b, N_=N_: NS(N=np.broadcast_to(N_, u.shape + (3,)).copy(), s=v, v=a + (b - a) * v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), res, two=True, grow=.04)
 WINGS = {"f": dict(pts=((10.5, 42, -14), (27, 47, -23), (50, 50, -22), (70, 51, -10)), tip=(172, 50, 78), last=(50, 47, 22), sec=23, par="chest"), "b": dict(pts=((8.5, 51, -5), (20, 60, -3), (37, 68, 3), (52, 73, 12)), tip=(134, 88, 92), last=(35, 65, 36), sec=20, par="chest")}
+# hind legs as his are, joint for joint (the owner, 2027-01-01, 22:27: the same flowing walk and run as the abomination): on the little swift's feet it had before nothing could walk
+LEG = (("thigh", "pelvis", (7.5, 30., 32.), (12., 18.5, 24.)), ("shin", "thigh", (12., 18.5, 24.), (11., 10.5, 34.)), ("foot", "shin", (11., 10.5, 34.), (11.5, 2.9, 27.5)), ("toes", "foot", (11.5, 2.9, 27.5), (11.5, .9, 20.5)))
 def swirl(n=24):
     """long, one soft wave, and then it rolls up"""
     P = [V(0, 33.8, 42)]; a, step = -4., 9.0
@@ -42,7 +44,7 @@ def bones_():
         for w, d in WINGS.items():
             p = d["pts"]; e = V(*p[3]); t = V(*d["tip"]); A(f"{w}_arm_{n}", d["par"], m(p[0]), m(p[1]), (0, 1, 0)); A(f"{w}_fore_{n}", f"{w}_arm_{n}", m(p[1]), m(p[2]), (0, 1, 0)); A(f"{w}_hand_{n}", f"{w}_fore_{n}", m(p[2]), m(p[3]), (0, 1, 0)); A(f"{w}_tip_{n}", f"{w}_hand_{n}", m(e + (t - e) * .36), m(t), (0, 1, 0))
             A(f"{w}_fana_{n}", f"{w}_hand_{n}", m(p[2]), m(d["last"]), (0, 1, 0)); A(f"{w}_fanb_{n}", f"{w}_hand_{n}", m((V(*p[2]) + V(*p[3])) / 2), m((V(*d["last"]) + V(*d["tip"])) / 2), (0, 1, 0)); c_ = (V(*p[1]) + V(*p[2])) / 2; A(f"{w}_sec_{n}", f"{w}_fore_{n}", m(c_), m(c_ + V(0, 0, d["sec"])), (0, 1, 0))          # the feathers of hand and forearm close like a fan
-        A("leg_" + n, "pelvis", m((4.6, 29.6, 30)), m((5.0, 27.4, 36)))
+        for b, p_, a, e in LEG: A(f"{b}_{n}", p_ if p_ == "pelvis" else f"{p_}_{n}", m(a), m(e))
     return S
 def living():
     S = bones_(); B = Body(lo=(-60, 0, -96), hi=(60, 96, 120), step=1.0); T, W, D = TRUNK; zs = [45, 38, 30, 21, 12, 3, -6, -14, -24]; Z = [p[2] for p in T][::-1]; at = lambda a: [float(np.interp(z, Z, a[::-1])) for z in zs]; mid = lambda a, b, t: tuple(V(*a) * (1 - t) + V(*b) * t); keep = naked.flesh; naked.flesh = lambda kind="all": keep("core")
@@ -74,8 +76,11 @@ def living():
                 for j in range(c):
                     t = (j + .5) / c; o = a * (1 - t) + b * t; e = o + un((tip - p[3]) * .55 * (i == 2) * t + V(2, -.3, 20)) * (12.5 if i < 2 else 15) * k
                     for y in (1.5, -1.3): plume(B, [names[i]], [m(o + V(0, y, 0)), m(e + V(0, y * .35, 0))], 6.6 * k, (0, 1 if y > 0 else -1, 0), 3.0)
-        hip, kn = (4.2, 30.4, 30), (4.9, 27.6, 34.5); B.loft("leg_" + n_, [m(hip), m(kn)], [4.2, 2.4], quillbone(), sides=6, dome=(.3, .5)); B.loft("leg_" + n_, [m(kn), m((4.7, 27.6, 39))], [1.5, 1.1], horn(5, .10, .22), sides=5)
-        for a in (-.5, .1, .7): B.loft("leg_" + n_, [m((4.7, 27.6, 38.6)), m((4.7 + a * 2, 26.4, 42)), m((4.7 + a * 2.3, 25.0, 43))], [.9, .7, .1], horn(5, .08, .3), sides=3)
+        hip, kn, an, ba, to = LEG[0][2], LEG[0][3], LEG[1][3], LEG[2][3], LEG[3][3]; mix_ = lambda a, b, t: tuple(V(*a) * (1 - t) + V(*b) * t)
+        B.loft("thigh_" + n_, [m(mix_(hip, kn, -.15)), m(mix_(hip, kn, .35)), m(mix_(hip, kn, 1.05))], [6.2, 6.6, 3.6], quillbone(), [8.2, 7.6, 4.0], sides=7, F=(0, 0, -1), dome=(.5, .5)); B.loft("shin_" + n_, [m(kn), m(mix_(kn, an, .5)), m(an)], [3.3, 2.7, 1.5], quillbone(), [3.8, 3.0, 1.6], sides=6, F=(0, 1, 0), dome=(.4, .3)); B.loft("foot_" + n_, [m(an), m(ba)], [1.5, 1.35], horn(5, .10, .22), sides=5, dome=(.4, .3))
+        for a, L_ in ((-.55, .9), (0., 1.1), (.55, .9)): o = V(*ba); e = V(math.sin(a), 0, -math.cos(a)) * 8.5 * L_; B.loft("toes_" + n_, [m(o + V(0, -.4, 0)), m(o + e * .6 + V(0, -.6, 0)), m(o + e * .95 + V(0, .1, 0)), m(o + e * 1.28 + V(0, -2.5, 0))], [1.3, 1.1, .95, .1], horn(5, .08, .3), sides=4)
+        B.loft("toes_" + n_, [m(V(*ba)), m(V(*ba) + V(-.6, -.8, 3.6)), m(V(*ba) + V(-.8, -2.5, 5.4))], [1.1, .8, .1], horn(5, .08, .3), sides=4)
+        for a, b, w_, up in ((hip, (9.5, 17., 37.), 6.5, 1), ((9.5, 25., 28.), (12.4, 11.5, 36.), 5.5, 1)): plume(B, ["thigh_" + n_], [m(a), m(mix_(a, b, .55)), m(b)], w_, V(s, .2, .2), 3.0)          # feathered breeches over the knee
     return S, B
 def air(S, u, beat=1., glide=0., roll=0.):
     """one moment of flight; the hind pair beats a third of a turn after the front pair"""
@@ -86,7 +91,7 @@ def air(S, u, beat=1., glide=0., roll=0.):
     for n, s in (("l", 1), ("r", -1)):
         for k, ph, am in (("f", 0, 1.), ("b", 2.1, .8)):
             a = math.sin(w + ph); b = math.sin(w + ph - .7); c = math.sin(w + ph - 1.35); A = beat * am; P.turn(f"{k}_arm_{n}", rz(s * (A * 24 * a + glide * (3 if k == "f" else 2)))); P.turn(f"{k}_fore_{n}", rz(s * (A * 13 * b - 2))); P.turn(f"{k}_hand_{n}", rz(s * (A * 14 * b - 3)) @ ry(s * 5 * A * (b < 0) * b)); P.turn(f"{k}_tip_{n}", rz(s * (A * 17 * c - 4)))
-        P.turn("leg_" + n)
+        [P.turn(f"{b}_{n}") for b in ("thigh", "shin", "foot", "toes")]
     return P
 def moves_(S): return {"fly": ([air(S, i / 40) for i in range(40)], 1.5, True), "glide": ([air(S, i / 80, .16, 1.) for i in range(80)], 5.0, True)}
 def dusk(W, H, seed=3):

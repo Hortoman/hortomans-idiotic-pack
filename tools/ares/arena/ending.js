@@ -10,5 +10,6 @@ function scenery() {
 function props() {
   if (!home) return; const g = (q) => [q.x * U, q.y * U, q.z * U], l = home.bird.lever, on = home.armed ? 0.5 + 0.5 * Math.sin(clock * 5) : 0; box([0, -8, 0], [16, 16, 16], 0, [0.23, 0.2, 0.19], g(l)); box([0, 8, 0], [4, 18, 4], 0, [0.45 + 0.5 * on, 0.3 + 0.35 * on, 0.16], g(l), home.open ? 0.7 : -0.7);
   if (!home.open && X.birds.length) for (const s of [-1, 1]) box([0, 8, 0], [136, 14, 272], 0, [0.25, 0.15, 0.11], [s * 69, home.bird.lid * U, 14 * U]);
+  if (home.shuts && !X.birds.length) { const k = Math.max(0, Math.min(1, (sys.tick - home.shuts + 45) / 45)), w = 136, open_ = 136 * (1 - k); for (const s of [-1, 1]) box([0, 8, 0], [w, 16, 272], 0, [0.34, 0.2, 0.13], [s * (w / 2 + open_), 93 * U, 14 * U]); }          // the gate of the pit: it meets through his main chain
   for (const s of X.sparks) { const k = 5 + 2 * Math.sin(clock * 14), c = s.item === "qol:phoenix_down" ? [1, 0.78, 0.3] : [0.45, 0.65, 1]; box([0, 0, 0], [k, k, k], clock * 4, c, g(s)); box([0, 0, 0], [k * 0.5, k * 3, k * 0.5], clock * 2, c, g(s)); } for (const i of sys.dim.items ?? []) { const c = i.id === "qol:phoenix_down" ? [0.95, 0.6, 0.2] : [0.4, 0.55, 0.85]; box([0, 7 + 2 * Math.sin(clock * 3), 0], [7, 9, 2], clock * 1.6, c, g(i.l)); }
 }

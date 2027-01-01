@@ -37,8 +37,8 @@ export function watched(b, p) { let h, v; try { h = p.getHeadLocation(); v = p.g
 /** where it comes down: near the middle, not on what it came out of, and on nobody's head */
 function bed(b) { const m = b.o.mid ?? b.from, all = people(b, 60); let best; for (let i = 0; i < 48; i++) { const a = i * 0.3927, r = 3 + Math.floor(i / 16) * 4.5, q = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r }, d = Math.min(10, Math.hypot(q.x - b.from.x, q.z - b.from.z)) * 2 + Math.min(9, ...all.map((p) => Math.hypot(q.x - p.location.x, q.z - p.location.z))) * 2 - r * 0.3; if (!best || d > best.d) best = { ...q, d }; } return { x: best.x, z: best.z }; }
 /** Flight is blows, not a lift (his word, 2027-01-01, 21:51): while the wings go down it is thrown upwards, then it hangs, sinks a little, and is thrown again. tick: since the blow began; every BEAT ticks one (the clips climb and takeoff have the same) */
-export const BEAT = ACTS.climb.n, BLOW = 5;
-function thrown(b, tick, power) { const k = ((tick % BEAT) + BEAT) % BEAT; if (tick >= 0 && k < BLOW) b.vy += power; b.vy = (b.vy - 0.016) * 0.885; b.loc.y += b.vy; const m = b.o.mid; if (m) { b.loc.x += (m.x - b.loc.x) * 0.06; b.loc.z += (m.z - b.loc.z) * 0.06; } }
+export const BEAT = ACTS.climb.n, BLOW = 4, SECOND = Math.round(BEAT * 0.42);          // two blows a beat: the first pair of wings, then the second (phoenix.py: APART)
+function thrown(b, tick, power) { const k = ((tick % BEAT) + BEAT) % BEAT; if (tick >= 0 && (k < BLOW || k >= SECOND && k < SECOND + BLOW)) b.vy += power * 0.83; b.vy = (b.vy - 0.016) * 0.885; b.loc.y += b.vy; const m = b.o.mid; if (m) { b.loc.x += (m.x - b.loc.x) * 0.06; b.loc.z += (m.z - b.loc.z) * 0.06; } }
 const freed = (b) => !b.o.lid || b.o.isOpen?.();
 /** the two things that fall out of its flight */
 export const sparks = [];
@@ -78,7 +78,7 @@ const STAGE = {
   },
   rise(b) { const p = nearest(b, 60); if (b.t < 24 || b.t > 64) looking(b, undefined); else if (p) looking(b, p.location); if (b.t === 30) tell(b, "§7§oLight. It had forgotten."); if (b.t >= ACTS.rise.n) { b.vy = 0; go(b, "takeoff", "takeoff"); } },
 };
-const PACE = 27 / 16 / 0.62 / ACTS.stalk.n;          // blocks a tick: as far as its wrists carry it (tools/ares/phoenix.py: STEP, DUTY, ROUND)
+const PACE = 50 / 16 / ACTS.stalk.n;          // blocks a tick: as far as its feet carry it (tools/ares/gaits.py: BULL, walk, one stride)
 /** which way to the lever, round what it came out of; nothing when it is there, or something stands before it */
 function way_(b) {
   const l = b.o.lever; if (!l || Math.hypot(l.x - b.loc.x, l.z - b.loc.z) < 7) return undefined; const m = b.o.mid, r = m && Math.hypot(b.loc.x - m.x, b.loc.z - m.z), most = (b.o.ring ?? 30) - 8; if (r > most && Math.hypot(l.x - m.x, l.z - m.z) > r) return undefined;
