@@ -176,3 +176,8 @@ His question: excess bulk, irrelevant things, conflicts, redundance.
 - *Each clip alone:* two that play together may add up. Nobody has looked at it in the game.
 - Look at the figures: `uv run --python 3.12 --with pillow --with numpy --with pyoxipng==9.1.1 python tools/light/squeeze.py`; with `--prove`, a second program measures the clips again.
 - **`weight_test`** fails when a kind of file, or all together, grows by more than 3 MB, or the pictures in memory by more than 10. On purpose: `SAY=1`, commit `tools/check/weight.json`, and say it in the changelog.
+
+**One sheet for all coats** (`tools/light/one_sheet.py`, before the packing, also only on the copies). Coats of one animal share much paint: claws, teeth, eyes, holes. Each different piece goes once on a common sheet, and every coat gets a body that only reads elsewhere. Seven animals, 26.5 to 21.1 MB of memory and 1.4 MB of download; 62,922 faces read again, none shows another texel. Two coats win little (Canon 6 %), five win up to 41 %.
+- Not taken: the animals with several bodies (Diprotodon, echidna: their controller already picks a body), the old box animals (a tenth of a MB each), and the bosses and skeletons, which need the owner's word.
+- **Nobody has seen it in the game.** To look at: thin lines of a wrong colour along edges from afar, since pieces stand side by side.
+- `looks_test` and `sheets_test` read the repository, not the package: what proves the package is the tool itself, which stops the release at the first face that differs.
