@@ -187,6 +187,17 @@ His words: "The hooks used to look sharper i remember, or maybe im hallucinating
 - In the helm the lower hook sits higher and the upper ones a little deeper, so the lower one shows most, as he asked at 06:34. Measured: nothing comes through the shut helm.
 - Checked on the live page only. Picture: `tools/ares/pictures/war_engine_6.jpg`. Hull 2949 faces, naked 2433.
 
+## The chains on the stumps (2027-01-01, 07:52)
+
+His words, tidied: the wing stubs should have hanging chains, as that is where he hung from.
+
+- `chains.py`: five heavy rusty links on the eye of each stump, the last one torn open; in the naked body and in the machine. Ten bones more (`link1_` to `link5_`).
+- They are worked out as a real chain with weight that lies on the body (`hang`), once for every move; **a new move gets them by itself** through `all_` in `moves.py`. Loops run on without a jump.
+- Lesson: between two keys the game turns x, y and z separately; links that whip round flickered (179 degrees off for half a frame). Now: shortest turn from link to link, no folding back, more weight; the worst is 14.
+- The big shoulder plate is shorter at the back: its rim stood out in dark slivers.
+- Hull 3152 faces, naked 2655; the guide is 2500, both to be trimmed. Live page only, never in Minecraft. Picture: `tools/ares/pictures/chains_1.jpg`.
+- The chains that hold him at the start of the fight belong to the room and are still to be built.
+
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 
 - **Armour, for later:** completely **snug**, as little as possible beyond his outline, **chunky, not thin sheets**, **quite stiff**: what lies on a jaw moves with that jaw. More of Eva 01 in the idea. This throws out barracuda, pike and needle.

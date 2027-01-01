@@ -430,6 +430,7 @@ def onback(z): T, _, D = TRUNK; Z = [p[2] for p in T][::-1]; return float(np.int
 def build(heads=14):
     S = skeleton(); B = Body(lo=(-52, -6, -96), hi=(52, 76, 84), step=.8); T, W, D = TRUNK; zs = [45, 40, 34, 27.5, 21, 14, 7, 0, -6.5, -13, -19, -24]; Z = [p[2] for p in T][::-1]; at = lambda a: [float(np.interp(z, Z, a[::-1])) for z in zs]
     onehide(B)
+    import chains; chains.links(S, B)
     lining(B, ["pelvis"] * 4 + ["belly"] * 2 + ["chest"] * 6, list(zip([0] * 12, at([p[1] for p in T]), zs)), at(W), at(D), 14, (0, -1, 0), 1.32, caps=(0, 1), own="core")
     for z, h, b, n in ((-17, .9, 2.6, "chest"), (-9, 1.3, 3.0, "chest"), (0, 1.5, 3.2, "chest"), (9, 1.3, 3.0, "belly"), (18, .9, 2.6, "belly")):    # spines, sawn flat
         y = onback(z); sl = (onback(z - 2) - onback(z + 2)) / 4; up = un(V(0, 1, sl + .15)); a = V(0, y - 3, z); e = a + up * (h + 2.9); B.loft(n, [a, a + up * 3, e], [b * 1.6, b, b * .8], sawn(), [b * 2.6, b * 1.8, b * 1.5], sides=6); r = V(b * .36, 0, 0); g = un(np.cross(up, V(1, 0, 0))) * b * .72; B.face(n, [e - r - g, e + r - g, e + r + g, e - r + g], e - up, sawn_top(), flatargs(e), 6, grow=.3)
