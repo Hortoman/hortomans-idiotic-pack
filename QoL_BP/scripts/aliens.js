@@ -19,8 +19,8 @@ export function settle(e) {
 }
 // a house's alien, placed once when its chunk is built
 export function moveIn(dim, house) {
-  const e = dim.spawnEntity(`qol:alien_${house.kind}`, house.spawn);
-  settle(e);
+  const e = dim.spawnEntity(`qol:alien_${house.kind}`, house.spawn, { spawnEvent: "qol:settle" });   // born with it: a home (minecraft:home) given by an event after birth does nothing, and the game does not say so
+  e.addTag("qol_colonist");
   e.setDynamicProperty("qol:bed", JSON.stringify(house.bed));
   return e;
 }

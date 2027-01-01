@@ -27,6 +27,6 @@ export function tendSettlers(dim, places, near, far, ready) {
   for (const h of places.flatMap((q) => zooHouses(q.x, q.z, near))) {
     const tag = TAG + Math.floor(h.spawn.x) + "_" + Math.floor(h.spawn.z); if (have.has(tag) || out(h.spawn, near) || !ready(h.spawn.x, h.spawn.z)) continue;
     have.add(tag);
-    try { if (!dim.getBlock(h.spawn)) continue; const e = dim.spawnEntity("qol:alien_" + h.kind, h.spawn); e.addTag(tag); e.addTag("qol_colonist"); e.triggerEvent("qol:settle"); } catch (err) { warnOnce("zoo-settler", err); }
+    try { if (!dim.getBlock(h.spawn)) continue; const e = dim.spawnEntity("qol:alien_" + h.kind, h.spawn, { spawnEvent: "qol:settle" }); e.addTag(tag); e.addTag("qol_colonist"); } catch (err) { warnOnce("zoo-settler", err); }
   }
 }

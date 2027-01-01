@@ -47,9 +47,9 @@ const alien = (kind = "gun", fam = []) => { const e = { id: "a" + Math.random(),
   setDynamicProperty(k, v) { this.props[k] = v; }, getDynamicProperty(k) { return this.props[k]; }, teleport(l) { this.location = l; } }; return e; };
 {
   const e = alien(); const house = { kind: "gun", bed: { x: 10, y: 100, z: 10 }, spawn: { x: 12.5, y: 100, z: 11.5 } };
-  A.moveIn({ spawnEntity: () => e }, house);
-  ok(e.events.join() === "qol:settle" && e.hasTag("qol_colonist"), "a house's alien is settled (neutral)");
-  A.settle(e); ok(e.events.length === 1, "only once");
+  let born; A.moveIn({ spawnEntity: (_, __, o) => { born = o?.spawnEvent; return e; } }, house);
+  ok(born === "qol:settle" && !e.events.length && e.hasTag("qol_colonist"), "a house's alien is born settled: a home given after birth does not hold");
+  A.settle(e); ok(!e.events.length, "only once");
   e.location = { x: 20, y: 100, z: 20 }; A.sleepTick(e, true, 100); ok(e.events.at(-1) === "qol:night", "at night it heads home");
   e.location = { x: 11.5, y: 100, z: 11 }; A.sleepTick(e, true, 120); ok(e.events.at(-1) === "qol:sleep" && e.location.x === 11 && e.location.z === 10.5, "and lies down on its bed");
   A.disturbed(e, 140); ok(e.events.at(-1) === "qol:wake", "hit: it wakes"); const k = e.events.length; A.sleepTick(e, true, 200); ok(e.events.length === k, "and stays up for a while");
