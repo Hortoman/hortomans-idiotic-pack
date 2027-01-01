@@ -78,7 +78,7 @@ Without any hair 556 were left: **the coat was not the whole weight.** What work
 
 | Part | Before | Now |
 |---|---|---|
-| Fur | three skins | two, a little denser, in long pieces; none where there is no hair |
+| Fur | three skins | two, a little denser, in long pieces (the cheaper form of the three above); none where there is no hair |
 | Filaments of the tail | one box each | about ten painted on one plate of short fur; each with its own place, length, width, tone and slant. Plates overlap like tiles, each a little askew |
 | Trunk | many thin slices | short slices only where it narrows, one turned plate to smooth the breast |
 | Claws, toes | two or three boxes for each piece | one |

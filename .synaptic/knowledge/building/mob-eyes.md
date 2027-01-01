@@ -44,7 +44,7 @@ Fierce and unsettling pull against each other. Pick one for rest and keep the ot
 
    Small eyes stay small if they name the animal (pangolin, echidna): wet light, a lid and folds make them live. **Corners of dark skin make a round eye a mammal's; a bare ring, a bird's.**
 5. **Eyes at the sides look with the side.** To stare at you the animal turns its head. In the game aim the eye at the player, not the snout.
-6. **The eye goes first,** the head about 10 pictures later (20 pictures a second).
+6. **The eye goes first,** the head starts about 10 pictures later (20 pictures a second).
 7. **Lids are plates that wait inside the head and step out,** one bone each. Each edge is a bow held at both corners, so what stays open is an almond; straight edges look like a blind. A shut lid is dry, no light on it and no red ring over it. Half shut at the strike, shut in sleep: plan them with the head.
 8. **Third lid** (crocodiles, birds): a clear skin that slides from the corner by the snout. Its corners belong to the head and run along the snout; they do not follow the horizon as the slit does. Uses: blink, bite, swimming, just before the strike. Snakes have none. Do not give it to every animal: what amazes on one is a habit on seven.
 

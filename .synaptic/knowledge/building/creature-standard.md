@@ -22,9 +22,9 @@ An animal passes when its outline names it, its face has presence, it moves as i
 1. **Outline**, in one scale, laid over a published skeleton at the same hip and ground. Bony features only this species has go in here. Feathered or furry: the bare body first, the coat on top. After its yes the shape is frozen in a file, and a script compares it at each round of paint.
 2. **One piece to the bar, the head first:** [faces](mob-faces.md), [eyes](mob-eyes.md), [mouth](mob-mouths.md). The [body](mob-bodies.md) waits for its yes.
 3. **Paint before boxes:** [order of paint](paint-order.md). A box only where the outline is wrong.
-4. **Move it:** [motion](mob-motion.md). Trunk, then the head over it, then gestures. The showy part waits for its moment.
+4. **Move it:** [motion](mob-motion.md). Feet, trunk, the head over it, then gestures. The showy part waits for its moment.
 5. **Coats** from real animals or places: same boxes, other [ramps](colour-regions.md).
-6. **Into the game's files the day the first sheet is done,** not at the end, and look at it there: `tools/ik/live.py`.
+6. **Into the game's files the day the first sheet is done,** not at the end, and look at it there: `tools/ik/live.py`. On a working copy; it enters the pack after his pick.
 
 ## It passes when
 
