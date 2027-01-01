@@ -76,7 +76,7 @@ export function buildTick(dim) {
     if (piece) { try { world.structureManager.place(piece.id, dim, { x: piece.x, y: piece.y, z: piece.z }); } catch (e) { warnOnce("mars-temple", e); } }
     setBuilt(job.cx, job.cz); layFactory(dim, job.cx, job.cz); digBelow(dim, job.cx, job.cz); try { furnish(dim, job.cx, job.cz); } catch (e) { warnOnce("mars-furnish", e); } job = undefined; }
 }
-// the abandoned factory on the rim east of the landing (mars_factory.py): its chunks are "3" once it stands; land that was built before gets it when somebody comes near
+// the abandoned factory on the south wall of Argyre (mars_factory.py): its chunks are "3" once it stands; land that was built before gets it when somebody comes near
 const factoryPieces = new Map(F.PIECES.map(([i, j, y]) => [`${i},${j}`, { id: `qol:factory_${i}_${j}`, y }]));
 export const factoryAt = (cx, cz) => factoryPieces.get(`${cx - (PAD.x + F.CORNER[0]) / 16},${cz - (PAD.z + F.CORNER[1]) / 16}`);
 function layFactory(dim, cx, cz) {
@@ -175,7 +175,7 @@ export function marsEnter(player, home, cell, spot) {
 // Sights (menu): [title, latitude, longitude]
 export const SPOTS = { olympus: ["Olympus Mons", 17.2, 226.2], canyon: ["The canyon floor", -10.5, 287], hellas: ["Hellas basin", -42, 70], pole: ["The north pole", 85, 280] };
 // Test jumps inside the temple: [title, key of its place in mars_tomb_data.js]
-export const SITES = { stairs: ["The balcony over the canyon", "stairs"], court: ["The court of the temple", "court"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall of the coffin", "coffin"], gate: ["The gate under the coffin", "gate"], below: ["Below. Mind your step", "balcony"], stand: ["The summoning place", "stand"], skull: ["The skull", "skull"], mines: ["The mines", "mines"], factory: ["The gate of the factory", "factory_gate"], factory_hall: ["The hall", "factory_hall"], factory_bridge: ["The bridge over the pit", "factory_bridge"], factory_gallery: ["The gallery", "factory_gallery"] };
+export const SITES = { stairs: ["The balcony over the canyon", "stairs"], court: ["The court of the temple", "court"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall of the coffin", "coffin"], gate: ["The gate under the coffin", "gate"], below: ["Below. Mind your step", "balcony"], stand: ["The summoning place", "stand"], skull: ["The skull", "skull"], mines: ["The mines", "mines"], factory: ["The gate of the factory", "factory_gate"], factory_hall: ["The hall", "factory_hall"], factory_bridge: ["The bridge over the pit", "factory_bridge"], factory_gallery: ["The gallery", "factory_gallery"], factory_quarry: ["The quarry under the cliff", "factory_quarry"] };
 /** Cheats > Mars > "Rebuild the temple": its chunks are forgotten, so the ground and today's temple are laid again as somebody comes near. */
 export function rebuildTemple(player) {
   const dim = marsDim();

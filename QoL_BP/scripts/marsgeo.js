@@ -7,7 +7,8 @@ import { carve } from "./mars_caves.js";
 import { carveTubes, tubeOf } from "./mars_tubes.js";
 import { growFlora } from "./mars_flora.js";
 import { makeForms } from "./mars_forms.js";
-import { toTown } from "./mars_spots.js";
+import { toTown, toFactory } from "./mars_spots.js";
+import { trailAt, bedAt, trodden, marksIn } from "./mars_trails.js";
 import { makeDeep, WATER } from "./mars_deep.js";
 
 export const W = 8192, HZ = 4096, X0 = 40960, Z0 = 40960, MARGIN = 384, WEST = 100;   // 22.75 blocks per degree; X0 / Z0 keep clear of older builds and are multiples of 16
@@ -73,12 +74,16 @@ const DARK = [[10, 68, 13], [45, 330, 16], [-30, 150, 22], [-22, 350, 14]];   //
 // the landing with the temple and the land below it, the towns and the menu's sights keep the ground of the real map: 0 there, 1 away from them
 const SIGHTS = [[17.2, 226.2], [-10.5, 287], [-42, 70], [85, 280]].map(([a, o]) => place(a, o));
 function wild(mx, mz) {
-  const dx = Math.abs(mx - LANDING.mx), dz = Math.abs(mz - LANDING.mz - 215); let d = Math.min(Math.max(dx - 200, dz - 380) / 40, (toTown(mx, mz) - 34) / 16, (mz - 60) / 40, (HZ - 60 - mz) / 40);
+  const dx = Math.abs(mx - LANDING.mx), dz = Math.abs(mz - LANDING.mz - 215); let d = Math.min(Math.max(dx - 200, dz - 380) / 40, (toTown(mx, mz) - 34) / 16, (toFactory(mx, mz) - 4) / 30, (mz - 60) / 40, (HZ - 60 - mz) / 40);
   for (const s of SIGHTS) d = Math.min(d, (Math.hypot(mx - s.mx, mz - s.mz) - 10) / 12); return clamp(d, 0, 1);
 }
 export const forms = makeForms({ fbm, pointOf, latLonOf, elevation, W, shy: wild, base: (e) => BASE_Y + (e / 1000) * PER_KM, rim: (lat, lon) => smooth(RIM, RW, RH, lat, lon),
   dark: (lat, lon) => { let d = -1; for (const [a, o, r] of DARK) if (Math.abs(lat - a) < r) d = Math.max(d, 1 - degrees(lat, lon, a, o) / r); return d; } });
+/** The ground as people find it: nature, and the trails trodden into it (mars_trails.js). */
 export function heightIn(mx, mz) {
+  const h = natural(mx, mz), t = trailAt(mx, mz); return t ? bedAt(t, h) : h;
+}
+export function natural(mx, mz) {
   const P = pointOf(mx, mz), [lat, lon] = latLonOf(mx, mz), e = elevation(lat, lon);
   const rough = e > 0 && lat < 20 ? 1 : 0.4;   // southern highlands are rough, northern plains smooth
   let h = BASE_Y + (e / 1000) * PER_KM + (fbm(P, 1 / 24, 3, 11) - 0.5) * (2 + 6 * rough) + craters(P, 0.1 + 0.25 * rough);
@@ -144,7 +149,7 @@ function merge(grid, H2, slab, x0, z0, ids, boxes) {
 }
 // 2.79.0: the green underworld and what must stay clear of it and of the lava tubes: the landing, the temple, the land below it, the menu's jump into Hellas
 const wrapMx = (mx) => ((mx % W) + W) % W, groundAt = (mx, mz) => heightIn(wrapMx(mx), clamp(mz, 0.5, HZ - 0.5));
-const shy = (mx, mz) => { const dx = Math.abs(mx - LANDING.mx), dz = mz - LANDING.mz - 215, a = Math.max(dx - 190, Math.abs(dz) - 370) / 60, b = (Math.hypot(mx - HELLAS.mx, mz - HELLAS.mz) - 14) / 12, c = Math.min(mz - 40, HZ - 40 - mz) / 40; return clamp(Math.min(a, b, c), 0, 1); };
+const shy = (mx, mz) => { const dx = Math.abs(mx - LANDING.mx), dz = mz - LANDING.mz - 215, a = Math.max(dx - 190, Math.abs(dz) - 370) / 60, b = (Math.hypot(mx - HELLAS.mx, mz - HELLAS.mz) - 14) / 12, c = Math.min(mz - 40, HZ - 40 - mz) / 40; return clamp(Math.min(a, b, c, (toFactory(mx, mz) - 8) / 60), 0, 1); };
 export const deep = makeDeep({ fbm, pointOf, heightAt: groundAt, redZone, shy, wrap: wrapMx });
 const shut = (mx, mz) => shy(wrapMx(mx), mz) < 1;
 export const tubeAt = (cx, cz) => tubeOf(cx, cz, W / 256, groundAt, deep, shut);   // the lava tube that begins in a 256 x 256 cell, see mars_tubes.js
@@ -193,8 +198,10 @@ export function chunkBoxes(cx, cz, extra) {
   for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) {
     const mx = mx0 + x + 0.5, mz = mz0 + z + 0.5, wall = mz < 2 || mz > HZ - 2, t = top(x, z) + (wall ? ICE_WALL : 0);
     const slope = Math.max(Math.abs(top(x - 1, z) - top(x, z)), Math.abs(top(x + 1, z) - top(x, z)), Math.abs(top(x, z - 1) - top(x, z)), Math.abs(top(x, z + 1) - top(x, z)));
-    const g = ground(mx, mz, slope), red = g.surf && g.rock !== "ice" && slope < 3 ? redZone(mx0 + x, mz0 + z) : 0;
-    cols.push({ x, z, mx, mz, t, wall, bottom: slab, g, red, green: red && deep.above(mx0 + x, mz0 + z) });
+    const g = ground(mx, mz, slope), way = wall ? undefined : trailAt(mx, mz), on = way && way.e <= 0.5;
+    if (on) { const was = g.surf ?? strata(g.rock, mx, t, mz), n = fbm(pointOf(mx, mz), 1 / 5, 2, 83), q = trodden(way, clamp((n - 0.5) * 1.9 + 0.5, 0, 1), was); g.surf = q ?? was; g.under ??= strata(g.rock, mx, t - 1, mz); }
+    const red = !on && g.surf && g.rock !== "ice" && slope < 3 ? redZone(mx0 + x, mz0 + z) : 0;
+    cols.push({ x, z, mx, mz, t, wall, bottom: slab, g, red, on, green: red && deep.above(mx0 + x, mz0 + z) });
   }
   const yHi = Math.max(...cols.map((c) => c.t)), H2 = yHi - slab + 1;
   const ids = [""], idx = new Map(), grid = new Uint8Array(256 * H2);
@@ -213,9 +220,9 @@ export function chunkBoxes(cx, cz, extra) {
   merge(grid, H2, slab, x0, z0, ids, boxes);
   // caves: cut as air afterwards, which costs far fewer commands than splitting the ground around them
   const air = new Uint8Array(256 * H2);
-  const keep = Math.hypot(mx0 + 8 - LANDING.mx, mz0 + 8 - LANDING.mz - 95) < 160 || (Math.abs(mx0 + 8 - LANDING.mx) < 136 && mz0 + 8 - LANDING.mz > 200 && mz0 + 8 - LANDING.mz < 536);   // the landing, the temple and the land below it stay whole
+  const keep = Math.hypot(mx0 + 8 - LANDING.mx, mz0 + 8 - LANDING.mz - 95) < 160 || (Math.abs(mx0 + 8 - LANDING.mx) < 136 && mz0 + 8 - LANDING.mz > 200 && mz0 + 8 - LANDING.mz < 536) || toFactory(mx0 + 8, mz0 + 8) < 12;   // the landing, the temple, the land below it and the factory stay whole
   if (!keep) carve(mx0, mz0, W / 64, (mx, mz) => heightIn((mx + W) % W, clamp(mz, 0.5, HZ - 0.5)), (i, y, k, opens) => {
-    const c = cols[k * 16 + i];
+    const c = cols[k * 16 + i]; if (c.on && c.t - y < 8) return;          // the way holds: no cave opens in it
     if (y <= WATER + 3 && deep.net(c.mx, c.mz) > -0.6) return;   // no worm under or beside the lakes of the deep
     if (c.wall || y > c.t || bedrockAt(Math.floor((c.mx + W) % W), y, z0 + k)) return;
     const near = c.t - y < 6;
@@ -225,7 +232,7 @@ export function chunkBoxes(cx, cz, extra) {
   merge(air.slice(), H2, slab, x0, z0, ["", "air"], boxes);   // a copy: what is dug is asked again below
   // the green underworld, then the lava tubes that lead down to it, both over the caves
   const low = new Uint8Array(256 * H2), names = [""], at = (i, y, k) => ((y - slab) * 16 + k) * 16 + i, num2 = (id) => { let n = names.indexOf(id); if (n < 0) n = names.push(id) - 1; return n; };
-  const inside = (i, y, k) => y >= 3 && y <= cols[k * 16 + i].t && !cols[k * 16 + i].wall, dug = new Uint8Array(256 * H2);
+  const inside = (i, y, k) => y >= 3 && y <= cols[k * 16 + i].t - (cols[k * 16 + i].on ? 7 : 0) && !cols[k * 16 + i].wall, dug = new Uint8Array(256 * H2);
   if (!keep) deep.carve(mx0, mz0, town, (i, y, k, id) => { if (inside(i, y, k)) { low[at(i, y, k)] = num2(id); dug[at(i, y, k)] = 1; } });
   if (!keep) carveTubes(mx0, mz0, W / 256, groundAt, (i, k) => (cols[k * 16 + i].wall ? 0 : cols[k * 16 + i].t), (i) => wrapMx(mx0 + i), deep, shut, town, (i, y, k, id, lining, force) => {
     if (!inside(i, y, k)) return; const n = at(i, y, k); if ((dug[n] && !force) || (lining && (air[n] || low[n]))) return;   // the deep comes first; linings never close a cave
@@ -237,7 +244,7 @@ export function chunkBoxes(cx, cz, extra) {
     growFlora(mx0, mz0, W, (mx, mz) => heightIn(mx + 0.5, clamp(mz + 0.5, 0.5, HZ - 0.5)), redZone,
       (i, k) => { const c = cols[k * 16 + i]; return c.red && !c.green && !air[at(i, c.t, k)] && !low[at(i, c.t, k)] ? c.t : undefined; },
       (i, y, k, id) => {
-        const c = cols[k * 16 + i]; if (c.wall || y <= c.t || y - slab >= H3) return;
+        const c = cols[k * 16 + i]; if (c.wall || y <= c.t || (c.on && y <= c.t + 4) || y - slab >= H3) return;
         let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1;
         flora[((y - slab) * 16 + k) * 16 + i] = n;
       });
@@ -245,10 +252,11 @@ export function chunkBoxes(cx, cz, extra) {
       const q = vh(Math.floor(c.mx + W) % W, Math.floor(c.mz), 5, 77), n = q < 0.16 ? "short_grass" : q < 0.24 ? "fern" : q < 0.34 ? "moss_carpet" : q < 0.36 ? "azalea" : q < 0.37 ? "flowering_azalea" : ""; if (!n) continue;
       let m = kinds.indexOf(n); if (m < 0) m = kinds.push(n) - 1; const f = ((c.t + 1 - slab) * 16 + c.z) * 16 + c.x; if (!flora[f]) flora[f] = m;
     }
-    if (cols.some((c) => c.red)) deep.growAbove(mx0, mz0, (i, y, k, id) => { const c = cols[k * 16 + i]; if (c.wall || y <= c.t || y - slab >= H3) return; let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1; flora[((y - slab) * 16 + k) * 16 + i] = n; });
-    forms.furnish(mx0, mz0, groundAt, (x, y, z) => strata("rock", wrapMx(x) + 0.5, y, z + 0.5), (i, y, k, id) => { const c = cols[k * 16 + i]; if (c.wall || y <= c.t || y - slab >= H3 || low[at(i, c.t, k)]) return; let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1; flora[((y - slab) * 16 + k) * 16 + i] = n; });
+    if (cols.some((c) => c.red)) deep.growAbove(mx0, mz0, (i, y, k, id) => { const c = cols[k * 16 + i]; if (c.wall || y <= c.t || (c.on && y <= c.t + 4) || y - slab >= H3) return; let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1; flora[((y - slab) * 16 + k) * 16 + i] = n; });
+    forms.furnish(mx0, mz0, groundAt, (x, y, z) => strata("rock", wrapMx(x) + 0.5, y, z + 0.5), (i, y, k, id) => { const c = cols[k * 16 + i]; if (c.wall || y <= c.t || (c.on && y <= c.t + 4) || y - slab >= H3 || low[at(i, c.t, k)]) return; let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1; flora[((y - slab) * 16 + k) * 16 + i] = n; });
     merge(flora, H3, slab, x0, z0, kinds, boxes);
   }
+  for (const [i, k, lamp] of built.length ? [] : marksIn(mx0, mz0)) { const c = cols[k * 16 + i], x = x0 + i, z = z0 + k; if (c.wall || low[at(i, c.t, k)] || air[at(i, c.t, k)]) continue; boxes.push(lamp ? [x, c.t + 1, z, x, c.t + 2, z, "iron_bars"] : [x, c.t + 1, z, x, c.t + 1, z, "red_sandstone"], lamp ? [x, c.t + 3, z, x, c.t + 3, z, "verdant_froglight"] : [x, c.t + 2, z, x, c.t + 2, z, "red_sandstone_wall"]); }
   boxes.push(...built);
   return { boxes, x0, z0 };
 }

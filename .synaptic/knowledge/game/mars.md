@@ -43,6 +43,17 @@ tags: [game, mars]
 - **The clue:** observers are the carved faces; they look at the real way.
 - If `marsgeo.js` changes, run `babel_gen.py` again; `marsgeo_test` tells when the ground no longer fits.
 
+## Trails grown by a slime mould (T64, 2027-01-01, held back; mock-tested)
+
+**His order:** "find a slime mold algorythm to populate mars with trails between areas with towns and other actual landmarks like the temple and factory as nodes of the network". ![the net](../../../images/mars_trails.jpg)
+
+- **The algorithm:** Tero and others' equations for Physarum polycephalum ("Rules for biologically inspired adaptive network design", Science 2010, the railways of Tokyo): tubes that carry flow grow, the others wither. In ours the length of a tube is what it costs to **walk** it on the real ground, so the mould finds passes by itself. Jones' swarm of agents was not taken: it does not promise that two towns are joined.
+- **Nodes, 161:** all 155 towns, the landing (east of its town), the factory's gate, its quarry, Olympus Mons, the canyon floor, Hellas. Not the temple's own side of the canyon: the bridge joins it to the landing.
+- **Result:** 359 trails, 94 000 blocks, one net with ways round. Width 5, 3 or 2 after how much the mould sent through. Every one is walked end to end by `tests/trails_test.mjs`.
+- **On the ground:** the bed is part of `heightIn` (`natural` is the land without it), shoulders of four blocks, never steeper than a block up for a block forward. Darker tread (packed mud, brown terracotta; lighter on dark rock), worn through in places, as dust devils leave dark tracks on the real Mars. Lamps every 56 blocks on the wide ones, two piled stones on the others. No tree, cave or boulder on them.
+- **Files:** `make_trails.py` (two minutes; again when towns, factory or `marsgeo.js` change, then `mars_factory.py` by `babel_gen.py`), `scripts/mars_trails.js`, `mars_trails_data.js`. Pictures: `tools/trails_view.py`, `tools/trail_look.py`.
+- **Old worlds:** ground that was visited before keeps its look; there a trail begins at the edge of the new land.
+
 ## Travel
 
 The Martian Beacon works both ways, under open sky, 3 seconds. The old gold platform is gone.

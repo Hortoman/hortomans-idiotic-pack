@@ -8,6 +8,10 @@ export function townSpot(i, j) {
   if (j < 0 || j >= NZ || spotHash(i, j, 1) >= CHANCE) return null;
   const cw = W / NX, ch = HZ / NZ; return [Math.round((i * cw + cw / 2 + (spotHash(i, j, 2) - 0.5) * 160) / 16) * 16, Math.round((j * ch + ch / 2 + (spotHash(i, j, 3) - 0.5) * 160) / 16) * 16];
 }
+/** The factory of Ares on the south wall of Argyre (../mars_factory.py): its corner and size on the map. */
+export const FACTORY = { mx: 4928, mz: 3248, w: 128, h: 208 };
+/** Distance to the factory's ground, 0 inside. */
+export const toFactory = (mx, mz) => Math.max(0, FACTORY.mx - mx, mx - FACTORY.mx - FACTORY.w, FACTORY.mz - mz, mz - FACTORY.mz - FACTORY.h);
 const spots = []; for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) spots.push(townSpot(i, j));
 /** Distance to the nearest town's middle, at most 999. */
 export function toTown(mx, mz) {

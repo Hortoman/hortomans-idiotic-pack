@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The abandoned factory of Ares on Mars (T64; his order and three pictures, 2027-01-01, 17:10): a long hall on the rim of the canyon, a shaft down through the cliff, and at the bottom the round chamber where he hangs from
-his chains over the arena, in a ring of molten iron that comes out of a giant crucible, parts, meets again and runs out through the wall of the canyon. Ours, not a copy: what it takes from the pictures is the idea of the
-cut, of the long dusty hall with galleries, of the round end over the water; here the river has been dry for ages, so the round end hangs over the canyon.
-Cells are dx, dz from the landing pad and y as in the world, like mars_tomb.py, whose tools it uses (a second copy of that module with its own corner). babel_gen.py calls emit().
+"""The abandoned factory of Ares on Mars (T64; his order and three pictures, 2027-01-01, 17:10; moved on his word at 17:53 "further from the temple, on a steep cliff"): a long hall on the south wall of Argyre, a shaft down
+through the cliff, and at the bottom the round chamber where he hangs from his chains over the arena, in a ring of molten iron that comes out of a giant crucible, parts, meets again and runs out through the cliff into the
+quarry they dug at its foot. Ours, not a copy: what it takes from the pictures is the idea of the cut, of the long dusty hall with galleries, of the round end over the water; here there is no water, so the round end hangs over the basin.
+It is drawn in cells of its own, the round end towards +z; the cliff falls to the north, so the land is read and the blocks are written TURNED BY 180 DEGREES (MX, MZ: the corner on the map; away(): a cell as dx, dz from the
+landing pad; turned(): the states of a block). Uses the tools of mars_tomb.py (a second copy of that module with its own corner). babel_gen.py calls emit().
     python3 mars_factory.py [grid.npz]   builds it and runs the proofs. Pictures: python3 tools/factory_view.py OUTDIR
 Iron: the cubes of make_iron.py, always waxed here, so that thousands of blocks cost no ticks; how far each has rusted follows one field, and water of long ago: low, under windows and in the pit it is worst."""
 import importlib.util, json, math, os, sys
@@ -12,9 +13,24 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import babel_gen as G
 from babel_tower import smooth_noise
 spec = importlib.util.spec_from_file_location("mars_tomb_factory", os.path.join(HERE, "mars_tomb.py")); T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
-T.XA, T.ZA, T.NX, T.NZ = XA, ZA, NX, NZ = -96, 33, 128, 160; NY = T.NY
+T.XA, T.ZA, T.NX, T.NZ = XA, ZA, NX, NZ = -96, 33, 128, 208; NY = T.NY
+MX, MZ = 4928, 3248          # its corner on the map (marsgeo.js), a multiple of 16; mars_spots.js knows the same place
+def load():
+    """the land there, turned round"""
+    T.XA, T.ZA = 45312 - 40960 - MX, 43201 - 40960 - MZ; T.load(); T.XA, T.ZA = XA, ZA; T.ground, T.rock, T.heights = (np.ascontiguousarray(v[::-1, ::-1]) for v in (T.ground, T.rock, T.heights))
+def away(x, y, z): return [NX - 1 - (x + XA) + MX - (45312 - 40960), y, NZ - 1 - (z + ZA) + MZ - (43201 - 40960)]
+TURN = dict(north="south", south="north", east="west", west="east")
+def turned(st):
+    out = {}
+    for k, v in (st or {}).items():
+        if k == "weirdo_direction": v = v ^ 1
+        elif k == "facing_direction": assert v in (0, 1), v
+        elif k.startswith("minecraft:connection_"): k = "minecraft:connection_" + TURN[k.rsplit("_", 1)[1]]
+        elif v in TURN if isinstance(v, str) else False: v = TURN[v]
+        out[k] = v
+    return out
 CX, CZ = 160, 40          # the axis of the shaft
-TOP, PIT = 142, 34        # floor of the hall, floor of the arena (one stands at 143 and 35)
+TOP, PIT = 130, 34        # floor of the hall, floor of the arena (one stands at 131 and 35)
 HW, Z0, Z1 = 20, -26, 86  # the hall: half its width, its north end, where the round end begins
 SH, CORE = 12, 8          # the shaft: its radius, and what stays open inside the ramp
 RA, RL, RG, RC = 30, 35, 36, 42          # arena, outer edge of the molten ring, gallery from here, wall of the chamber
@@ -52,7 +68,7 @@ def hall():
             if g < TOP - 2: air(x, g + 1, z, x, TOP - 2, z)
             if e or (abs(x - CX) == 10 or x == CX) and z % 9 == 5:          # footings and piles: the land falls away under it, and at the round end there is none at all
                 deep = max(2, g - 2)
-                if z <= Z1 + 2 and TOP - g < 26:
+                if z <= Z1 + 2 and TOP - g < 48:
                     if e and g >= TOP - 7: box(x, deep, z, x, TOP - 2, z, "deepslate_bricks")
                     elif not e or (x + z) % 7 < 2: feb(x, deep, z, x, TOP - 2, z, "iron_girder", .15)
             if z > Z1 - 2 and g < TOP - 8:          # brackets under the round end, reaching back to the rock
@@ -129,7 +145,7 @@ def hall():
                 else: break
             if hi <= 1 and not T.solid(x, TOP + 1, z) and nz(x, TOP + 44, z) > .78: one(x, TOP, z, "red_sand")
     # the way in: a gate in the west, a ramp of slabs down to the land
-    gz = 66
+    gz = 39          # where a spur of the mountain comes nearest to the floor
     for z in range(gz - 3, gz + 4): air(CX - HW - 1, TOP + 1, z, CX - HW + 4, TOP + 6, z)
     for q in (gz - 4, gz + 4): feb(CX - HW - 2, TOP, q, CX - HW, TOP + 7, q, "riveted_iron", .05)
     feb(CX - HW - 2, TOP + 7, gz - 4, CX - HW, TOP + 7, gz + 4, "riveted_iron", .05)
@@ -143,12 +159,12 @@ def hall():
             if h < y - 1: (feb(x, max(1, h), z, x, y - 1, z, "iron_girder", .1) if abs(z - gz) == 2 and k % 5 == 0 else fe(x, y - 1, z, "iron_grating", .1) if top2 % 2 else None)
             else: box(x, y - 3, z, x, y - 1, z, "rock")
         if k % 8 == 3: [(box(x, up, z, x, up + 2, z, "iron_bars"), one(x, up + 3, z, "soul_lantern", hanging=False)) for z in (gz - 2, gz + 2)]
-        if k > 3 and (min(g) if way < 0 else min(g[1:-1])) * way <= (top2 // 2 - 1) * way: break
+        if k > 3 and (int(np.median(g)) if way < 0 else min(g[1:-1])) * way <= (top2 // 2 - 1) * way: break
     T.sites["gate"] = [CX - HW - k - 1, 0, gz]; x = CX - HW - k - 1; T.sites["gate"][1] = T.high(x, gz) + 1
     T.sites["hall"] = [CX, TOP + 1, 62]
 
 # ---------------- the shaft and the ramp in it ----------------
-SLOPE, TURN0 = 4.2, math.pi * 1.5          # blocks down for each radian, and where it begins: at the north side, looking along the hall... the ramp starts at angle TURN0
+SLOPE, TURN0 = 3.44, math.pi * 1.5          # blocks down for each radian, and where it begins: at the north side, looking along the hall... the ramp starts at angle TURN0
 def ang(x, z, cz=CZ): return math.atan2(z - cz, x - CX) % (2 * math.pi)
 CAGE = 62          # so low the cage with the ramp hangs into the chamber
 def shaft():
@@ -245,25 +261,43 @@ def channels(lava):
     for x in range(CX - 1, CX + 2): one(x, y1 - 2, zf, "lava", liquid_depth=0); box(x, PIT, zf, x, y1 - 3, zf, "flowing_lava", liquid_depth=8)
     for x in range(CX - 2, CX + 3): fe(x, y1 - 2, zf + 1, "riveted_iron", .2); (fe(x, y1 - 2, zf, "riveted_iron", .2) if abs(x - CX) == 2 else None)          # it pours out from under its lip
     [box(CX + a, y1 + 1, cz + b, CX + a, 67, cz + b, "iron_chain", pillar_axis="y") for a, b in ((-8, 0), (8, 0), (0, -8))]
-    # and out: where both arms have met it leaves through a tunnel to the face of the cliff, and falls into the canyon
-    face = [next(z for z in range(CZ + RC, NZ - ZA - 2) if T.high(x, z) < PIT - 3) for x in range(CX - 4, CX + 5)]; zc = max(face)
-    for z in range(CZ + RL - 1, zc + 2):
+    # and out: where both arms have met it leaves through a tunnel to the foot of the cliff, and falls into the quarry
+    quarry(); zf = next(z for z in range(CZ + RC + 4, NZ - ZA) if T.now(CX, PIT, z) == "air" and T.now(CX, PIT + 7, z) == "air" and T.now(CX, 50, z) == "air"); zc = zf - 2
+    for z in range(CZ + RL - 1, zf):
         for x in range(CX - half_ - 2, CX + half_ + 3):
             if R(x, z) <= RL + .3: continue
             a = abs(x - CX); feb(x, PIT - 4, z, x, PIT - 3, z, "iron_plating", .3)
             if a <= half_: lava(x, z); air(x, PIT + 5, z, x, PIT + 7 - (a > 1) - (a > 2), z); (fe(x, PIT + 8 - (a > 1) - (a > 2), z, "riveted_iron", .3) if R(x, z) > RC else None)
             else: feb(x, PIT - 2, z, x, PIT + (6 if R(x, z) > RC - 1 else 0), z, "riveted_iron", .3)
             if R(x, z) > RC and abs(R(x, z) - RC - 1.5) < .8 and a <= half_ and a % 2: box(x, PIT, z, x, PIT + 6, z, "iron_bars")
-    floor = min(T.high(x, z) for x in range(CX - 7, CX + 8) for z in range(zc + 2, zc + 12)); zf = zc + 2
-    for x in range(CX - 8, CX + 9):          # the lake of slag at the foot
-        for z in range(zc + 1, zc + 15):
-            d = math.hypot((x - CX) / 8, (z - zf - 5) / 7.5); h = T.high(x, z)
-            if d < 1.25 and z < NZ - ZA - 1: box(x, max(1, floor - 4), z, x, max(floor - 1, min(h, floor + 1) if d > .9 else floor - 2), z, "blackstone" if nz(x, 20, z) < .6 else "basalt"); (one(x, floor - 1, z, "lava", liquid_depth=0), one(x, floor, z, "lava", liquid_depth=0), air(x, floor + 1, z, x, max(floor + 1, h + 1), z)) if d < .85 else box(x, floor, z, x, floor + 1, z, "magma" if nz(x, 24, z) > .7 else "blackstone") if d < 1.1 else None
-    for x in range(CX - half_, CX + half_ + 1):
-        one(x, PIT - 1, zf, "lava", liquid_depth=0); fe(x, PIT - 2, zf - 1, "riveted_iron", .3); box(x, floor + 1, zf, x, PIT - 2, zf, "flowing_lava", liquid_depth=8); air(x, PIT, zf, x, PIT + 6, zf)
-    for a in (-1, 1): fe(CX + a * (half_ + 1), PIT - 1, zf, "riveted_iron", .3); fe(CX + a * (half_ + 1), PIT, zf, "riveted_iron", .3)
+    for x in range(CX - half_, CX + half_ + 1):          # the fall, and its bed down to the lake of slag
+        one(x, PIT - 1, zf, "lava", liquid_depth=0); fe(x, PIT - 2, zf - 1, "riveted_iron", .3); box(x, QF + 1, zf, x, PIT - 2, zf, "flowing_lava", liquid_depth=8); air(x, PIT, zf, x, PIT + 6, zf)
+    for a in (-1, 1): fe(CX + a * (half_ + 1), PIT - 1, zf, "riveted_iron", .3); fe(CX + a * (half_ + 1), PIT, zf, "riveted_iron", .3); box(CX + a * (half_ + 1), QF + 1, zf, CX + a * (half_ + 1), PIT - 2, zf, "blackstone")
     for x in range(CX - half_, CX + half_ + 1): fe(x, PIT - 1, zf + 1, "riveted_iron", .3); air(x, PIT, zf + 1, x, PIT + 6, zf + 1)
-    T.sites["outflow"] = [CX + 12, 0, min(zc + 6, NZ - ZA - 3)]; T.sites["outflow"][1] = T.high(CX + 12, T.sites["outflow"][2]) + 1
+    k = {(x, z) for x in range(CX - 20, CX + 21) for z in range(zf, QZ + 20) if math.hypot(x - CX, z - QZ) <= 12 + 3 * nz(x, 20, z) or abs(x - CX) <= half_ and z <= QZ}
+    for x, z in {(x + a, z + b) for x, z in k for a in (-1, 0, 1) for b in (-1, 0, 1)}:
+        box(x, QF - 2, z, x, QF - 2, z, "blackstone")
+        if (x, z) in k: one(x, QF - 1, z, "lava", liquid_depth=0); one(x, QF, z, "lava", liquid_depth=0)
+        else: box(x, QF - 1, z, x, QF, z, "magma" if nz(x, 24, z) > .62 else "blackstone")
+QZ, QR, QF = 123, 27, 28          # the quarry: its middle, its radius, the block one stands on at the bottom
+def quarry():
+    """What they dug at the foot of the cliff: a round hole, one road winding down its wall in a single turn. It begins out in the basin and ends beside the lake of slag."""
+    lip = int(np.median([T.high(CX + a, QZ + QR + 3) for a in range(-3, 4)])); deep = lip - QF; begin = math.radians(100)
+    for x in range(CX - QR - 1, CX + QR + 2):
+        for z in range(QZ - QR - 1, QZ + QR + 2):
+            r = math.hypot(x - CX, z - QZ); h = T.high(x, z)
+            if r > QR + .3: continue
+            t = ((math.atan2(z - QZ, x - CX) - begin) % (2 * math.pi)) / (2 * math.pi); road = lip - int(round(deep * min(1, t / .93)))
+            if r <= QR - 4: y = QF
+            else: y = max(QF, min(road, h) if t < .05 else road)
+            air(x, y + 1, z, x, max(h + 2, y + 6, lip + 2), z)
+            if r > QR - 4:
+                if not T.solid(x, y, z) or not T.solid(x, y - 1, z): box(x, max(2, y - 3), z, x, y, z, "rock")
+                one(x, y, z, "smooth_red_sandstone" if nz(x, y, z) > .5 else "red_sandstone")
+                if r < QR - 3 and y > QF + 1 and round(t * 90) % 9 == 0: fe(x, y + 1, z, "iron_girder", .2)
+            elif nz(x, 21, z) > .6: one(x, y, z, "gravel")
+            else: one(x, y, z, "basalt" if nz(x, 22, z) > .5 else "blackstone")
+    T.sites["quarry"] = [CX - 1, lip + 1, QZ + QR + 2]; T.sites["quarry"][1] = T.high(CX - 1, QZ + QR + 2) + 1; T.sites["outflow"] = [CX - 2, QF + 1, QZ + QR - 7]
 def ways():
     """from the cage of the ramp over a hanging bridge to the wall, down along the wall to the gallery, over two bridges to him"""
     y = CAGE; d0 = CX - SH - 1
@@ -328,7 +362,7 @@ def bars():
         T.grid[a, b, y] = T.ident("iron_bars", **st)
 def master():
     global N, M
-    T.names[:], T.states[:] = ["", "air"], [None, {}]; [v.clear() for v in (T.chests, T.spawns, T.sites, T.houses, T.MINE)]; T.load(); T.N = N = smooth_noise(64, 6, (NX, NZ, NY)); M = smooth_noise(65, 2, (NX, NZ, NY))
+    T.names[:], T.states[:] = ["", "air"], [None, {}]; [v.clear() for v in (T.chests, T.spawns, T.sites, T.houses, T.MINE)]; load(); T.N = N = smooth_noise(64, 6, (NX, NZ, NY)); M = smooth_noise(65, 2, (NX, NZ, NY))
     hall(); lava = chamber(); channels(lava); shaft(); rooms(); lid(); ways(); furnish()
     if "minecraft:connection_east" in json.load(open(os.path.join(HERE, "..", "tools", "blocks.json")))["blocks"]["iron_bars"]: bars()
     return T.grid
@@ -354,8 +388,9 @@ def check():
     for x, z in disc(CORE): air(x, TOP - 2, z, x, TOP - 2, z)
     seen = walk(T.sites["gate"]); at = lambda p: seen[p[0] + XA, p[2] + ZA, p[1]]
     for k, p in T.sites.items():
-        if k != "outflow": assert at(p), ("cannot be walked to", k, p, T.now(*p), T.now(p[0], p[1] - 1, p[2]))
+        if k not in ("outflow", "quarry"): assert at(p), ("cannot be walked to", k, p, T.now(*p), T.now(p[0], p[1] - 1, p[2]))
     back = walk(T.sites["arena"]); g = T.sites["gate"]; assert back[g[0] + XA, g[2] + ZA, g[1]], "from the arena there is no way home"
+    dug = walk(T.sites["quarry"]); q = T.sites["outflow"]; assert dug[q[0] + XA, q[2] + ZA, q[1]], "no way down into the quarry"
     lost = [c for c in T.chests if not any(seen[c[0] + a + XA, c[2] + b + ZA, c[1]] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]; assert not lost, lost
     full = np.where(T.grid > 0, T.grid, T.ground); base = [n.split("{")[0] for n in T.names]; lava = np.array([b == "lava" for b in base])[full]; hold = np.array([b not in ("air", "iron_bars", "iron_chain", "lever", "soul_lantern", "") for b in base])[full]; leaks = []
     for a, b, c in np.argwhere(lava):
@@ -369,16 +404,16 @@ def emit():
     master(); proof = check(); pieces = []; base = [n.split("{")[0] for n in T.names]
     for i in range(0, NX, 16):
         for j in range(0, NZ, 16):
-            part = T.grid[i:i + 16, j:j + 16]; ys = np.nonzero(part.any((0, 1)))[0]
+            part = T.grid[::-1, ::-1][i:i + 16, j:j + 16]; ys = np.nonzero(part.any((0, 1)))[0]
             if not len(ys): continue
             lo, hi = int(ys[0]), int(ys[-1]) + 1; arr = part[:, :, lo:hi].transpose(0, 2, 1); used = sorted(int(v) for v in np.unique(arr) if v); lut = np.full(256, -1, "<i4")
             for k, v in enumerate(used): lut[v] = k
-            G.write(f"structures/qol/factory_{i // 16}_{j // 16}.mcstructure", G.structure(lut[arr], [G.block(base[v] if ":" in base[v] else "minecraft:" + base[v], **T.states[v]) for v in used])); pieces.append([i // 16, j // 16, lo])
+            G.write(f"structures/qol/factory_{i // 16}_{j // 16}.mcstructure", G.structure(lut[arr], [G.block(base[v] if ":" in base[v] else "minecraft:" + base[v], **turned(T.states[v])) for v in used])); pieces.append([i // 16, j // 16, lo])
     data(pieces); print("factory:", len(pieces), "pieces,", proof)
 def data(pieces):
-    d = lambda v: json.dumps(v, separators=(",", ":"))
+    d = lambda v: json.dumps(v, separators=(",", ":")); m = away(CX, PIT + 1, CZ); q = away(NX - 1 - XA, 0, NZ - 1 - ZA)
     G.write("scripts/mars_factory_data.js", "// GENERATED by mars_factory.py. Do not edit by hand. Cells are dx, dz from the landing pad; y as in the world.\n"
-        f"export const CORNER = [{-XA}, {-ZA}];\nexport const PIECES = {d(pieces)};   // [chunk x, chunk z from the corner, lowest y]: structure qol:factory_x_z\nexport const CHESTS = {d(T.chests)};\nexport const SITES = {d(T.sites)};\n"
-        f"export const PITMID = [{CX}, {PIT + 1}, {CZ}];   // the middle of the arena, where one stands\nexport const ARENA = {RA};\nexport const LID = {d(dict(x=CX, y=TOP - 2, z=CZ, r=CORE))};   // the two leaves over the shaft\nexport const CHAINS = {d(dict(dx=2, from_=CHAIN, to=DOME))};\nexport const LEVER = {d([CX + 20, PIT + 2, CZ + 19])};\nexport const LAMP = {d([CX + 20, PIT + 3, CZ + 20])};\nexport const LINE = {d(LINE)};   // lamp after lamp up to the lid: [the lamp, the cell behind it that is given power]\n", "w")
+        f"export const CORNER = [{q[0]}, {q[2]}];\nexport const PIECES = {d(pieces)};   // [chunk x, chunk z from the corner, lowest y]: structure qol:factory_x_z\nexport const CHESTS = {d([away(*c[:3]) + c[3:] for c in T.chests])};\nexport const SITES = {d({k: away(*v) for k, v in T.sites.items()})};\n"
+        f"export const PITMID = {d(m)};   // the middle of the arena, where one stands\nexport const ARENA = {RA};\nexport const LID = {d(dict(x=m[0], y=TOP - 2, z=m[2], r=CORE))};   // the two leaves over the shaft\nexport const CHAINS = {d(dict(dx=2, from_=CHAIN, to=DOME))};\nexport const LEVER = {d(away(CX + 20, PIT + 2, CZ + 19))};\nexport const LAMP = {d(away(CX + 20, PIT + 3, CZ + 20))};\nexport const LINE = {d([[away(*a), away(*b)] for a, b in LINE])};   // lamp after lamp up to the lid: [the lamp, the cell behind it that is given power]\n", "w")
 if __name__ == "__main__":
     master(); np.savez_compressed(sys.argv[1], grid=np.where(T.grid > 0, T.grid, T.ground), names=np.array(T.names)) if len(sys.argv) > 1 else None; print(check())

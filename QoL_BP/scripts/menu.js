@@ -945,8 +945,8 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
   { ...action("Go to Mars", "Builds landing field first", ICON("mars"), (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }), when: (cfg, player) => player?.dimension?.id !== "qol:mars" },
   ...[
     action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
-    page("The factory", "Where Ares hangs, east of the landing", "textures/blocks/qol_rusted_riveted_iron", [
-      ...[["factory", "The gate"], ["factory_hall", "The hall"], ["factory_bridge", "The bridge over the pit"], ["factory_gallery", "The gallery round the arena"]].map(([k, name]) => action(name, "Jump there", ICON("mars"), (player) => { marsGo(player, k); return "close"; })),
+    page("The factory", "Where Ares hangs, on the south wall of Argyre", "textures/blocks/qol_rusted_riveted_iron", [
+      ...[["factory", "The gate"], ["factory_hall", "The hall"], ["factory_bridge", "The bridge over the pit"], ["factory_gallery", "The gallery round the arena"], ["factory_quarry", "The quarry under the cliff"]].map(([k, name]) => action(name, "Jump there", ICON("mars"), (player) => { marsGo(player, k); return "close"; })),
       action("Hang him up again", "Chains, lid, lever and Ares as they were", ICON("back"), (player) => { hangAgain(player.dimension); return "close"; }),
       action("Last phase: wake the lever", "Then move it again on the console", ICON("tools"), () => { armPit(); return "close"; }),
       action("Build the factory again", "Laid anew as you come near", ICON("tools"), () => { rebuildFactory(); return "close"; }),

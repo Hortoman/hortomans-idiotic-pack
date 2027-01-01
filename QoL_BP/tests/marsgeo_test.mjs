@@ -24,7 +24,7 @@ for (const at of [G.LANDING, G.place(-10.5, 287), G.place(18.65, 226.2), G.place
   const m = voxels(c.boxes);
   for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
     const X = cx * 16 + i, Z = cz * 16 + j, mz = Z + 0.5 - G.Z0, t = G.heightIn(X + 0.5 - G.X0, Math.max(0.5, mz)) + (mz < 2 ? G.ICE_WALL : 0);
-    const above = m.get(X + "," + (t + 1) + "," + Z); if (!m.has(X + "," + t + "," + Z) || (above && !/crimson|wart|weeping|shroomlight/.test(above))) bad++;
+    const above = m.get(X + "," + (t + 1) + "," + Z); if (!m.has(X + "," + t + "," + Z) || (above && !/crimson|wart|weeping|shroomlight|iron_bars|sandstone|verdant_froglight/.test(above))) bad++;
     for (let y = 0; y < 5; y++) if (!m.has(X + "," + y + "," + Z) || m.get(X + "," + y + "," + Z) === "air") bad++; if (m.get(X + ",0," + Z) !== "bedrock") bad++;
   }
 }

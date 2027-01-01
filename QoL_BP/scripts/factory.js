@@ -8,7 +8,7 @@ import { warnOnce } from "./util.js";
 import { MARS_ID, PAD } from "./mars.js";
 import { PITMID, ARENA, LID, CHAINS, LEVER, LAMP, LINE } from "./mars_factory_data.js";
 import { hangHere, wake, kit } from "./ares.js";
-const KEY = "qol:factory", BACK = 4.9;          // so far behind his middle his stumps hang: the chains come down through the centre of the shaft
+const KEY = "qol:factory", BACK = -4.9;          // so far behind his middle his stumps hang: the chains come down through the centre of the shaft
 const at = ([x, y, z]) => ({ x: PAD.x + x, y, z: PAD.z + z }), mid = { x: PAD.x + PITMID[0] + 0.5, y: PITMID[1], z: PAD.z + PITMID[2] + 0.5 };
 export const MID = mid;
 export const state = () => { try { return world.getDynamicProperty(KEY) ?? "hanging"; } catch { return "hanging"; } };
@@ -45,10 +45,10 @@ function lever(d) {
 // ---- him
 function hang(d) {
   for (const e of d.getEntities({ location: mid, maxDistance: 60, families: ["qol_ares"] })) try { e.remove(); } catch {}
-  chains(d, true); hangHere(d, { x: mid.x, y: mid.y, z: mid.z + BACK }, { yaw: 0, mid, ring: ARENA + 2.5, woke: () => { turn("fight"); chains(d, false); }, over: arm });
+  chains(d, true); hangHere(d, { x: mid.x, y: mid.y, z: mid.z + BACK }, { yaw: 180, mid, ring: ARENA + 2.5, woke: () => { turn("fight"); chains(d, false); }, over: arm });
 }
 /** as he was found: chains whole, lid open, line dark, lever up */
-export function reset(d) { const f = fight(); if (f) kit.drop(f); work = undefined; was = undefined; for (const [, feed] of LINE) try { block(d, feed)?.setType("qol:waxed_rusted_riveted_iron"); } catch {} apart(d); const l = at(LEVER); cmd(d, `setblock ${l.x} ${l.y} ${l.z} lever ["lever_direction"="north","open_bit"=false]`); turn("hanging"); }
+export function reset(d) { const f = fight(); if (f) kit.drop(f); work = undefined; was = undefined; for (const [, feed] of LINE) try { block(d, feed)?.setType("qol:waxed_rusted_riveted_iron"); } catch {} apart(d); const l = at(LEVER); cmd(d, `setblock ${l.x} ${l.y} ${l.z} lever ["lever_direction"="south","open_bit"=false]`); turn("hanging"); }
 export function factoryTick(tick) {
   if (work) { const d = world.getDimension(MARS_ID); current(d); } if (tick % 5) return; const who = there(); if (!who.length) return; const d = who[0].dimension; lever(d); if (tick % 20) return;
   const s = state(), f = fight(); if (f) return; if (s === "fight") { reset(d); return; }          // everybody left or died: by the time somebody comes again he hangs there as before
