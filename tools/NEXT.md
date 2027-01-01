@@ -1,18 +1,19 @@
 # What the next version brings, for players. raise_version.py puts it into CHANGELOG.md. A big release: its whole text below a line ---, see .synaptic/knowledge/building/release-text.md
-**The zoo is four islands now: Museum, Nature, Games and Tests.** The museum is new, with larger rooms and every figure turned to you. The Tests island has the Pantheon: 103 bodies of the pack side by side. The first Therizinosaurus, Baryonyx and solifuge left the pack, and those in your world turn into the new ones. Alien settlers stay near their houses and go home at night. **Close your world and open it once** after the update, or the new islands are not there. Untested in game.
+**Alien settlers stay near their houses and go home at night** (Mars and its towns in the zoo). They strayed before and none came back to bed. Only those that appear from now on: settlers already living in your world stay as they were. Tried on the official server with their own files, untested in game.
+**The zoo is four islands now: Museum, Nature, Games and Tests.** The museum is new, with larger rooms and every figure turned to you. The Tests island has the Pantheon: 103 bodies of the pack side by side. The first Therizinosaurus, Baryonyx and solifuge left the pack, and those in your world turn into the new ones. **Close your world and open it once** after the update, or the new islands are not there. Untested in game.
 ---
 **The zoo is four islands now, and the museum is new.** You start with less to load and less to walk past. Nobody has seen it in the game yet.
 
 ## The big things
-- **Museum** · Claude. 24 scenes in three houses, each with the best bodies of one animal, larger and facing you. *Try:* Zoo Map > Museum.
-- **Pantheon** · Claude. 103 bodies of the pack side by side, still, each with a button to say where you would keep it. *Try:* Zoo Map > Tests.
-- **Games** · Claude. Race track, arena and jumping ruins have their own island. *Try:* Zoo Map > Games.
+- **Museum**. 24 scenes in three houses, each with the best bodies of one animal, larger and facing you. *Try:* Zoo Map > Museum.
+- **Pantheon**. 103 bodies of the pack side by side, still, each with a button to say where you would keep it. *Try:* Zoo Map > Tests.
+- **Games**. Race track, arena and jumping ruins have their own island. *Try:* Zoo Map > Games.
 
 ## Smaller things
-- **Nature** · Claude. The old island keeps the land, the living animals and the gates.
-- **Zoo Map** · Claude. It starts with the four islands and brings you back to where you were.
-- **Three old bodies left** · Claude. The first Therizinosaurus, Baryonyx and solifuge. The newer ones take their place.
-- **Alien settlers** · Claude. They stay near their houses (Mars and its towns in the zoo) and go home at night. They strayed before and none came back to bed.
+- **Nature**. The old island keeps the land, the living animals and the gates.
+- **Zoo Map**. It starts with the four islands and brings you back to where you were.
+- **Three old bodies left**. The first Therizinosaurus, Baryonyx and solifuge. The newer ones take their place.
+- **Alien settlers**. They stay near their houses (Mars and its towns in the zoo) and go home at night. They strayed before and none came back to bed.
 
 ## Good to know
 - **Close your world and open it once** after the update, or the new islands are not there.
