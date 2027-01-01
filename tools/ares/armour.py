@@ -114,7 +114,7 @@ def helm(B, brows=True):
 def ivory(t):
     """the same marks in old pale bone: in the dark of the helm blood on them would read as a tongue"""
     l = np.nan_to_num(t.mean(-1)); c = ramp(SKULL, .46 + .52 * np.clip(l / 150, 0, 1)); c[np.isnan(t[..., 0])] = np.nan; return c
-LIFT = V(0, -2.1, 1.0), V(0, .9, 1.2)                                                                      # how his beak sits in the steel: the upper half, the lower half (measure of the head)
+LIFT = V(0, -.4, .8), V(0, 1.5, 1.2)                                                                      # how his beak sits in the steel: the upper half, the lower half (measure of the head)
 def beak_(B, k0):
     """his own beak inside the steel, whole and in its own paint (his word, 2027-01-01, 07:05: "the same beak inside the armor"); only moved a little, so that the shut helm covers it. What nobody can see is left out later by moves.py"""
     RJ = TILT @ JO

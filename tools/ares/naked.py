@@ -68,7 +68,7 @@ def skeleton():
 # ---------------------------------------------------------------- the head: his outline, traced, and swollen into one smooth bone (his word, 2027-01-01, 01:11: "one smooth shape", not angular). No struts, no spikes
 SKULLLINE = ((930, 645), (850, 590), (800, 542), (750, 518), (690, 535), (630, 572), (560, 605), (505, 650), (440, 735), (365, 845), (290, 950), (225, 1050), (182, 1140), (140, 1215), (100, 1290), (72, 1350), (82, 1402), (130, 1424), (195, 1412), (232, 1380), (252, 1335), (320, 1290), (385, 1262), (425, 1210), (446, 1130), (480, 1062), (530, 1008), (600, 985), (640, 1005), (690, 985), (720, 905), (770, 845), (840, 790), (893, 742), (925, 695))
 unpx = lambda y, z: (850 + -.843 * ((y - 3.3) / .0269 + 215) - .539 * (-z / .0269), 740 + -.539 * ((y - 3.3) / .0269 + 215) + .843 * (-z / .0269))      # the other way round: from the measure of the head back to his photo
-HOOKLINE = tuple(unpx(y, z) for y, z in ((6.6, -23.7), (6.25, -25.4), (5.4, -27.0), (4.2, -28.3), (2.9, -29.2), (1.5, -29.6), (.3, -29.3), (-.4, -28.6), (.5, -28.15), (1.4, -27.6), (2.0, -26.8), (2.4, -25.7), (2.5, -24.5), (3.0, -22.7), (5.0, -22.7)))                          # curled back to a point, a bit, like the bill of a bird of prey (his word, 2027-01-01, 06:34: they were straight)
+HOOKLINE = tuple(unpx(y, z) for y, z in ((6.6, -23.7), (6.25, -25.4), (5.4, -27.1), (4.1, -28.5), (2.5, -29.4), (.8, -29.65), (-.8, -29.3), (-2.1, -28.5), (-3.0, -27.5), (-1.9, -27.95), (-.8, -28.2), (.4, -28.1), (1.4, -27.6), (2.0, -26.8), (2.4, -25.7), (2.5, -24.5), (3.0, -22.7), (5.0, -22.7)))                          # curled back to a long sheer point like the bill of a bird of prey (his word, 2027-01-01, 06:34: they were straight; 07:37: they used to be sharper)
 HX = 1.18                          # two hooks side by side (his word, 01:25: he had drawn them one behind the other by mistake); the hook of the lower jaw goes up between them
 LUMPLINE = ((585, 640), (530, 616), (470, 618), (420, 648), (388, 704), (370, 780), (348, 862), (420, 850), (500, 740))
 JAWLINE = ((636, 992), (690, 1008), (722, 1055), (708, 1115), (665, 1188), (600, 1268), (535, 1345), (500, 1420), (462, 1508), (405, 1575), (350, 1622), (306, 1640), (258, 1606), (216, 1548), (172, 1448), (232, 1516), (280, 1538), (325, 1515), (378, 1470), (418, 1410), (438, 1330), (442, 1245), (470, 1182), (520, 1146), (575, 1122), (600, 1085), (606, 1040))
@@ -119,16 +119,16 @@ def ridge_(B, bone, line, tr, AT, turn, x0, high, lean, n=17):
             B.face(bone, K4, AT(*ctr[i, 0]), pt, args, 8, grow=.04)
 # faces in rings along his line, each ring from a point of the upper edge to one of the lower; thinning a fine mesh tore the thin front apart
 SKULLR = ((930, 648, 924, 694), (860, 598, 852, 782), (785, 532, 768, 848), (712, 526, 716, 912), (632, 572, 692, 984), (560, 606, 644, 1005), (508, 612, 610, 992), (452, 630, 574, 990), (400, 690, 530, 1008), (372, 775, 500, 1034), (350, 856, 474, 1070), (290, 950, 446, 1130), (225, 1050, 420, 1216), (180, 1145, 335, 1284), (138, 1220, 250, 1332), (98, 1294, 236, 1372), (76, 1350, 232, 1398))
-HOOKR = tuple(unpx(*a) + unpx(*b) for a, b in (((6.33, -25.2), (2.68, -23.3)), ((5.3, -27.1), (2.45, -25.4)), ((3.9, -28.5), (2.05, -26.75)), ((2.4, -29.4), (1.4, -27.65)), ((.95, -29.5), (.7, -28.05)), ((.05, -29.05), (.1, -28.3)), ((-.42, -28.62), (-.36, -28.5))))
+HOOKR = tuple(unpx(*a) + unpx(*b) for a, b in (((6.33, -25.2), (2.68, -23.3)), ((5.3, -27.2), (2.45, -25.4)), ((3.9, -28.65), (2.05, -26.8)), ((2.3, -29.45), (1.35, -27.65)), ((.6, -29.62), (.35, -28.12)), ((-.9, -29.22), (-.8, -28.22)), ((-2.1, -28.48), (-1.95, -27.93)), ((-3.02, -27.5), (-2.98, -27.46))))
 ARMR = ((700, 1020, 650, 1000), (722, 1060, 606, 1045), (706, 1118, 598, 1092), (660, 1193, 545, 1135), (620, 1240, 505, 1158)); BEAMR = ((640, 1200, 548, 1140), (600, 1268, 478, 1174), (535, 1345, 442, 1250), (500, 1420, 438, 1332), (462, 1508, 414, 1416), (405, 1575, 376, 1472), (350, 1622, 325, 1515), (304, 1640, 280, 1538), (248, 1598, 238, 1522), (212, 1538, 222, 1504), (174, 1454, 180, 1457))
-def rings_(f, pairs, sides, cx=lambda z: 0., plain=None):
-    """rings pushed out to the sculpt f; plain: simple ovals of this half breadth instead"""
+def rings_(f, pairs, sides, cx=lambda z: 0., plain=None, thin=.5, edge=0.):
+    """rings pushed out to the sculpt f; plain: simple ovals of this half breadth instead; thin: from this half depth on they narrow to a needle; edge: the inner side pinched to a cutting edge"""
     Vs, F = [], []
     for a, b, c, d in pairs:
         T, U = np.array(px(a, b)), np.array(px(c, d)); M = (T + U) / 2; r = float(np.linalg.norm(T - U)) / 2; up = (T - U) / (2 * r + 1e-9); x0 = float(cx(M[1]))
         for k in range(sides):
             g = 2 * np.pi * k / sides; o = V(math.sin(g), *(up * math.cos(g))); m = V(x0, *M)
-            if plain: Vs.append(m + V(plain * min(1, r / .5) * math.sin(g), *(up * r * math.cos(g)))); continue
+            if plain: Vs.append(m + V(plain * min(1, r / thin) * math.sin(g) * (1 - edge * max(0., -math.cos(g))), *(up * r * math.cos(g)))); continue
             ts = np.linspace(0, r + 1.2, 60); v = f(m + ts[:, None] * o); out = np.where(v > 0)[0]; h = ts[out[0]] if len(out) and out[0] > 0 else r if len(out) == 0 else .06; Vs.append(m + o * h)
     n = len(pairs)
     for i in range(n - 1):
@@ -138,7 +138,7 @@ def bonehead(B, sides, cheeks=True):
     """skull and jaw: his outline as rings, the sculpt photographed onto them, the nostril open right through with a wall of its own"""
     C = Clay([("bone", skullclay)])
     for piece in (0, 1, -1):
-        Ve, F = rings_(skullsolid, SKULLR, sides) if not piece else rings_(skullsolid, HOOKR, 8, lambda z: HX * piece, .66)
+        Ve, F = rings_(skullsolid, SKULLR, sides) if not piece else rings_(skullsolid, HOOKR, 8, lambda z: HX * piece, .66, 1.0, .75)
         if not piece: e = Ve[-sides:]; c = e.mean(0) + V(0, *(np.array(px(150, 1424)) - px(150, 1374))); m = len(Ve) - sides; Ve = np.concatenate((Ve, c + (e - e.mean(0)) * .55, c + V(0, *(np.array(px(150, 1430)) - px(150, 1424))) + (e - e.mean(0)) * .04)); F = F + [[m + r * sides + k, m + r * sides + (k + 1) % sides, m + (r + 1) * sides + (k + 1) % sides, m + (r + 1) * sides + k] for r in (0, 1) for k in range(sides)]                                                      # the end between the hooks, closed
         by = [[q for q in F if (float(nostril(np.mean(Ve[q], 0)[None])[0]) < 2.4) == h] for h in (True, False)]
         for h, Q in zip((True, False), by): C.dress(B, "head", Ve, Q, HEAD_AT, TILT, HK, skulllook, 6.6, weld=True, out=.5, far=1.3, hole=(lambda P: nostril(P) < .02) if h else False)
@@ -146,7 +146,7 @@ def bonehead(B, sides, cheeks=True):
     for (y0, z0), (y1, z1) in zip(E, E[1:]): W0, W1 = w(y0 + (y0 - HOLE[0]) * .2, z0 + (z0 - HOLE[1]) * .2), w(y1 + (y1 - HOLE[0]) * .2, z1 + (z1 - HOLE[1]) * .2); K = [HEAD_AT(*v) for v in ((-W0, y0, z0), (-W1, y1, z1), (W1, y1, z1), (W0, y0, z0))]; B.face("head", K, sum(K) / 4 * 2 - HEAD_AT(0, *HOLE), inner, flatargs(None), 5)
     B.loft("head", [V(0, 30.6, -37.6), V(0, 29.2, -42), V(0, 27.2, -47), V(0, 25.6, -51.4), V(0, 25.2, -54.2)], [7.4, 9.8, 11.6, 12.2, 10.4], gullet(), [6.6, 8.6, 9.6, 9.6, 8.0], sides=12, F=(0, -1, 0), dome=(0, .55))      # the throat: one pad of flesh below the skull, shut in front; the arms of the jaw come out of it, and the joint lies inside
     for s in (1, -1) if cheeks else (): fan(B, s)
-    D = Clay([("bone", jawclay)]); arm = lambda z: float(lin(z, (-13.2, 0), (-10.8, 1.2), (-8, 2.9), (-5, 3.9))); Va, Fa = rings_(jawclay, ARMR, 8, arm, 1.3); D.dress(B, "jaw", Va, Fa, JAW_AT, TILT @ JO, HK, skulllook, 6.6, weld=True, out=.5, far=1.6); D.dress(B, "jaw", Va * (-1, 1, 1), [q[::-1] for q in Fa], JAW_AT, TILT @ JO, HK, skulllook, 6.6, weld=True, out=.5, far=1.6); D.dress(B, "jaw", *rings_(jawclay, BEAMR, 8, plain=1.25), JAW_AT, TILT @ JO, HK, skulllook, 6.6, weld=True, out=.5, far=1.6)
+    D = Clay([("bone", jawclay)]); arm = lambda z: float(lin(z, (-13.2, 0), (-10.8, 1.2), (-8, 2.9), (-5, 3.9))); Va, Fa = rings_(jawclay, ARMR, 8, arm, 1.3); D.dress(B, "jaw", Va, Fa, JAW_AT, TILT @ JO, HK, skulllook, 6.6, weld=True, out=.5, far=1.6); D.dress(B, "jaw", Va * (-1, 1, 1), [q[::-1] for q in Fa], JAW_AT, TILT @ JO, HK, skulllook, 6.6, weld=True, out=.5, far=1.6); D.dress(B, "jaw", *rings_(jawclay, BEAMR, 8, plain=1.25, thin=.9), JAW_AT, TILT @ JO, HK, skulllook, 6.6, weld=True, out=.5, far=1.6)
 def wetrope(tone=.5, barb=False):
     """the tongue: grey and violet on the back of it, raw where it rubs, rings of muscle that never lie quite even, slime"""
     def f(q):

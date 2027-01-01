@@ -27,6 +27,18 @@
 - **The armour goes both ways:** his ramming cracks it on the walls in phase 2, molten metal finishes it, he tears off the glowing plates.
 - My eight ideas for a fight against the bird (clumsy flight, stoop, falling feathers, updraft, tail grab, chains, last iron, mercy) are **not taken**; the mercy lives on in his ending.
 
+## How one phase becomes the next (his words, 2027-01-01, 07:37, tidied). Newer than the table above; where they differ, this counts
+
+- **Phases 1 and 2 use the same model.** What changes is the mouth: the pistons that keep it shut.
+- **1 to 2:** he rubs his face on the ground like a dog, which breaks the pistons of the jaw, then claws at them until he has torn it loose, and **roars**.
+- **Phase 2 is mostly charges.**
+- **2 to 3:** during a charge the player steps out of the way, he tries to cut the corner too close and **falls into a pit of lava**. He does not care: **still falling, he goes on trying to bite**. Phase 3 begins after that.
+- **3 to 4:** after he dies, a **gash opens in his back** and the Black Phoenix rises out of it, slowly; **slowly and with majesty it spreads its wings**, tries to fly away, but the way out is blocked and it falls to the ground.
+- **The end:** pathetic, it looks at you with fear and **yells if you come too close**. Only after you have proved you are no danger does it calm down and begin to point at the mechanism that opens the shaft.
+- **He also wants the model of the black bird polished** before it goes in.
+
+Reading of mine, to be confirmed: "its patterns should mostly be charges" stands beside the fall into the lava, so I take it for phase 2.
+
 ## His words (2027-01-01, 00:35), tidied
 
 - The last of the four bosses before the Demiurge: **the war engine Ares**. An organic creature, seized by an ancient civilisation and turned into a biomechanical engine of war.
@@ -159,6 +171,14 @@ His words: "Make it so its visible the same beak inside the armor. Heres some br
 - **Seams:** the hide of the naked body bulges where limb and trunk meet and came through the castings in scraps. Under iron it is left out (stumps and tail end excepted). Each hip has a shield (`slab`). The inner shoulder plate is narrower, it stood out behind the arm like slats.
 - **Pistons:** every end stands on a block that grows out of the body (`eye`). The hip piston used to hang in the air. Measured through all five moves, none comes apart; the shoulder is the tightest (0.55 to 1.69 of its length, in reap).
 - Checked on the live page only, never in Minecraft. 2900 faces, guide 2500: trim once he approves. Picture: `tools/ares/pictures/war_engine_5.jpg`.
+
+## Sharper hooks (2027-01-01, 07:37)
+
+His words: "The hooks used to look sharper i remember, or maybe im hallucinating, but make sure theyre sheer and sharp". He was right: the curl of 06:34 had made them shorter and blunt.
+
+- Long tapering points again, still curled, the inner side pinched to a cutting edge (`HOOKLINE`, `HOOKR`, `rings_(thin=, edge=)`); the lower hook narrows to a needle too. Both bodies.
+- In the helm the lower hook sits higher and the upper ones a little deeper, so the lower one shows most, as he asked at 06:34. Measured: nothing comes through the shut helm.
+- Checked on the live page only. Picture: `tools/ares/pictures/war_engine_6.jpg`. Hull 2949 faces, naked 2433.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 
