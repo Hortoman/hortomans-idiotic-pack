@@ -62,7 +62,8 @@ For a head with sockets, cheekbones, brows and jaws: any mob or boss. Learned on
 - **A stare is the skull bowed and the eyes turned up by as much,** so that the brow cuts the iris. One eye a little lower than the other, a lit bow under each socket, the rest of the hole black.
 - **Look at it at 4 pixels a unit too:** the ring that was right close up was gone at ten blocks.
 - **A high round forehead caves in along the seam** with `twin`: `mesh(..., hold=4 to 12)` keeps the profile of the seam.
-- Half the skull burnt black and half white does in any light what the lamp does in the photo.
+- **Half under the brow from every side** (his word): a brow alone fails from below. Give the eye a lid, a shell with the same middle as the ball, its edge through the middle of the iris; dark, so that it reads as the shade of the brow. The eye then turns only sideways.
+- **A photo in black and white is not an order for a black and white animal:** take its shapes, and the colours from what he carries or where he lives.
 
 ## Brushes with height
 

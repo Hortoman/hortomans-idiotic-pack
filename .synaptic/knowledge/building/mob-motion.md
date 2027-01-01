@@ -145,3 +145,12 @@ Pleats at rest and a ball in a bone of its own, tiny inside them, that grows by 
 Put a fault in on purpose and see it caught. Numbers do not replace the eye: look at the film picture by picture once.
 
 **Things that let go, three limbs, carried bodies, tentacles:** [motion of bosses](boss-motion.md).
+
+## The dead do not move like people
+
+Learned on the Jawbone (2027-01-01), after his word that the first moves were "quite human". Drawn and read back, not seen in the game.
+
+- **Take out first:** breath, guard, flinch, a wind-up one could name, stepping back. What is left needs no care for itself.
+- **The skull steady, the body hauled under it.** Surge and stall in each step, long stillness, then a jerk that is there at once and goes slowly.
+- **A blow is a fall:** the body tips, the weapon is thrown round by it, and he lies or hangs for a while where it took him. The tell stays as long as before.
+- **What he drags touches the ground in every picture:** work out its turn from the height of the hand (`scrape` in `tools/jawbone/jawmoves.py`).

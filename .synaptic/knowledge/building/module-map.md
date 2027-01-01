@@ -103,7 +103,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | scorpion.js | grab, crush, sting, for scorpion, whip spider and whip scorpion |
 | whips.js | the whip scorpion's poison spray |
 | spitter.js | the spit and the frill |
-| jawbone.js | the burnt skeleton with the donkey's jaw: circles, weighs light against heavy (`judge`, pure), holds the heavy one up and waits |
+| jawbone.js | the skeleton that drags a donkey's jaw: stalks, stops, weighs light against heavy (`judge`, pure), holds the heavy one up; no pain, no guard |
 | lurkers.js | the hit that throws you |
 | lurkerspawn.js | when an ambush appears |
 | birds.js | chest birds and the thieving seagull |

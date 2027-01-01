@@ -17,16 +17,15 @@
         "idle": "animation.qol_jawbone.idle",
         "walk": "animation.qol_jawbone.walk",
         "run": "animation.qol_jawbone.run",
-        "circle": "animation.qol_jawbone.circle",
+        "stalk": "animation.qol_jawbone.stalk",
         "light": "animation.qol_jawbone.light",
         "heavy_up": "animation.qol_jawbone.heavy_up",
         "heavy_down": "animation.qol_jawbone.heavy_down",
-        "hurt": "animation.qol_jawbone.hurt",
         "look": "animation.qol_jawbone.look",
         "act": "controller.animation.qol_jawbone.act"
       },
       "scripts": {
-        "scale": "0.48",
+        "scale": "0.54",
         "pre_animation": [
           "v.hy = (v.hy ?? query.target_y_rotation) + (query.target_y_rotation - (v.hy ?? query.target_y_rotation)) * math.min(1, query.delta_time * 5);"
         ],
@@ -39,8 +38,8 @@
         "controller.render.qol_jawbone"
       ],
       "spawn_egg": {
-        "base_color": "#0b0b0c",
-        "overlay_color": "#e9e6dc"
+        "base_color": "#c9b48c",
+        "overlay_color": "#4a130d"
       }
     }
   }

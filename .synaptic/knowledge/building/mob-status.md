@@ -92,7 +92,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Rhinoceros beetle: Male | 99 | 128x160 | 1 | wild |  |
 | New Rhinoceros beetle: Female | 90 | 128x144 | 1 | wild |  |
 | New Rhinoceros beetle: Grub | 18 | 128x64 | 1 | zoo only |  |
-| Jawbone | 2771 | 1024x512 | 1 | wild | from his picture: black and white, the jaw of a donkey, two blows and a mind that chooses |
+| Jawbone | 2510 | 512x512 | 1 | wild | from his picture: nearly eight heads tall, drags the jaw of a donkey, two blows out of instinct |
 | New Humbaba: Hung skeleton | 1727 | 1024x992 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: hung on his post |
 | New Humbaba: Starved | 2424 | 1024x992 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: ten moves |
 | New Humbaba: Flayed | 2610 | 1024x1008 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: nine moves, falls apart |
