@@ -1,13 +1,15 @@
-# The Jawbone
+# The Evil Fucking Skeleton
 
-![his gaze, idle, walk, light, heavy up, heavy down](pictures/jawbone.jpg)
+![four kinds, one row each](pictures/four.jpg)
 
-A tall skeleton that drags the jaw of a donkey, in its colours, from his picture (2027-01-01): [task](../../.synaptic/playgrounds/T63-jawbone/tasks.md). Its files for the pack wait on the branch `hold/jawbone`.
+One mob in four kinds, from his picture (2027-01-01): [task](../../.synaptic/playgrounds/T63-jawbone/tasks.md). Its files for the pack wait on the branch `hold/jawbone`.
 
 | File | What |
 |---|---|
-| `jawbone.py` | clay and paint. `head` the face alone, `body`, `moves` a sheet of poses, `write` the files of the game into `out/` |
-| `jawmoves.py` | idle, walk, run, stalk, light, heavy_up, heavy_down, mock (points, laughs, push-ups), rise; `clip` measures how deep an arm is in the ribs; `scrape` keeps the end of the jaw on the ground; the shine of the eyes |
-| `install.py` | from `out/` into the pack, with entity and controllers. Run `tools/trim_sheets.py` after it |
+| `jawbone.py` | clay and paint of the first kind, and all the bones the others borrow. `head`, `body`, `moves`, `write` |
+| `cousins.py` | the other three bodies: `thighbone`, `spare_arm`, `legless`. `moves [names]`, `write [names]` |
+| `jawmoves.py` | idle, walk, run, stalk, light, heavy_up, heavy_down, mock, rise, quit, leave; `scrape` keeps the weapon on the ground, `sweep` swings it; checks: `clip` (arms in the ribs), `through_him` (weapon in his own body) |
+| `cousinmoves.py` | the blows of the other three, the rope of the torn arm, everything of the one without legs (`low`) |
+| `install.py` | all four into the pack as one mob. Run `tools/trim_sheets.py` after it |
 
-Needs `numpy`, `scipy`, `pillow`, `scikit-image`, `numba`. About a minute.
+Needs `numpy`, `scipy`, `pillow`, `scikit-image`, `numba`. About four minutes for all.

@@ -166,7 +166,7 @@ def shrink(S, B):
     for n in H: b = S[n]; b["head"], b["tail"], b["L"] = p + (b["head"] - p) * HK, p + (b["tail"] - p) * HK, b["L"] * HK
 def unseen(S, B):
     """faces nobody ever sees, in several poses from all around"""
-    P = Pose(S); P.root("pelvis", np.eye(3), S["pelvis"]["head"]); gaze(P); Q = Pose(S); Q.root("pelvis", np.eye(3), S["pelvis"]["head"]); Q.turn("chest", rx(-25) @ ry(30)); gaze(Q, 0, 30, jaw=-22); [Q.turn(b, rx(70)) for b in ("armR", "armL", "thighR")]; [Q.turn(b, rx(-50)) for b in ("shinR", "shinL", "foreR")]
+    P = Pose(S); P.root("pelvis", np.eye(3), S["pelvis"]["head"]); gaze(P); Q = Pose(S); Q.root("pelvis", np.eye(3), S["pelvis"]["head"]); Q.turn("chest", rx(-25) @ ry(30)); gaze(Q, 0, 30, jaw=-22); [Q.turn(b, rx(70)) for b in ("armR", "armL", "thighR")]; [Q.turn(b, rx(-50)) for b in ("shinR", "shinL", "foreR") if b in S.b]
     n = seen(B.quads, [P.bones(), Q.bones()], [(y, pi) for y in range(0, 360, 45) for pi in (-25, 15, 55)], 11., 900); k = [q for q, c in zip(B.quads, n) if c > (1 if q.bone in ("head", "jaw", "eyeR", "eyeL") else 26)]; d = len(B.quads) - len(k); B.quads = k; return d
 def build():
     S = skeleton(); B = Body((-18, -3, -28), (18, 76, 14), .55); G = Body((-12, -3, -12), (12, 42, 8), .55); head(B); body(B, G); weapon(B); B.prune(); G.prune(); B.paint(); G.paint(); shrink(S, B); lift(S, B); B.quads += G.quads; print("never seen", unseen(S, B)); return S, B
