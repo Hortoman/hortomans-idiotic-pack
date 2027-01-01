@@ -102,6 +102,7 @@ Then look again: more layers hid the theme (`theme.py`: 1 of 8). Let the choir s
 - A tick is 2205 samples. **A bar is a whole number of ticks, the beat need not be:** 26 (184), 28 (171), 36 (133), 37 (130), 41 (117), 44 (109), 52 (92).
 - **The game can neither start a sound in its middle nor lay two exactly on each other.** So: a moment is one sound as long as its clip; a loop begins where it ends; strengths of a place share speed and bar.
 - **Scene:** asks the clip itself when things happen (`s.at("roar")`). A move drawn again: make the sound again and it fits.
+- **A change must peak, not stop** (his word, 2027-01-01): "every change and climax halts the inertia". Open: T58.14. Until it is solved, doubt the next line.
 - **A hole of 2 to 6 ticks before the greatest blow** doubles it. Longer ones after a death.
 - Things one sees running out are heard running out: the beat doubles.
 - **Place with enemies** (`tower`): first enemy at once with one bar of its own, up at the end of the bar, down after four seconds and one step at a time, last one dead: a chord that rings, then quiet. Evoker counts more than a spider.
