@@ -10,7 +10,7 @@ import { graveStep, LEAVES, RING, FERNS } from "./floor_grave.js";
 
 const F = FLOOR + 1, EAST = -90, WEST = 90, NORTH = 180, SOUTH = 0;         // F: where feet stand on the floor of the pen
 const GROUND = "minecraft:podzol", ROW = 107.5;                // ROW: a lane between two rows of lamps, so that a tall animal on a hill does not touch them
-const hearts = (n) => `${Math.round(n * 5) / 10}`;
+const hearts = (n) => `${Math.round(n * 5) / 10}`, inHearts = (n) => `${hearts(n)} heart${n === 2 ? "" : "s"}`;
 const LEVELS = ["Easy", "Normal", "Hard"];
 /** Waits until the player lost health, at most so many ticks. Returns how much. */
 function* hit(c, ticks) { const from = c.lost; for (let t = 0; t < ticks && c.lost === from; t++) yield 1; return c.lost - from; }
@@ -27,7 +27,7 @@ export const SCENES = [
       for (const level of c.difficulty("Easy") ? LEVELS : [now]) {
         c.difficulty(level); c.me(115, 110, WEST); c.place(m, 107, 110, EAST); c.full(); yield 15;
         c.say(`${level}...`); kingLab(m, c.player, "angry"); const lost = yield* hit(c, 120);
-        took.push([level, lost]); c.say(lost ? `${level}: ${hearts(lost)} hearts` : `${level}: it missed you`); yield 25; kingLab(m, c.player, "calm");
+        took.push([level, lost]); c.say(lost ? `${level}: ${inHearts(lost)}` : `${level}: it missed you`); yield 25; kingLab(m, c.player, "calm");
       }
       const good = took.every(([l, n]) => Math.abs(n - (KING_TAKES.blow[l] ?? KING_TAKES.blow.Easy)) < 0.6);
       return { ok: c.armour() && !good ? null : good, qr: took.map(([, n]) => n).join("/"), text: `${took.map(([l, n]) => `${l} ${hearts(n)}`).join(", ")} hearts; meant: ${took.map(([l]) => hearts(KING_TAKES.blow[l] ?? KING_TAKES.blow.Easy)).join(", ")}${c.armour() ? " without armour, and you wear some" : ""}` };
@@ -36,11 +36,11 @@ export const SCENES = [
     *play(c) {
       c.difficulty("Normal"); const m = c.animal(KING, 101, 110, EAST); c.me(107, 110, WEST); c.full(); yield 20;
       c.say("The shove..."); kingLab(m, c.player, "angry", false); const shove = yield* hit(c, 100), x = c.player.location.x; yield 30;
-      const far = c.player.location.x - x; c.say(`Shove: ${hearts(shove)} hearts, ${far.toFixed(0)} blocks away`); yield 45;
+      const far = c.player.location.x - x; c.say(`Shove: ${inHearts(shove)}, ${far.toFixed(0)} blocks away`); yield 45;
       const a = m.location; c.me(a.x + 3, a.z, WEST); c.place(m, a.x, a.z, EAST); c.full(); yield 20;
-      c.say("The slap..."); kingLab(m, c.player, "slap"); const slap = yield* hit(c, 30); c.say(`Slap: ${hearts(slap)} hearts`); yield 20;
+      c.say("The slap..."); kingLab(m, c.player, "slap"); const slap = yield* hit(c, 30); c.say(`Slap: ${inHearts(slap)}`); yield 20;
       const good = shove > 0 && shove <= 2.5 && slap > 0 && slap <= 1.5 && far >= 4 && far <= 12;
-      return { ok: good, qr: `${shove}/${far.toFixed(1)}/${slap}`, text: `shove ${hearts(shove)} hearts and ${far.toFixed(1)} blocks, slap ${hearts(slap)}; meant: 1, about 8, 0.5` };
+      return { ok: good, qr: `${shove}/${far.toFixed(1)}/${slap}`, text: `shove ${inHearts(shove)} and ${far.toFixed(1)} blocks, slap ${hearts(slap)}; meant: 1, about 8, 0.5` };
     } },
   { id: "race", name: "Flat and Uphill", icon: "quick", secs: 15, look: "It runs at you on flat ground, then up a hill. Do its feet fit the ground, and is it clearly slower uphill?",
     *play(c) {
