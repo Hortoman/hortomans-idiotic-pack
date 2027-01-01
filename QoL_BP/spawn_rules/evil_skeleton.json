@@ -19,7 +19,7 @@
           "minecraft:stained_hardened_clay"
         ],
         "minecraft:density_limit": {
-          "surface": 1
+          "surface": 4
         },
         "minecraft:brightness_filter": {
           "min": 0,
@@ -30,8 +30,8 @@
           "default": 8
         },
         "minecraft:herd": {
-          "min_size": 1,
-          "max_size": 1
+          "min_size": 2,
+          "max_size": 4
         },
         "minecraft:biome_filter": {
           "any_of": [
@@ -60,7 +60,7 @@
       {
         "minecraft:spawns_underground": {},
         "minecraft:density_limit": {
-          "underground": 1
+          "underground": 4
         },
         "minecraft:brightness_filter": {
           "min": 0,
@@ -71,8 +71,8 @@
           "default": 8
         },
         "minecraft:herd": {
-          "min_size": 1,
-          "max_size": 1
+          "min_size": 2,
+          "max_size": 4
         },
         "minecraft:biome_filter": {
           "any_of": [

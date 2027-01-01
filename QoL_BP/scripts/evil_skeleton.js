@@ -8,8 +8,10 @@ import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 import { isDancing } from "./boogie.js";
 
-export const SKELETON = "qol:evil_skeleton";
-export const ACT = { free: 0, light: 1, up: 2, down: 3, stalk: 4, chase: 5, mock: 6, rise: 7, quit: 8, leave: 9, heap: 10, assemble: 11, perch: 12, perch_hit: 13, sleep: 14, skid: 15, boo: 16, nod: 17, wake: 18, throw: 19, tear: 20, dance: 21, moon: 22 };                 // the numbers of qol:act
+export const SKELETON = "qol:evil_skeleton", MARROW = "qol:marrow_skeleton", ASH = "qol:marrow_ash";           // the burnt ones: the same mob, stronger, fire does nothing to them, every blow of theirs burns
+export const ours = (m) => m?.typeId === SKELETON || m?.typeId === MARROW;
+const hot = (m) => m?.typeId === MARROW;
+export const ACT = { free: 0, light: 1, up: 2, down: 3, stalk: 4, chase: 5, mock: 6, rise: 7, quit: 8, leave: 9, heap: 10, assemble: 11, perch: 12, perch_hit: 13, sleep: 14, skid: 15, boo: 16, nod: 17, wake: 18, throw: 19, tear: 20, dance: 21, moon: 22, blow: 23 };                 // the numbers of qol:act
 export const LOST = 240, SEE = 18, LOSE = 26, RING = 6.5;
 // ticks as in the clips (tools/jawbone/jawmoves.py): hit is the tick the jaw arrives; he turns with you until `lock` ticks before it
 export const LIGHT = { hit: [9, 10], lock: 4, end: 40, reach: 2.3, arc: 70, step: 1.8, damage: 5 };
@@ -27,12 +29,16 @@ export const KINDS = [
 const STAB = { hit: [7, 13], twice: 13, lock: 4, end: 30, reach: 1.9, arc: 40, step: 1.7, damage: 4 };
 const TWO = { light: STAB, heavy: { hit: [7], lock: 4, end: 36, reach: 1.8, arc: 42, step: 2.8, damage: 10 }, haul: 0.036, keep: 1.3 }, ONE = { ...TWO, heavy: { ...TWO.heavy, end: 42, damage: 8 } };
 export const RIBS = [TWO, TWO, ONE, { ...ONE, light: { ...STAB, high: 1.2 }, heavy: { ...ONE.heavy, high: 1.6 }, haul: 0.03 }];
+const hotter = (T) => T.map((K) => ({ ...K, light: { ...K.light, damage: Math.round(K.light.damage * 1.5), burn: 3 }, heavy: { ...K.heavy, damage: Math.round(K.heavy.damage * 1.5), burn: 5 } }));
+export const M_KINDS = hotter(KINDS), M_RIBS = hotter(RIBS), M_FORCE = 1.5;
+/** The thighbone of Marrow is hollow and there is fire in it: a blowpipe. puffs: the ticks at which a splinter flies; weak, but it burns. again: ticks until the next time */
+export const BLOW = { puffs: [18, 23, 28], end: 44, from: 4, to: 13, speed: 1.0, drop: 0.008, damage: 2, burn: 4, again: 180, odds: 0.3 };
 /** The throw. free: the tick it leaves the hand; speed, drop: blocks a tick; from, to: how far away you are; damage by kind; rip: the ticks at which a rib comes out */
 export const HURL = { free: 14, end: 28, speed: 0.95, drop: 0.028, from: 4.5, to: 13, damage: [7, 9, 5, 6], rip: [12, 27], tear: [44, 44, 28, 28], lies: 200 };
-export const THROWN = "qol:evil_thrown";
+export const THROWN = "qol:evil_thrown", THROWN_HOT = "qol:marrow_thrown";
 const armsOf = (m) => { try { return m.getProperty("qol:arms") ?? 0; } catch { return 0; } };
-const kindOf = (m) => { try { const i = m.getProperty("qol:kind"); return (armsOf(m) >= 2 ? RIBS : KINDS)[i] ?? KINDS[0]; } catch { return KINDS[0]; } };
-const isLegs = (m) => { try { return m.typeId === SKELETON && m.getProperty("qol:kind") === 4; } catch { return false; } };
+const kindOf = (m) => { try { const i = m.getProperty("qol:kind"); return (armsOf(m) >= 2 ? (hot(m) ? M_RIBS : RIBS) : hot(m) ? M_KINDS : KINDS)[i] ?? KINDS[0]; } catch { return KINDS[0]; } };
+const isLegs = (m) => { try { return ours(m) && m.getProperty("qol:kind") === 4; } catch { return false; } };
 const mountOf = (m) => { try { return m.getComponent("minecraft:riding")?.entityRidingOn; } catch { return undefined; } };
 const carries = (m) => { try { return (m.getComponent("minecraft:rideable")?.getRiders().length ?? 0) > 0; } catch { return false; } };
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
@@ -136,6 +142,8 @@ export function slide(m, x, z, speed, far = 0.9) {
     m.applyImpulse({ x: (x / n) * speed * 0.454, y: solid(at.y) ? 0.1 : 0, z: (z / n) * speed * 0.454 }); return true;          // the ground eats .546 of it each tick
   } catch { return true; }
 }
+const light = (e, s) => { try { e.setOnFire(s, true); } catch { /* it does not burn */ } };
+const spark = (dim, at, id = "minecraft:basic_flame_particle") => { try { dim.spawnParticle(id, at); } catch { /* not loaded */ } };
 /** One blow, in the tick it arrives: whoever stands in the arc, once. */
 export function strike(k, B) {
   const m = k.m, y = m.getRotation().y * Math.PI / 180, fx = -Math.sin(y), fz = Math.cos(y), all = new Map(alive(k.foe, m) ? [[k.foe.id, k.foe]] : []);
@@ -150,6 +158,7 @@ export function strike(k, B) {
     k.hitOne = true; sound(e, B === kindOf(m).heavy ? "mob.zombie.wood" : B.slap ? "mob.slime.attack" : "mob.skeleton.hurt", B === kindOf(m).heavy ? 0.6 : 0.8);
     try { e.applyDamage(guard ? Math.round(B.damage / 2) : B.damage, guard ? { cause: "override" } : { cause: "entityAttack", damagingEntity: m }); } catch (err) { warnOnce("skeleton-hit", err); }
     const push = B === kindOf(m).heavy ? 0.9 : B.push; if (push) try { e.applyKnockback({ x: (f.x / f.d) * push, z: (f.z / f.d) * push }, 0.32); } catch { /* */ }
+    if (B.burn && !guard) light(e, B.burn);
     if (B.slow) try { e.addEffect("slowness", B.slow, { amplifier: 1, showParticles: false }); } catch { /* */ }
   }
 }
@@ -162,18 +171,43 @@ export function hurls(see, rnd = Math.random) {
 let throwing = true;
 /** for the tests: nobody throws. Says how it was before. */
 export const setThrow = (on) => { const was = throwing; throwing = on; return was; };
+export const splinters = [], ashes = [];                                        // { dim, at, v, by, until } out of the blowpipe; { e, at, t0 } what is left of a burnt one
+function puff(k, see) {
+  const m = k.m, y = m.getRotation().y * Math.PI / 180, fx = -Math.sin(y), fz = Math.cos(y), l = m.location, at = { x: l.x + fx * 1.7, y: l.y + 2.0, z: l.z + fz * 1.7 }, t = Math.max(1, (see.d - 1.7) / BLOW.speed), w = 0.06, g = { x: k.foe.location.x + (k.v?.x ?? 0) * t * 0.6 - at.x, y: k.foe.location.y + 1.2 - at.y, z: k.foe.location.z + (k.v?.z ?? 0) * t * 0.6 - at.z }, n = Math.hypot(g.x, g.z) || 1, j = () => (Math.random() - 0.5) * 2 * w;
+  splinters.push({ dim: m.dimension, at, v: { x: (g.x / n + j()) * BLOW.speed, y: g.y / t + BLOW.drop * t / 2 + j(), z: (g.z / n + j()) * BLOW.speed }, by: m, until: system.currentTick + 24 }); sound(m, "mob.llama.spit", 0.6, 1.2); sound(m, "fire.ignite", 1.4, 0.6);
+}
+/** He falls apart where he stood, glowing, and then there is nothing. */
+export function crumble(m) {
+  try {
+    const at = { ...m.location }, y = m.getRotation().y, kind = m.getProperty("qol:kind") ?? 0, arms = armsOf(m), dim = m.dimension, e = dim.spawnEntity(ASH, at); e.setProperty("qol:kind", kind); e.setProperty("qol:arms", arms); try { e.setRotation({ x: 0, y }); } catch { /* */ }
+    ashes.push({ e, at, t0: system.currentTick }); sound(e, "random.fizz", 0.6, 1); sound(e, "dig.bone_block", 0.6, 1.3); try { m.remove(); } catch { /* the game lets it lie there a moment */ }
+  } catch (e) { warnOnce("skeleton-ash", e); }
+}
 export const flying = [];                                                       // { e, at, v, kind, by, foe, t0, still }
 function hurl(k, see) {
   const m = k.m, kind = m.getProperty("qol:kind") ?? 0, y = m.getRotation().y * Math.PI / 180, fx = -Math.sin(y), fz = Math.cos(y), l = m.location, at = { x: l.x + fx * 0.7 - fz * 0.25, y: l.y + (kind === 3 ? 1.1 : 2.0), z: l.z + fz * 0.7 + fx * 0.25 };
   const t = Math.max(1, see.d / HURL.speed), g = { x: k.foe.location.x + (k.v?.x ?? 0) * t * 0.7 - at.x, y: k.foe.location.y + 1.1 - at.y, z: k.foe.location.z + (k.v?.z ?? 0) * t * 0.7 - at.z }, n = Math.hypot(g.x, g.z) || 1, v = { x: (g.x / n) * HURL.speed, y: g.y / t + HURL.drop * t / 2, z: (g.z / n) * HURL.speed };
-  let e; try { e = m.dimension.spawnEntity(THROWN, at); e.setProperty("qol:kind", kind); } catch (err) { warnOnce("skeleton-throw", err); }
+  let e; try { e = m.dimension.spawnEntity(hot(m) ? THROWN_HOT : THROWN, at); e.setProperty("qol:kind", kind); } catch (err) { warnOnce("skeleton-throw", err); }
   try { m.setProperty("qol:arms", 1); } catch { /* */ }
-  sound(m, "item.trident.throw", 0.6, 1.3); if (e) { const f = { e, at, v, kind, by: m, foe: k.foe, t0: system.currentTick }; flying.push(f); aim(f); }
+  sound(m, "item.trident.throw", 0.6, 1.3); if (e) { const f = { e, at, v, kind, hot: hot(m), by: m, foe: k.foe, t0: system.currentTick }; flying.push(f); aim(f); }
 }
 const aim = (f) => { try { f.e.teleport(f.at, { rotation: { x: 0, y: Math.atan2(-f.v.x, f.v.z) * 180 / Math.PI } }); f.e.setProperty("qol:tilt", Math.round(clamp(-Math.atan2(f.v.y, Math.hypot(f.v.x, f.v.z)) * 180 / Math.PI, -90, 90))); } catch { /* */ } };
 /** What is in the air, one tick on. It hits the first one in its way; a shield stops it; in a wall or on the ground it stays for ten seconds. */
 export function flyStep() {
   const now = system.currentTick;
+  for (let i = splinters.length - 1; i >= 0; i--) {
+    const f = splinters[i], n = Math.hypot(f.v.x, f.v.y, f.v.z); let wall; try { wall = f.dim.getBlockFromRay(f.at, { x: f.v.x / n, y: f.v.y / n, z: f.v.z / n }, { maxDistance: n, includePassableBlocks: false, includeLiquidBlocks: true }); } catch { wall = true; }
+    let over = !!wall || now > f.until;
+    if (!over) for (const p of world.getAllPlayers()) {
+      if (!prey(p) || p.dimension.id !== f.dim.id) continue; const l = p.location, x = { x: f.at.x + f.v.x * 0.5, y: f.at.y + f.v.y * 0.5, z: f.at.z + f.v.z * 0.5 }; if (Math.hypot(l.x - x.x, l.z - x.z) > 0.75 || x.y < l.y - 0.1 || x.y > l.y + 2) continue;
+      over = true; let guard = false; if (shielded(p)) try { const w = p.getViewDirection(); guard = w.x * f.v.x + w.z * f.v.z < 0; } catch { /* */ }
+      if (guard) sound(p, "item.shield.block", 1.2); else { try { p.applyDamage(BLOW.damage, valid(f.by) ? { cause: "entityAttack", damagingEntity: f.by } : { cause: "override" }); } catch (e) { warnOnce("skeleton-splinter", e); } light(p, BLOW.burn); sound(p, "random.fizz", 1.3, 0.6); } break;
+    }
+    if (over) { splinters.splice(i, 1); continue; }
+    for (const q of [0, 0.5]) spark(f.dim, { x: f.at.x + f.v.x * q, y: f.at.y + f.v.y * q, z: f.at.z + f.v.z * q });
+    f.at = { x: f.at.x + f.v.x, y: f.at.y + f.v.y, z: f.at.z + f.v.z }; f.v.y -= BLOW.drop;
+  }
+  for (let i = ashes.length - 1; i >= 0; i--) { const a = ashes[i], t = now - a.t0; if (t % 2 === 0 && valid(a.e)) for (let j = 0; j < 2; j++) spark(a.e.dimension, { x: a.at.x + Math.random() - 0.5, y: a.at.y + Math.random() * Math.max(0.3, 1.8 - t * 0.12), z: a.at.z + Math.random() - 0.5 }, j ? "minecraft:lava_particle" : "minecraft:basic_flame_particle"); if (t >= 36) { ashes.splice(i, 1); try { a.e.remove(); } catch { /* */ } } }
   for (let i = flying.length - 1; i >= 0; i--) {
     const f = flying[i], gone = () => { flying.splice(i, 1); try { f.e.remove(); } catch { /* */ } };
     if (!valid(f.e) || now - f.t0 > 600) { gone(); continue; }
@@ -185,7 +219,7 @@ export function flyStep() {
         if (!alive(p, f.e)) continue; let near = false; for (const q of [0.35, 0.7, 1]) { const x = { x: f.at.x + f.v.x * q, y: f.at.y + f.v.y * q, z: f.at.z + f.v.z * q }, l = p.location; if (Math.hypot(l.x - x.x, l.z - x.z) < 0.65 && x.y > l.y - 0.2 && x.y < l.y + 2.0) near = true; }
         if (!near) continue;
         f.spent = true; let guard = false; if (shielded(p)) try { const w = p.getViewDirection(); guard = w.x * f.v.x + w.z * f.v.z < 0; } catch { /* */ }
-        sound(p, guard ? "item.shield.block" : "mob.zombie.wood", 0.8); if (!guard) { try { p.applyDamage(HURL.damage[f.kind], valid(f.by) ? { cause: "entityAttack", damagingEntity: f.by } : { cause: "override" }); } catch (e) { warnOnce("skeleton-thrown", e); } const k = minds.get(f.by?.id); if (k) k.hitOne = true; }
+        sound(p, guard ? "item.shield.block" : "mob.zombie.wood", 0.8); if (!guard) { try { p.applyDamage(Math.round(HURL.damage[f.kind] * (f.hot ? M_FORCE : 1)), valid(f.by) ? { cause: "entityAttack", damagingEntity: f.by } : { cause: "override" }); } catch (e) { warnOnce("skeleton-thrown", e); } const k = minds.get(f.by?.id); if (k) k.hitOne = true; if (f.hot) light(p, 4); }
         f.v = { x: -f.v.x * 0.12, y: 0.1, z: -f.v.z * 0.12 }; break;
       }
       if (f.spent) continue;
@@ -234,6 +268,10 @@ export function think(k) {
     if (age <= HURL.free - 2) { const t = see.d / HURL.speed * 0.7; face(k, see.ux * see.d + (k.v?.x ?? 0) * t, see.uz * see.d + (k.v?.z ?? 0) * t, 18); }
     if (age === 3) sound(m, "mob.skeleton.say", 0.4, 1.2); if (age === HURL.free) hurl(k, see); if (age >= HURL.end) to(k, "tear"); return;
   }
+  if (k.s === "blow") {
+    face(k, see.ux, see.uz, 10); if (age === 12) sound(m, "mob.skeleton.say", 0.35, 0.8); if (BLOW.puffs.includes(age)) puff(k, see);
+    if (age >= BLOW.end) { k.blowAt = now + BLOW.again; to(k, "chase"); } return;
+  }
   if (k.s === "tear") {          // his own ribs; it does not hurt
     const kind = m.getProperty("qol:kind") ?? 0, end = HURL.tear[kind], n = HURL.rip.indexOf(age); if (n >= 0 && (n === 0 || end > HURL.rip[1] + 5)) { try { m.setProperty("qol:arms", 2 + n); } catch { /* */ } sound(m, "dig.bone_block", 0.6, 1.5); sound(m, "mob.zombie.woodbreak", 1.4, 0.5); }
     if (age >= end) to(k, "chase"); return;
@@ -254,6 +292,8 @@ export function think(k) {
   if (k.s === "rise") { if (age >= MOCK.rise) to(k, "chase"); return; }
   if (!k.load && age % 10 === 5 && man(foe) && see.d <= MOCK.from && now >= (k.seriousTo ?? 0) && gang(foe, m) >= MOCK.gang && open(m, foe)) { to(k, another()); return; }
   if (k.s === "chase" && now % 20 === 0) { if (open(m, foe)) k.seen = now; else if (now - (k.seen ??= now) > LOST) { to(k, "calm"); return; } }          // behind walls for that long: you have got away
+  if (throwing && hot(m) && !k.load && age % 10 === 7 && (k.s === "chase" || k.s === "stalk") && m.getProperty("qol:kind") === 1 && armsOf(m) === 0 && now >= (k.blowAt ?? 0) && see.d >= BLOW.from && see.d <= BLOW.to && Math.random() < BLOW.odds && open(m, foe)) { to(k, "blow"); return; }
+  if (hot(m) && now % 9 === 0) spark(m.dimension, { x: m.location.x + Math.random() * 0.6 - 0.3, y: m.location.y + 0.4 + Math.random() * 1.5, z: m.location.z + Math.random() * 0.6 - 0.3 });
   if (throwing && !k.load && age % 10 === 3 && (k.s === "chase" || k.s === "stalk") && armsOf(m) === 0 && hurls(see) && open(m, foe)) { to(k, "throw"); return; }
   if (k.s === "chase") { if (see.d <= (k.load ? 3 : RING - 0.6) && Math.abs(see.up) < 2.5 && open(m, foe)) to(k, "stalk"); return; }
   // near: a few steps, a dead stop, a stare, and always towards you
@@ -332,11 +372,11 @@ export function notice(m, foe) { if (minds.has(m.id) || !valid(m) || exhibit(m) 
 function stirs(m, p) { const f = flat(m.location, p.location); if (Math.abs(p.location.y - m.location.y) > 3 || f.d > HEAP.back) return false; if (f.d <= HEAP.near) return true; try { const w = p.getViewDirection(); return w.x * f.x + w.z * f.z > 0.5 * f.d; } catch { return false; } }
 /** The pair is born as one with a wish: here comes the other one. Once. */
 function mate(m) {
-  try { if (m.getProperty("qol:pair") !== true) return; m.setProperty("qol:pair", false); if (exhibit(m)) return; const r = m.dimension.spawnEntity(SKELETON, m.location, { spawnEvent: "qol:kind_3" }); if (!m.getComponent("minecraft:rideable")?.addRider(r)) warnOnce("skeleton-pair", "no seat"); else { r.triggerEvent("qol:lie"); r.setProperty("qol:act", ACT.perch); } } catch (e) { warnOnce("skeleton-pair", e); }
+  try { if (m.getProperty("qol:pair") !== true) return; m.setProperty("qol:pair", false); if (exhibit(m)) return; const r = m.dimension.spawnEntity(m.typeId, m.location, { spawnEvent: "qol:kind_3" }); if (!m.getComponent("minecraft:rideable")?.addRider(r)) warnOnce("skeleton-pair", "no seat"); else { r.triggerEvent("qol:lie"); r.setProperty("qol:act", ACT.perch); } } catch (e) { warnOnce("skeleton-pair", e); }
 }
 export function lookStep() {
   for (const p of world.getAllPlayers()) {
-    if (system.currentTick % 100 === 0) try { for (const e of p.dimension.getEntities({ type: THROWN, location: p.location, maxDistance: 48 })) if (!flying.some((f) => f.e.id === e.id)) e.remove(); } catch { /* */ }          // left over from before the world was shut
+    if (system.currentTick % 100 === 0) try { for (const type of [THROWN, THROWN_HOT, ASH]) for (const e of p.dimension.getEntities({ type, location: p.location, maxDistance: 48 })) if (![...flying, ...ashes].some((f) => f.e.id === e.id)) e.remove(); } catch { /* */ }          // left over from before the world was shut
     if (!prey(p)) continue;
     let near = []; try { near = p.dimension.getEntities({ families: ["qol_evil_skeleton"], location: p.location, maxDistance: SEE }); } catch { continue; }
     for (const m of near) { mate(m); if (minds.has(m.id)) continue; if (m.getProperty?.("qol:act") === ACT.heap) { if (exhibit(m)) m.triggerEvent("qol:calm"); else if (stirs(m, p) && open(m, p)) notice(m, p); continue; } if (m.getProperty?.("qol:act") === ACT.leave || m.getProperty?.("qol:act") === ACT.quit) { const k = { m, foe: p }; minds.set(m.id, k); to(k, "leave"); } else if (open(m, p)) notice(m, p); }
@@ -344,16 +384,16 @@ export function lookStep() {
 }
 /** It does not hurt. A blow only tells him where you are. */
 export function onHurt(e) {
-  const m = e.hurtEntity, by = e.damageSource?.damagingEntity; if (m?.typeId !== SKELETON || !valid(m)) return;
+  const m = e.hurtEntity, by = e.damageSource?.damagingEntity; if (!ours(m) || !valid(m)) return;
   sound(m, "dig.bone_block", 0.8, 0.8); { const k = minds.get(m.id); if (k && man(by) && prey(by) && by.id !== k.foe?.id && (k.s === "chase" || k.s === "stalk") && flat(m.location, by.location).d < RING + 2) { k.foe = by; k.was = k.v = undefined; k.missed = {}; } }          // another one hits him from close by: then him
   if (by && by.id !== m.id && m.getProperty?.("qol:act") !== ACT.leave) notice(m, by);
   const k = minds.get(m.id); if (k && LEGGY.has(k.s) && k.s !== "boo" && man(by)) { k.foe = by; to(k, "boo"); return; } if (k && MOCKS[k.s] && man(by)) { k.foe = by; enough(k); }          // who hits him has time for him
 }
 export const mindOf = (m) => minds.get(m.id);
-export function skeletonReset() { minds.clear(); flying.length = 0; using.clear(); wounded.clear(); }
+export function skeletonReset() { minds.clear(); flying.length = splinters.length = ashes.length = 0; using.clear(); wounded.clear(); }
 export function initEvilSkeleton() {
   world.afterEvents.entityHurt.subscribe((e) => { try { onWound(e); onHurt(e); } catch (err) { warnOnce("skeleton-hurt", err); } });
-  world.afterEvents.entityDie.subscribe((e) => { const m = e.deadEntity; try { onDeath(e); } catch (err) { warnOnce("skeleton-death", err); } try { if (m?.typeId === SKELETON) { minds.delete(m.id); sound(m, "mob.skeleton.death", 0.55); } } catch { /* */ } });
+  world.afterEvents.entityDie.subscribe((e) => { const m = e.deadEntity; try { onDeath(e); } catch (err) { warnOnce("skeleton-death", err); } try { if (ours(m)) { minds.delete(m.id); sound(m, "mob.skeleton.death", 0.55); if (hot(m)) crumble(m); } } catch { /* */ } });
   for (const [ev, on] of [["itemStartUse", true], ["itemStopUse", false], ["itemReleaseUse", false], ["itemCompleteUse", false]]) try { world.afterEvents[ev].subscribe((e) => { try { if (on && e.itemStack?.typeId !== "minecraft:shield") using.add(e.source.id); else using.delete(e.source.id); } catch { /* */ } }); } catch (err) { warnOnce("skeleton-use", err); }
   system.runInterval(timed("evil_skeleton", () => { try { lookStep(); } catch (e) { warnOnce("skeleton-look", e); } }), 10);
   system.runInterval(timed("evil_skeleton", () => { for (const k of [...minds.values()]) try { think(k); } catch (e) { warnOnce("skeleton-think", e); } try { flyStep(); } catch (e) { warnOnce("skeleton-fly", e); } }), 1);
