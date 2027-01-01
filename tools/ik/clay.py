@@ -33,12 +33,16 @@ def both(a, b, k=.3): return -join(-a, -b, k)
 half = lambda P: np.stack((np.abs(P[..., 0]), P[..., 1], P[..., 2]), -1)
 lin = lambda x, *k: np.interp(x, [a for a, _ in k], [b for _, b in k])
 # ---- from clay to faces
-def thin(V, T, n, seam=False):
-    """fewer triangles, the least loss first (quadric errors)"""
+def thin(V, T, n, seam=False, hold=0.0):
+    """fewer triangles, the least loss first (quadric errors). hold: how hard the line of the seam keeps its profile (0 as before; a high round forehead caves in without it)"""
     on = [seam and abs(v[0]) < 1e-6 for v in V]; V = [np.array(v, float) for v in V]; T = [list(t) for t in T]; at = [set() for _ in V]; Q = [np.zeros((4, 4)) for _ in V]
     for i, t in enumerate(T):
         a, b, c = (V[k] for k in t); m = np.cross(b - a, c - a); L = np.linalg.norm(m); p = np.r_[m / (L + 1e-12), 0]; p[3] = -p[:3] @ a
         for k in t: at[k].add(i); Q[k] = Q[k] + np.outer(p, p) * L
+    if hold:
+        ed = {}; [ed.setdefault(tuple(sorted((t[i], t[i - 1]))), []).append(1) for t in T for i in range(3)]
+        for (a, b), k in ed.items():
+            if len(k) == 1 and on[a] and on[b]: m = np.cross(V[b] - V[a], (1., 0, 0)); L = np.linalg.norm(m); p = np.r_[m / (L + 1e-12), 0]; p[3] = -p[:3] @ V[a]; Q[a] = Q[a] + np.outer(p, p) * L * hold; Q[b] = Q[b] + np.outer(p, p) * L * hold
     live = len(T); dead = [False] * len(T); ver = [0] * len(V); H = []
     def cost(a, b):
         q = Q[a] + Q[b]; best = None
@@ -88,14 +92,14 @@ class Clay:
     def d(s, P): return np.min([f(P) for _, f in s.parts], 0)
     def who(s, P): return np.argmin([f(P) for _, f in s.parts], 0)
     def N(s, P, e=.14): I = np.eye(3) * e; return nrm_(np.stack([s.d(P + I[i]) - s.d(P - I[i]) for i in range(3)], -1))
-    def mesh(s, lo, hi, step, n, flat=.93, twin=False):
+    def mesh(s, lo, hi, step, n, flat=.93, twin=False, hold=0.0):
         """twin: only the half x > 0 is made and then mirrored; sockets stay equal and every face counts twice"""
         if twin: lo = (0.0,) + tuple(lo[1:]); n = n // 2
         from skimage.measure import marching_cubes
         lo, hi = np.array(lo, float), np.array(hi, float); X = [np.arange(lo[i], hi[i] + step, step) for i in range(3)]; G = np.stack(np.meshgrid(*X, indexing="ij"), -1); D = s.d(G); V, T, *_ = marching_cubes(D, 0.0, spacing=(step,) * 3); V = V + lo
         W_ = V[T]; m = np.cross(W_[:, 1] - W_[:, 0], W_[:, 2] - W_[:, 0]); g = s.N(W_.mean(1)); T = T if (m * g).sum() > 0 else T[:, [0, 2, 1]]                 # which way round: asked once for the whole, a single face can be mistaken
         from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
-        lab = cc(coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), shape=(len(V),) * 2), directed=False)[1]; big = np.bincount(lab[T[:, 0]]); T = T[big[lab[T[:, 0]]] > max(40, .03 * len(T))]; V[np.abs(V[:, 0]) < 1e-3, 0] = 0; V, keep = thin(V, T, n, twin)                                    # crumbs out
+        lab = cc(coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), shape=(len(V),) * 2), directed=False)[1]; big = np.bincount(lab[T[:, 0]]); T = T[big[lab[T[:, 0]]] > max(40, .03 * len(T))]; V[np.abs(V[:, 0]) < 1e-3, 0] = 0; V, keep = thin(V, T, n, twin, hold)                                    # crumbs out
         F = pair(V, keep, flat)
         if twin: m = len(V); V = np.concatenate((V, V * (-1, 1, 1))); F = F + [[i + m for i in f][::-1] for f in F]
         return V, F

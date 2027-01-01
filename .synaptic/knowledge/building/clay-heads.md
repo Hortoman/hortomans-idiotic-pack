@@ -55,6 +55,15 @@ For a head with sockets, cheekbones, brows and jaws: any mob or boss. Learned on
 - **Hair runs away from the nose** in lanes round it. Measure the lanes in the front view, or they turn to blots behind the cheeks.
 - Loose locks and ears are painted `raw`: the baked shadow turns them black.
 
+## Fourth use: a man's skull with a stare (2027-01-01)
+
+[Picture](../../../tools/jawbone/pictures/jawbone.jpg), source [`jawbone.py`](../../../tools/jawbone/README.md). Drawn and read back, not seen in the game.
+
+- **A stare is the skull bowed and the eyes turned up by as much,** so that the brow cuts the iris. One eye a little lower than the other, a lit bow under each socket, the rest of the hole black.
+- **Look at it at 4 pixels a unit too:** the ring that was right close up was gone at ten blocks.
+- **A high round forehead caves in along the seam** with `twin`: `mesh(..., hold=4 to 12)` keeps the profile of the seam.
+- Half the skull burnt black and half white does in any light what the lamp does in the photo.
+
 ## Brushes with height
 
 Colour alone looks like printed cloth. Each brush also gives a height: rings, veins, fibres, pits. The light is worked out from it once and baked. Three things do most of the work: **blood red in the half shade** (never grey), **two glints** (a broad faint one, a small hard one) only where it is wet, and **materials far apart in tone**: pale joints, dark meat, near black hide. Before, all three were the same mid brown and nothing could be read.
