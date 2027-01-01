@@ -1,13 +1,14 @@
 // THE BLACK PHOENIX UNDER A RIDER (T64; the owner, 2027-01-01, 22:24 and 22:27). On the ground the game's own riding; in the air everything here, as with the Gigatitan (gigatitan.js): its riding controls are off and the server gives it its speed every tick.
 // It glides exactly as a player with an elytra does, a little better. JUMP beats the wings: the first pair, then the second; each of the two blows is half of what a rocket gives an elytra. Held down, it goes on beating. From the ground the same button takes off.
-// USE (its own reins): a tap bites, hard, and has to be timed; held, the mouth stays open and takes hold of the first thing it meets, which hardly hurts, and carries it away; the next tap lets go. Taming, reins and the buttons themselves: mounts.js. NOT TESTED IN GAME.
+// USE (its own reins): a tap bites, hard, and has to be timed; held, the mouth stays open and takes hold of the first thing it meets, which hardly hurts, and carries it away for as long as you like. With something in the beak a tap CHEWS it, and after the second time it slips away; another long press lets it go (23:19). Players too, and they get free by crouching (23:23); the bite still spares them. Taming, reins and the buttons themselves: mounts.js. NOT TESTED IN GAME.
 import { system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { gripped } from "./thirdview.js";
 export const PHOENIX = "qol:black_phoenix", PHOENIX_REINS = "qol:phoenix_reins";
 export const FLAP = 26, BLOWS = [[3, 9], [12, 18]];          // ticks of one beat (tools/ares/phoenix.py: FLAP), and when each pair of wings strikes down
 export const QUICK = 1.12, ROCKET = 1.67;          // a little quicker than an elytra; blocks a tick towards which a rocket pulls
 const PULL = 1 - 0.68 ** (1 / 6);          // so much of the way to there is made in a tick of a blow: what comes out of its six ticks is half of what a rocket gives (phoenix_ride_test.mjs measures it)
-export const BITE = 28, GRIP = 1, HOLD = 7, STRIKE = 5, EVERY = 14, HUGE = 260;          // damage of the bite, of the grab; ticks after which a tap is a grab; from the tap to the snap; between two bites; what has more health than this it cannot lift
+export const BITE = 28, GRIP = 1, CHEW = 12, CHEWS = 2, HOLD = 7, STRIKE = 5, EVERY = 14, HUGE = 260;          // damage of the bite, of the grab; ticks after which a tap is a grab; from the tap to the snap; between two bites; what has more health than this it cannot lift
 const SEAT = 6.1, AHEAD = 7.1, BELOW = 3.3, GAPE = 2.9;          // blocks: saddle over its feet; the beak before and under the saddle; how far round the beak the mouth reaches
 const flying = new Map(), mouths = new Map(), heldJump = new Set();          // mount id ->
 const valid = (e) => { try { return !!e && (e.isValid === true || e.isValid?.() === true); } catch { return false; } };
@@ -55,12 +56,16 @@ function fly(f, drift) {
 export function beak(m) { let yaw = 0; try { yaw = m.getRotation().y; } catch {} const f = flying.get(m.id), up = (f?.["qol:climb"] ?? 0) * Math.PI / 180, a = yaw * Math.PI / 180, go = AHEAD * Math.cos(up) + BELOW * Math.sin(up), h = SEAT + AHEAD * Math.sin(up) - BELOW * Math.cos(up) - (f ? 0 : 1); return { x: m.location.x - Math.sin(a) * go, y: m.location.y + h, z: m.location.z + Math.cos(a) * go }; }
 const mid = (e) => { const l = e.location; try { const h = e.getHeadLocation(); return { x: l.x, y: (l.y + h.y) / 2, z: l.z }; } catch { return l; } };
 function near(m, r, spare) { const q = beak(m); try { return m.dimension.getEntities({ location: { ...q, y: q.y - 1 }, maxDistance: r + 3 }).filter((e) => !spare(e, m)).map((e) => ({ e, l: mid(e) })).map((o) => ({ ...o, d: Math.hypot(o.l.x - q.x, (o.l.y - q.y) * 0.8, o.l.z - q.z) })).filter((o) => o.d < r).sort((a, b) => a.d - b.d).map((o) => o.e); } catch { return []; } }
+const isPlayer = (e) => e?.typeId === "minecraft:player", mode = (p) => { try { return String(p.getGameMode?.() ?? "survival").toLowerCase(); } catch { return "survival"; } }, bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
+/** whom the open mouth takes: what the bite takes, and any other player who is not in creative or has not just slipped out of it */
+const grabs = (o, spare) => (e, m) => isPlayer(e) ? e.id === o.p?.id || /creative|spectator/.test(mode(e)) || (o.free?.[e.id] ?? 0) > system.currentTick || riderOf(e) !== undefined : spare(e, m);
 const health = (e) => { try { return e.getComponent("minecraft:health")?.effectiveMax ?? 20; } catch { return 20; } };
 function drop(o, far = false) { const v = o.prey; o.prey = undefined; set(o.m, "qol:maw", 0); if (!valid(v)) return; try { const f = flying.get(o.m.id); v.clearVelocity(); if (f) v.applyImpulse({ x: f.v.x * (far ? 1 : 0.5), y: Math.min(0, f.v.y), z: f.v.z * (far ? 1 : 0.5) }); } catch {} }
 /** the use button, pressed */
-export function gape(m, p) { const o = mouths.get(m.id) ?? { m, last: -99 }; o.p = p; mouths.set(m.id, o); if (o.prey) { drop(o, true); o.down = undefined; sound(m, "mob.phantom.idle", 0.8); return; } o.down = system.currentTick; }
-/** and let go: a tap was a bite, a long press was a try to take hold */
-export function snap(m, p) { const o = mouths.get(m.id); if (!o || o.down === undefined) return; const long = system.currentTick - o.down >= HOLD; o.down = undefined; if (long) { if (!o.prey) set(m, "qol:maw", 0); return; } bite(m, p); }
+export function gape(m, p) { const o = mouths.get(m.id) ?? { m, last: -99 }; o.p = p; mouths.set(m.id, o); o.down = system.currentTick; }
+/** and let go. Empty beak: a tap was a bite, a long press a try to take hold. Full: a tap chews; a long press has let go already, while it was held */
+export function snap(m, p) { const o = mouths.get(m.id); if (!o || o.down === undefined) return; const long = system.currentTick - o.down >= HOLD; o.down = undefined; if (long) { if (!o.prey) set(m, "qol:maw", 0); return; } if (o.prey) chew(o); else bite(m, p); }
+function chew(o) { const now = system.currentTick; if (now - o.last < EVERY) return; o.last = now; o.munch = now + STRIKE; try { o.m.playAnimation("animation.qol_ares_phoenix.chew", { controller: "qol_phoenix_bite", blendOutTime: 0.1 }); } catch (e) { warnOnce("phoenix-chew", e); } }
 export function bite(m, p) {
   const o = mouths.get(m.id) ?? { m, last: -99 }; mouths.set(m.id, o); o.p = p; const now = system.currentTick; if (now - o.last < EVERY || o.prey) return false; o.last = now; o.snap = now + STRIKE;
   try { m.playAnimation("animation.qol_ares_phoenix.bite", { controller: "qol_phoenix_bite", blendOutTime: 0.1 }); } catch (e) { warnOnce("phoenix-bite", e); } sound(m, "mob.phantom.bite", 0.5, 2.5); return true;
@@ -68,11 +73,15 @@ export function bite(m, p) {
 function jaws(o, now, spare) {
   const { m } = o; if (!valid(m)) { mouths.delete(m.id); return; } const ridden = valid(o.p) && riderOf(o.p) === m.id;
   if (o.snap !== undefined && now >= o.snap) { o.snap = undefined; sound(m, "mob.evocation_fangs.attack", 0.6, 2); for (const v of near(m, GAPE, spare).slice(0, 4)) try { v.applyDamage(BITE, { cause: "entityAttack", damagingEntity: m }); m.dimension.spawnParticle("qol:gore", mid(v)); } catch (e) { warnOnce("phoenix-teeth", e); } }
+  if (o.munch !== undefined && now >= o.munch) {
+    o.munch = undefined; const v = o.prey; if (valid(v)) { sound(m, "mob.phantom.bite", 0.55, 2.5); sound(m, "dig.bone_block", 0.6, 1.5); try { v.applyDamage(CHEW, { cause: "entityAttack", damagingEntity: m }); for (let i = 0; i < 3; i++) m.dimension.spawnParticle("qol:gore", mid(v)); } catch (e) { warnOnce("phoenix-teeth", e); } o.chewed = (o.chewed ?? 0) + 1; if (o.chewed >= CHEWS) { drop(o); try { o.p.onScreenDisplay.setActionBar("§7It slips out of the beak."); } catch {} } }
+  }
   if (!ridden) { if (o.prey) drop(o); if (o.down !== undefined) { o.down = undefined; set(m, "qol:maw", 0); } return; }
+  if (o.down !== undefined && o.prey && now - o.down >= HOLD) { o.down = undefined; drop(o, true); sound(m, "mob.phantom.idle", 0.8); return; }
   if (o.down !== undefined && !o.prey && now - o.down >= HOLD) {
     if (now - o.down === HOLD) { set(m, "qol:maw", 1); sound(m, "mob.phantom.idle", 0.6); }
-    const v = near(m, GAPE + 0.4, spare).find((e) => health(e) <= HUGE); if (v) { o.prey = v; o.down = undefined; set(m, "qol:maw", 2); try { v.applyDamage(GRIP, { cause: "entityAttack", damagingEntity: m }); } catch {} sound(m, "mob.phantom.bite", 0.8, 2); } }
-  if (o.prey) { const v = o.prey; if (!valid(v) || v.dimension.id !== m.dimension.id) { o.prey = undefined; set(m, "qol:maw", 0); return; } const q = beak(m), f = flying.get(m.id); let h = 1; try { h = Math.max(0.3, v.getHeadLocation().y - v.location.y); } catch {} try { v.teleport({ x: q.x + (f?.v.x ?? 0), y: q.y - h * 0.8 + (f?.v.y ?? 0), z: q.z + (f?.v.z ?? 0) }, { keepVelocity: false }); } catch (e) { warnOnce("phoenix-carry", e); drop(o); } }
+    const v = near(m, GAPE + 0.4, grabs(o, spare)).find((e) => health(e) <= HUGE); if (v) { o.prey = v; o.chewed = 0; o.down = undefined; set(m, "qol:maw", 2); try { v.applyDamage(GRIP, { cause: "entityAttack", damagingEntity: m }); } catch {} sound(m, "mob.phantom.bite", 0.8, 2); if (isPlayer(v)) bar(v, "§7It has you. §fCrouch§7 to get free."); } }
+  if (o.prey) { const v = o.prey; if (!valid(v) || v.dimension.id !== m.dimension.id) { o.prey = undefined; set(m, "qol:maw", 0); return; } if (isPlayer(v)) { let down = false; try { down = v.isSneaking; } catch {} if (down || health(v) <= 0) { (o.free ??= {})[v.id] = now + 40; drop(o); bar(o.p, "§7He has wriggled free."); return; } gripped(v); if (now % 30 === 0) bar(v, "§7Crouch to get free."); } const q = beak(m), f = flying.get(m.id); let h = 1; try { h = Math.max(0.3, v.getHeadLocation().y - v.location.y); } catch {} try { v.teleport({ x: q.x + (f?.v.x ?? 0), y: q.y - h * 0.8 + (f?.v.y ?? 0), z: q.z + (f?.v.z ?? 0) }, { keepVelocity: false }); } catch (e) { warnOnce("phoenix-carry", e); drop(o); } }
 }
 export const carries = (m) => mouths.get(m?.id)?.prey;
 /** every tick. drift: lets down softly who got off in the air; spare: whom it never touches (both from mounts.js) */

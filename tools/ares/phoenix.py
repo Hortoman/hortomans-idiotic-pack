@@ -176,7 +176,7 @@ def stoop(S): return [held(bird(S, pitch=2 + 1.2 * SIN(u), roll=1.5 * SIN(u, .2)
 def maw(S):
     """only the neck and the head, laid over whatever it does: the bite, the mouth held open to take hold, and shut on what it holds"""
     Z = dict(neck=(0, 0, 0), head=(0, 0, 0), jaw=0.); f = lambda **k: bird(S, **{**Z, **k}); K = dict(neck=[(0, (0, 0, 0)), (.15, (24, 0, 0)), (.27, (-16, 0, 0)), (.40, (-10, 0, 0)), (.65, (0, 0, 0))], head=[(0, (0, 0, 0)), (.15, (14, 0, 0)), (.27, (-6, 0, 0)), (.65, (0, 0, 0))], jaw=[(0, 0), (.14, 62), (.22, 58), (.28, -3), (.45, -2), (.65, 0)], arch=[(0, 0), (.15, 16), (.27, -6), (.65, 0)])
-    return dict(bite=(clip(S, .65, K, [(0, "out")]), .65, False), reach=([f(neck=(-14, 0, 0), head=(-4, 0, 0), jaw=46.)] * 4, .2, True), grip=([f(neck=(-10, 0, 0), head=(-8, 0, 0), jaw=13.)] * 4, .2, True))
+    C = dict(neck=[(0, (-10, 0, 0)), (.14, (6, 6, 0)), (.26, (-14, -4, 0)), (.38, (2, -7, 0)), (.5, (-13, 3, 0)), (.7, (-10, 0, 0))], head=[(0, (-8, 0, 0)), (.14, (6, 0, 14)), (.26, (-10, 0, -6)), (.38, (4, 0, -14)), (.5, (-10, 0, 4)), (.7, (-8, 0, 0))], jaw=[(0, 13), (.13, 40), (.25, 4), (.37, 34), (.49, 5), (.7, 13)]); return dict(chew=(clip(S, .7, C, [(0, "out")]), .7, False), bite=(clip(S, .65, K, [(0, "out")]), .65, False), reach=([f(neck=(-14, 0, 0), head=(-4, 0, 0), jaw=46.)] * 4, .2, True), grip=([f(neck=(-10, 0, 0), head=(-8, 0, 0), jaw=13.)] * 4, .2, True))
 def dart(S): return [bird(S, pitch=80 + 1.5 * SIN(u), neck=(6, 0, 0), head=(-2, 0, 0), wave=.5, stream=1., kick=1.2, t=u, now=u, ph=2 * u, shiver=.5, wings=dict(f=[(0, "dart")], b=[(0, "dart")])) for u in np.arange(20) / 20]
 def bump(S):
     """the lid. Skull first, then everything behind it"""
@@ -208,6 +208,30 @@ def gait(S, kind, mouth=0.):
 def stalk(S): return gait(S, "walk")
 def trot(S): return gait(S, "trot")
 def run(S): return gait(S, "run")
+# ---- in the wild, grown, on its nest on Pavonis Mons (his order, 2027-01-01, 20:04 and 23:19)
+BROOD = dict(y=-15.5, pitch=2., chest=(3, 0, 0), neck=(30, 0, 0), arch=16., head=(-26, 0, 0), jaw=2., tail=(4, 30), stream=.25)
+def brood(S):
+    """over its egg: down on folded legs, wings shut round it, only the neck up"""
+    return [bird(S, ground=1., **{**BROOD, "y": BROOD["y"] + .7 * SIN(2 * u), "chest": (3 + 1.6 * SIN(2 * u), 0, 0), "neck": (30 + 2 * SIN(2 * u, .15), 5 * SIN(u), 0), "head": (-26 + 2 * SIN(2 * u, .2), 6 * SIN(u, .1), 5 * SIN(u, .25))}, t=0., now=6 * u, wave=.5, shiver=.15 * max(0, SIN(u, .4)), wings=dict(f=[(0, "fold")], b=[(0, "fold")])) for u in np.arange(120) / 120]
+def stands(S):
+    """up off the egg, and with care"""
+    G, B_ = STAND, BROOD; T = 2.4; k = lambda a, b, c, d: [(0, a), (.5, b), (1.5, c), (T, d)]
+    return clip(S, T, dict(y=k(B_["y"], -17, -5, G["y"]), pitch=k(2, 4, 9, G["pitch"]), chest=k(B_["chest"], (5, 0, 0), (4, 0, 0), G["chest"]), neck=k(B_["neck"], (20, 0, 0), (-4, 0, 0), G["neck"]), arch=k(16, 14, 8, G["arch"]), head=k(B_["head"], (-22, 0, 0), (-18, 0, 0), G["head"]), jaw=[(0, 2), (T, 3)], tail=k(B_["tail"], (4, 26), (0, 14), G["tail"]), stream=[(0, .25), (T, G["stream"])], stand=[(0, 0), (.3, 0), (1.2, 1), (T, 1)], wl=[(0, at_(1, 4, 0, 4)), (1.3, at_(1)), (T, at_(1))], wr=[(0, at_(-1, 4, 0, 4)), (1.5, at_(-1)), (T, at_(-1))]), [(0, "fold"), (1.2, "stalk"), (T, "stalk")], [(0, "fold"), (1.4, "stalk"), (T, "stalk")], lag=.05, ground=1.)
+BACKN = 52
+def back(S):
+    """away from the egg, backwards, one foot after the other, its head low over the ground between you: take it"""
+    G = gaits.Going("walk", 0., True); H = S["pelvis"]["head"]; out = []
+    for i in range(BACKN):
+        u = -i / BACKN; q = G.set(u % 1); R_ = ry(q["yaw"]) @ rx(q["pitch"]) @ rz(q["roll"]); v = H + V(q["x"], q["y"], q["z"]) - MID - R_ @ (H - MID)
+        out.append(bird(S, x=v[0], y=v[1] - 2, z=v[2], pitch=q["pitch"] - 2, roll=.7 * q["roll"], yaw=.7 * q["yaw"], chest=q["chest"], neck=(-26 + 3 * SIN(u), 3 * SIN(u, .2), 0), arch=4., head=(8 + 3 * SIN(u, .3), 0, 4 * SIN(u, .1)), jaw=2., tail=(2, 6 * SIN(u)), stream=.5, wave=.8, kick=.4, ground=1., t=u % 1, ph=u % 1, now=u % 1, beat=(.04, .07), stand=1., wrist={k: V(*p) for k, p in q["hands"].items()}, soles={k: S["foot_" + k]["tail"] + V(p[0] * (1 if k == "l" else -1), p[1], p[2]) for k, p in q["feet"].items()}, wings=dict(f=[(0, "stalk")], b=[(0, "stalk")])))
+    return out
+def bow(S):
+    """and there it stays, head on the ground, looking up at you"""
+    return [bird(S, ground=1., **{**STAND, "y": STAND["y"] - 4 + .7 * SIN(2 * u), "pitch": 1 + .6 * SIN(2 * u), "neck": (-36 + 2 * SIN(2 * u, .1), 4 * SIN(u, .3), 0), "arch": 3., "head": (16 + 2 * SIN(2 * u, .2), 0, 8 * SIN(u, .2)), "jaw": 2 + 1.5 * SIN(2 * u, .2)}, t=0., now=5 * u, wave=.6, stand=1., wrist=dict(l=at_(1), r=at_(-1)), wings=dict(f=[(0, "stalk")], b=[(0, "stalk")])) for u in np.arange(100) / 100]
+def threat(S):
+    """for everybody else: up it goes before the egg, every wing out, screams, and beats twice at whoever stands there"""
+    G = STAND; T = 3.4
+    return clip(S, T, dict(y=[(0, G["y"]), (.35, -9), (.8, 2), (2.6, 2), (T, G["y"])], pitch=[(0, G["pitch"]), (.35, 2), (.85, 48), (1.5, 44), (1.72, 34), (2.1, 46), (2.32, 34), (2.7, 30), (T, G["pitch"])], chest=[(0, G["chest"]), (.35, (-8, 0, 0)), (.85, (12, 0, 0)), (1.72, (-9, 0, 0)), (2.1, (9, 0, 0)), (2.32, (-9, 0, 0)), (T, G["chest"])], neck=[(0, G["neck"]), (.4, (20, 0, 0)), (.9, (-30, 0, 0)), (1.5, (-32, 6, 0)), (2.4, (-30, -5, 0)), (T, G["neck"])], arch=[(0, G["arch"]), (.9, 20), (2.5, 16), (T, G["arch"])], head=[(0, G["head"]), (.9, (-14, 0, 0)), (2.5, (-14, 0, 0)), (T, G["head"])], jaw=[(0, 3), (.6, 10), (.95, 42), (2.3, 38), (2.8, 6), (T, 3)], tail=[(0, G["tail"]), (.9, (10, 0)), (T, G["tail"])], stream=[(0, G["stream"]), (T, G["stream"])], shiver=[(0, 0), (.9, .8), (2.4, .6), (2.8, 0), (T, 0)], stand=[(0, 1), (.45, 1), (.7, 0), (2.7, 0), (3.1, 1), (T, 1)], legs=[(0, 1), (T, 1)], wl=[(0, at_(1)), (T, at_(1))], wr=[(0, at_(-1)), (T, at_(-1))], beat=[(0, (0, 0)), (.7, (.2, .2)), (1.3, (1.1, 1.)), (2.4, (1.1, 1.)), (2.8, (0, 0)), (T, (0, 0))], phase=[(0, .5), (1.3, .9), (1.5, 1.), (2.1, 2.), (2.7, 3.), (T, 3.)]), [(0, "stalk"), (.45, "stalk"), (.9, "wide"), (2.6, "wide"), (3.1, "stalk"), (T, "stalk")], lag=.05, ground=1.)
 def lift(S):
     """out of its heap up onto the wrists, one after the other"""
     G = STAND; return clip(S, 2.0, dict(y=[(0, FLOOR), (.5, -24), (.9, -17), (1.15, -18), (1.6, -6), (2., G["y"])], pitch=[(0, 1), (.5, 4), (.9, 13), (1.6, 23), (2., G["pitch"])], roll=[(0, 5), (.5, -7), (.95, 6), (1.5, 0), (2., 0)], chest=[(0, (0, 0, 0)), (1.3, (9, 0, 0)), (2., G["chest"])], neck=[(0, (-15, 16, 0)), (.6, (-14, 8, 0)), (1.3, (6, 0, 0)), (2., G["neck"])], arch=[(0, 0), (2., G["arch"])], head=[(0, (1, 0, 10)), (1.0, (-16, 0, -8)), (2., G["head"])], jaw=[(0, 5), (1., 12), (2., 3)], tail=[(0, (6, 26)), (2., G["tail"])], stream=[(0, 0), (2., G["stream"])], shiver=[(0, .5), (.9, .9), (2., .1)], stand=[(0, 0), (.35, 0), (.75, 1), (2., 1)], wl=[(0, at_(1, -2, 6, 8)), (.5, at_(1, -4, 8, 6)), (.8, at_(1)), (2., at_(1))], wr=[(0, at_(-1, 4, 5, 10)), (.95, at_(-1, 4, 0, 10)), (1.15, at_(-1, -2, 9, 4)), (1.4, at_(-1)), (2., at_(-1))]), [(0, "limp"), (1.1, "stalk"), (2., "stalk")], lag=.06, ground=1.)
@@ -217,11 +241,37 @@ def rise(S):
     K = dict(y=[(0, G["y"]), (.7, -3), (1.0, -9), (1.8, -9), (2.5, -7), (3.2, -7)], pitch=[(0, G["pitch"]), (.7, 32), (1.0, 20), (1.8, 20), (2.5, 24), (3.2, 74)], roll=[(0, 0), *[(t + .04, v * .6) for t, v in sh], (1.9, 0), (3.2, 0)], chest=[(0, G["chest"]), (.7, (9, 0, 0)), (1.8, (2, 0, 0)), (3.2, (8, 0, 0))], neck=[(0, G["neck"]), (.65, (34, 0, 0)), (1.0, (10, 0, 0)), *[(t, (6, v * .5, 0)) for t, v in sh], (2.0, (-10, 0, 0)), (2.5, (-10, 0, 0)), (3.2, (20, 0, 0))], arch=[(0, 12), (3.2, 6)], head=[(0, G["head"]), (.65, (14, 0, 0)), (1.0, (-16, 0, 0)), *[(t + .02, (-14, 0, 1.9 * v)) for t, v in sh], (2.0, (-18, 0, 12)), (2.5, (-18, 0, 14)), (3.2, (4, 0, 0))], jaw=[(0, 3), (.65, 10), (1.0, 0), (2.0, 4), (3.2, 6)], tail=[(0, G["tail"]), (1.8, (10, 4)), (3.2, (0, 0))], stream=[(0, .35), (3.2, .6)], wave=[(0, .6), (1.3, 1.6), (2.0, .6), (3.2, .4)], shiver=[(0, 0), (1.0, 0), (1.15, 2.2), (1.7, 1.2), (1.9, 0), (3.2, 0)], stand=[(0, 1), (2.45, 1), (2.75, 0), (3.2, 0)], wl=[(0, at_(1)), (3.2, at_(1))], wr=[(0, at_(-1)), (3.2, at_(-1))], beat=[(0, (0, 0)), (3.2, (.08, .08))], rate=[(0, 1.), (3.2, 1.)])
     return clip(S, 3.2, K, [(0, "stalk"), (2.5, "stalk"), (3.1, "wide"), (3.2, "wide")], [(0, "stalk"), (1.0, "stalk"), (1.2, "half"), (1.8, "half"), (2.1, "stalk"), (2.5, "stalk"), (3.1, "wide"), (3.2, "wide")], lag=.06, ground=1.)
 def gaze(S, a): return [bird(S, neck=(0, a * .75, 0), head=(0, a * .35, 0))] * 4
-EVENTS = dict(birth=[(5, "squelch"), (22, "squelch"), (30, "rustle"), (70, "unfold"), (73, "scream"), (116, "sniff")], takeoff=[(8, "beat"), (15, "beat"), (24, "beat"), (31, "beat"), (40, "beat"), (47, "beat")], climb=[(0, "beat"), (7, "beat")], fly=[(0, "beat"), (11, "beat")], hover=[(0, "beat"), (8, "beat")], bump=[(1, "clang")], splat=[(1, "slam"), (8, "thud"), (35, "moan")], flinch=[(1, "shriek")], recoil=[(3, "scream"), (8, "beat"), (17, "beat"), (31, "thud")], lie=[(20, "wheeze"), (80, "wheeze")], hope=[(30, "coo")], lift=[(15, "thud"), (28, "thud")], stalk=[(6, "step"), (12, "step"), (18, "step"), (23, "step")], trot=[(6, "step"), (13, "step")], run=[(0, "step"), (2, "step"), (6, "step"), (8, "step")], rise=[(8, "coo"), (21, "rustle"), (29, "rustle"), (52, "unfold")])
+EVENTS = dict(stands=[(10, "rustle"), (26, "thud")], back=[(13, "step"), (26, "step"), (39, "step"), (51, "step")], bow=[(20, "coo")], threat=[(12, "unfold"), (17, "scream"), (31, "gust"), (43, "gust")], brood=[(40, "coo")], birth=[(5, "squelch"), (22, "squelch"), (30, "rustle"), (70, "unfold"), (73, "scream"), (116, "sniff")], takeoff=[(8, "beat"), (15, "beat"), (24, "beat"), (31, "beat"), (40, "beat"), (47, "beat")], climb=[(0, "beat"), (7, "beat")], fly=[(0, "beat"), (11, "beat")], hover=[(0, "beat"), (8, "beat")], bump=[(1, "clang")], splat=[(1, "slam"), (8, "thud"), (35, "moan")], flinch=[(1, "shriek")], recoil=[(3, "scream"), (8, "beat"), (17, "beat"), (31, "thud")], lie=[(20, "wheeze"), (80, "wheeze")], hope=[(30, "coo")], lift=[(15, "thud"), (28, "thud")], stalk=[(6, "step"), (12, "step"), (18, "step"), (23, "step")], trot=[(6, "step"), (13, "step")], run=[(0, "step"), (2, "step"), (6, "step"), (8, "step")], rise=[(8, "coo"), (21, "rustle"), (29, "rustle"), (52, "unfold")])
 def all_(S):
     """name: (poses, seconds, loops, what the script knows)"""
-    M = dict(idle=(hope(S), 5.0, True), fly=(fly(S), 1.3, True), glide=(glide(S), 6.0, True), hover=(hover(S), .9, True), climb=(climb(S), .8, True), dart=(dart(S), 1.0, True), soar=(soar(S), 6.0, True), flap=(flap(S), 1.25, False), stoop=(stoop(S), 2.0, True), birth=(birth(S), 7.2, False), takeoff=(takeoff(S), 2.8, False), bump=(bump(S), 1.0, False), tumble=(tumble(S), 1.0, True), splat=(splat(S), 3.0, False), lie=(lie(S), 6.0, True), flinch=(flinch(S), .7, False), recoil=(recoil(S), 2.4, False), lift=(lift(S), 2.0, False), stalk=(stalk(S), 1.2, True), trot=(trot(S), .7, True), run=(run(S), .7, True), hope=(hope(S), 5.0, True), rise=(rise(S), 3.2, False))
+    M = dict(idle=(hope(S), 5.0, True), fly=(fly(S), 1.3, True), glide=(glide(S), 6.0, True), hover=(hover(S), .9, True), climb=(climb(S), .8, True), dart=(dart(S), 1.0, True), brood=(brood(S), 6.0, True), stands=(stands(S), 2.4, False), back=(back(S), BACKN / FPS, True), bow=(bow(S), 5.0, True), threat=(threat(S), 3.4, False), peep=(peep(S), 6.0, True), patter=(patter(S), .45, True), soar=(soar(S), 6.0, True), flap=(flap(S), 1.25, False), stoop=(stoop(S), 2.0, True), birth=(birth(S), 7.2, False), takeoff=(takeoff(S), 2.8, False), bump=(bump(S), 1.0, False), tumble=(tumble(S), 1.0, True), splat=(splat(S), 3.0, False), lie=(lie(S), 6.0, True), flinch=(flinch(S), .7, False), recoil=(recoil(S), 2.4, False), lift=(lift(S), 2.0, False), stalk=(stalk(S), 1.2, True), trot=(trot(S), .7, True), run=(run(S), .7, True), hope=(hope(S), 5.0, True), rise=(rise(S), 3.2, False))
     return {k: (*v, dict(events=EVENTS.get(k, []))) for k, v in M.items()}
+# ---- young: the same bones in other measures; `young` 1 when it hatches, 0 when it is grown (ridden() in install.py writes it into the game)
+CHICK = dict(pelvis=(1.02, 1.02, .86), neck1=.9, head=(1.62, 1.66, 1.30), f_arm_l=.40, f_arm_r=.40, b_arm_l=.34, b_arm_r=.34, tail1=.42, thigh_l=1.12, thigh_r=1.12); TINY = .34          # how much larger or smaller each grows, with everything that hangs on it; how big the whole bird is then (grown: 2)
+def chick_(S, u, go=0., **q):
+    """on two legs, as a chick does, breast up, beak level; go: how far it steps"""
+    f = lambda v: (lambda w, d: (-go * (.5 - w / .55) if d else go * (.5 - ease((w - .55) / .45)) * -1. * -1., 0. if d else 7. * math.sin(math.pi * (w - .55) / .45)))(v % 1, v % 1 < .55)
+    so = {}
+    for n, s_, v in (("l", 1, u), ("r", -1, u + .5)): z, y = f(v) if go else (0., 0.); so[n] = V(s_ * 9.5, 2.9 + y, 15. + z)
+    return bird(S, **{**dict(y=6., z=0., pitch=36., neck=(-16, 0, 0), arch=10., head=(-22, 0, 0), jaw=3., tail=(-14, 0), stream=.5, ground=1., legs=1., soles=so, t=u % 1, now=u, wings=dict(f=[(0, "fold")], b=[(0, "fold")])), **q})
+def peep(S):
+    """it looks about, shakes itself, calls with its whole body"""
+    out = []
+    for i in range(120):
+        u = i / 120; c = math.exp(-((u - .55) / .035) ** 2) + math.exp(-((u - .66) / .035) ** 2); sh = math.exp(-((u - .28) / .04) ** 2); look = 26 * (1 / (1 + math.exp(-60 * (u - .08))) - 1 / (1 + math.exp(-60 * (u - .22)))) - 30 * (1 / (1 + math.exp(-60 * (u - .76))) - 1 / (1 + math.exp(-60 * (u - .93))))
+        out.append(chick_(S, 0., y=6 + .8 * SIN(4 * u) + 2.5 * c, pitch=36 + 9 * c, roll=5 * sh * SIN(24 * u), neck=(-16 + 14 * c, .5 * look, 0), head=(-22 - 8 * c, .5 * look, .4 * look), jaw=3 + 34 * c, shiver=5. * sh + 2.5 * c, wave=.8, ph=u, beat=(.5 * c, .5 * c)))
+    return out
+def patter(S): return [chick_(S, i / 9, 17., y=6 + 1.8 * abs(SIN(i / 9, .1)), pitch=30 + 2 * SIN(2 * i / 9), roll=6 * SIN(i / 9, .1), yaw=5 * SIN(i / 9, .3), neck=(-13 + 7 * SIN(2 * i / 9, .2), -4 * SIN(i / 9, .3), 0), head=(-20 - 6 * SIN(2 * i / 9, .2), 0, 0), wave=1.2, ph=i / 9, beat=(.18, .18), shiver=1.) for i in range(9)]
+class Small:
+    """a pose drawn in these measures, for pictures only"""
+    def __init__(s, P, young): s.P, s.k = P, {b: 1 + young * (np.array(v) * np.ones(3) - 1) for b, v in CHICK.items()}
+    def bones(s):
+        S, B, M = s.P.S, s.P.bones(), {}
+        for b in S.names():
+            par = S[b]["par"]; R, t = B[b]
+            if par is None: M[b] = (R, t); continue
+            Rp, tp = B[par]; Rl, tl = Rp.T @ R, Rp.T @ (t - tp); c = S[b]["head"]; k = s.k.get(b, np.ones(3)); A = Rl * k; tl = tl + Rl @ c - A @ c; Ap, ap = M[par]; M[b] = (Ap @ A, Ap @ tl + ap)
+        return M
 def points(S, P): return np.array([P.at("chest", V(0, 38, -8)), P.at("head", HEAD_AT(0, 2, -14)), P.at("head", HEAD_AT(0, 0, -28)), P.tail("f_hand_l"), P.tail("f_hand_r"), P.at("pelvis", V(0, 36, 30)), P.tail("tail10")]) / 16          # chest, skull, beak, wrists, rump, tail
 def loaded():
     import pickle, os, hashlib; k_ = "/tmp/bird_" + hashlib.md5(open(species.__file__, "rb").read()).hexdigest()[:8] + ".pkl"

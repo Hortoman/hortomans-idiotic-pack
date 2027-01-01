@@ -36,7 +36,7 @@ export const MOUNTS = {
             hint: "From high ground: jump, then jump again in the air to glide. Look to steer, look down for speed. Attack button: forelegs. Use button (reins): call.", attack: (m, p) => slash(m, p), ability: (m, p) => callOut(m, (t) => note(p, t)) },
   // flaps: the jump button beats its wings (phoenix_ride.js); reins: its own, for a tap and a long press are two things
   [PHOENIX]: { name: "Black Phoenix", reach: 4, food: new Set(), still: true, flaps: true, glides: true, reins: PHOENIX_REINS,
-               hint: "Jump: beat the wings, hold to keep beating. Look to steer. Use button (reins): tap to bite, hold to grab, tap again to let go.", attack: (m, p) => bite(m, p), ability: () => {} },
+               hint: "Jump: beat the wings, hold to keep beating. Look to steer. Use button (reins): tap to bite, hold to grab. With prey: tap to chew (twice at most), hold to let go.", attack: (m, p) => bite(m, p), ability: () => {} },
   "qol:mosasaur": { name: "mosasaur", reach: 4.5, every: 25, damage: 12, food: FISH_MEAT, still: false, free: true,
                     hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: bite.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
   "qol:elasmosaur": { name: "elasmosaur", reach: 5, every: 25, damage: 7, food: FISH_MEAT, still: false, free: true,
