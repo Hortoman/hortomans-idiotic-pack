@@ -34,6 +34,7 @@ grep -m1 '^//' QoL_BP/tests/*_test.mjs           # what each test asks, one line
 | **Which animal is next** | `tools/roster.py` | [the table](mob-status.md) |
 | **Does the game know this block** | `tools/check_blocks.py` | names and states it does not know |
 | **A new version** | [release steps](release-steps.md): text in `tools/NEXT.md` (a big one: [how it is told](release-text.md)), then `tools/raise_version.py`; `tools/release.py` is run by GitHub | the number everywhere, the changelog, the text of the release page, the `.mcaddon` |
+| **The weight of the package** | `tools/light/squeeze.py` (pictures and clips written shorter, `--prove`) and `tools/light/one_sheet.py` (one sheet for all the coats of an animal, `--out DIR`); `tools/release.py` calls both on its copy | nothing in the repository: only the package. Why: [performance](performance.md) |
 
 The generators in `QoL_BP` are not here: [what to run after what](release-steps.md#what-to-run-after-what).
 

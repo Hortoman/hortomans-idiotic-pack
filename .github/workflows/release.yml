@@ -25,6 +25,10 @@ jobs:
       - if: steps.v.outputs.new
         uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # pyoxipng has ready wheels for this Python; on a newer one it would be compiled
+      - if: steps.v.outputs.new
+        uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
       - if: steps.v.outputs.new
         run: python3 -m pip install --quiet --break-system-packages numpy pillow pyoxipng==9.1.1 && cd QoL_BP && python3 babel_gen.py
       - if: steps.v.outputs.new
