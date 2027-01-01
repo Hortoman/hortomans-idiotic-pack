@@ -33,7 +33,7 @@ function person(id, more = {}) {
     teleport(l, o) { p.location = { ...l }; p.dimension = o?.dimension ?? p.dimension; if (o?.rotation) p.yaw = o.rotation.y; p.air = undefined; },
     getComponent: (n) => (n === "minecraft:equippable" ? { getEquipmentSlot: (s) => ({ getItem: () => (worn[s] ? { typeId: worn[s].id, getComponent: () => ({ get damage() { return p.wornNow[s]; }, set damage(v) { p.wornNow[s] = v; } }) } : undefined), setItem(it) { worn[s].damage = p.wornNow[s]; } }) } : parts[n]),
     applyDamage(n) { const t = level === "Easy" ? Math.min(n / 2 + 1, n) : level === "Hard" ? n * 1.5 : n, cut = Object.values(worn).some(Boolean) ? 0.6 : 1, h = parts["minecraft:health"]; for (const s in worn) if (worn[s]) { worn[s].damage += 2; p.wornNow[s] = worn[s].damage; } h.currentValue = Math.max(0, h.currentValue - t * cut); p.low = Math.min(p.low, h.currentValue); p.took.push(t * cut); parts["minecraft:player.exhaustion"].currentValue += 0.1; },
-    applyKnockback(v, up) { p.air = { x: v.x, z: v.z, up, y: 0 }; } };
+    applyKnockback(v, up) { p.air = { x: v.x * 0.4, z: v.z * 0.4, up, y: 0, drag: 0.546 }; } };
   p.wornNow = {}; return p;
 }
 const live = () => (globalThis.__intervals ?? []).filter(([f]) => f).length;
@@ -43,7 +43,7 @@ X.initLab(); const idle = live(); C.initClaws();
 function tick() {
   system.currentTick++;
   for (const p of folk) {
-    if (p.air) { const { location: a, air } = p, x = a.x + air.x, z = a.z + air.z; if (!solid(x, Math.floor(a.y + 0.5), z)) { a.x = x; a.z = z; } air.y += air.up; air.up = (air.up - 0.08) * 0.98; air.x *= 0.91; air.z *= 0.91; a.y = stands(p) + Math.max(0, air.y); if (air.y <= 0) p.air = undefined; } else p.location.y = stands(p); }
+    if (p.air) { const { location: a, air } = p, x = a.x + air.x, z = a.z + air.z; if (!solid(x, Math.floor(a.y + 0.5), z)) { a.x = x; a.z = z; } air.y += air.up; air.up = (air.up - 0.08) * 0.98; air.x *= air.drag; air.z *= air.drag; air.drag = 0.91; a.y = stands(p) + Math.max(0, air.y); if (air.y <= 0) p.air = undefined; } else p.location.y = stands(p); }
   for (const m of w.ents) if (m.groups?.has("qol:chase")) { const a = m.location, t = folk[0]?.location, dx = t.x - a.x, dz = t.z - a.z, d = Math.hypot(dx, dz); const g = [...m.groups].map((q) => G.component_groups[q]["minecraft:movement"]?.value).find((v) => v); if (d > 1.5) { a.x += (dx / d) * PACE(g) / 20; a.z += (dz / d) * PACE(g) / 20; } m.yaw = Math.atan2(-dx, dz) * 180 / Math.PI; a.y = stands(m); }
   for (const d of due.splice(0)) if (d[0] <= system.currentTick) d[1](); else due.push(d);
   for (const [f, n] of [...globalThis.__intervals]) if (f && system.currentTick % n === 0) f();

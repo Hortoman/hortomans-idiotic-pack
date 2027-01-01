@@ -40,7 +40,7 @@ export const SCENES = [
       const a = m.location; c.me(a.x + 3, a.z, WEST); c.place(m, a.x, a.z, EAST); c.full(); yield 20;
       c.say("The slap..."); kingLab(m, c.player, "slap"); const slap = yield* hit(c, 30); c.say(`Slap: ${inHearts(slap)}`); yield 20;
       const good = shove > 0 && shove <= 2.5 && slap > 0 && slap <= 1.5 && far >= 4 && far <= 12;
-      return { ok: good, qr: `${shove}/${far.toFixed(1)}/${slap}`, text: `shove ${inHearts(shove)} and ${far.toFixed(1)} blocks, slap ${hearts(slap)}; meant: 1, about 8, 0.5` };
+      return { ok: good, qr: `${shove}/${far.toFixed(1)}/${slap}`, text: `shove ${inHearts(shove)} and ${far.toFixed(1)} blocks, slap ${hearts(slap)}; meant: 1, about 7, 0.5` };
     } },
   { id: "race", name: "Flat and Uphill", icon: "quick", secs: 15, look: "It runs at you on flat ground, then up a hill. Do its feet fit the ground, and is it clearly slower uphill?",
     *play(c) {

@@ -18,7 +18,7 @@ const dim = { id: "overworld", playSound: (id) => heard.push(id), getEntities: (
 const taken = (n) => (level === "Easy" ? Math.min(n / 2 + 1, n) : level === "Hard" ? n * 1.5 : n);
 const person = (id, x = 0) => ({ id, typeId: "minecraft:player", isValid: true, dimension: dim, location: { x, y: high(x), z: 0 }, hp: 20, mode: "survival", took: [], pushes: [], v: { x: 0, z: 0 }, getGameMode() { return this.mode; }, getComponent() { return { currentValue: this.hp }; },
   applyDamage(n, o) { const t = taken(n); this.hp = Math.max(0, this.hp - t); this.took.push({ at: system.currentTick, took: +t.toFixed(3), by: o.damagingEntity.id, clip: o.damagingEntity.props["qol:look_move"] }); },
-  applyKnockback(v, up) { this.pushes.push({ v, up }); this.air = { x: v.x, z: v.z, up, y: 0 }; } });
+  applyKnockback(v, up) { this.pushes.push({ v, up }); this.air = { x: v.x * 0.4, z: v.z * 0.4, up, y: 0, drag: 0.546 }; } });
 const king = (id, x, tags = []) => ({ id, typeId: C.KING, isValid: true, dimension: dim, location: { x, y: high(x), z: 0 }, events: [], tags, props: { "qol:look_move": 0 }, yaw: 90, groups: new Set(["qol:roam"]), hasTag(t) { return this.tags.includes(t); }, getTags() { return this.tags; }, getProperty(k) { return this.props[k]; }, setProperty(k, v) { this.props[k] = v; }, setRotation(r) { this.yaw = r.y; }, getRotation() { return { x: 0, y: this.yaw }; }, getComponent: () => ({ currentValue: 90 }),
   triggerEvent(e) { this.events.push(e); const a = ent.events[e]; for (const g of a.remove.component_groups) this.groups.delete(g); for (const g of a.add.component_groups) { if (!G[g]) throw new Error(g); this.groups.add(g); } for (const [k, v] of Object.entries(a.set_property ?? {})) this.props[k] = v; } });
 const pace = (k) => { const of = [...k.groups].filter((g) => G[g]["minecraft:movement"]); if (of.length !== 1) throw new Error(`paces at once: ${of}`); return G[of[0]]["minecraft:movement"].value; };
@@ -26,7 +26,7 @@ let p = person("p"), foe = p, still = true; world.getAllPlayers = () => [p];
 const go = (e, dx, dz, n) => { const d = Math.hypot(dx, dz) || 1; e.location.x += (dx / d) * n; e.location.z += (dz / d) * n; e.location.y = high(e.location.x); };
 function tick(act) {
   system.currentTick++;
-  if (p.air) { p.location.x += p.air.x; p.location.z += p.air.z; p.air.y += p.air.up; p.air.up = (p.air.up - 0.08) * 0.98; p.air.x *= 0.91; p.air.z *= 0.91; if (p.air.y <= 0) p.air = undefined; } else act?.();
+  if (p.air) { p.location.x += p.air.x; p.location.z += p.air.z; p.air.y += p.air.up; p.air.up = (p.air.up - 0.08) * 0.98; p.air.x *= p.air.drag; p.air.z *= p.air.drag; p.air.drag = 0.91; if (p.air.y <= 0) p.air = undefined; } else act?.();
   for (const m of list) if (!still && m.groups.has("qol:chase")) { const dx = foe.location.x - m.location.x, dz = foe.location.z - m.location.z; if (Math.hypot(dx, dz) > 1.5) go(m, dx, dz, PACE(pace(m)) / 20); m.yaw = Math.atan2(-dx, dz) * 180 / Math.PI; }
   for (const d of due.splice(0)) if (d[0] <= system.currentTick) d[1](); else due.push(d);
   if (system.currentTick % 5 === 0) C.kingStep();
@@ -58,13 +58,13 @@ ok(Math.abs(Number(clip("run").anim_time_update.match(/ground_speed \* ([\d.]+)/
 // ---- first it wants you gone
 { const k = fresh(12); still = false; wait(20); wait(C.WARNING - 15); ok(plays(k) === "warn", "three seconds are three seconds"); ok(until(() => state(k) === "angry", 30) && plays(k) === "run" && only(k, "qol:chase", "qol:chase_player", "qol:flat"), "you stayed: it runs at you");
   ok(until(() => p.took.length, 100) && p.took[0].took <= 2 && p.pushes.length === 1 && p.hp >= 18, `the first contact takes a heart at most: ${p.took[0]?.took / 2}`);
-  ok(p.pushes[0].v.x < -0.9 && p.pushes[0].up <= 0.42 && plays(k) === "warn" && only(k, "qol:hold"), "it pushes you away from it, in a low arc no fall can hurt, and stands there with its claws up");
+  ok(p.pushes[0].v.x < -3 && p.pushes[0].up <= 0.42 && plays(k) === "warn" && only(k, "qol:hold"), "it pushes you away from it, in a low arc no fall can hurt, and stands there with its claws up");
   wait(20); const d = Math.hypot(p.location.x - k.location.x, p.location.z); ok(d > 7 && d < 14, `you land ${d.toFixed(1)} blocks away`);
   const from = p.location.x; wait(50, () => go(p, -1, 0, 0.28)); ok(state(k) === "snub" && p.took.length === 1, `run, and it lets you go: ${(from - p.location.x).toFixed(0)} blocks later`); }
 { const k = fresh(12); still = false; until(() => p.took.length); wait(C.KING_ROOM - 10); ok(state(k) === "stand", "it gives you three seconds to leave"); ok(until(() => state(k) === "blow", 200), "who is still there gets the heavy blow"); const at = system.currentTick; wait(C.KING_BLOW - 5);
   ok(p.took.length === 2 && p.took[1].took === 10 && p.took[1].at - at >= C.KING_CUTS[0] - 1 && p.took[1].at - at <= C.KING_CUTS[0] + 1, "one blow when the claws come down, not two"); }
 { const k = fresh(2.5); hit(k); wait(5); ok(state(k) === "angry" && !p.took.length, "hit without warning, it comes at once"); until(() => p.took.length); ok(p.took[0].took <= 2 && p.pushes.length === 1, "and still shoves first"); wait(25); p.air = undefined; p.location.x = k.location.x - 3; hit(k); until(() => state(k) === "blow", 30); ok(state(k) === "blow", "keep hitting, and the heavy blow comes without more ado"); }
-{ const k = fresh(2.5); floor = (x) => (x < -4 ? "minecraft:air" : "minecraft:podzol"); hit(k); until(() => p.took.length); ok(Math.hypot(p.pushes[0].v.x, p.pushes[0].v.z) <= 0.31, "with a drop behind you it only nudges"); const q = fresh(2.5); floor = (x) => (x < -4 ? "minecraft:lava" : "minecraft:podzol"); hit(q); until(() => p.took.length); ok(Math.hypot(p.pushes[0].v.x, p.pushes[0].v.z) <= 0.31, "nor does it throw you into lava"); }
+{ const k = fresh(2.5); floor = (x) => (x < -4 ? "minecraft:air" : "minecraft:podzol"); hit(k); until(() => p.took.length); ok(Math.hypot(p.pushes[0].v.x, p.pushes[0].v.z) <= 0.61, "with a drop behind you it only nudges"); const q = fresh(2.5); floor = (x) => (x < -4 ? "minecraft:lava" : "minecraft:podzol"); hit(q); until(() => p.took.length); ok(Math.hypot(p.pushes[0].v.x, p.pushes[0].v.z) <= 0.61, "nor does it throw you into lava"); }
 { fresh(2.5); ok(C.onHurt && !p.pushes.length, "nothing is left of the scene before"); }
 
 // ---- stepping out, and the slap

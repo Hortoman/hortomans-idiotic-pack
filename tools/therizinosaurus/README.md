@@ -27,11 +27,11 @@
 
 **How he defends himself:** `QoL_BP/scripts/claws.js`, from `KING` on; its test is `king_fight_test.mjs`. He starts nothing. In this order:
 1. **Warning,** on the spot. Step back and he turns his face away.
-2. **The shove.** Stay or hit him and he runs at you; the first touch throws you about 8 blocks and takes a heart at most. With a drop, lava or fire behind you it is only a nudge. Then he stands 3 seconds with his claws up.
+2. **The shove.** Stay or hit him and he runs at you; the first touch throws you about 7 blocks and takes a heart at most. With a drop, lava or fire behind you it is only a nudge. Then he stands 3 seconds with his claws up.
 3. **The heavy blow** for who is still there or hits again, when the claws come down. Hearts lost without armour: 3 on Easy, 5 on Normal, 7 on Hard (`KING_TAKES`).
 4. **Two seconds** in which he does nothing: the way out. Who steps back and comes straight in again before his face gets, one time in two, a slap of half a heart, half a second after its first sign.
 
-On the flat he is a little faster than a sprint (6.1 blocks a second against 5.6), uphill slower than who climbs (1.5 against 2.2): worked out with the law measured in [mob motion](../../.synaptic/knowledge/building/mob-motion.md), to be read on the official server with `tools/check/king_harm.js`. The script decides and lands the blows; the groups `qol:hold`, `qol:chase` and `qol:chase_player` of his file only stand, run and look for you, and end by their own clock; `qol:flat` and `qol:hill` hold his pace, never both. Written by `guard()` in `tools/looks_to_zoo.py`: any other look gets it with `chase=`, `hill=`, `run=` and `health=`, but the script knows only this one. An animal of the zoo never defends itself, unless it also carries the tag `qolzoo_wild`.
+On the flat he is a little faster than a sprint (6.2 blocks a second against 5.6), uphill slower than who climbs (1.4 to 2.1 against 2.2): read on the official server with `tools/check/king_harm.js`, as the law in [mob motion](../../.synaptic/knowledge/building/mob-motion.md) foretold. The script decides and lands the blows; the groups `qol:hold`, `qol:chase` and `qol:chase_player` of his file only stand, run and look for you, and end by their own clock; `qol:flat` and `qol:hill` hold his pace, never both. Written by `guard()` in `tools/looks_to_zoo.py`: any other look gets it with `chase=`, `hill=`, `run=` and `health=`, but the script knows only this one. An animal of the zoo never defends itself, unless it also carries the tag `qolzoo_wild`.
 
 **A clip he lacks:** a shove of his own (chest and forearms forward, half a second). Today the end of `run` and then `warn` stand in for it.
 

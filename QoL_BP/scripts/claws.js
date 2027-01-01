@@ -71,8 +71,8 @@ export function clawStep() {
 export const KING = "qol:look_therizinosaurus_canon", KING_MOVE = { calm: 0, run: 1, warn: 2, blow: 3, slap: 4, snub: 5 };   // the numbers of qol:look_move
 export const KING_LEASH = 28, KING_BLOW = 76, KING_CUTS = [35, 46], KING_REACH = 4.5, KING_SNUB = 160, KING_TIRED = 400, KING_CRY = 30;
 export const KING_TOUCH = 2.8, KING_ROOM = 60, KING_SPENT = 40, KING_OPEN = 56, KING_SLAP = 24, KING_SLAP_HIT = 10, KING_SLAPS = 0.5;   // how near the shove is; ticks it stands after it, and after a blow; from which tick of a blow one may be slapped, how long a slap is, when it lands, how often it comes
-export const KING_PUSH = { far: 1, up: 0.4, edge: 0.3 };      // edge: the push where the ground behind you ends
-// What a player without armour really loses, in health (two for a heart). The game changes a mob's blow with the difficulty; GAME_SCALES is to be proved on the official server (tools/check/king_harm.js): if it does not, this one word changes.
+export const KING_PUSH = { far: 3.5, up: 0.4, edge: 0.6 };    // 3.5 is 7 blocks, measured on the official server: the game makes only 0.4 of it into speed. edge: the push where the ground behind you ends, a block
+// What a player without armour really loses, in health (two for a heart). The game changes a mob's blow with the difficulty; so it was on the official server (tools/check/king_harm.js: 10 asked is 6, 10 and 15).
 export const KING_TAKES = { blow: { Easy: 6, Normal: 10, Hard: 14 }, shove: { Easy: 1, Normal: 2, Hard: 2 }, slap: { Easy: 1, Normal: 1, Hard: 1 } }, KING_DAMAGE = 14;   // KING_DAMAGE: against other animals
 export const GAME_SCALES = true;
 /** What to ask of the game so that `kind` takes what the table says: on Easy it makes n into n / 2 + 1 if that is less, on Hard half more. */
