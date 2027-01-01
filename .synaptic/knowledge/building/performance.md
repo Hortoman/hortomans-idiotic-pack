@@ -2,7 +2,7 @@
 description: "The budget of one animal (bones, material, sheets first), what a phone measured, and how to count real frames"
 type: technique
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, performance, bedrock]
 ---
 
@@ -24,6 +24,8 @@ tags: [building, performance, bedrock]
 One phone, one run, a made-up body; no real animal was weighed before and after. The old limits (350 and 430 boxes, 1,800 and 2,200 faces, 300 with holes) were a guess of ours, and the phone did not bear them out: do not cut a good shape for them. Fewer still helps the download, a scene with hundreds of animals, and whoever has to paint them.
 
 **Weigh one animal:** `python3 tools/ik/live.py <folder> --weigh` (its model, clips and sheets in one folder): faces, bones, sheet, loops that jump. **Make it lighter,** when its moves are final: `tools/light/bones.py`, then `tools/light/plain.py`, both below; more ways: [lean bodies](lean-bodies.md).
+
+**Who pays for a skin** (official pages, 2027-01-01; not measured): by the old rule everybody, as soon as the world opens, bosses never met included. Since 26.30 phones may load skins on demand ("Texture streaming" in the video settings); whether that covers the animals of a pack nobody says. Advice of the makers: under 100 MB of skins open to be safe, trouble seen above 200; under 800 picture files. Packing a PNG better saves download, never memory. Short sounds lie unpacked in memory; `"stream": true` reads them from the file. **`subpacks`** in the resource pack (`memory_tier` today, `memory_performance_tier` later) give weak phones other files of the same name: memory, not download ([page](https://learn.microsoft.com/en-us/minecraft/creator/documents/buildingsubpacks)); no sounds in them (reported silent). Several forms of one being: [one sheet, a body a form](lean-bodies.md#several-forms-of-one-being-one-sheet-a-body-a-form).
 
 ## How it is measured
 
