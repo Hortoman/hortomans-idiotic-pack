@@ -4,7 +4,7 @@
 
 **Row:** T64 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
-## The cocoon, the death and the bird (his order, 2027-01-01, 20:04). Not built yet
+## The cocoon, the death and the bird (his order, 2027-01-01, 20:04). Points 1, 2 and 5 done, 3 and 4 half
 
 **His words, tidied:**
 1. **Map:** a complete map of Mars with everything, trails, biomes, underworld too, on the features page.
@@ -19,6 +19,16 @@
 - **The second item:** the thing one needs to upgrade to netherite, but for **tantalum**: a Tantalum Upgrade (smithing template). "Netherite doesn't burn in lava, and the tantalum actually boosts player damage by any sword, gun, bow, whatever." So the two items are Phoenix Down and Tantalum Upgrade.
 - **Egg:** hatches into a chick, a companion that fights beside you; it grows into your own phoenix, which can be ridden.
 - **The freed bird** is full size at once, the next time one sees it.
+
+**Done on 2027-01-01, 20:20 to 21:00** (mocks and pictures only):
+- **Map** on the features page of main (`tools/mars_everything.py`, `images/mars_everything.jpg`), with a line that trails, camps, signs and factory come later. The pack itself stays held back.
+- **Cocoon** ([hanging](../../../tools/ares/pictures/cocoon_hangs.jpg), [the armour, folded and standing](../../../tools/ares/pictures/cocoon_armour.jpg)): `dangle` in `fight.py`: head down, neck rolled in, skull on the breast between the forearms, fists on the belly, scythes shut along the flanks. Iron changed for it in `exo.hull`: nape scales twice as long as the rings, a lip of the chest over the neck; nothing gapes, folded or standing. 3982 faces.
+- **Three chains:** an eye and five links on the tail stump too, in both forms (`chains.side`); blocks in `mars_factory.py` `CHAIN`. In the fight the third one drags behind him.
+- **The fall** (`cut`, [picture](../../../tools/ares/pictures/cocoon_falls.jpg)): wings first, then the tail; he strikes with the nape, goes over, is thrown open.
+- **The death** (`die`, 9.5 s, [picture](../../../tools/ares/pictures/death_of_the_bull.jpg)): stops, sways, coughs blood three times (events `blood` to `blood3`, `bleeding` in `ares.js`), the forelegs fold first, one last look up, then flat on the belly with the back up, ready to split.
+- **Three items** (`relics.js`): the totem is the game's own again; necklace and Phoenix Down catch a deadly blow through `beforeEvents.entityHurt`. For that the pack asks for @minecraft/server 2.6.0, so for Minecraft 26.10 or newer. Necklaces made before become totems. **To see in the game:** is the damage counted before or after armour.
+
+**Still to do, in this order:** the back splits and the bird comes out (bud of wings, roar, first flight, the closed lid, the fall, the look at the lever) · shining particle that becomes the Phoenix Down, and the Tantalum Upgrade with its gear · Pavonis Mons: nest, grown bird, egg, chick, mount.
 
 **His sketch** ([picture](../../../tools/ares/pictures/his_sketch_ending.jpg)), as I read it: stops (head sinks, legs fold) → spews blood (neck bowed, a pool) → falls on his belly → a long slit opens along the top of the back → from the front: his head on the floor, the split a V between the shoulders, in it the wings closed like a bud of three leaves → roar: the bird stands up out of the V, neck in an S, wings wide → tries to leave → fails. Box 1: the folded form.
 

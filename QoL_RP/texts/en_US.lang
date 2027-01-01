@@ -429,6 +429,6 @@ tile.qol:rusted_iron_girder.name=Rusted Iron Girder
 tile.qol:waxed_rusted_iron_girder.name=Waxed Rusted Iron Girder
 tile.qol:corroded_iron_girder.name=Corroded Iron Girder
 tile.qol:waxed_corroded_iron_girder.name=Waxed Corroded Iron Girder
+entity.qol:still_devils_horse.name=Devils Horse, still
 entity.qol:ares_1.name=War Engine Ares
 entity.qol:ares_3.name=Forgotten Abomination
-entity.qol:still_devils_horse.name=Devils Horse, still
