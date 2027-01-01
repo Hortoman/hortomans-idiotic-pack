@@ -4,7 +4,7 @@
 
 **Row:** T64 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
-## New moves, one bar for the iron, hollow steel (2027-01-01, 11:04 to 13:00, he was asleep for most of it)
+## New moves, one bar for the iron, hollow steel (2027-01-01, 11:04 to 11:50, he was asleep for most of it)
 
 **His words, tidied:** armour less flat, more concave and angular, a better texture · phases 1 and 2 in one health bar, the mouth opens half way · the tongue is a grab that goes on into chewing · all moves made anew as with the other bosses · whatever rears up stamps like a sauropod · "the scythe should only move up and down relative to the forearm, to swipe the ground the arm needs to pivot, not the blade" · "iterate on the animations and movement for a while".
 
