@@ -250,8 +250,8 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Animal | Biomes | Light | Weight | Together |
 |---|---|---|---|---|
 | Anomalocaris | ocean | any | 2 | 1 |
-| Baryonyx | mangrove, river, swamp | light | 6 | 1 |
-| Baryonyx, fossil | mangrove, river, swamp | light | 4 | 1 |
+| Baryonyx | mangrove, river and its banks (never frozen), swamp | light | 6 | 1 |
+| Baryonyx, fossil | mangrove, river and its banks (never frozen), swamp | light | 4 | 1 |
 | Chupacabra | badlands, desert, plains, savanna | dark | 4 | 1 |
 | Deinocheirus | mangrove, swamp | light | 1 | 1 |
 | Devil's horse | mangrove, river, swamp | dark | 4 | 1 |

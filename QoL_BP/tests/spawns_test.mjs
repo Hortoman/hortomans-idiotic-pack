@@ -223,7 +223,7 @@ for (const [name, wantBiomes, minWeight, checkCoat, maxWeight = Infinity, onlyTh
   const sr = JSON.parse(readFileSync(srPath, "utf8"));
   const desc = sr["minecraft:spawn_rules"]?.description;
   const cond = sr["minecraft:spawn_rules"]?.conditions?.[0];
-  const gotBiomes = (cond?.["minecraft:biome_filter"]?.any_of ?? []).map((x) => x.value);
+  const gotBiomes = (cond?.["minecraft:biome_filter"]?.any_of ?? []).map((x) => x.value ?? x.all_of[0].value);
   ok(
     desc?.population_control === "animal" &&
     cond?.["minecraft:density_limit"]?.surface === 1 &&
@@ -231,6 +231,7 @@ for (const [name, wantBiomes, minWeight, checkCoat, maxWeight = Infinity, onlyTh
     wantBiomes.every((b) => gotBiomes.includes(b)) && (!onlyThese || gotBiomes.length === wantBiomes.length),
     `spawn_rules/${name}.json valid animal rule (density=1, weight ${cond?.["minecraft:weight"]?.default}, at least ${minWeight}${maxWeight < Infinity ? ` and at most ${maxWeight}` : ""}, biomes=${gotBiomes.join(",")})`,
   );
+  if (onlyThese) ok(JSON.stringify(cond["minecraft:biome_filter"].any_of[0]) === JSON.stringify({ all_of: [{ test: "has_biome_tag", operator: "==", value: "river" }, { test: "has_biome_tag", operator: "!=", value: "frozen" }] }), `spawn_rules/${name}.json leaves the frozen rivers out`);
   const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
   const comps = ent["minecraft:entity"]?.components ?? {};
   const spawned = JSON.stringify(ent["minecraft:entity"]?.events?.["minecraft:entity_spawned"] ?? {});
@@ -245,33 +246,51 @@ for (const name of ["look_therizinosaurus_condor", "look_therizinosaurus_cassowa
   const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
   ok(Boolean(ent["minecraft:entity"]?.components?.["minecraft:persistent"]), `${name} remains persistent (Zoo-only)`);
 }
-// The helper brings the Therizinosaurus only to the woods, and there a third as often as its neighbours; the two Baryonyx only to rivers, swamps and mangroves, as often as any other. The dice are fixed: the counts below never change by luck.
+// The helper brings the Therizinosaurus only to the woods, and there a third as often as its neighbours; the two Baryonyx only to rivers, their banks, swamps and mangroves, as often as any other. The dice are fixed: the counts below never change by luck.
 {
   const KING = "qol:look_therizinosaurus_canon", FISHERS = ["qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix"], GRASS = "minecraft:grass_block", TRIES = 6000, dice = Math.random;
-  const picks = (biome, ground, tod, off = []) => {
+  let reads = 0, tries = 0; // `beside`: what the land is called from 9 blocks east of each spot, and the biome of the spot itself everywhere else
+  const picks = (biome, ground, tod, off = [], beside = null, from = 9) => {
     let s = 7; Math.random = () => (s = (s * 48271) % 2147483647) / 2147483647;
     SP.spawnsReset(); SP.saveSpawnCfg({ enabled: true, rate: 2, off: Object.fromEntries(off.map((f) => [f, true])) });
     const w = new World(), p = mkPlayer("k1", w, 0, 0), got = {}; w.m.clear();
     const base = w.base.bind(w); w.base = (x, y, z) => (y === 63 ? ground : base(x, y, z));
     w.getTopmostBlock = ({ x, z }) => w.getBlock({ x, y: 63, z });
-    w.getBiome = () => { if (biome === null) throw new Error("land not loaded"); return { id: `minecraft:${biome}` }; };
+    let spot = null; reads = 0; tries = TRIES;
+    w.getBiome = ({ x }) => { reads++; spot ??= x; const at = beside !== null && x - spot >= from ? beside : biome; if (at === null) throw new Error("land not loaded"); return { id: `minecraft:${at}` }; };
     globalThis.__tod = tod;
-    for (let i = 0; i < TRIES; i++) { globalThis.__ents.length = 0; const r = SP.tryAmbientSpawn(p, true); if (r.ok) got[r.id] = (got[r.id] ?? 0) + 1; }
+    for (let i = 0; i < TRIES; i++) { spot = null; globalThis.__ents.length = 0; const r = SP.tryAmbientSpawn(p, true); if (r.ok) got[r.id] = (got[r.id] ?? 0) + 1; }
     return got;
   };
   for (const biome of ["plains", "savanna", "swampland", "jungle", "meadow", "flower_forest", "mangrove_swamp", "cherry_grove", null]) {
     const day = picks(biome, GRASS, 6000), night = picks(biome, GRASS, 18000);
     ok(!day[KING] && !night[KING] && Object.keys(day).filter((id) => !FISHERS.includes(id)).length === 12, `${biome ?? "biome that cannot be read"}: no Therizinosaurus by the helper, the 12 others of the green land come`);
   }
-  for (const biome of ["plains", "savanna", "meadow", "forest", "taiga", "jungle", "bamboo_jungle", "beach", "ocean", "lush_caves", null]) {
+  for (const biome of ["plains", "savanna", "meadow", "forest", "taiga", "jungle", "bamboo_jungle", "beach", "ocean", "lush_caves", "frozen_river", null]) {
     const day = picks(biome, GRASS, 6000), night = picks(biome, GRASS, 18000);
     ok(FISHERS.every((id) => !day[id] && !night[id]), `${biome ?? "biome that cannot be read"}: no Baryonyx by the helper, day or night`);
   }
-  for (const biome of ["river", "frozen_river", "swampland", "swampland_mutated", "mangrove_swamp"]) for (const tod of [6000, 18000]) {
+  for (const biome of ["river", "swampland", "swampland_mutated", "mangrove_swamp"]) for (const tod of [6000, 18000]) {
     const got = picks(biome, biome === "mangrove_swamp" ? "minecraft:mud" : GRASS, tod), others = Object.entries(got).filter(([id]) => !FISHERS.includes(id)).map(([, n]) => n), mean = others.reduce((a, b) => a + b, 0) / others.length, part = FISHERS.map((id) => (got[id] ?? 0) / mean);
     ok(others.length === (tod === 6000 ? 12 : 16) && part.every((n) => n > 0.8 && n < 1.25), `${biome}, ${tod === 6000 ? "day" : "night"}: the two Baryonyx come ${part.map((n) => n.toFixed(2)).join(" and ")} times as often as another animal (wanted: as often)`);
   }
   ok(FISHERS.every((id) => !picks("river", "minecraft:sand", 6000)[id] && !picks("river", "minecraft:gravel", 6000)[id]), "at the river only on green ground, as before");
+  // The bank: the land beside a river mostly bears the name of its neighbour.
+  const ratio = (got) => { const others = Object.entries(got).filter(([id]) => !FISHERS.includes(id) && id !== KING).map(([, n]) => n), mean = others.reduce((a, b) => a + b, 0) / others.length; return FISHERS.map((id) => (got[id] ?? 0) / mean); };
+  for (const biome of ["plains", "savanna", "meadow", "forest", "flower_forest", "roofed_forest"]) for (const tod of [6000, 18000]) {
+    const part = ratio(picks(biome, GRASS, tod, [], "river"));
+    ok(part.every((n) => n > 0.8 && n < 1.25), `${biome} beside a river, ${tod === 6000 ? "day" : "night"}: the two Baryonyx come ${part.map((n) => n.toFixed(2)).join(" and ")} times as often as another animal (wanted: as often)`);
+  }
+  for (const biome of ["jungle", "jungle_edge", "bamboo_jungle", "taiga", "mega_taiga", "redwood_taiga_mutated", "cold_taiga", "ice_plains", "ice_plains_spikes", "ice_mountains", "cold_beach", "grove", "snowy_slopes", "jagged_peaks", "frozen_peaks", "frozen_ocean", "frozen_river", null]) {
+    const day = picks(biome, GRASS, 6000, [], "river"), night = picks(biome, GRASS, 18000, [], "river");
+    ok(FISHERS.every((id) => !day[id] && !night[id]), `${biome ?? "biome that cannot be read"}: no Baryonyx even beside a river`);
+  }
+  for (const other of ["frozen_river", "ocean", "beach", "swampland"]) ok(FISHERS.every((id) => !picks("plains", GRASS, 6000, [], other)[id]), `plains beside ${other}: no Baryonyx, only a river has banks`);
+  ok(FISHERS.every((id) => !picks("plains", GRASS, 6000, [], "river", 14)[id]), "plains 14 blocks from the river: no Baryonyx, that is no longer the bank");
+  ok(FISHERS.every((id) => !picks("plains", "minecraft:sand", 6000, [], "river")[id]), "sand beside a river: no Baryonyx, as before");
+  picks("plains", GRASS, 6000); ok(reads > tries && reads <= tries * 5, `away from a river the bank costs at most 4 more biome reads an attempt (${(reads / tries - 1).toFixed(2)})`);
+  picks("plains", GRASS, 6000, ["kings"]); ok(reads === tries, "the kings switched off: not one extra read");
+  for (const [b, g] of [["jungle", GRASS], ["swampland", GRASS], ["plains", "minecraft:sand"], ["plains", "minecraft:stone"]]) { picks(b, g, 6000, [], "river"); ok(reads === tries, `${b}, ${g.slice(10)}: already decided, not one extra read`); }
   for (const biome of ["forest", "birch_forest", "roofed_forest", "dappled_forest", "taiga", "cold_taiga", "mega_taiga", "redwood_taiga_mutated", "extreme_hills_plus_trees"]) {
     const got = picks(biome, GRASS, 6000), others = Object.entries(got).filter(([id]) => id !== KING && !FISHERS.includes(id)).map(([, n]) => n), mean = others.reduce((a, b) => a + b, 0) / others.length, part = (got[KING] ?? 0) / mean;
     ok(others.length === 12 && part > 0.2 && part < 0.5, `${biome}: the Therizinosaurus comes ${part.toFixed(2)} times as often as another animal (wanted: a third)`);

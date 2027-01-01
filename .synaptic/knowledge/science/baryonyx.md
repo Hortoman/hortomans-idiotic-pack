@@ -54,6 +54,9 @@ Marks are explained in the [index](_index.md); [numbers in brackets] are the sou
 - **inferred** Fishing from the bank or wading, by jaw, by hand, or both.
 - **unknown** Alone or not, voice, courtship, young.
 
+## Land
+- **known** The clay it lay in, at Smokejacks, was a flat of mud with rivers and lagoons and short-lived channels of sand, fresh to nearly salt water, now and then dry enough to crack [3]. **disputed** The climate: subtropical, like today's Mediterranean [W]; its clay minerals say drier and cooler than the sands below [4]. So "wet ground" is sure, "a wet climate" is not.
+
 ## Growth
 - **unknown.** An immature one may be known from Burgos, Spain: a few bones [W].
 
@@ -71,6 +74,8 @@ Stalking and leaping on whoever comes near · the colours · the crocodile's pla
 |---|---|---|
 | 1 | [Charig and Milner 1997](https://www.biodiversitylibrary.org/part/75343), the skeleton | by way of Wikipedia; see [claw evidence](claw-evidence.md) |
 | 2 | Rayfield and others 2007, snout under load; [press](https://sciencedaily.com/releases/2008/01/080113212741.htm) | search extract |
+| 3 | Benton and Spencer 1995, [Smokejacks](https://geoguide.scottishgeologytrust.org/page/637), giving the reading of Allen 1976 and 1990 | the page |
+| 4 | Akinlotan and others 2022, [clays of the Weald](https://bura.brunel.ac.uk/handle/2438/24839) | summary only |
 | W | [Wikipedia](https://en.wikipedia.org/wiki/Baryonyx), second-hand | whole |
 
 **Not read, worth finding:** the monograph of 1997 whole: it is free and has every plate. Its side view of the jaws would fix the head.

@@ -43,7 +43,7 @@ export const ANIMALS = [
   "name": "Baryonyx",
   "tame": false,
   "health": 50,
-  "where": "Rivers, Swamps & Mangroves (day)",
+  "where": "River banks, Swamps & Mangroves (day)",
   "food": "raw fish or meat",
   "lines": [
    "A clawed hunter: it stalks you, then leaps."
