@@ -14,6 +14,9 @@ One mob in five kinds, from his picture (2027-01-01): [task](../../.synaptic/pla
 | `extras.py` | the pile and how it puts itself together, the rider of a pair, the fifth kind (a head on legs, with the eyes that pop out) |
 | `ribs.py` | the throw, the tearing out, everything done with ribs in the fists |
 | `mocks.py` | the dance, the moon, the fall of the Spare Arm |
+| `marrow.py` | the burnt ones: paint, the small prisoner, the blowpipe, the ashes. `install.py marrow` puts them in |
+| `gang.py` | eighteen scenes for one to four of them; `write` before `install.py` |
+| `theatre.py` | all scenes as one model for the live page |
 | `seams.py` | jumps between clips and sliding feet, measured in the files of the game |
 | `install.py` | all five into the pack as one mob. Run `tools/trim_sheets.py` after it |
 
