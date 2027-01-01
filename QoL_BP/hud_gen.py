@@ -82,7 +82,8 @@ FRAME_STYLES = ((0, "white"), (1, "brass"), (2, "cyan"))
 
 # Zero-width prefix hud.js puts before a Jade line. The format specifier counts UTF-8 bytes, and each § takes two.
 JADE_MARK = "\u00a7q\u00a7j\u00a7r"
-JADE_CLEAR = "\u00a7q\u00a7r"
+JADE_CLEAR = "\u00a7q\u00a7j\u00a7j"
+JADE_HEAD = "\u00a7q\u00a7j"  # what both begin with: the line above the hotbar hides both with one question
 IS_JADE = f"(('%.{len(JADE_MARK.encode())}s' * $atext) = '{JADE_MARK}')"
 
 
@@ -787,10 +788,13 @@ def build():
             },
         ]
     }
-    # The vanilla bottom actionbar shows everything except Jade lines, the empty text, and the invisible Jade clear marker
+    # The vanilla bottom actionbar shows everything except Jade lines and the invisible Jade clear marker. Seen on a phone (2.107.1): with the
+    # format inside the 'not' of a longer condition both plates showed, though the same format works alone in the pill, and 'not' works on a
+    # variable compared with a text. So the format goes into a variable of its own, and only such comparisons stand in the condition.
     d["hud_actionbar_text"] = {
         "$atext": "$actionbar_text",
-        "visible": f"((not {IS_JADE}) and (not ($atext = '')) and (not ($atext = '{JADE_CLEAR}')))",
+        "$ahead": f"('%.{len(JADE_HEAD.encode())}s' * $atext)",
+        "visible": f"((not ($atext = '{JADE_CLEAR}')) and (not ($ahead = '{JADE_HEAD}')))",
     }
     d["root_panel"] = {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": ctrl}]}
     return d
