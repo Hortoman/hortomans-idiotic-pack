@@ -6,6 +6,7 @@ import { world, system, BlockPermutation } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { wound, isDown, WINDOW } from "./gun_damage.js";
 import { ribbon } from "./gun_feel.js";
+import { once } from "./exo.js";
 export { wound, WINDOW };
 
 export const LASERS = { red: "qol:laser_red", green: "qol:laser_green", blue: "qol:laser_blue" };
@@ -152,7 +153,7 @@ export function shoot(dim, from, dir, { shooter, damage = 1, colour = "red", sta
     ray = cast(dim, from, dir, range, shooter, (e) => hits.some((h) => h.e.id === e.id) || !!skip?.(e));
     const e = ray.hit; if (!e || hits.some((h) => h.e.id === e.id)) break;
     const crit = head > 1 && atHead(e, from, dir, ray.dist), at = add(from, dir, ray.dist), n = damage * (crit ? head : 1) * (boost?.(e) ?? 1);
-    if (e.struck) e.struck(n, shooter, at); else wound(e, n, shooter);
+    if (e.struck) e.struck(n + once(shooter, e.id), shooter, at); else wound(e, n, shooter);
     hits.push({ e, crit, damage: n, kill: isDown(e), dist: ray.dist, at });
     if (e.struck) break;                                          // a body of limbs stops everything
   }
@@ -184,7 +185,7 @@ export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread
     drawBeam(dim, start ?? from, at, colour, 0.035);
   });
   const hits = [...tally.values()];
-  for (const h of hits) { h.damage *= boost?.(h.e) ?? 1; if (h.e.struck) h.e.struck(h.damage, shooter, h.at); else wound(h.e, h.damage, shooter); h.kill = isDown(h.e); }
+  for (const h of hits) { h.damage *= boost?.(h.e) ?? 1; if (h.e.struck) h.e.struck(h.damage + once(shooter, h.e.id), shooter, h.at); else wound(h.e, h.damage, shooter); h.kill = isDown(h.e); }
   light(dim, add(from, dir, Math.max(0, mid - 0.6)));
   return { hits, end: add(from, dir, mid), marks };
 }

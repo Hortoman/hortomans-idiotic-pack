@@ -61,10 +61,10 @@ function fly(f) {
 const charging = new Map();     // player -> { player, id, from, tap, off: ticks without the gun in the hand }
 export const chargeOf = (player) => charging.get(player.id);
 /** how full: 0 to 1 */
-export const full = (c, now = system.currentTick) => Math.min(1, (now - c.from) / RAIL.full);
+export const full = (c, now = system.currentTick) => Math.min(1, (now - c.from) * (c.rate ?? 1) / RAIL.full);
 /** what one of the three nails deals after so much of the charge */
 export const force = (k) => RAIL.damage[0] + (RAIL.damage[1] - RAIL.damage[0]) * Math.pow(k, RAIL.curve);
-export function beginCharge(player, id, tap) { charging.set(player.id, { player, id, tap, from: system.currentTick, off: 0 }); wire(player, "charge", RAIL.full + RAIL.grace); ping(player, "qol.gun.coil", 0.6, 0.7); }
+export function beginCharge(player, id, tap, rate = 1) { charging.set(player.id, { player, id, tap, rate, from: system.currentTick, off: 0 }); wire(player, "charge", Math.round((RAIL.full + RAIL.grace) / rate)); ping(player, "qol.gun.coil", 0.6, 0.7); }
 export function endCharge(player) { const c = charging.get(player.id); charging.delete(player.id); if (c) wire(player, "charge", 1); return c; }
 /** Each tick. `api`: { hand(player) -> id, held(player) -> is the trigger down, dead(player), shoot(charge, k), blown(charge) } */
 export function nailgunTick(api) {
@@ -72,7 +72,7 @@ export function nailgunTick(api) {
   for (const [id, f] of flying) { let on = false; try { on = fly(f); } catch (e) { warnOnce("gun-fly", e); } if (!on) flying.delete(id); }
   if (now % 200 === 0) for (const m of [nailed, taken]) for (const [id, t] of m) if (now > t) m.delete(id);
   for (const c of [...charging.values()]) {
-    const p = c.player, age = now - c.from; let id; try { id = api.hand(p); } catch { charging.delete(p.id); continue; }
+    const p = c.player, age = Math.round((now - c.from) * (c.rate ?? 1)); let id; try { id = api.hand(p); } catch { charging.delete(p.id); continue; }
     c.off = id === c.id ? 0 : c.off + 1;                                 // the button on the screen takes the hand away for a moment
     if (api.dead(p) || c.off > 6) { endCharge(p); api.lost?.(c); continue; }
     if (age >= RAIL.full + RAIL.grace) { endCharge(p); api.blown(c); continue; }

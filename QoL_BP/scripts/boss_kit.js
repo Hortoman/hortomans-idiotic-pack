@@ -64,7 +64,7 @@ export function bolt(f, p) {
   shake(f, p, 0.6, 0.5, 40); const x = Math.floor(p.x), y = Math.floor(p.y), z = Math.floor(p.z);
   for (const t of [1, 3, 8, 11, 20]) later(f, t, () => cmd(f.dim, `fill ${x - 3} ${y - 2} ${z - 3} ${x + 3} ${y + 3} ${z + 3} air replace fire`));
 }
-const EDGE = { wooden_sword: 5, golden_sword: 5, stone_sword: 6, copper_sword: 6, iron_sword: 7, diamond_sword: 8, netherite_sword: 9, wooden_axe: 4, golden_axe: 4, stone_axe: 5, copper_axe: 5, iron_axe: 6, diamond_axe: 7, netherite_axe: 8, trident: 9, mace: 6, "qol:gilgamesh_chainsword": 10, "qol:chainsword_eyed": 10, "qol:chainsword_glimmer": 10, "qol:chainsword_awake": 15 };
+const EDGE = { wooden_sword: 5, golden_sword: 5, stone_sword: 6, copper_sword: 6, iron_sword: 7, diamond_sword: 8, netherite_sword: 9, wooden_axe: 4, golden_axe: 4, stone_axe: 5, copper_axe: 5, iron_axe: 6, diamond_axe: 7, netherite_axe: 8, trident: 9, mace: 6, "qol:tantalum_sword": 11, "qol:tantalum_axe": 10, "qol:gilgamesh_chainsword": 10, "qol:chainsword_eyed": 10, "qol:chainsword_glimmer": 10, "qol:chainsword_awake": 15 };
 export function sharp(item) {
   if (!item) return 1; let s = 0; try { s = item.getComponent("minecraft:enchantable")?.getEnchantment("sharpness")?.level ?? 0; } catch {}
   return (EDGE[item.typeId.replace("minecraft:", "")] ?? 1) + s * 1.25;
@@ -87,10 +87,10 @@ export function spill(f, list) {
   }
 }
 
-const PLATES = { helmet: 0, chestplate: 1, leggings: 2, boots: 3 }, METAL = { leather: [1, 3, 2, 1], copper: [2, 4, 3, 1], golden: [2, 5, 3, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3], turtle: [2, 0, 0, 0] };
+const PLATES = { helmet: 0, chestplate: 1, leggings: 2, boots: 3 }, METAL = { leather: [1, 3, 2, 1], copper: [2, 4, 3, 1], golden: [2, 5, 3, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3], turtle: [2, 0, 0, 0], martian_exo: [3, 8, 6, 3] };
 /** The share of a blow that his suit lets through, as Bedrock reckons it: 4 % off for each point of armour, then 4 % off for each level of Protection. */
 export function through(p) {
-  let points = 0, levels = 0; try { const q = p.getComponent("minecraft:equippable"); for (const s of ["Head", "Chest", "Legs", "Feet"]) { const it = q?.getEquipment(s); if (!it) continue; const [, m, w] = /^minecraft:([a-z]+)_(helmet|chestplate|leggings|boots)$/.exec(it.typeId) ?? []; points += METAL[m]?.[PLATES[w]] ?? 0; try { levels += it.getComponent("minecraft:enchantable")?.getEnchantment("protection")?.level ?? 0; } catch {} } } catch (e) { warnOnce("boss-suit", e); }
+  let points = 0, levels = 0; try { const q = p.getComponent("minecraft:equippable"); for (const s of ["Head", "Chest", "Legs", "Feet"]) { const it = q?.getEquipment(s); if (!it) continue; const [, m, w] = /^(?:minecraft|qol):([a-z_]+)_(helmet|chestplate|leggings|boots)$/.exec(it.typeId) ?? []; points += METAL[m]?.[PLATES[w]] ?? 0; try { levels += it.getComponent("minecraft:enchantable")?.getEnchantment("protection")?.level ?? 0; } catch {} } } catch (e) { warnOnce("boss-suit", e); }
   return (1 - 0.04 * Math.min(20, points)) * (1 - 0.04 * Math.min(20, levels));
 }
 

@@ -30,10 +30,18 @@
 
 **His order, 21:00, tidied:** the blades cannot be seen when he is folded; he had thought of the arms as a cross over the chest, does not insist, "as long as you make it look good" · build the bird and the entire sequence, he has given all the information · first the bird of the middle size, the one that comes out of the dying creature; the big one is the same, only scaled, "so that the proportions are exactly the same as the abomination. It has to be the same size when it grows up".
 
+**His look at the ending on the page, 21:51, tidied** ("in general really cool and pretty"):
+- When it pops out its wings shall **cover its head like an angel's**; it spreads them **while** it roars.
+- Flight: too slow and even. **Bursts of speed, from the first flap on**; each flap has weight; **the body pulses** up and down with the wings, as in birds and fish; quicker altogether.
+- **Tail:** too twisted; at the start it takes seconds to straighten.
+- **The lower wings walk:** on the ground it goes on its wrists, in the stance of the Abomination.
+
 **His order on tantalum, 21:41, tidied:** make both, armour and weapons.
 - **Armour = Martian exo armour** (Terran exo armour may come later): each piece gives **+1 damage**, whatever one fights with.
 - **Upgraded weapons:** **+2 over netherite**, but not immune to lava.
 - **Upgraded tantalum guns:** a boost to what they can do (their ability); more damage they get only from the armour.
+
+**Built, 21:45 to 22:00** (`exo.js`, `make_exo.py`; mocks only): suit, sword and axe out of diamond or netherite, guns keep being themselves and get a mark. **Not through the game's own smithing screen:** Bedrock takes nothing but a netherite ingot there as third item (MCPE-191386). Instead: the Tantalum Upgrade in the hand, tap a smithing table, pick; costs the upgrade and one ingot; enchantments, name and wear stay. My choices: the upgrade can be doubled with seven ingots and an iron block; the ability is ready in 0.6 of the time, reaches, throws and pierces more, its damage stays; the chocolate hose (fed with poop, not tantalum) cannot be upgraded.
 
 **Still to do, in this order:** the back splits and the bird comes out (bud of wings, roar, first flight, the closed lid, the fall, the look at the lever) · shining particle that becomes the Phoenix Down, and the Tantalum Upgrade with its gear · Pavonis Mons: nest, grown bird, egg, chick, mount.
 

@@ -5,7 +5,7 @@ Names of the base game cannot be looked up from here: VANILLA lists the families
 import json, re, sys
 from pathlib import Path
 
-VANILLA = re.compile(r"textures/(entity/(parched|zombie)|misc)/|(controller\.)?animation\.(actor|humanoid|skeleton|zombie)\.|geometry\.(item_sprite|parched|zombie\.husk)|controller\.render\.(default|husk|item_sprite)$")
+VANILLA = re.compile(r"textures/(entity/(parched|zombie)|misc)/|(controller\.)?animation\.(actor|humanoid|skeleton|zombie)\.|geometry\.(item_sprite|parched|zombie\.husk|humanoid\.armor\.(helmet|chestplate|leggings|boots))|controller\.render\.(default|husk|item_sprite|armor)$")
 BY_THE_GAME = {"attack_time", "gliding_speed_value", "tcos0", "is_first_person", "swim_amount"}   # variables the game itself sets
 
 def load(p): return json.loads(re.sub(r"^\s*//.*$", "", p.read_text(encoding="utf-8"), flags=re.M))

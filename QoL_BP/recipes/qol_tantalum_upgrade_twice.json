@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "qol:tantalum_upgrade_twice"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "TUT",
+      "TIT",
+      "TTT"
+    ],
+    "key": {
+      "T": {
+        "item": "qol:tantalum"
+      },
+      "U": {
+        "item": "qol:tantalum_upgrade"
+      },
+      "I": {
+        "item": "minecraft:iron_block"
+      }
+    },
+    "result": {
+      "item": "qol:tantalum_upgrade",
+      "count": 2
+    },
+    "unlock": [
+      {
+        "item": "qol:tantalum_upgrade"
+      }
+    ]
+  }
+}

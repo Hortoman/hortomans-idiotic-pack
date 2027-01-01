@@ -4,6 +4,7 @@
 // A blow from elsewhere (a sword, fire) starts a half second whose size we do not know: then we save up too. NOT TESTED IN GAME.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { once, quietly } from "./exo.js";
 export const WINDOW = 10;
 let way = "sum", doubt = 0;
 export const wayNow = () => way;
@@ -16,7 +17,7 @@ const at = (id) => { let m = marks.get(id); if (!m) marks.set(id, (m = { from: -
 function ask(e, m, amount, shooter) {
   let by; try { by = shooter && shooter.isValid !== false; } catch { by = false; }
   const h0 = health(e); m.ours = system.currentTick;
-  try { e.applyDamage(amount, by ? { cause: "entityAttack", damagingEntity: shooter } : { cause: "entityAttack" }); } catch (err) { warnOnce("gun-damage", err); return undefined; }
+  try { quietly(() => e.applyDamage(amount, by ? { cause: "entityAttack", damagingEntity: shooter } : { cause: "entityAttack" })); } catch (err) { warnOnce("gun-damage", err); return undefined; }
   const h1 = health(e); return h0 === undefined || h1 === undefined ? undefined : h0 - h1;
 }
 /** What did the second blow within the half second really do? Two mobs must agree before we believe that the game is different. */
@@ -32,7 +33,7 @@ function learn(m, wanted, sum, lost) {
 }
 /** Deal it now if the game lets us, else as soon as it does. Returns true if it is dealt. Damage may be a fraction; whole points are asked for. */
 export function wound(e, damage, shooter) {
-  const m = at(e.id), now = system.currentTick; m.owed += damage;
+  const m = at(e.id), now = system.currentTick; m.owed += damage + once(shooter, e.id);          // Martian exo armour: +1 a piece, once in each half second
   const mine = now - m.from;
   if (m.due) return false;
   if (now < m.foreign) { later(e, m, shooter, m.foreign - now); return false; }

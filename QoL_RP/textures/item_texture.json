@@ -178,6 +178,24 @@
     },
     "qol_tantalum_upgrade": {
       "textures": "textures/items/qol_tantalum_upgrade"
+    },
+    "qol_martian_exo_helmet": {
+      "textures": "textures/items/qol_martian_exo_helmet"
+    },
+    "qol_martian_exo_chestplate": {
+      "textures": "textures/items/qol_martian_exo_chestplate"
+    },
+    "qol_martian_exo_leggings": {
+      "textures": "textures/items/qol_martian_exo_leggings"
+    },
+    "qol_martian_exo_boots": {
+      "textures": "textures/items/qol_martian_exo_boots"
+    },
+    "qol_tantalum_sword": {
+      "textures": "textures/items/qol_tantalum_sword"
+    },
+    "qol_tantalum_axe": {
+      "textures": "textures/items/qol_tantalum_axe"
     }
   }
 }
