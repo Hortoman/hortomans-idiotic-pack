@@ -168,10 +168,10 @@ export const DIORAMAS = {
     cast: [["frigatebird", "bank", "adult", 0, 1.4, 4.9, 62, 2.2], ["seagull", "fly", "adult", 0, 5.6, 4, 60, 2.2], ["frigatebird", "wait", "young", 0, 2, 6.2, 30, 1]],
     dress(t) { t.at(1, 7, 2, 8, 3, 3, "stone"); rock(t, 7, 8, 1, 2); } },
   "Seagull": { near: 2, sky: "day", far: "sea", skin: ["sand", "sand", "sand"], ground: rise(6, 9, 1), raised: true, stream: [0.5, 2],
-    cast: [["alien_dome", "sit", "adult", 0, 4.6, 4.4, 0, 0.2], ["seagull", "swoop", "adult", 0, 3, 5, 80, 2.2], ["seagull", "walk", "adult", 0, 6.5, 3.3, -70, 0], ["seagull", "walk", "adult", 0, 2, 3.2, 60, 0], ["seagull", "walk", "young", 0, 3.9, 7.2, -30, 0]],
+    cast: [["seagull", "walk", "adult", 0, 6.5, 3.3, -70, 0], ["seagull", "swoop", "adult", 0, 3, 5, 80, 2.2], ["alien_dome", "sit", "adult", 0, 4.6, 4.4, 0, 0.2], ["seagull", "walk", "adult", 0, 2, 3.2, 60, 0], ["seagull", "walk", "young", 0, 3.9, 7.2, -30, 0]],
     dress(t) { t.at(4, 4, 5, 6, 1, 1, "red_wool"); t.at(1, 8, 1, 8, 3, 3, "stripped_oak_log"); } },
   "Shrew": { sky: "night", far: "forest", skin: ["podzol", "moss_block", "podzol"], ground: rise(4, 8, 1),
-    cast: [["devils_horse", "rear", "adult", 0, 4.6, 3, 10, 0.6], ["shrew", "bite", "adult", 0, 3.6, 1.8, 40, 0], ["shrew", "bite", "adult", 0, 5.6, 1.8, -40, 0], ["shrew", "steal", "adult", 0, 2.4, 2.6, 70, 0], ["shrew", "steal", "adult", 0, 6.8, 4.2, -60, 0]],
+    cast: [["shrew", "bite", "adult", 0, 2.9, 2.1, 55, 0], ["devils_horse", "rear", "adult", 0, 4.6, 3, 10, 0.6], ["shrew", "bite", "adult", 0, 5.6, 1.8, -40, 0], ["shrew", "steal", "adult", 0, 1.6, 3.4, 70, 0], ["shrew", "steal", "adult", 0, 6.8, 4.2, -60, 0]],
     dress(t) { t.at(1, 6, 7, 6, t.g(3, 6) + 1, t.g(3, 6) + 1, 'spruce_log ["pillar_axis"="x"]'); fernTree(t, 8, 9, 3, "spruce"); strew(t, 14, 43, ["brown_mushroom", "fern", "red_mushroom"]); } },
   // ---- the basement: 7 wide, 11 deep, 7 high
   "Aliens": { near: 2, sky: "mars", far: "mesa", skin: ["red_sand", "red_sandstone", "red_sand"], ground: rise(6, 10, 1),

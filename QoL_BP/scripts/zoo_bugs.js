@@ -10,7 +10,7 @@ const log = (kind) => `${kind}_log ["pillar_axis"="x"]`;
 export const SCENES = {
   // west side, from the door inwards
   "Whip Spiders": { side: 1, at: 0, skin: ["stone", "tuff", "gravel"], ground: rise(8, 10, 1),
-    cast: [["amblypygid", "walk", "adult", 1, 3.1, 4.9, 90, 0], ["amblypygid", "walk", "young", 1, 1.8, 8.4, 60, 0], ["amblypygid", "grab", "young", 0, 6.4, 8.6, -40, 0]],
+    cast: [["amblypygid", "walk", "adult", 1, 3.1, 4.9, 90, 0], ["amblypygid", "walk", "young", 1, 1.7, 9.1, 60, 0], ["amblypygid", "grab", "young", 0, 6.8, 9, -40, 0]],
     dress(t) { for (const [x, v, h] of [[0, 9, 3], [7, 9, 4], [6, 9, 2]]) t.at(x, v, x, v, t.g(x, v) + 1, t.g(x, v) + h, "dripstone_block"); strew(t, 6, 51, ["brown_mushroom", "red_mushroom"]); } },
   "Whip Scorpions": { side: 1, at: 1, skin: ["podzol", "moss_block", "dirt_with_roots"], ground: rise(8, 10, 1),
     cast: [["uropygid", "walk", "adult", 0, 3.7, 4.8, 25, 0], ["uropygid", "grab", "young", 2, 6.6, 2, -70, 0]],

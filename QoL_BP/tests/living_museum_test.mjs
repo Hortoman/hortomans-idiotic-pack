@@ -72,4 +72,6 @@ ok(+/LAYOUT = (\d+)/.exec(readFileSync(R + "QoL_BP/scripts/zoo.js", "utf8"))[1] 
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), same = [];
 for (const [t, d] of Object.entries(D.DIORAMAS)) { const c = d.cast[0], tone = STILLS[c[0]].tone, mine = tone[Math.min(c[3], tone.length - 1)], best = Math.max(...d.skin.map((b) => apart(TONES[b], mine))); for (const b of D.staged(d).skin) if (apart(TONES[b], mine) < Math.min(20, best)) same.push(`${t}: ${b}`); }
 none("no star stands on ground of its own colour", same);
+// the page, the moves and "Go to Its Room" all go by the star: a guest in its place gives the room of the one the page of the other
+none("the star of every room is an animal of that room", p.exhibits.filter((e) => e.still && !e.shows.includes(e.members[0].alive)).map((e) => `${e.title}: ${e.members[0].alive}, not ${e.shows}`));
 process.exit(bad ? 1 : 0);
