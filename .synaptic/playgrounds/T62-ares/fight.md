@@ -149,6 +149,17 @@ His words: "Pitch the helmet down a bit so the lower hook is more visible than t
 - **Not done:** the living species ("Before the capture") still has the old straight hooks. The machine has 2892 faces, the guide is 2500: to be trimmed once he approves the look.
 - Checked on the live page only, never in Minecraft. Picture: `tools/ares/pictures/war_engine_4.jpg`.
 
+## The beak inside, seams, pistons, bald skin (2027-01-01, 07:05)
+
+His words: "Make it so its visible the same beak inside the armor. Heres some broken seams and pistonsto fix and remember the inner beast is bald, so no black interior" (three pictures of the page).
+
+- **Beak:** the whole beak of the naked body, in its own paint, with tongue, throat and corners of the mouth, sits in the helm (`beak_`, moved only by `LIFT`). The pale recoloured hooks are gone.
+- **Hole in the chin:** the front triangle of the lower casting had never been built and the two tips did not meet, so bone showed with the mouth shut. Both closed.
+- **No black:** the black suit under the iron is gone for good. Below is his own skin: balls in shoulder and hip, smooth rings in the limbs, the end of the tail with the sawn bone.
+- **Seams:** the hide of the naked body bulges where limb and trunk meet and came through the castings in scraps. Under iron it is left out (stumps and tail end excepted). Each hip has a shield (`slab`). The inner shoulder plate is narrower, it stood out behind the arm like slats.
+- **Pistons:** every end stands on a block that grows out of the body (`eye`). The hip piston used to hang in the air. Measured through all five moves, none comes apart; the shoulder is the tightest (0.55 to 1.69 of its length, in reap).
+- Checked on the live page only, never in Minecraft. 2900 faces, guide 2500: trim once he approves. Picture: `tools/ares/pictures/war_engine_5.jpg`.
+
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 
 - **Armour, for later:** completely **snug**, as little as possible beyond his outline, **chunky, not thin sheets**, **quite stiff**: what lies on a jaw moves with that jaw. More of Eva 01 in the idea. This throws out barracuda, pike and needle.

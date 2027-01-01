@@ -85,7 +85,7 @@ def helm(B, brows=True):
     ZU = tuple(a for a, _ in LINE); top, side = cast(.52, solid=True), cast(.44, "side", solid=True); tipup = lambda z: float(lin(z, (-31, 1.3), (-27, 1.9), (-23, 1.9), (-17, .7), (-12, .2), (-2, .2), (4, 1.0)))
     def coarse(g, z):
         k = max(i for i in range(len(KNOT)) if KNOT[i] >= z - 1e-6); k = min(k, len(KNOT) - 2); w_ = (KNOT[k] - z) / (KNOT[k] - KNOT[k + 1]); return np.array(g(KNOT[k])) * (1 - w_) + np.array(g(KNOT[k + 1])) * w_
-    H_ = lambda z: float(np.interp(z, OUT[0], OUT[1])) - seam(z) + tipup(z); D_ = lambda z: seam(z) - float(np.interp(z, OUT[0], OUT[2])) + float(lin(z, (-31, .8), (-27, 1.9), (-21, 1.3), (-14, .2)))
+    H_ = lambda z: float(np.interp(z, OUT[0], OUT[1])) - seam(z) + tipup(z); D_ = lambda z: seam(z) - float(np.interp(z, OUT[0], OUT[2])) + float(lin(z, (-31, .8), (-27, 1.9), (-21, 1.5), (-14, 1.4), (-6, 2.4)))
     def up(z, a, t): return HEAD_AT(*((breadth(z) * .93 + t * .5, seam(z), z) if a == 0 else coarse(lambda y: {1: (breadth(y) * 1.10 + t, seam(y) + H_(y) * .36, y), 2: (breadth(y) * .56 + t * .7, seam(y) + H_(y) * .84 + t * .5, y), 3: (0., seam(y) + H_(y) + t * 1.2, y)}[a], z)))
     def dn(z, a, t): return JAW_AT(*((breadth(z) * .93 + t * .5, seam(z) - .08, z) if a == 0 else coarse(lambda y: {1: (breadth(y) * .95 + t, seam(y) - D_(y) * .55, y), 2: (breadth(y) * .34 + t * .4, seam(y) - D_(y) - t * .9, y)}[a], z)))
     def skin_(bone, f, m, c, Z0):
@@ -95,8 +95,9 @@ def helm(B, brows=True):
             for j in range(1, m - 1): [put(B, bone, [f(a, j, .5), f(a, j + 1, .5), f(b, j + 1, .5), f(b, j, .5)], c((a + b) / 2), top, s) for a, b in zip(big, big[1:])]
             for q in B.quads[k0:]: q.two = True                                                             # when the mouth opens the inside is seen as well
         if bone == "jaw": M = np.array((-1, 1, 1)); [put(B, bone, [f(a, 2, .5), f(a, 2, .5) * M, f(b, 2, .5) * M, f(b, 2, .5)], c((a + b) / 2), top) for a, b in zip(big, big[1:])]
-        z = ZU[-1]; E = [f(z, j, .5) for j in range(m)]; tip = (HEAD_AT if bone == "mask" else JAW_AT)(0, seam(z) + (.5 if bone == "mask" else -.4), z - 1.6)
+        z = ZU[-1]; E = [f(z, j, .5) for j in range(m)]; tip = (HEAD_AT if bone == "mask" else JAW_AT)(0, seam(z) + (-.12 if bone == "mask" else -.02), z - 1.6)
         for s in (1, -1): [put(B, bone, [E[j], E[j + 1], tip, tip], c(z), side, s) for j in range(m - 1)]
+        if bone == "jaw": put(B, bone, [E[2], E[2] * np.array((-1, 1, 1)), tip, tip], c(z), side)                # the point of the chin below: it was missing, and his beak looked out of the hole
     skin_("mask", up, 4, lambda z: HEAD_AT(0, seam(z) + .4, z), 4); skin_("jaw", dn, 3, lambda z: JAW_AT(0, seam(z) - .6, z), -6)
     def block(bone, f, Z_, J, thick, tone=.56, J1=None):                                                    # a second casting on the first, from corner line J[0] to J[1], narrowing to J1
         J1 = J1 or J; w_ = lambda i: i / (len(Z_) - 1); ja = lambda i, k: J[k] + (J1[k] - J[k]) * w_(i); g = lambda z, x, h: f(z, int(x), h) * (1 - x % 1) + (f(z, min(int(x) + 1, 3), h) if x % 1 else 0) * (x % 1); mid = HEAD_AT(0, 1, sum(Z_) / len(Z_)); pt, sd = cast(tone), cast(tone - .05, "side"); zi = lambda i: Z_[i] + (-.6 if i == 0 else .6 if i == len(Z_) - 1 else 0); e = .09; n = len(Z_); hi = [[g(zi(i), ja(i, 0) + e, .5 + thick), g(zi(i), ja(i, 1) - e, .5 + thick)] for i in range(n)]; lo = [[g(Z_[i], ja(i, 0), .2), g(Z_[i], ja(i, 1), .2)] for i in range(n)]
@@ -113,31 +114,34 @@ def helm(B, brows=True):
 def ivory(t):
     """the same marks in old pale bone: in the dark of the helm blood on them would read as a tongue"""
     l = np.nan_to_num(t.mean(-1)); c = ramp(SKULL, .46 + .52 * np.clip(l / 150, 0, 1)); c[np.isnan(t[..., 0])] = np.nan; return c
+LIFT = V(0, -2.1, 1.0), V(0, .9, 1.2)                                                                      # how his beak sits in the steel: the upper half, the lower half (measure of the head)
 def beak_(B, k0):
-    """his own beak inside the steel: only what the open mouth shows, and set a little deeper, so that both hooks above and the one below stand clear in the gap (his word, 2027-01-01, 06:22). Shut, they lie hidden in the other half"""
-    O, OJ = HEAD_AT(0, 0, 0), JAW_AT(0, 0, 0); RJ = TILT @ JO; keep = []
+    """his own beak inside the steel, whole and in its own paint (his word, 2027-01-01, 07:05: "the same beak inside the armor"); only moved a little, so that the shut helm covers it. What nobody can see is left out later by moves.py"""
+    RJ = TILT @ JO
     for q in B.quads[k0:]:
-        mid = q.o + (q.eu + q.ev) / 2; _, y, z = ((mid - (O if q.bone == "head" else OJ)) @ (TILT if q.bone == "head" else RJ)) / HK
-        if q.bone.startswith("tongue") or (q.bone == "head" and q.res <= 6): keep.append(q); continue
-        if q.bone == "head":
-            if not (z < -21 or (q.n[1] < -.25 and mid[2] < -52)): continue
-            q.o = q.o + TILT @ V(0, (-1.7 if z < -21 else -1.2) * HK, 0)
-        elif q.bone == "jaw":
-            if not (z < -23 or q.n[1] > .15 or q.res > 7.5) or (y < -2.0 and z < -17 and q.res < 7.5): continue
-            q.o = q.o + RJ @ V(0, .75 * HK, 0)
-        if z < -21 and q.res < 7.5: q.f = (lambda f: lambda: ivory(f()))(q.f)
-        keep.append(q)
-    B.quads[k0:] = keep
+        if q.bone == "head": q.o = q.o + TILT @ LIFT[0] * HK
+        elif q.bone == "jaw": q.o = q.o + RJ @ LIFT[1] * HK
+def under_iron(B, hide, deep=3.5, far=11.):
+    """leave out the hide that lies below iron of its OWN bone: it can never be seen, and where the two nearly touch it came through the steel in scraps. Looked from a little below the hide straight outwards"""
+    by = {}; [by.setdefault(q.bone, []).append(q) for q in B.iron]; core = [q for b in by for q in by[b] if b[:4] in ("ches", "bell", "pelv", "neck", "tail")]; gone = set()
+    pack = lambda L: (np.array([q.o for q in L]), np.array([q.eu for q in L]), np.array([q.ev for q in L]), np.array([np.cross(q.eu, q.ev) for q in L])) if L else None; by = {b: pack(L) for b, L in by.items()}; core = pack(core)
+    def hit(I, p, n):
+        if I is None: return False
+        O, U, W, N = I; den = N @ n; t = ((O - p) * N).sum(1) / np.where(np.abs(den) < 1e-9, 1e-9, den); h = p + t[:, None] * n - O; a, b = (h * U).sum(1) / (U * U).sum(1), (h * W).sum(1) / (W * W).sum(1); return bool(((t > 0) & (t < far) & (a > 0) & (a < 1) & (b > 0) & (b < 1)).any())
+    for q in hide:
+        c = q.o + (q.eu + q.ev) / 2 - q.n * deep; P = [c + q.eu * a + q.ev * b for a, b in ((0, 0), (-.36, -.36), (.36, -.36), (-.36, .36), (.36, .36))]; own = [hit(by.get(q.bone), p, q.n) for p in P]
+        if all(own) or (q.bone[:4] in ("ches", "bell", "pelv", "neck", "tail") and sum(own) >= 2 and all(o or hit(core, p, q.n) for o, p in zip(own, P))): gone.add(id(q))
+    B.quads = [q for q in B.quads if id(q) not in gone]; return [q for q in hide if id(q) not in gone]
 def dressed(heads=10, iron_=None, brows=True, feet=None):
     """iron_(S, B): another set of iron instead of the plates (exo.py)"""
-    keep = naked.hide_at, naked.leather, naked.gullet, naked.fan, naked.peel, naked.flap; naked.hide_at, naked.leather, naked.gullet = suit_at, feet or suit, suit; naked.fan = lambda *a: None; naked.mesh.finer(1.)
+    keep = naked.hide_at, naked.leather, naked.gullet, naked.fan, naked.peel, naked.flap; naked.mesh.finer(1.)                                                                       # below the iron he is bald: his own hide, no black suit (his word, 2027-01-01, 07:05)
     try:
-        S = skeleton(); B = Body(lo=(-52, -6, -96), hi=(52, 76, 84), step=.8); B.iron = []; naked.onehide(B, n=430, res=3.0); hide = list(B.hide); naked.sleeve(B, 8, 3.0); zs_ = [20, 8, 0, -8, -16, -23]; Zt = [p[2] for p in TRUNK[0]][::-1]; at_ = lambda x: [float(np.interp(z, Zt, x[::-1])) for z in zs_]; naked.lining(B, ["belly"] * 2 + ["chest"] * 3, list(zip([0] * 6, at_([p[1] for p in TRUNK[0]]), zs_)), at_(TRUNK[1]), at_(TRUNK[2]), 10, (0, -1, 0), 1.32, caps=(0, 1), own="core"); k0 = len(B.quads); naked.head_(B, heads); beak_(B, k0)
+        S = skeleton(); B = Body(lo=(-52, -6, -96), hi=(52, 76, 84), step=.8); B.iron = []; naked.onehide(B, n=430, res=5.0); hide = list(B.hide); naked.sleeve(B, 8, 5.0); below = list(B.quads); zs_ = [20, 8, 0, -8, -16, -23]; Zt = [p[2] for p in TRUNK[0]][::-1]; at_ = lambda x: [float(np.interp(z, Zt, x[::-1])) for z in zs_]; naked.lining(B, ["belly"] * 2 + ["chest"] * 3, list(zip([0] * 6, at_([p[1] for p in TRUNK[0]]), zs_)), at_(TRUNK[1]), at_(TRUNK[2]), 10, (0, -1, 0), 1.32, caps=(0, 1), own="core"); k0 = len(B.quads); naked.mesh.finer(1.4); naked.head_(B, 14); beak_(B, k0); naked.mesh.finer(1.)
         def side(s, n):
             m = lambda p: V(p[0] * s, p[1], p[2]); naked.lining(B, "arm_" + n, [m(x) for x in ((12.8, 41.0, -14.2), (15.4, 36.4, -9.6), (18.2, 32.0, -4.0), (21.9, 26.6, 3.4))], (10.6, 11.4, 10.4, 5.4), (13.6, 14.4, 13, 6.4), 7, (0, 0, -1), 1.35, caps=(1, 1)); naked.lining(B, "fore_" + n, [m(x) for x in ((21.7, 28.4, 3.2), (19.8, 19.6, -3.8), (17.0, 10.4, -11.6))], (5.8, 9.0, 5.8), (6.2, 9.6, 6.2), 7, (0, 0, -1), 1.35, caps=(1, 0)); naked.lining(B, "thigh_" + n, [m(x) for x in ((6.6, 35.6, 34.6), (10.4, 26.0, 29.2), (12.7, 17.9, 23.6))], (11, 10.6, 5.0), (15, 14, 5.8), 7, (0, 0, -1), 1.35, caps=(1, 1))
-            for bn, j, r_ in (("scap_" + n, SHO + V(.6, -1.2, 1.5), 5.4), ("hh_" + n, LEG[0] + V(1.2, -1, -1), 5.2)): B.loft(bn, [m(j + V(0, y_, 0) * r_) for y_ in (-.8, -.2, .5, .85)], [2 * r_ * math.sqrt(1 - y_ * y_) for y_ in (-.8, -.2, .5, .85)], suit(), sides=7, F=(0, 0, -1))
-            naked.iron_hand(B, n, s); naked.cap_(B, n, s); naked.legs_(B, n, s)
-        mirror(side)
+            for bn, j, r_ in (("scap_" + n, SHO + V(.6, -1.2, 1.5), 6.2), ("hh_" + n, LEG[0] + V(1.2, -1, -1), 6.6)): B.loft(bn, [m(j + V(0, y_, 0) * r_) for y_ in (-.9, -.55, 0, .55, .9)], [2 * r_ * math.sqrt(1 - y_ * y_) for y_ in (-.9, -.55, 0, .55, .9)], naked.ballhide(), sides=8, F=(0, 0, -1))
+            naked.iron_hand(B, n, s); naked.cap_(B, n, s); naked.leather = feet or naked.leather; naked.legs_(B, n, s); naked.leather = keep[1]
+        mirror(side); a = TAIL[4]; d = un(TAIL[4] - TAIL[3]); bald_ = paint_(lambda q: (lambda c, h, w: (np.clip(c * 1.12, 0, 255), h, w))(*naked.hide_at(q.P - d * 22, q.N, .1, .05)[:3]), 5., .3); B.loft("tail4", [a - d * 3, a + d * .9, a + d * 1.7], [5.9, 5.5, 3.2], bald_, sides=8, F=(0, 1, 0), dome=(0, .2)); B.loft("tail4", [a + d * .6, a + d * 2.9], [2.0, 1.7], sawn(), sides=6, F=(0, 1, 0), dome=(0, .25))          # the end of his tail looks out of the last ring
     finally: naked.hide_at, naked.leather, naked.gullet, naked.fan, naked.peel, naked.flap = keep; naked.mesh.finer(1.4)
     k1 = len(B.quads); helm(B, brows); NOD = rx(-4.5)                                                      # the helm sits pitched down on him: it covers the hooks above and bares the one below (his word, 2027-01-01, 06:34). Turned round the joint of the jaw, both halves alike, so that they still shut
     for q in B.quads[k1:]: q.o, q.eu, q.ev, q.n = JC + NOD @ (q.o - JC), NOD @ q.eu, NOD @ q.ev, NOD @ q.n
@@ -148,7 +152,9 @@ def dressed(heads=10, iron_=None, brows=True, feet=None):
             j = (k + 1) % 8
             if k in (7, 0): continue                                                                       # above it lies the skull
             put(B, "mask", [R0[k], R0[j], R1[j], R1[k]], V(0, (y0 + y1) / 2, (z0 + z1) / 2), top); put(B, "mask", [R1[k], R1[j], R2[j], R2[k]], V(0, y1, z1 + 4), side)
-    if iron_: iron_(S, B); return S, B.twins(middle=hide + B.iron)
+    if iron_:
+        iron_(S, B); off = {id(q) for q in hide if q.bone[:4] != "stub"}; B.quads = [q for q in B.quads if id(q) not in off]; below = [q for q in below if id(q) not in off]                # the hide made for the naked body bulges where limb and trunk meet, and came through the castings in scraps. Under iron the smooth rings of each limb and the balls in the joints are his skin
+        left = {id(q) for q in under_iron(B, below)}; return S, B.twins(middle=[q for q in hide if id(q) in left] + B.iron)
     T, _, _ = TRUNK; zs = [p[2] for p in T]; cum = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(T, float), axis=0), axis=1))]; L = lambda z: float(np.interp(-z, [-a for a in zs], cum / cum[-1])); tr = axis(T, (0, 1, 0), "core"); P = lambda bone, a, b, TH, th=2.0, **k: plate(B, bone, tr, (L(a), L(b)), TH, th, **k)
     # neck: six rings like a lobster's tail with a ridge along the nape, and a gorget they run out of
     nk = axis(NZ, (0, 1, 0), "core"); lames(B, [f"neck{i+1}" for i in range(NN)], NZ, nk, 1.1, .8, 8, 0., crest=1.3); P("chest", -14.5, -25.8, (23, 66, 106, 143), 3.0, keel=.5, end=(1., .9), stack=((0, 1, 1.0, (.14, .14, .16, .16), .05),))

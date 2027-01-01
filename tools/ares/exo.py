@@ -77,6 +77,17 @@ def along_(p, q, c=.5):
     return p, q
 def hose(B, bone, pts, r=.8, both=True):
     for s in (1, -1) if both else (1,): B.loft(bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone, [V(*p) * (s, 1, 1) for p in pts], 2 * r, soft(paint_(lambda q: (ramp(COLD, .20 + .10 * np.cos(q.s * 7) + .1 * (fb(q.P, 2, 695, 2) - .5)), .2 * np.cos(q.s * 7), .6 + 0 * q.s), 5, .1)), sides=5, F=(0, 0, -1) if abs(pts[0][2] - pts[-1][2]) < 6 else (0, 1, 0), smooth=min(6, 2 * len(pts)))
+def skinx(y, z, kind="core"):
+    """how far from the middle the skin lies at this height and length (left side)"""
+    ts = np.linspace(0, 30, 600); v = flesh(kind)(np.stack((ts, 0 * ts + y, 0 * ts + z), -1)); k = np.where(v <= 0)[0]; return float(ts[k[-1]]) if len(k) else 0.
+def eye(B, bone, p, foot, w=2.6, h=4.2):
+    """what holds the end of a piston: a block of iron that grows out of the body (foot) and ends round the pin (p). No end of a piston may hang in the air (his word, 2027-01-01, 07:05)"""
+    p, foot = V(*p), V(*foot); d = un(p - foot); q = p + d * .9; o = V(0, 1, 0) if abs(d[1]) < .8 else V(0, 0, 1); bar(B, bone, foot, q, w, h, o, cast(.46, solid=True), True, h * .72)
+def slab(B, bone, K, t=1.5, tone=.50):
+    """a flat thick casting with four corners K (left side), mirrored"""
+    K = [V(*p) for p in K]; n = un(np.cross(K[2] - K[0], K[3] - K[1])); n = n if n[0] + .3 * n[1] > 0 else -n; c = sum(K) / 4; lo = [p - n * t / 2 for p in K]; hi = [p + (c - p) * .07 + n * t / 2 for p in K]; top, side = cast(tone, solid=True), cast(tone - .05, "side", solid=True)
+    for s in (1, -1):
+        put(B, bone, hi, c, top, s); put(B, bone, lo, c, side, s); [put(B, bone, [lo[k], lo[(k + 1) % 4], hi[(k + 1) % 4], hi[k]], c, side, s) for k in range(4)]
 def jawrams(S, B, r=1.05, x=0.): ram(S, B, "jw", "mask", HEAD_AT(4.9 + x, 4.4, -9.6), "jaw", JAW_AT(3.7 + x * .9, -3.6, -18.0), r)
 def joints():
     W_ = V(*WRIST); sh, el, hp, kn, an = outside(SHO + V(1.5, -1, 1), 1.0), outside(ELBOW, .8), outside(LEG[0] + V(1, -1, -1), 1.0), outside(LEG[1], .7), outside(LEG[2], .7); el1, _ = along_(el, el); a0, a1 = along_(sh, el); f0, f1 = along_(a1 + X * 1.2, outside(W_ + V(0, 4, 2.5), 2.2)); t0, t1 = along_(hp, kn); s0, s1 = along_(t1 + X * 1.0, an); return NS(a0=a0, a1=a1, f0=f0, f1=f1, t0=t0, t1=t1, s0=s0, s1=s1)
@@ -122,12 +133,14 @@ def hull():
         for i in range(4): shell(B, f"tail{i+1}", G.tl, [max(0, (i - .12) / 4), min(1, (i + 1.14) / 4)], [1.0, 1.8 - .25 * i], OCT, False, .47 + .03 * (i % 2), None, (0, 1))
         stb = axis([tuple(STUB0), tuple(STUB)], X, "all", 9); shell(B, "stub_", stb, [.30, .56, .86], [1.6, 1.1, .9], OCT, True, .46, None, (0, 1))
         # shoulder: a turret, a second scale below it, then the sleeve of the arm, drawn up high
-        plate(B, "scap_", G.sh, (.0, .48, .98), (-112, -44, 30, 104), 3.0, 1.2, base=.9, tone=.50, end=(.7, 1.), bev=1.2); plate(B, "hs_", G.sh, (.55, 1.), (-100, -34, 34, 100), 2.4, .6, base=.5, tone=.45); disc(B, "scap_", J.a0 + X * 1.3, 6.4, 1.8, n=10, hub=.56, tone=.53)
+        plate(B, "scap_", G.sh, (.0, .48, .98), (-112, -44, 30, 104), 3.0, 1.2, base=.9, tone=.50, end=(.7, 1.), bev=1.2); plate(B, "hs_", G.sh, (.60, 1.), (-62, -24, 24, 58), 2.2, .5, base=.5, tone=.47); disc(B, "scap_", J.a0 + X * 1.3, 6.4, 1.8, n=10, hub=.56, tone=.53)
         shell(B, "arm_", G.ar, [.04, .32, .64, .94], [1.0, 1.9, 2.0, 1.3], OCT, True, .49, None, (0, 1)); ball(B, "he_", ELBOW, 5.5); disc(B, "he_", J.a1 - X * .2, 4.4, 2.4, hub=.5); shell(B, "fore_", G.fo, [.04, .34, .72, .97], [1.0, 2.7, 1.9, 1.3], OCT, True, .52, None, (1, 0)); plate(B, "fore_", G.fo, (.16, .70), (-26, 20), 1.0, base=2.4, tone=.44, TH1=(-14, 10))
         shell(B, "thigh_", G.th, [.02, .30, .62, .94], [1.2, 2.3, 2.1, 1.1], OCT, True, .50, None, (0, 1)); disc(B, "hh_", J.t0 + X * .9, 5.2, 1.8, n=10, hub=.56, tone=.53); ball(B, "hk_", LEG[1], 4.2); disc(B, "hk_", J.t1, 3.4, 2.0, hub=.5); shell(B, "shin_", G.si, [.02, .34, .96], [.8, 1.6, .9], OCT, True, .50, None, (1, 0)); ball(B, "foot_", LEG[2], 3.1, .44, True, 6); shell(B, "foot_", G.ft, [.04, .90], [.9, .7], OCT, True, .47)
         # the pistons: shoulder (a telescope), elbow, hip, knee, neck, jaw
         ram(S, B, "rs", "scap_", J.a0 + V(-.4, 7.8, 8.6), "arm_", J.a0 * .34 + J.a1 * .66 + V(.2, 3.6, 5.4), 1.7, stage=True); ram(S, B, "re", "arm_", J.a0 * .55 + J.a1 * .45 + V(-.6, 4.2, 6.2), "fore_", J.f0 * .58 + J.f1 * .42 + V(-.8, 1.6, 6.4), 1.7)
-        ram(S, B, "rh", "pelvis", J.t0 + V(.2, 6.4, 8.6), "thigh_", J.t0 * .36 + J.t1 * .64 + V(.5, 1.2, 5.8), 1.7); ram(S, B, "rk", "thigh_", J.t0 * .46 + J.t1 * .54 + V(.1, -.8, 5.8), "shin_", J.s0 * .40 + J.s1 * .60 + V(0, 1.2, 3.8), 1.2); ram(S, B, "rn", "chest", G.tr(LZ(-23.0), 74, 3.9), "mask", HEAD_AT(5.9, 3.2, 1.2), 1.5, stage=True); jawrams(S, B, 1.15, 1.55)
+        h0, h1, k0, k1 = V(14.4, 36.6, 41.0), J.t0 * .62 + J.t1 * .38 + V(.3, 1.4, 5.4), J.t0 * .40 + J.t1 * .60 + V(-.2, -1.6, 5.4), J.s0 * .36 + J.s1 * .64 + V(-.2, 1.0, 3.2); ram(S, B, "rh", "pelvis", h0, "thigh_", h1, 1.7); ram(S, B, "rk", "thigh_", k0, "shin_", k1, 1.2); ram(S, B, "rn", "chest", G.tr(LZ(-23.0), 74, 3.9), "mask", HEAD_AT(5.9, 3.2, 1.2), 1.5, stage=True); jawrams(S, B, 1.15, 1.55)
+        near = lambda sf, p: min((sf.mid(x) for x in np.linspace(.05, .95, 40)), key=lambda m: np.linalg.norm(m - p)); out_ = lambda sf, p, r: near(sf, p) + un(p - near(sf, p)) * r                      # every end stands on a block that grows out of the piece it pushes
+        slab(B, "pelvis", [G.tr(LZ(23.4), 62, -2.5), G.tr(LZ(37.6), 62, -2.5), (17.4, 34.6, 37.2), (18.0, 35.0, 24.4)], 1.6, .51); eye(B, "pelvis", h0, (skinx(36.0, 40.0) - 1, 36.0, 40.0), 2.6, 3.8); eye(B, "thigh_", h1, out_(G.th, h1, 3), 3.0, 4.0); eye(B, "thigh_", k0, out_(G.th, k0, 2), 2.4, 3.2); eye(B, "shin_", k1, out_(G.si, k1, 1.5), 2.2, 2.8); eye(B, "scap_", J.a0 + V(-.4, 7.8, 8.6), (skinx(45.5, -6) - 1, 45.0, -6.4), 3.4, 5.0); e0 = J.a0 * .34 + J.a1 * .66 + V(.2, 3.6, 5.4); eye(B, "arm_", e0, out_(G.ar, e0, 3), 2.8, 3.6); eye(B, "chest", G.tr(LZ(-23.0), 74, 3.9), G.tr(LZ(-21.6), 74, -1.), 3.0, 4.0)
         br = axis([(4.2, 26.5, -14.5), (8.6, 30.0, -16.0), (13.0, 35.5, -14.5)], (.25, -.35, -1), "all", 9); plate(B, "scap_", br, (.0, .5, 1.), (-95, -30, 30, 95), 2.0, .5, base=.6, tone=.46)                     # the breast in front of the arm
     return dressed(10, iron_, True, lambda *a, **k: iron(.50, 4))
 # ================================================================ 3. the rams
