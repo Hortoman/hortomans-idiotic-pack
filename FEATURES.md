@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.107.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.108.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -116,7 +116,7 @@ Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it 
 
 Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds. Both attack on sight.
 
-#### The Evil Fucking Skeleton (not in a release yet, untested in game)
+#### The Evil Fucking Skeleton (2.108.0, untested in game)
 ![four of the five kinds, one row each: with the jaw of a donkey, with a snapped femur, with his own arm, without legs](images/f_evil_skeleton.webp)
 
 One mob, five kinds, by chance: of 64 born, 39 walk about, 13 lie there as a pile of bones, 7 are a head on legs and 5 are a pair. Tall, in the colours of old bone, half of each eye under the brow from wherever you look. **Never born wild in caves or at night: only on set places** (below). Nothing in him feels pain: he never guards, flinches or steps back. He hauls himself near, stops dead, stares, and strikes the moment a blow would land. Drops 1 to 3 bones.
@@ -156,7 +156,7 @@ One mob, five kinds, by chance: of 64 born, 39 walk about, 13 lie there as a pil
 
 * **As a group** (two or more after you): with two one may strike at a time, with three to five two, from six on three. The others run round you, to the sides and behind you, and wait; whoever has your back needs no turn. The spear stabs past the others from a step further out. Knocked back by the Spare Arm, held by the Legless or hit by a thrown weapon, the two nearest strike at once, and heavily. The highest sends the others first; if he falls the rest go wild for six seconds. One throws at a time, never through a friend. One who sees you calls the others within 11 blocks; piles get up last, when you are busy.
 
-#### Marrow (not in a release yet, untested in game)
+#### Marrow (2.108.0, untested in game)
 ![the burnt one with his small prisoner, the one with his own arm, the head on legs](images/f_marrow.webp)
 
 The same five kinds, burnt to chalk, with the fire still glowing in the cracks. Everything above holds for him too, but his blows are half as hard again and set you on fire for 3 to 5 seconds, fire and lava do nothing to him, and he falls apart into embers when he dies. Health 60, 50, 50, 38 and 24.
@@ -165,7 +165,7 @@ The same five kinds, burnt to chalk, with the fire still glowing in the cracks. 
 * Instead of the femur: **a burnt femur, hollow.** From 4 to 13 blocks, every nine seconds at most, he sets it to his mouth and blows three burning splinters: 2 each, and 4 seconds of fire.
 * Where he lives: the table above. Drops bones and sometimes blaze powder.
 
-#### Endless waves (not in a release yet, untested in game)
+#### Endless waves (2.108.0, untested in game)
 ![a wave on its way: Marrow in the middle with his arm raised, the others round him](images/f_endless_waves.webp)
 
 At the **arena post** of the zoo, for one or more players. Nobody can win; the wave you reach is the score, and the record is kept.
@@ -818,10 +818,10 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 * **The last one leaves what tames the others:** glow berries, fermented spider eyes and spider eyes, three of each. The rest drop what wild ones drop. When it ends, or you leave, what is left of them goes; one you tamed stays.
 * **To try it:** the Trigger Events page of the menu, best at night (by day the game's own spiders stay calm). Its switch is with the other events.
 
-### Spooky Scary (not in a release yet, untested in game)
+### Spooky Scary (2.108.0, untested in game)
 ![a pile of bones puts itself together](images/f_spooky.webp)
 
-A night raid of [Evil Fucking Skeletons](#the-evil-fucking-skeleton-not-in-a-release-yet-untested-in-game) in five waves, 19 in all, at most 7 at once: some come walking, some lie there as piles and get up, the last two waves bring a pair, and heads on legs run about in between and count for nothing. The last one leaves 6 bone blocks, a skeleton skull, a carved pumpkin and 8 bottles of experience. It ends after eight minutes at the latest.
+A night raid of [Evil Fucking Skeletons](#the-evil-fucking-skeleton-21080-untested-in-game) in five waves, 19 in all, at most 7 at once: some come walking, some lie there as piles and get up, the last two waves bring a pair, and heads on legs run about in between and count for nothing. The last one leaves 6 bone blocks, a skeleton skull, a carved pumpkin and 8 bottles of experience. It ends after eight minutes at the latest.
 
 ### War of the Worlds (works in the owner's test, 2026-12-30)
 ![the saucer, its beam and the aliens that ride down it](images/f_war.webp)

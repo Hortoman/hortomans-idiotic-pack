@@ -104,6 +104,7 @@ const sweep = (items) => { const dim = zoo(); if (!dim) return; try { for (const
 const creative = (p) => { try { return /creative|spectator/i.test(String(p.getGameMode())); } catch { return false; } };
 function enter(p) {
   if (creative(p)) { say(p, "§7You are in creative: nothing here would even look at you. Survival first."); return false; }
+  if (String(world.getDifficulty?.() ?? "") === "Peaceful") { say(p, "§7The world is on Peaceful: nobody would come."); return false; }
   if (!stash(p)) { say(p, "§cYour things could not be stored safely, so I did not touch them. No waves for you today."); return false; }
   G.players.set(p.id, { p, out: true }); return true;
 }

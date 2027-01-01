@@ -14,6 +14,8 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 
 **Start: [mob recipe](mob-recipe.md)**, from an idea to a living mob, for any animal.
 
+**An enemy, or a class of them: [enemy class pipeline](enemy-pipeline.md)**, one body in several kinds, an elite, a home; **[enemy behaviour](enemy-behaviour.md)**, how one thinks and how several fight as a group.
+
 *Before drawing*
 - [state of each animal's body](mob-status.md): is this one done, and which comes next
 - [real animals and upgrades](mob-study.md): a real animal to study, or an old mob to improve without losing what is good
