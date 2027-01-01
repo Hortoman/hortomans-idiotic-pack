@@ -100,7 +100,7 @@ class Clay:
         if twin: m = len(V); V = np.concatenate((V, V * (-1, 1, 1))); F = F + [[i + m for i in f][::-1] for f in F]
         return V, F
     def dress(s, B, bone, V, F, place, turn, k, look, res=6., out=1.3, far=3.4, sss=1.0, hole=False, two=False, NV=None, even=.85, dim=.93, weld=False, over=None):
-        """place(p): from the clay's measure into the body's; turn: its rotation; k: its scale. hole: where the look inwards meets nothing the face is open. dim: the deepest shadow (a face that lies inside the sculpt until something moves would bake black). weld: one skin without seams: the colour depends on the place on the sculpt alone, never on the face, and the flat light of the game is taken out exactly (Ares, 2027-01-01); "near": also never stretched, for a body without holes. over: (another Clay, its look, f(P) -> 0..1): how much of the other sculpt is shown instead, where a part dives into another"""
+        """place(p): from the clay's measure into the body's; turn: its rotation; k: its scale. hole: where the look inwards meets nothing the face is open (or a function of P that says where). dim: the deepest shadow (a face that lies inside the sculpt until something moves would bake black). weld: one skin without seams: the colour depends on the place on the sculpt alone, never on the face, and the flat light of the game is taken out exactly (Ares, 2027-01-01); "near": also never stretched, for a body without holes. over: (another Clay, its look, f(P) -> 0..1): how much of the other sculpt is shown instead, where a part dives into another"""
         NV = {i: s.N(V[i], .5) for t in F for i in t} if NV is None else NV
         for t in F:
             K = [V[i] for i in t] if len(t) == 4 else [V[t[0]], V[t[1]], V[t[2]], V[t[2]]]; M = [NV[i] for i in t] if len(t) == 4 else [NV[t[0]], NV[t[1]], NV[t[2]], NV[t[2]]]; W = [place(*p) for p in K]; n0 = nrm_(np.cross(K[2] - K[0], K[3] - K[1])); mid = sum(W) / 4
@@ -138,9 +138,9 @@ class Clay:
                 c = lit(c, h, r[2], q.N, *axes(q.P), res, sss, slope=slope); c = np.where(raw[..., None], keep_, c)
                 if weld: c = c * plate(q.smooth @ turn.T, q.n)[..., None]
                 elif even: g = lambda y: .66 + .40 * np.clip(.5 + .5 * y, 0, 1); c = c * (1 + even * (np.clip(g(q.N[..., 1]) / g(float((turn @ n0)[1])), .72, 1.38) - 1))[..., None]       # the game lights each flat plate by itself; what it will do wrong is painted in the other way, so the seams go
-                if hole: c = c.copy(); c[miss] = np.nan
+                if hole: c = c.copy(); c[hole(P) if callable(hole) else miss] = np.nan
                 return c
-            p = mat(f, res, True); tw = max(abs(float((x - mid) @ (turn @ n0))) for x in W) if weld else 0; B.face(bone, W, mid - turn @ n0 * 2, p, args, res, grow=.09 + min(.35, .7 * tw), two=two)
+            p = mat(f, res, True); tw = max(abs(float((x - mid) @ (turn @ n0))) for x in W) if weld else 0; B.face(bone, W, mid - turn @ n0 * 2, p, args, res, grow=(.15 if weld else .09) + min(.35, .7 * tw), two=two)
 def gamelight(N): return .725 + .275 * N[..., 1] - .1 * N[..., 0] ** 2 + .1 * N[..., 2] ** 2         # what the game does to a face that looks towards N; the page does nearly the same
 def plate(N, n): """what a flat face that looks towards n must be painted with, so that the game shows it as if it were round and looked towards N"""; return np.clip(gamelight(N) / gamelight(np.asarray(n, float)), .6, 1.7)
 def axes(P): u = P[-1, 0] - P[0, 0] if P.shape[0] > 1 else np.array((1., 0, 0)); v = P[0, -1] - P[0, 0] if P.shape[1] > 1 else np.array((0, 1., 0)); return u / (np.linalg.norm(u) + 1e-9), v / (np.linalg.norm(v) + 1e-9)

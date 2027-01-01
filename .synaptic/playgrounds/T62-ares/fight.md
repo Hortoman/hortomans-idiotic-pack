@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: naked body, **round 7** (one skin without edges), waits for his look; the living species: "looks great" (2027-01-01, 02:20). **The whole fight is told, below.** No metal until he says the naked one is done (01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body; **round 8, the head**, waits for his look; the living species: "looks great" (2027-01-01, 02:20). **The whole fight is told, below.** No metal until he says the naked one is done (01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
@@ -77,6 +77,10 @@ His word: "looks a bit like he's covered in chocolate or mud". Cause: brown shad
 ## Round 7, naked (2027-01-01)
 
 His word on round 6 (02:23): "skin looks much better, especially the goosebumps", but the textures were cut off at the edges of the boxes; he wants it smoothed out **completely, like a single continuous texture**. Now [one skin](../../../tools/ares/pictures/round_7_naked.jpg). Measured as the page shows it at rest: the colour jumps by 6.5 from face to face and by 6.7 over the same way inside one face (it was 12.7 against 6.2). 2485 faces. How: [clay-heads](../../knowledge/building/clay-heads.md), "One skin without edges". Still to see: the shoulder and the thigh keep a visible outline where the piece ends, because that is the shape, not the paint. Not opened in the game.
+
+## Round 8, the head (2027-01-01)
+
+His word on round 7 (03:01): "now you just need to polish the head", with a standard of quality and texture **equal to or greater than the hydra's**. So the body waits for nothing more but his word after the head. [The new head](../../../tools/ares/pictures/round_8_head.jpg), the shape he called great untouched: black horn on the cutting end, worn through; old bone, dark in each hollow; seams, nerve holes, a few cuts of the knife; flesh left at the joint and below; blood that runs down; the cheek is torn ropes of muscle; the hide ends in a peeled, turned-over rim; the tongue grey and violet; the nostril a clean hole right through. 2475 faces, one sheet of 1024. The blind hollow stays a shadow: with red in it, it read as a gouged eye, and he never had eyes.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 

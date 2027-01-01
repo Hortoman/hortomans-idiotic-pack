@@ -73,3 +73,7 @@ He saw "the textures cut off at the edges of boxes". Five causes, all cured by `
 5. **Fine dark lines:** the rim picks up the neighbour on the sheet. `bedrock.INSET = .04`. Slits of light: a twisted face must overlap more.
 
 Measure it, do not only look: the jump across a shared edge against the change over the same distance inside a face. `mesh.GAMELIGHT = True` gives pictures the light of the game.
+
+## A skull with a story (Ares against the hydra, 2027-01-01)
+
+The hydra's head is painted coarser than Ares's (3.3 points a unit against 5) and still looked far better: **it is not the number of points, every mark has a reason and a place.** `skulllook` in [naked.py](../../../tools/ares/naked.py) lays them in this order: bone with dark hollows and pale ridges, stain, pores in clusters, seams along drawn lines, horn with a broken rim, holes of nerves, knife cuts, flesh that is left (fibres run to the joint), blood that runs down from the flesh. First try was too much: even zigzag seams look like a zip, long even cuts like a tattoo, flat red on a blade like camouflage. Break every line with noise, let it fade out in places, halve what you first put down.
