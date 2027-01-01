@@ -64,6 +64,84 @@
             },
             {
               "moon": "query.property('qol:act') == 22"
+            },
+            {
+              "circle_hi": "query.property('qol:act') == 30"
+            },
+            {
+              "circle_lo": "query.property('qol:act') == 31"
+            },
+            {
+              "xylo_victim": "query.property('qol:act') == 32"
+            },
+            {
+              "xylo_arms": "query.property('qol:act') == 33"
+            },
+            {
+              "xylo_legs": "query.property('qol:act') == 34"
+            },
+            {
+              "xylo_play": "query.property('qol:act') == 35"
+            },
+            {
+              "nose_pick": "query.property('qol:act') == 36"
+            },
+            {
+              "nose_eye": "query.property('qol:act') == 37"
+            },
+            {
+              "shake_off": "query.property('qol:act') == 38"
+            },
+            {
+              "shake_pull": "query.property('qol:act') == 39"
+            },
+            {
+              "stool_sit": "query.property('qol:act') == 41"
+            },
+            {
+              "lift_up": "query.property('qol:act') == 42"
+            },
+            {
+              "scare_fall": "query.property('qol:act') == 44"
+            },
+            {
+              "scare_boo": "query.property('qol:act') == 45"
+            },
+            {
+              "dice_throw": "query.property('qol:act') == 46"
+            },
+            {
+              "dice_watch": "query.property('qol:act') == 47"
+            },
+            {
+              "scratch_boss": "query.property('qol:act') == 48"
+            },
+            {
+              "scratch_low": "query.property('qol:act') == 49"
+            },
+            {
+              "smoke_low": "query.property('qol:act') == 50"
+            },
+            {
+              "smoke_hot": "query.property('qol:act') == 51"
+            },
+            {
+              "whisper_a": "query.property('qol:act') == 52"
+            },
+            {
+              "whisper_b": "query.property('qol:act') == 53"
+            },
+            {
+              "spin": "query.property('qol:act') == 54"
+            },
+            {
+              "harp": "query.property('qol:act') == 55"
+            },
+            {
+              "greet_low": "query.property('qol:act') == 56"
+            },
+            {
+              "greet_high": "query.property('qol:act') == 57"
             }
           ],
           "blend_transition": 0.18
@@ -898,6 +976,292 @@
             }
           ],
           "blend_transition": 0.16
+        },
+        "circle_hi": {
+          "animations": [
+            "jawbone_circle_hi"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 30"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "circle_lo": {
+          "animations": [
+            "jawbone_circle_lo"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 31"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "xylo_victim": {
+          "animations": [
+            "jawbone_xylo_victim"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 32"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "xylo_arms": {
+          "animations": [
+            "jawbone_xylo_arms"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 33"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "xylo_legs": {
+          "animations": [
+            "jawbone_xylo_legs"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 34"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "xylo_play": {
+          "animations": [
+            "jawbone_xylo_play"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 35"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "nose_pick": {
+          "animations": [
+            "jawbone_nose_pick"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 36"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "nose_eye": {
+          "animations": [
+            "jawbone_nose_eye"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 37"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "shake_off": {
+          "animations": [
+            "jawbone_shake_off"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 38"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "shake_pull": {
+          "animations": [
+            "jawbone_shake_pull"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 39"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "stool_sit": {
+          "animations": [
+            "jawbone_stool_sit"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 41"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "lift_up": {
+          "animations": [
+            "jawbone_lift_up"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 42"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scare_fall": {
+          "animations": [
+            "jawbone_scare_fall"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 44"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scare_boo": {
+          "animations": [
+            "jawbone_scare_boo"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 45"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "dice_throw": {
+          "animations": [
+            "jawbone_dice_throw"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 46"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "dice_watch": {
+          "animations": [
+            "jawbone_dice_watch"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 47"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scratch_boss": {
+          "animations": [
+            "jawbone_scratch_boss"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 48"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scratch_low": {
+          "animations": [
+            "jawbone_scratch_low"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 49"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "smoke_low": {
+          "animations": [
+            "jawbone_smoke_low"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 50"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "smoke_hot": {
+          "animations": [
+            "jawbone_smoke_hot"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 51"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "whisper_a": {
+          "animations": [
+            "jawbone_whisper_a"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 52"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "whisper_b": {
+          "animations": [
+            "jawbone_whisper_b"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 53"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "spin": {
+          "animations": [
+            "jawbone_spin"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 54"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "harp": {
+          "animations": [
+            "jawbone_harp"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 55"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "greet_low": {
+          "animations": [
+            "jawbone_greet_low"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 56"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "greet_high": {
+          "animations": [
+            "jawbone_greet_high"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 57"
+            }
+          ],
+          "blend_transition": 0.16
         }
       }
     },
@@ -964,6 +1328,84 @@
             },
             {
               "moon": "query.property('qol:act') == 22"
+            },
+            {
+              "circle_hi": "query.property('qol:act') == 30"
+            },
+            {
+              "circle_lo": "query.property('qol:act') == 31"
+            },
+            {
+              "xylo_victim": "query.property('qol:act') == 32"
+            },
+            {
+              "xylo_arms": "query.property('qol:act') == 33"
+            },
+            {
+              "xylo_legs": "query.property('qol:act') == 34"
+            },
+            {
+              "xylo_play": "query.property('qol:act') == 35"
+            },
+            {
+              "nose_pick": "query.property('qol:act') == 36"
+            },
+            {
+              "nose_eye": "query.property('qol:act') == 37"
+            },
+            {
+              "shake_off": "query.property('qol:act') == 38"
+            },
+            {
+              "shake_pull": "query.property('qol:act') == 39"
+            },
+            {
+              "stool_sit": "query.property('qol:act') == 41"
+            },
+            {
+              "lift_up": "query.property('qol:act') == 42"
+            },
+            {
+              "scare_fall": "query.property('qol:act') == 44"
+            },
+            {
+              "scare_boo": "query.property('qol:act') == 45"
+            },
+            {
+              "dice_throw": "query.property('qol:act') == 46"
+            },
+            {
+              "dice_watch": "query.property('qol:act') == 47"
+            },
+            {
+              "scratch_boss": "query.property('qol:act') == 48"
+            },
+            {
+              "scratch_low": "query.property('qol:act') == 49"
+            },
+            {
+              "smoke_low": "query.property('qol:act') == 50"
+            },
+            {
+              "smoke_hot": "query.property('qol:act') == 51"
+            },
+            {
+              "whisper_a": "query.property('qol:act') == 52"
+            },
+            {
+              "whisper_b": "query.property('qol:act') == 53"
+            },
+            {
+              "spin": "query.property('qol:act') == 54"
+            },
+            {
+              "harp": "query.property('qol:act') == 55"
+            },
+            {
+              "greet_low": "query.property('qol:act') == 56"
+            },
+            {
+              "greet_high": "query.property('qol:act') == 57"
             }
           ],
           "blend_transition": 0.18
@@ -1798,6 +2240,292 @@
             }
           ],
           "blend_transition": 0.16
+        },
+        "circle_hi": {
+          "animations": [
+            "thighbone_circle_hi"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 30"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "circle_lo": {
+          "animations": [
+            "thighbone_circle_lo"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 31"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "xylo_victim": {
+          "animations": [
+            "thighbone_xylo_victim"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 32"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "xylo_arms": {
+          "animations": [
+            "thighbone_xylo_arms"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 33"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "xylo_legs": {
+          "animations": [
+            "thighbone_xylo_legs"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 34"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "xylo_play": {
+          "animations": [
+            "thighbone_xylo_play"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 35"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "nose_pick": {
+          "animations": [
+            "thighbone_nose_pick"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 36"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "nose_eye": {
+          "animations": [
+            "thighbone_nose_eye"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 37"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "shake_off": {
+          "animations": [
+            "thighbone_shake_off"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 38"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "shake_pull": {
+          "animations": [
+            "thighbone_shake_pull"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 39"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "stool_sit": {
+          "animations": [
+            "thighbone_stool_sit"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 41"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "lift_up": {
+          "animations": [
+            "thighbone_lift_up"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 42"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scare_fall": {
+          "animations": [
+            "thighbone_scare_fall"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 44"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scare_boo": {
+          "animations": [
+            "thighbone_scare_boo"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 45"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "dice_throw": {
+          "animations": [
+            "thighbone_dice_throw"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 46"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "dice_watch": {
+          "animations": [
+            "thighbone_dice_watch"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 47"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scratch_boss": {
+          "animations": [
+            "thighbone_scratch_boss"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 48"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scratch_low": {
+          "animations": [
+            "thighbone_scratch_low"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 49"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "smoke_low": {
+          "animations": [
+            "thighbone_smoke_low"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 50"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "smoke_hot": {
+          "animations": [
+            "thighbone_smoke_hot"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 51"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "whisper_a": {
+          "animations": [
+            "thighbone_whisper_a"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 52"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "whisper_b": {
+          "animations": [
+            "thighbone_whisper_b"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 53"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "spin": {
+          "animations": [
+            "thighbone_spin"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 54"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "harp": {
+          "animations": [
+            "thighbone_harp"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 55"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "greet_low": {
+          "animations": [
+            "thighbone_greet_low"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 56"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "greet_high": {
+          "animations": [
+            "thighbone_greet_high"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 57"
+            }
+          ],
+          "blend_transition": 0.16
         }
       }
     },
@@ -1864,6 +2592,54 @@
             },
             {
               "moon": "query.property('qol:act') == 22"
+            },
+            {
+              "circle_hi": "query.property('qol:act') == 30"
+            },
+            {
+              "xylo_victim": "query.property('qol:act') == 32"
+            },
+            {
+              "nose_eye": "query.property('qol:act') == 37"
+            },
+            {
+              "shake_pull": "query.property('qol:act') == 39"
+            },
+            {
+              "stool_sit": "query.property('qol:act') == 41"
+            },
+            {
+              "scare_fall": "query.property('qol:act') == 44"
+            },
+            {
+              "scare_boo": "query.property('qol:act') == 45"
+            },
+            {
+              "dice_throw": "query.property('qol:act') == 46"
+            },
+            {
+              "dice_watch": "query.property('qol:act') == 47"
+            },
+            {
+              "smoke_low": "query.property('qol:act') == 50"
+            },
+            {
+              "smoke_hot": "query.property('qol:act') == 51"
+            },
+            {
+              "whisper_a": "query.property('qol:act') == 52"
+            },
+            {
+              "whisper_b": "query.property('qol:act') == 53"
+            },
+            {
+              "harp": "query.property('qol:act') == 55"
+            },
+            {
+              "greet_low": "query.property('qol:act') == 56"
+            },
+            {
+              "greet_high": "query.property('qol:act') == 57"
             }
           ],
           "blend_transition": 0.18
@@ -2698,6 +3474,182 @@
             }
           ],
           "blend_transition": 0.16
+        },
+        "circle_hi": {
+          "animations": [
+            "spare_arm_circle_hi"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 30"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "xylo_victim": {
+          "animations": [
+            "spare_arm_xylo_victim"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 32"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "nose_eye": {
+          "animations": [
+            "spare_arm_nose_eye"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 37"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "shake_pull": {
+          "animations": [
+            "spare_arm_shake_pull"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 39"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "stool_sit": {
+          "animations": [
+            "spare_arm_stool_sit"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 41"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scare_fall": {
+          "animations": [
+            "spare_arm_scare_fall"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 44"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "scare_boo": {
+          "animations": [
+            "spare_arm_scare_boo"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 45"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "dice_throw": {
+          "animations": [
+            "spare_arm_dice_throw"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 46"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "dice_watch": {
+          "animations": [
+            "spare_arm_dice_watch"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 47"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "smoke_low": {
+          "animations": [
+            "spare_arm_smoke_low"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 50"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "smoke_hot": {
+          "animations": [
+            "spare_arm_smoke_hot"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 51"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "whisper_a": {
+          "animations": [
+            "spare_arm_whisper_a"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 52"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "whisper_b": {
+          "animations": [
+            "spare_arm_whisper_b"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 53"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "harp": {
+          "animations": [
+            "spare_arm_harp"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 55"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "greet_low": {
+          "animations": [
+            "spare_arm_greet_low"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 56"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "greet_high": {
+          "animations": [
+            "spare_arm_greet_high"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 57"
+            }
+          ],
+          "blend_transition": 0.16
         }
       }
     },
@@ -2770,6 +3722,9 @@
             },
             {
               "perch_hit": "query.property('qol:act') == 13"
+            },
+            {
+              "stool_under": "query.property('qol:act') == 40"
             }
           ],
           "blend_transition": 0.18
@@ -3812,6 +4767,17 @@
             }
           ],
           "blend_transition": 0.12
+        },
+        "stool_under": {
+          "animations": [
+            "legless_stool_under"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 40"
+            }
+          ],
+          "blend_transition": 0.16
         }
       }
     },
@@ -3845,6 +4811,9 @@
             },
             {
               "wake": "query.property('qol:act') == 18"
+            },
+            {
+              "lift_head": "query.property('qol:act') == 43"
             }
           ],
           "blend_transition": 0.18
@@ -4006,6 +4975,17 @@
             },
             {
               "nod": "query.property('qol:act') == 17"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "lift_head": {
+          "animations": [
+            "legs_lift_head"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') != 43"
             }
           ],
           "blend_transition": 0.16

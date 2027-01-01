@@ -43,10 +43,10 @@
           "ribL": "query.property('qol:arms') < 3"
         },
         {
-          "dagR": "query.property('qol:arms') >= 2"
+          "dagR": "query.property('qol:arms') >= 2 || query.property('qol:act') == 35 || query.property('qol:act') == 50"
         },
         {
-          "dagL": "query.property('qol:arms') >= 3"
+          "dagL": "query.property('qol:arms') >= 3 || query.property('qol:act') == 35"
         },
         {
           "armL": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"

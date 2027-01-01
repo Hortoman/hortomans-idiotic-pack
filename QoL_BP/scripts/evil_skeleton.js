@@ -374,12 +374,14 @@ function stirs(m, p) { const f = flat(m.location, p.location); if (Math.abs(p.lo
 function mate(m) {
   try { if (m.getProperty("qol:pair") !== true) return; m.setProperty("qol:pair", false); if (exhibit(m)) return; const r = m.dimension.spawnEntity(m.typeId, m.location, { spawnEvent: "qol:kind_3" }); if (!m.getComponent("minecraft:rideable")?.addRider(r)) warnOnce("skeleton-pair", "no seat"); else { r.triggerEvent("qol:lie"); r.setProperty("qol:act", ACT.perch); } } catch (e) { warnOnce("skeleton-pair", e); }
 }
+/** skeleton_gang.js tells: how near you must be before one who is busy with his own kind notices you, and who was left in the middle of a scene. */
+export const stage = { deaf: () => Infinity, lost: () => false };
 export function lookStep() {
   for (const p of world.getAllPlayers()) {
     if (system.currentTick % 100 === 0) try { for (const type of [THROWN, THROWN_HOT, ASH]) for (const e of p.dimension.getEntities({ type, location: p.location, maxDistance: 48 })) if (![...flying, ...ashes].some((f) => f.e.id === e.id)) e.remove(); } catch { /* */ }          // left over from before the world was shut
     if (!prey(p)) continue;
     let near = []; try { near = p.dimension.getEntities({ families: ["qol_evil_skeleton"], location: p.location, maxDistance: SEE }); } catch { continue; }
-    for (const m of near) { mate(m); if (minds.has(m.id)) continue; if (m.getProperty?.("qol:act") === ACT.heap) { if (exhibit(m)) m.triggerEvent("qol:calm"); else if (stirs(m, p) && open(m, p)) notice(m, p); continue; } if (m.getProperty?.("qol:act") === ACT.leave || m.getProperty?.("qol:act") === ACT.quit) { const k = { m, foe: p }; minds.set(m.id, k); to(k, "leave"); } else if (open(m, p)) notice(m, p); }
+    for (const m of near) { mate(m); if (minds.has(m.id)) continue; if (stage.lost(m)) { try { m.setProperty("qol:act", 0); m.triggerEvent("qol:calm"); } catch { /* */ } } if (flat(m.location, p.location).d > stage.deaf(m)) continue; if (m.getProperty?.("qol:act") === ACT.heap) { if (exhibit(m)) m.triggerEvent("qol:calm"); else if (stirs(m, p) && open(m, p)) notice(m, p); continue; } if (m.getProperty?.("qol:act") === ACT.leave || m.getProperty?.("qol:act") === ACT.quit) { const k = { m, foe: p }; minds.set(m.id, k); to(k, "leave"); } else if (open(m, p)) notice(m, p); }
   }
 }
 /** It does not hurt. A blow only tells him where you are. */

@@ -239,26 +239,52 @@ def greet(S, T):
 ACTS = {r: 30 + i for i, r in enumerate(("circle_hi", "circle_lo", "xylo_victim", "xylo_arms", "xylo_legs", "xylo_play", "nose_pick", "nose_eye", "shake_off", "shake_pull", "stool_under", "stool_sit", "lift_up", "lift_head", "scare_fall", "scare_boo", "dice_throw", "dice_watch", "scratch_boss", "scratch_low", "smoke_low", "smoke_hot", "whisper_a", "whisper_b", "spin", "harp", "greet_low", "greet_high"))}
 WHO = {**{r: "w" for r in ACTS}, **{r: "wa" for r in ("circle_hi", "xylo_victim", "nose_eye", "shake_pull", "stool_sit", "scare_fall", "scare_boo", "dice_throw", "dice_watch", "smoke_hot", "whisper_a", "whisper_b", "harp", "greet_low", "greet_high", "smoke_low")}, "stool_under": "l", "lift_head": "h"}
 SCENES = (circle, xylo, nose, shake, stool, lift, scare, dice, scratch, smoke, whisper, spin, harp, greet)
+def body(kind):
+    """a finished body, kept in the temporary folder for a day of work: making one takes minutes"""
+    import os, pickle, tempfile, time; f = os.path.join(tempfile.gettempdir(), f"bones_{kind}.pickle")
+    if os.path.exists(f) and time.time() - os.path.getmtime(f) < 86400 and os.path.getmtime(f) > os.path.getmtime(J.__file__): S, Q = pickle.load(open(f, "rb"))
+    else:
+        import cousins as C; S, B = J.build() if kind == "jawbone" else E.build_legs() if kind == "legs" else C.build(kind); Q = [(q.o, q.eu, q.ev, q.bone, q.tex, q.n, q.res, q.two) for q in B.quads]; pickle.dump((S, Q), open(f, "wb"))
+    B = J.Body()
+    for t in Q: q = type("Q", (), {})(); q.o, q.eu, q.ev, q.bone, q.tex, q.n, q.res, q.two = t; B.quads.append(q)
+    return S, B
+def write():
+    """out/gang/<w|a|l|h>.json: {role: clip}, and where everybody stands"""
+    import json, bedrock, cousins as C
+    O = J.HERE / "out" / "gang"; O.mkdir(parents=True, exist_ok=True); out = {k: {} for k in "walh"}; data = []
+    M.KIND = "jaw"; M.PTS = N.JAWPTS; W, H, L, A = (body(k)[0] for k in ("jawbone", "legs", "legless", "spare_arm"))
+    for letter, S in (("w", W), ("a", A)):
+        M.KIND = "jaw" if letter == "w" else "arm"
+        for f in SCENES:
+            R = f(S, L if f is stool else H)
+            if letter == "w": data.append(dict(id=f.__name__, n=max(len(P) for _, _, P in R) - 1, roles=[dict(act=ACTS[r], who=WHO[r], x=round(a.at[0] * M.SCALE / 16, 3), z=round(a.at[1] * M.SCALE / 16, 3), yaw=a.at[2], name=r) for r, a, _ in R])); print(data[-1]["id"], data[-1]["n"])
+            for r, a, P in R:
+                k = WHO[r][0] if WHO[r] in "lh" else letter
+                if k in WHO[r] and r not in out[k]: out[k][r] = bedrock.animation(P[0].S, P, (len(P) - 1) / FPS, False)
+        if letter == "w": worm = [list(x) for x in WORM]
+    for k, v in out.items(): (O / f"{k}.json").write_text(json.dumps(v, separators=(",", ":")))
+    (O / "data.json").write_text(json.dumps(dict(scenes=data, worm=worm, tune=[[t, b] for t, _, b in TUNE]), separators=(",", ":"))); print({k: (len(v), len(json.dumps(v)) // 1024) for k, v in out.items()})
 LOOK = dict(circle=((10, 20, 29, 42, 56, 72, 82, 87, 91, 96, 102, 109, 116, 124), (134, 142, 150, 160, 168, 176, 180, 183, 188, 196, 206, 216, 230, 250)), xylo=((8, 14, 20, 30, 44, 50, 57), (100, 140, 196, 205, 210, 224, 240)), nose=((12, 24, 40, 56, 66, 78, 86, 96), (104, 109, 120, 133, 146, 156, 170, 196)),
     shake=((16, 30, 44, 58, 63, 70, 82, 98), (106, 120, 136, 150, 160, 168, 175, 200)), stool=((10, 18, 24, 40, 60, 74), (82, 100, 116, 146, 176, 190)), lift=((12, 22, 32, 42, 60, 84, 98, 110), (124, 140, 160, 170, 182, 192, 200, 215)), scare=((20, 38, 42, 46, 50, 56, 62, 75), (95, 108, 114, 122, 130, 136, 150, 165)),
     dice=((16, 30, 50, 58), (80, 100, 125, 150)), scratch=((14, 30, 42, 52, 62, 72, 90), (110, 140, 160, 170, 178, 186, 196)), smoke=((16, 30, 50, 70, 92, 110), (120, 130, 146, 154, 170, 182)), whisper=((10, 22, 44, 70, 84, 94), (100, 110, 120, 136, 150, 165)), spin=((10, 16, 22, 30, 42, 52, 64), (80, 100, 116, 126, 134, 144, 154)), harp=((14, 22, 32, 40, 50, 100, 110),), greet=((10, 20, 30, 42, 52, 66),))
 VIEW = dict(circle=(205, 0), xylo=(70, 10), nose=(290, -14), shake=(285, 0), stool=(215, 0), lift=(290, 0), scare=(230, 0), dice=(215, 0), scratch=(250, 0), smoke=(285, 0), greet=(285, 0))
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1:] == ["write"]: write()
+elif __name__ == "__main__":
     import cousins as C, ribs
     from mesh import scene as draw; from PIL import Image
-    SF = {}; M.KIND = "jaw"; M.PTS = N.JAWPTS; S, B = J.build(); body = dict(w=(S, B)); T = None
+    SF = {}; M.KIND = "jaw"; M.PTS = N.JAWPTS; S, B = body("jawbone"); BODY = dict(w=(S, B)); T = None
     want = sys.argv[1:] or list(LOOK)
-    if "lift" in want: T = E.build_legs(); body["h"] = T
-    if "stool" in want: body["l"] = C.build("legless")
+    if "lift" in want: T = BODY["h"] = body("legs")
+    if "stool" in want: BODY["l"] = body("legless")
     fl = lambda x, z: np.stack([86 + 8 * ((np.floor(x / 16) + np.floor(z / 16)) % 2)] * 3, -1)
     for w in want:
-        R = globals()[w](S, body["l"][0] if w == "stool" else T and T[0]); yaw, zc = VIEW.get(w, (205, 0)); rows = []
+        R = globals()[w](S, BODY["l"][0] if w == "stool" else T and T[0]); yaw, zc = VIEW.get(w, (205, 0)); rows = []
         for row in LOOK[w]:
             pics = []
             for i in row:
                 X = []
                 for role, a, P in R:
-                    k = "h" if role in ("lift_head",) else "l" if role == "stool_under" else "w"; q = [x for x in ribs.shown(body[k][1].quads, 3 if role in ("xylo_play", "smoke_low") else 0, "jawbone") if not (k == "h" and x.bone[:3] == "eye")]; X.append((q, {n: (a.U @ r, a.U @ t + a.p) for n, (r, t) in P[min(i, len(P) - 1)].bones().items()}))
+                    k = "h" if role in ("lift_head",) else "l" if role == "stool_under" else "w"; q = [x for x in ribs.shown(BODY[k][1].quads, 3 if role in ("xylo_play", "smoke_low") else 0, "jawbone") if not (k == "h" and x.bone[:3] == "eye")]; X.append((q, {n: (a.U @ r, a.U @ t + a.p) for n, (r, t) in P[min(i, len(P) - 1)].bones().items()}))
                 wide = 260 if len(row) > 10 else 430 if w in ("xylo", "dice") else 330; pics.append(draw(X[0][0], X[0][1], yaw, 9, 3.3 if len(row) > 10 else 2.9 if w in ("xylo", "dice") else 3.6, wide, 330, (V(0, 0, 0) + sum(a.p for _, a, _ in R) / len(R)) * (1, 0, 1) + V(0, 34, 0), fl, 2, (96, 98, 98), X[1:], fog=(120, 60)))
             rows.append(np.concatenate(pics, 1))
         m = max(r.shape[1] for r in rows); Image.fromarray(np.concatenate([np.pad(r, ((0, 0), (0, m - r.shape[1]), (0, 0))) for r in rows], 0)).save(f"/tmp/gang_{w}.png"); print(w, {r: len(P) - 1 for r, _, P in R}, "missed", {r: round(max(max(p.miss.values(), default=0) for p in P), 1) for r, _, P in R})

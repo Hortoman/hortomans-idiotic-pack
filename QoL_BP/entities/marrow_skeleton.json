@@ -1,0 +1,690 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "qol:marrow_skeleton",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false,
+      "properties": {
+        "qol:act": {
+          "type": "int",
+          "range": [
+            0,
+            60
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "qol:kind": {
+          "type": "int",
+          "range": [
+            0,
+            4
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "qol:arms": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "qol:pair": {
+          "type": "bool",
+          "default": false,
+          "client_sync": false
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "qol_marrow_skeleton",
+          "qol_evil_skeleton",
+          "skeleton",
+          "undead",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 36,
+        "max": 36
+      },
+      "minecraft:collision_box": {
+        "width": 0.7,
+        "height": 2.0
+      },
+      "minecraft:physics": {},
+      "minecraft:fire_immune": {},
+      "minecraft:nameable": {
+        "always_show": true
+      },
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_water": true
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "controlled_value": 1.0625,
+        "jump_prevented_value": 0.5625
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:knockback_resistance": {
+        "value": 0.8
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 8 : 0"
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/marrow_skeleton.json"
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      }
+    },
+    "component_groups": {
+      "qol:roam": {
+        "minecraft:movement": {
+          "value": 0.17
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.8
+        },
+        "minecraft:behavior.random_look_around": {
+          "priority": 8
+        }
+      },
+      "qol:hold": {
+        "minecraft:movement": {
+          "value": 0.0
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 5,
+          "look_distance": 16,
+          "probability": 1.0,
+          "look_time": [
+            4,
+            8
+          ]
+        },
+        "minecraft:timer": {
+          "looping": false,
+          "time": 120,
+          "time_down_event": {
+            "event": "qol:calm",
+            "target": "self"
+          }
+        }
+      },
+      "qol:chase": {
+        "minecraft:movement": {
+          "value": 0.28
+        },
+        "minecraft:attack": {
+          "damage": 0
+        },
+        "minecraft:follow_range": {
+          "value": 26,
+          "max": 26
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 3,
+          "speed_multiplier": 1.0,
+          "track_target": true,
+          "cooldown_time": 60
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": false,
+          "within_radius": 24,
+          "reselect_targets": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 24
+            }
+          ]
+        },
+        "minecraft:timer": {
+          "looping": false,
+          "time": 120,
+          "time_down_event": {
+            "event": "qol:calm",
+            "target": "self"
+          }
+        }
+      },
+      "qol:lie": {
+        "minecraft:movement": {
+          "value": 0.0
+        }
+      },
+      "qol:leave": {
+        "minecraft:movement": {
+          "value": 0.17
+        },
+        "minecraft:behavior.avoid_mob_type": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 48,
+              "walk_speed_multiplier": 0.83,
+              "sprint_speed_multiplier": 0.83
+            }
+          ]
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.83,
+          "interval": 10
+        }
+      },
+      "qol:crawl": {
+        "minecraft:movement": {
+          "value": 0.25
+        },
+        "minecraft:attack": {
+          "damage": 0
+        },
+        "minecraft:follow_range": {
+          "value": 26,
+          "max": 26
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 3,
+          "speed_multiplier": 1.0,
+          "track_target": true,
+          "cooldown_time": 60
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": false,
+          "within_radius": 24,
+          "reselect_targets": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 24
+            }
+          ]
+        },
+        "minecraft:timer": {
+          "looping": false,
+          "time": 120,
+          "time_down_event": {
+            "event": "qol:calm",
+            "target": "self"
+          }
+        }
+      },
+      "qol:body_0": {
+        "minecraft:health": {
+          "value": 60,
+          "max": 60
+        },
+        "minecraft:collision_box": {
+          "width": 0.7,
+          "height": 2.0
+        }
+      },
+      "qol:body_1": {
+        "minecraft:health": {
+          "value": 50,
+          "max": 50
+        },
+        "minecraft:collision_box": {
+          "width": 0.7,
+          "height": 2.0
+        }
+      },
+      "qol:body_2": {
+        "minecraft:health": {
+          "value": 50,
+          "max": 50
+        },
+        "minecraft:collision_box": {
+          "width": 0.7,
+          "height": 2.0
+        }
+      },
+      "qol:body_3": {
+        "minecraft:health": {
+          "value": 38,
+          "max": 38
+        },
+        "minecraft:collision_box": {
+          "width": 0.9,
+          "height": 0.8
+        }
+      },
+      "qol:body_4": {
+        "minecraft:health": {
+          "value": 24,
+          "max": 24
+        },
+        "minecraft:collision_box": {
+          "width": 0.6,
+          "height": 1.7
+        }
+      },
+      "qol:carrier": {
+        "minecraft:rideable": {
+          "seat_count": 1,
+          "family_types": [
+            "qol_marrow_skeleton"
+          ],
+          "interact_text": "",
+          "pull_in_entities": false,
+          "seats": {
+            "position": [
+              0,
+              1.57,
+              -0.15
+            ],
+            "lock_rider_rotation": 30
+          }
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:roam"
+              ]
+            }
+          },
+          {
+            "randomize": [
+              {
+                "weight": 12,
+                "trigger": "qol:kind_0"
+              },
+              {
+                "weight": 9,
+                "trigger": "qol:kind_1"
+              },
+              {
+                "weight": 9,
+                "trigger": "qol:kind_2"
+              },
+              {
+                "weight": 9,
+                "trigger": "qol:kind_3"
+              },
+              {
+                "weight": 7,
+                "trigger": "qol:kind_4"
+              },
+              {
+                "weight": 4,
+                "trigger": "qol:heap_0"
+              },
+              {
+                "weight": 3,
+                "trigger": "qol:heap_1"
+              },
+              {
+                "weight": 3,
+                "trigger": "qol:heap_2"
+              },
+              {
+                "weight": 3,
+                "trigger": "qol:heap_3"
+              },
+              {
+                "weight": 5,
+                "trigger": "qol:pair"
+              }
+            ]
+          }
+        ]
+      },
+      "qol:kind_0": {
+        "remove": {
+          "component_groups": [
+            "qol:body_1",
+            "qol:body_2",
+            "qol:body_3",
+            "qol:body_4"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_0"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 0
+        }
+      },
+      "qol:kind_1": {
+        "remove": {
+          "component_groups": [
+            "qol:body_0",
+            "qol:body_2",
+            "qol:body_3",
+            "qol:body_4"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_1"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 1
+        }
+      },
+      "qol:kind_2": {
+        "remove": {
+          "component_groups": [
+            "qol:body_0",
+            "qol:body_1",
+            "qol:body_3",
+            "qol:body_4"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_2"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 2
+        }
+      },
+      "qol:kind_3": {
+        "remove": {
+          "component_groups": [
+            "qol:body_0",
+            "qol:body_1",
+            "qol:body_2",
+            "qol:body_4"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_3"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 3
+        }
+      },
+      "qol:kind_4": {
+        "remove": {
+          "component_groups": [
+            "qol:body_0",
+            "qol:body_1",
+            "qol:body_2",
+            "qol:body_3"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_4"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 4
+        }
+      },
+      "qol:heap_0": {
+        "remove": {
+          "component_groups": [
+            "qol:body_1",
+            "qol:body_2",
+            "qol:body_3",
+            "qol:body_4",
+            "qol:roam",
+            "qol:hold",
+            "qol:chase",
+            "qol:leave",
+            "qol:crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_0",
+            "qol:lie"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 0,
+          "qol:act": 10
+        }
+      },
+      "qol:heap_1": {
+        "remove": {
+          "component_groups": [
+            "qol:body_0",
+            "qol:body_2",
+            "qol:body_3",
+            "qol:body_4",
+            "qol:roam",
+            "qol:hold",
+            "qol:chase",
+            "qol:leave",
+            "qol:crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_1",
+            "qol:lie"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 1,
+          "qol:act": 10
+        }
+      },
+      "qol:heap_2": {
+        "remove": {
+          "component_groups": [
+            "qol:body_0",
+            "qol:body_1",
+            "qol:body_3",
+            "qol:body_4",
+            "qol:roam",
+            "qol:hold",
+            "qol:chase",
+            "qol:leave",
+            "qol:crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_2",
+            "qol:lie"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 2,
+          "qol:act": 10
+        }
+      },
+      "qol:heap_3": {
+        "remove": {
+          "component_groups": [
+            "qol:body_0",
+            "qol:body_1",
+            "qol:body_2",
+            "qol:body_4",
+            "qol:roam",
+            "qol:hold",
+            "qol:chase",
+            "qol:leave",
+            "qol:crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_3",
+            "qol:lie"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 3,
+          "qol:act": 10
+        }
+      },
+      "qol:pair": {
+        "remove": {
+          "component_groups": [
+            "qol:body_1",
+            "qol:body_2",
+            "qol:body_3",
+            "qol:body_4"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:body_0",
+            "qol:carrier"
+          ]
+        },
+        "set_property": {
+          "qol:kind": 0,
+          "qol:pair": true
+        }
+      },
+      "qol:calm": {
+        "remove": {
+          "component_groups": [
+            "qol:hold",
+            "qol:chase",
+            "qol:lie",
+            "qol:leave",
+            "qol:crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:roam"
+          ]
+        },
+        "set_property": {
+          "qol:act": 0
+        }
+      },
+      "qol:hold": {
+        "remove": {
+          "component_groups": [
+            "qol:roam",
+            "qol:chase",
+            "qol:lie",
+            "qol:leave",
+            "qol:crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:hold"
+          ]
+        }
+      },
+      "qol:chase": {
+        "remove": {
+          "component_groups": [
+            "qol:roam",
+            "qol:hold",
+            "qol:lie",
+            "qol:leave",
+            "qol:crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:chase"
+          ]
+        }
+      },
+      "qol:crawl": {
+        "remove": {
+          "component_groups": [
+            "qol:roam",
+            "qol:hold",
+            "qol:chase",
+            "qol:lie",
+            "qol:leave"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:crawl"
+          ]
+        }
+      },
+      "qol:leave": {
+        "remove": {
+          "component_groups": [
+            "qol:roam",
+            "qol:hold",
+            "qol:chase",
+            "qol:lie",
+            "qol:crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:leave"
+          ]
+        }
+      },
+      "qol:lie": {
+        "remove": {
+          "component_groups": [
+            "qol:roam",
+            "qol:hold",
+            "qol:chase",
+            "qol:leave",
+            "qol:crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:lie"
+          ]
+        }
+      }
+    }
+  }
+}
