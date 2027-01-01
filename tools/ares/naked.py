@@ -39,7 +39,7 @@ def sawn():
     return paint_(f, 5, .4)
 # ---------------------------------------------------------------- bones. Shape after his sketches of 2027-01-01: one arched back, a head almost half as long carried low, small hind legs, short tail
 NECK = [V(0, 35, -25), V(0, 33, -30.5), V(0, 31.5, -35.5), V(0, 31.5, -40.5)]
-TAIL = [V(0, 33.5, 42), V(0, 32.5, 50), V(0, 31, 58), V(0, 30, 66), V(0, 31, 75)]
+TAIL = [V(0, 33.8, 42), V(0, 32.8, 50), V(0, 31.4, 57.5), V(0, 30.6, 65), V(0, 31, 71)]                  # it was long once, and is docked now
 LEG = [V(8, 30, 33), V(12.5, 18.5, 24), V(11, 10.5, 34), V(11.5, 2.9, 27.5)]
 def px(a, b):
     """a point of his sketch of the head (pixels of the photo) in the measure of the head: y, z"""
@@ -144,7 +144,8 @@ def wetrope(tone=.5, barb=False):
     return paint_(f, 6, .15)
 def skulllook(nm, P, N, e, o):
     """one old smooth bone: long soft tones, few pores, hardly a crack"""
-    g = fb(P * (1, .8, .22), 1.3, 381, 3) - .5; m = fb(P, 5.0, 383, 2) - .5; pore = sm(vn(P, .5, 385), .84, .95) * sm(fb(P, 4, 387, 2), .50, .64); c = ramp(SKULL, .66 + .24 * g + .34 * m + .22 * e - .50 * o); c = mix(c, (124, 72, 46), sm(fb(P, 6.5, 393, 2), .52, .72) * .34); c = mix(c, ramp(HIDE, .42 + .7 * m), sm(P[..., 2] + 4 * m, .5, 5) * .60); c = mix(c, (60, 32, 24), sm(o, .55, 1) * .55); return c * (1 - .40 * pore)[..., None], .22 * g + .3 * m - .22 * pore, .34
+    g = fb(P * (1, .8, .22), 1.3, 381, 3) - .5; m = fb(P, 5.0, 383, 2) - .5; pore = sm(vn(P, .5, 385), .84, .95) * sm(fb(P, 4, 387, 2), .50, .64); c = ramp(SKULL, .66 + .24 * g + .34 * m + .22 * e - .50 * o); c = mix(c, (124, 72, 46), sm(fb(P, 6.5, 393, 2), .52, .72) * .34); c = mix(c, ramp(HIDE, .42 + .7 * m), sm(P[..., 2] + 4 * m, .5, 5) * .60); c = mix(c, (60, 32, 24), sm(o, .55, 1) * .55); zz = P[..., 2] + 3.2 * (fb(P, 2.4, 437, 3) - .5) * 2; rest = sm(zz, -1.2, 1.2) * sm(fb(P * (1, 1, .4), 1.6, 439, 3), .40, .56); c = mix(c, ramp(hx("1c0505", "4a0e10", "842420", "b0483a", "d08468"), .40 + .8 * (fb(P, 1.1, 441, 2) - .5)), np.clip(rest, 0, 1) * .85); cut_ = sm(np.abs(vn(P * (.5, 1.3, .25), 1.6, 443) - .5), .012, .004) * sm(fb(P, 5, 445, 2), .50, .60); c = mix(c, (112, 70, 48), cut_ * .55)                # what the knife left
+    return c * (1 - .40 * pore)[..., None], .22 * g + .3 * m - .22 * pore + .3 * rest - .15 * cut_, .34 + .6 * rest
 def mirror(fn): fn(1, "l"); fn(-1, "r")
 def cloth(B, bone, rows, paint, res=4., up=(1, 0, 0)):
     """a loose sheet of quads through rows of points; bone(i): which bone row i hangs on"""
@@ -159,7 +160,7 @@ def flap(tone=.5, torn=1):
     def f(q):
         P = q.P; c, h, w = hide_at(P, q.N, 0., .1 + .25 * (1 - q.v)); m = vn(P, 6, 397) - .5; x = q.th * 1.05 + 1.6 * m; pl = .5 + .5 * np.cos(x * 2 * np.pi / 1.15); deep = sm(pl, .30, 0); c = c * (.90 + .16 * pl - .22 * deep)[..., None]; c = mix(c, (186, 128, 106), .06 + .26 * q.v); c = mix(c, (110, 62, 58), sm(vein(P * (1, .6, 1), 4.2, 401), .018, .004) * .45); rim = sm(q.v, .70, .95); c = mix(c, (206, 156, 130), rim * .22); tear = q.v > .86 + .11 * np.sin(q.th * 1.25 + P[..., 2] * .11) + .05 * (vn(P, 2.2, 403) - .5); return c, .35 * h + 1.1 * pl, .3 + 0 * c[..., 0], tear & bool(torn)
     return paint_(f, 4.2, .4)
-TRUNK = ([(0, 33.5, 46), (0, 33.5, 40), (0, 33.4, 34), (0, 34.6, 26), (0, 35.8, 17), (0, 36.6, 7), (0, 36.6, -3), (0, 36.2, -12), (0, 35.6, -20), (0, 35, -26)], [9, 12.5, 16, 19.5, 22, 24, 25, 24.5, 20, 14.5], [12, 16.5, 21, 26.5, 31, 34, 34.5, 33, 28, 21])
+TRUNK = ([(0, 33.6, 46), (0, 34.2, 40), (0, 35.2, 34), (0, 37.6, 26), (0, 39.6, 17), (0, 40.0, 7), (0, 38.9, -3), (0, 37.8, -12), (0, 36.9, -20), (0, 35.7, -26)], [9, 12, 14.4, 15.6, 16, 18, 20.4, 21, 17.4, 13], [12, 15, 17.4, 20.5, 23.4, 27.2, 30, 29.8, 25.4, 19.4])
 def head_(B, heads, cheeks=True):
     bonehead(B, heads, cheeks)
     ridge_(B, "head", UPEDGE, SKULLT, HEAD_AT, TILT, .34, 3.5, .86); ridge_(B, "jaw", LOWEDGE, JAWT, JAW_AT, TILT @ JO, -.34, 2.5, .92)        # no teeth, no gum, no palate
@@ -182,31 +183,37 @@ def cap_(B, n, s):
     ring = [STUB + u * (1.5 + 1.7 * math.sin(t)) + e2 * 1.9 * math.cos(t) for t in np.linspace(-.7, math.pi + .7, 6)]; B.loft("stub_" + n, [m(p) for p in ring], .9, iron(.5, 5), sides=4, F=e1 * V(s, 1, 1), solid=False)       # an eye for the chain he hangs from
 def legs_(B, n, s):
     m = lambda p: V(p[0] * s, p[1], p[2]); L = lambda *p: [m(x) for x in p]
-    skinned(B, "shin_" + n, L((12.6, 19.4, 22.6), (12.5, 17.4, 25.6), (12.2, 15.2, 28.6), (11.6, 12.8, 31.6), (11.1, 10.9, 34.0), (10.9, 10.2, 35.2)), (5.8, 7.4, 7.6, 6.0, 4.8, 3.6), (6.4, 8.4, 8.6, 7, 5.4, 4), 9, (0, .7, -.7), 1.35, caps=(1, 1)); skinned(B, "foot_" + n, L((11, 11.2, 34.6), (11.1, 8.6, 32.4), (11.3, 5.8, 30), (11.5, 3.2, 27.3)), (4.4, 4.6, 4.4, 5.2), (5, 4.8, 4.6, 5.2), 8, (0, 0, -1), 1.35, caps=(1, 1))
-    for a, ln in ((-26, 6.4), (2, 7.8), (30, 6.0), (170, 3.8)): c = V(11.5, 2.7, 27.5); o = ry(-a) @ V(0, 0, -1.0); y = V(0, 1, 0); B.loft("toes_" + n, [m(c), m(c + o * ln * .55 + y * .5), m(c + o * ln - y * .7)], [3.8, 3.2, 2.5], leather(.44, 1.4, 1.), [3.6, 3.0, 2.4], sides=6, dome=(.4, .5), F=(0, 1, 0)); B.loft("toes_" + n, [m(c + o * (ln - .8) - y * .4), m(c + o * (ln + 2.0) + y * .3), m(c + o * (ln + 4.4) - y * 2.5)], [2.0, 1.5, .15], horn(6, .16, .5), [2.6, 2.0, .2], sides=5, F=(0, 1, 0))
+    skinned(B, "shin_" + n, L((12.5, 19.2, 22.9), (12.4, 16.6, 27), (11.9, 13.8, 30.6), (11.0, 10.7, 34.4)), (4.8, 6.2, 5.0, 3.8), (5.4, 7.0, 5.6, 4.2), 8, (0, .7, -.7), 1.35, caps=(1, 1)); skinned(B, "foot_" + n, L((11, 11.0, 34.5), (11.2, 7.0, 31.0), (11.5, 3.0, 27.3)), (3.8, 3.6, 4.4), (4.4, 3.9, 4.4), 7, (0, 0, -1), 1.35, caps=(1, 1))
+    for a, ln in ((-26, 6.4), (2, 7.8), (30, 6.0), (170, 3.8)): c = V(11.5, 2.7, 27.5); o = ry(-a) @ V(0, 0, -1.0); y = V(0, 1, 0); B.loft("toes_" + n, [m(c), m(c + o * ln * .55 + y * .5), m(c + o * ln - y * .7)], [3.2, 2.6, 2.0], leather(.44, 1.4, 1.), [3.0, 2.5, 1.9], sides=5, dome=(0, 0), F=(0, 1, 0)); B.loft("toes_" + n, [m(c + o * (ln - .8) - y * .4), m(c + o * (ln + 2.0) + y * .3), m(c + o * (ln + 4.4) - y * 2.5)], [1.7, 1.2, .15], horn(6, .16, .5), [2.2, 1.6, .2], sides=4, F=(0, 1, 0))
 # ---------------------------------------------------------------- the whole animal as ONE sculpt (his word, 2027-01-01, 01:38: skin and muscles consistent). Every limb used to be a tube with a paint of its own
-MUSCLES = (                                                                                            # left side; x, y, z, radius; then how softly it melts into what is there
-    (((7.0, 50.0, -6, 4.6), (11.6, 44.5, -14, 6.4), (16.6, 36.0, -8.5, 4.6)), 1.9),                     # shoulder
-    (((4.5, 50.5, 7, 3.6), (9.6, 44.0, -1, 4.6), (14.0, 38.0, -6.5, 4.2)), 2.0),                        # the broad one from the back to the arm
-    (((3.0, 23.5, -14, 4.6), (7.6, 27.0, -17, 5.4), (12.6, 33.5, -15, 4.6)), 1.9),                      # breast
-    (((12.4, 42.5, -11, 4.8), (18.4, 34.0, .2, 5.0), (21.6, 28.0, 4.2, 3.0)), 1.1),                     # back of the arm
-    (((12.6, 38.5, -17.5, 4.4), (17.0, 31.0, -8.5, 4.9), (20.4, 25.4, -2.6, 2.8)), 1.1),                # front of the arm
-    (((21.5, 27.4, 3.0, 4.0), (20.9, 27.0, 3.4, 3.6)), 1.4),                                            # elbow
-    (((21.9, 27.6, 1.6, 3.4), (21.8, 23.4, -1.6, 5.0), (19.8, 16.6, -7.2, 3.7), (17.7, 11.6, -10.8, 3.1)), 1.0),     # outer forearm
-    (((19.4, 25.8, 2.4, 2.8), (18.2, 20.4, -2.2, 4.3), (17.2, 14.0, -7.8, 2.9), (16.6, 11.0, -10.6, 2.6)), .8),     # inner forearm
-    (((4.0, 41.5, -22, 3.4), (4.0, 37.2, -31, 3.0), (3.3, 35.0, -41, 2.3)), 1.6),                       # nape
-    (((5.0, 30.0, -20, 3.2), (4.6, 30.2, -31, 2.9), (3.6, 30.6, -40.5, 2.4)), 1.0),                     # side of the throat
-    (((7.4, 37.6, 30, 4.8), (5.6, 35.6, 39, 5.0), (2.6, 33.4, 52, 3.0)), 2.6),                          # rump into tail
-    (((6.6, 35.0, 35, 6.4), (9.6, 29.6, 31.6, 7.2), (12.2, 22.6, 27.0, 4.6), (12.6, 18.8, 24.2, 3.3)), 1.8),         # thigh
-    (((7.2, 34.0, 27, 4.4), (11.2, 26.0, 23.4, 4.7), (12.7, 19.6, 22.4, 2.8)), 1.0),                    # front of the thigh
-    (((6.0, 31.0, 40.5, 4.0), (9.8, 24.0, 34.4, 3.6), (12.2, 18.2, 27.6, 2.0)), 1.0),                   # back of the thigh
-    (((12.6, 18.6, 23.6, 3.5), (12.6, 18.2, 24.6, 3.5)), 1.2),                                          # knee
-    (((12.6, 18.4, 25.0, 3.3), (12.5, 16.0, 28.6, 3.9), (11.5, 12.4, 32.4, 2.4), (11.0, 10.4, 34.6, 2.2)), 1.3),     # calf
-    (((11.9, 15.6, 31.6, 1.3), (11.0, 11.0, 36.0, 1.5)), .8),                                           # the cord to the heel
-    (((11.0, 10.6, 34.3, 2.5), (11.2, 6.8, 30.8, 2.1), (11.5, 3.4, 27.5, 2.6)), 1.0),                   # foot
-    (((6.2, 48.5, -6.4, 5.6), (9.4, 53.0, -4.8, 4.5), (13.2, 58.4, -.4, 3.3)), 2.2),                     # the stump of the wing
-    (((3.2, 47.0, 20, 2.6), (3.8, 51.0, 4, 3.0), (4.0, 49.5, -10, 3.0), (3.4, 43.0, -24, 2.6)), 1.3))   # the long ropes beside the spine
-CORE = {1, 2, 8, 9, 10, 18, 19}                                                                         # those that belong to the trunk
+MUSCLES = (                                                                                            # left side; x, y, z, radius; then how softly it melts into what is there. CORE names those of the trunk
+    (((6.6, 50.2, -8.6, 3.6), (11.4, 45.0, -15.4, 4.6), (16.8, 36.0, -9.4, 3.0)), 1.1),                 # 0 shoulder, front head
+    (((6.8, 50.6, -3.6, 3.8), (11.8, 45.2, -9.4, 4.9), (17.2, 36.2, -6.0, 3.0)), 1.1),                  # 1 shoulder, hind head
+    (((3.6, 50.0, 12, 2.6), (8.4, 45.0, 3, 3.5), (13.4, 38.4, -5.4, 3.2)), 1.3),                        # 2 the broad one from the back to the arm
+    (((5.6, 41.0, 13, 2.2), (8.8, 39.0, 4, 3.0), (13.2, 36.4, -5.0, 2.6)), 1.2),                        # 3 its lower strand
+    (((2.8, 25.0, -13, 3.9), (7.2, 28.0, -16.6, 4.7), (12.6, 34.0, -15, 3.8)), 1.3),                    # 4 breast
+    (((3.0, 29.8, -21, 3.0), (7.6, 32.6, -20, 3.6), (12.0, 37.6, -17, 3.0)), 1.1),                      # 5 breast, upper strand
+    (((12.0, 42.0, -9.4, 3.4), (18.6, 34.0, 1.2, 4.3), (21.8, 28.0, 4.6, 2.3)), .8),                    # 6 back of the arm
+    (((14.4, 38.0, -7.6, 2.6), (20.0, 32.6, -1.2, 3.4), (22.4, 27.6, 3.4, 2.0)), .7),                   # 7 back of the arm, outer head
+    (((12.4, 38.6, -17.0, 3.2), (16.8, 31.2, -9.2, 4.4), (20.2, 25.6, -2.8, 2.0)), .8),                 # 8 front of the arm
+    (((21.5, 27.4, 3.0, 3.3), (20.9, 27.0, 3.4, 3.0)), .9),                                             # 9 elbow
+    (((21.9, 27.4, 1.2, 2.5), (22.2, 22.8, -2.0, 3.9), (19.8, 16.4, -7.4, 2.4), (17.7, 11.4, -11.0, 2.3)), .7),      # 10 outer forearm
+    (((20.4, 27.0, 2.6, 2.3), (19.8, 21.4, .2, 3.5), (18.2, 15.2, -5.6, 2.2), (17.0, 11.2, -9.6, 2.2)), .7),         # 11 inner forearm
+    (((20.0, 25.6, -.6, 2.1), (19.0, 20.0, -5.0, 2.9), (17.6, 13.6, -10.2, 1.9), (16.8, 10.6, -12.2, 2.0)), .6),     # 12 thumb side of the forearm
+    (((3.4, 42.0, -22, 2.8), (3.6, 37.6, -31, 2.5), (2.9, 35.2, -41, 1.9)), .9),                        # 13 nape
+    (((5.2, 32.4, -20, 2.4), (4.8, 31.8, -31, 2.3), (3.6, 31.4, -40.5, 1.9)), .7),                      # 14 side of the throat
+    (((6.6, 39.0, 29, 4.0), (5.2, 36.4, 39, 4.3), (2.4, 33.8, 52, 2.3)), 1.5),                          # 15 rump into tail
+    (((6.0, 36.0, 34.5, 4.8), (9.2, 30.0, 31.4, 5.5), (11.8, 22.8, 27.2, 3.6), (12.4, 18.8, 24.4, 2.5)), 1.2),       # 16 thigh
+    (((6.4, 35.4, 27, 3.2), (10.6, 27.0, 23.8, 3.8), (12.5, 19.8, 22.6, 2.1)), .8),                     # 17 front of the thigh
+    (((5.4, 32.4, 40.0, 3.0), (9.2, 24.8, 34.6, 2.9), (11.9, 18.4, 27.8, 1.6)), .8),                    # 18 back of the thigh
+    (((12.5, 18.6, 23.8, 2.7), (12.5, 18.2, 24.6, 2.7)), .9),                                           # 19 knee
+    (((12.5, 18.2, 25.2, 2.5), (12.5, 15.8, 28.8, 3.1), (11.4, 12.4, 32.4, 1.8), (11.0, 10.4, 34.6, 1.8)), .8),      # 20 calf
+    (((11.9, 15.6, 31.8, 1.0), (11.0, 11.0, 36.0, 1.2)), .5),                                           # 21 the cord to the heel
+    (((11.0, 10.6, 34.3, 2.0), (11.2, 6.8, 30.8, 1.6), (11.5, 3.2, 27.5, 2.1)), .7),                    # 22 foot
+    (((6.2, 48.5, -6.4, 4.8), (9.4, 53.0, -4.8, 3.9), (13.2, 58.4, -.4, 3.1)), 1.6),                     # 23 the stump of the wing
+    (((2.9, 48.0, 20, 2.0), (3.3, 51.6, 4, 2.4), (3.6, 50.0, -10, 2.4), (3.0, 43.4, -24, 2.0)), 1.0),   # 24 the long ropes beside the spine
+    *[(((7.6 + .5 * k, 31.5 + 1.6 * k, -7 + 5.2 * k, 1.2), (8.9, 36.5 + 1.0 * k, -9 + 5.2 * k, 1.5)), .7) for k in range(4)])        # 25 .. 28 the saw teeth over the ribs
+CORE = {2, 3, 4, 5, 13, 14, 15, 24, 25, 26, 27, 28}                                                                         # those that belong to the trunk
 class Flesh:
     """the sculpt, worked out once on a fine grid of the left half"""
     def __init__(s, kind="all", st=.5):
@@ -214,8 +221,8 @@ class Flesh:
     def raw(s, P):
         x, y, z = np.abs(P[..., 0]), P[..., 1], P[..., 2]; T, W, D = TRUNK; Z = [p[2] for p in T][::-1]; c, w, h = (np.interp(z, Z, a[::-1]) for a in ([p[1] for p in T], W, D)); r = np.sqrt((x / (w / 2)) ** 2 + ((y - c) / (h / 2)) ** 2); d = np.maximum((r - 1) * np.minimum(w, h) / 2 * .9, np.maximum(z - 46, -27.5 - z) * .9)
         d = d if s.kind != "limbs" else np.full(x.shape, 40.); d = d - .80 * np.cos((z * .90 + y * .34) * 2 * np.pi / 5.2) * sm(x, 5, 9) * sm(z, 24, 14) * sm(z, -6, 2) * sm(y, 20, 27) * sm(y, 45, 38)                                             # ribs
-        for i in range(4 if s.kind != "limbs" else 0): a, b = TAIL[i], TAIL[i + 1]; R_ = ((6.4, 4.7), (4.7, 3.3), (3.3, 2.0), (2.0, .3))[i]; d = join(d, cap(P, (*a, R_[0]), (*b, R_[1])), 1.6)
-        for u in (2.6, -2.6) if s.kind != "limbs" else (): d = join(d, cap(P, *[(0, p[1] + u * k, p[2], r_) for p, r_, k in zip(NECK, (7.6, 6.3, 5.4, 4.7), (1.3, 1, .7, .5))]), 2.0)
+        for i in range(4 if s.kind != "limbs" else 0): a, b = TAIL[i], TAIL[i + 1]; R_ = ((5.8, 4.2), (4.2, 3.1), (3.1, 2.4), (2.4, 2.1))[i]; d = join(d, cap(P, (*a, R_[0]), (*b, R_[1])), 1.6)
+        for u in (2.6, -2.6) if s.kind != "limbs" else (): d = join(d, cap(P, *[(0, p[1] + u * k, p[2], r_) for p, r_, k in zip(NECK, (6.6, 5.6, 4.9, 4.4), (1.2, .9, .7, .5))]), 2.0)
         Q = np.stack((x, y, z), -1)
         for i, (k, soft) in enumerate(MUSCLES):
             if s.kind == "all" or (i in CORE) == (s.kind == "core"): d = join(d, cap(Q, *k), soft)
@@ -233,19 +240,32 @@ def _grain():
     out += ch([(0, 34, 44), (0, 36, 20), (0, 36, -6), (0, 35, -25)], 15., 0); out += ch([tuple(p) for p in NECK], 7., 70); out += ch([tuple(p) for p in TAIL], 5., -40); out += ch([(9, 46, -9), (12.5, 41, -14), (21.5, 27, 3), (16.5, 9.5, -12.4)], 7., 40); out += ch([(7, 34, 34), (12.6, 18.6, 24), (11, 10.5, 34.3), (11.5, 3, 27.5)], 6., 12); return out + ch([(7.5, 50, -7), (14.5, 60, 1)], 4., 30)
 GRAIN = []
 def grain(P):
-    GRAIN or GRAIN.extend(_grain()); Q = half(P); S_, W_ = 0., 1e-6
-    for a, b, r, s0 in GRAIN: e = b - a; L = np.linalg.norm(e); t = np.clip(((Q - a) @ e) / (L * L), 0, 1); d = np.linalg.norm(Q - a - t[..., None] * e, axis=-1); w = np.exp(-(d / r) ** 2 * 1.6) + 1e-7; S_ = S_ + w * (s0 + ((Q - a) @ e) / L); W_ = W_ + w
-    return np.stack((P[..., 0] * .17, S_ / W_, P[..., 1] * .13 + P[..., 2] * .05), -1)
+    GRAIN or GRAIN.extend(_grain()); Q = half(P); S_, W_, X_ = 0., 1e-6, 0.
+    for a, b, r, s0 in GRAIN: e = b - a; L = np.linalg.norm(e); t = np.clip(((Q - a) @ e) / (L * L), 0, 1); d = np.linalg.norm(Q - a - t[..., None] * e, axis=-1); w = np.exp(-(d / r) ** 2 * 1.6) + 1e-7; S_ = S_ + w * (s0 + ((Q - a) @ e) / L); W_ = W_ + w; X_ = X_ + w[..., None] * (Q - a - (((Q - a) @ e) / (L * L))[..., None] * e)
+    return np.stack((P[..., 0] * .17, S_ / W_, P[..., 1] * .13 + P[..., 2] * .05), -1), X_ / W_[..., None]
+NAPE = [None]
 def hide_at(P, N, e, o):
-    """THE hide, everywhere the same, from where it is and which way it looks; e: how much it stands out (muscle, bone under it), o: how deep it lies. Large things first: where the sun falls, blood, muscle; then folds; then the net of old leather; then marks"""
-    n1, n2, n3 = fb(P, 14, 301, 2) - .5, fb(P, 4.6, 303, 3) - .5, fb(P, 1.7, 304, 2) - .5; m1 = vn(P, 9, 341) - .5; G_ = grain(P) + (3.2 * m1 + 1.0 * (vn(P, 4, 343) - .5))[..., None] * (.25, 1, .5); up = N[..., 1]; e, o = np.asarray(e) + 0 * n1, np.asarray(o) + 0 * n1
-    k1, h1 = folds_(G_, 3.6, 305, .085); k2, h2 = folds_(G_ * (1.15, 1, 1.15) + 31, 1.9, 307, .13); on1 = sm(fb(P, 7, 309, 2) + .34 * o - .20 * e, .42, .66); on2 = sm(fb(P, 4.5, 311, 2) + .22 * o - .12 * e, .36, .62); net = sm(vein(warpP(P, 1.4, .8, 313), 1.7, 315), .050, .008) * sm(fb(P, 5, 316, 2), .34, .54)
-    t = .61 + .26 * n1 + .17 * n2 + .04 * n3 + .30 * e - .30 * o + .15 * (h1 - .6) * on1 + .09 * (h2 - .6) * on2 + .08 * sm(-up, .1, .9); c = ramp(HIDE, t); c = mix(c, (186, 128, 70), sm(n1 + .6 * n2 + .25 * e, -.12, .24) * .46); dark = sm(up + 1.0 * n1 + .5 * n2 + .02 * (P[..., 1] - 40), .10, .80); c = mix(c, ramp(BACK, t - .03), dark * .62); c = mix(c, ramp(BACK, t - .18), sm(fb(P, 2.6, 321, 3) + .10 * dark, .60, .67) * .40 * sm(up + n1, -.3, .5))
-    c = mix(c, (196, 146, 124), np.clip(sm(-up, .10, .9) * .46 + .20 * o, 0, .5)); c = mix(c, (96, 44, 40), np.clip(o - .25, 0, 1) * .55); v1 = sm(vein(P, 7.0, 325), .013, .003) * sm(fb(P, 9, 327, 2) + .2 * e, .50, .62); c = mix(c, (92, 62, 66), v1 * .45)
-    dk = .44 * k1 * on1 + .32 * k2 * on2 + .17 * net; c = c * (1 - np.clip(dk, 0, .75)[..., None] * np.array((.84, .96, 1.))); c = mix(c, ramp(HIDE, .84 + .3 * n3), sm(e, .30, .9) * .22); dust = sm(P[..., 1], 13, 1) * sm(fb(P, 3.4, 329, 3), .34, .62); c = mix(c, (122, 74, 52), dust * .45); h = 1.15 * h1 * on1 + .46 * h2 * on2 - .10 * net + .18 * n2 + .16 * v1 + .04 * n3
-    s = np.maximum(near_(P, (STUB0 + STUB) / 2 + V(2.0, 3.4, 2.0), 10), near_(P, WRIST + V(.9, 5.6, 4.6), 10)); r = s + .45 * (fb(P, 1.9, 331, 3) - .5); k = sm(r, .06, .50); c = mix(c, ramp(LIVID, .54 + .5 * n2 + .12 * (h2 - .5)), k * .62); kb = sm(r, .50, .64); mel = fb(P, 1.1, 333, 3) - .5; c = mix(c, ramp(CHAR, .5 + 1.3 * mel), kb * .9); h = h * (1 - .4 * kb) + kb * .9 * mel; w = .15 + .18 * e + .28 * k * (1 - kb) + .5 * kb * sm(mel, .05, .2); return mix(c, (120, 36, 26), sm(vein(P, 1.7, 335), .05, .012) * kb * .7), h, w
-def skinned(B, bone, pts, W, D, sides, F=(0, 0, -1), far=1.5, res=4.6, caps=(0, 0), own="limbs"):
+    """THE hide, everywhere the same, from where it is and which way it looks; e: how much it stands out, o: how deep it lies.
+    It is far too big for him and hangs by its own weight (his word, 2027-01-01, 01:55): on top and over whatever stands out it is drawn TIGHT, and muscle, strand by strand, and cords show through; below, and behind every joint, it hangs SLACK in heavy folds.
+    And it was plucked: pits in rows, broken quills"""
+    n1, n2, n3 = fb(P, 14, 301, 2) - .5, fb(P, 4.6, 303, 3) - .5, fb(P, 1.7, 304, 2) - .5; G0, X_ = grain(P); m1 = vn(P, 9, 341) - .5; G_ = G0 + (3.0 * m1 + 1.0 * (vn(P, 4, 343) - .5))[..., None] * (.25, 1, .5); up = N[..., 1]; e, o = np.asarray(e) + 0 * n1, np.asarray(o) + 0 * n1
+    tight = sm(.62 * up + 1.0 * e - 1.1 * o + .8 * n1 + .5 * n2, -.14, .50); slack = 1 - tight
+    F_ = np.stack((X_[..., 0], G0[..., 1] * .085, (X_[..., 1] - X_[..., 2]) * .7071), -1) + .9 * n2[..., None]; a1 = np.abs(vn(F_, 1.35, 351) - .5) * 2; strand = sm(a1, 0, .55); gap = sm(a1, .11, .0); a2 = np.abs(vn(F_ + 9, .62, 353) - .5) * 2; fine = sm(a2, 0, .5) - .5                                       # strands run along the limb
+    k1, h1 = folds_(G_, 3.5, 305, .085); k2, h2 = folds_(G_ * (1.15, 1, 1.15) + 31, 1.9, 307, .13); on1 = slack * sm(fb(P, 7, 309, 2) + .34 * o, .30, .56); on2 = (.25 + .75 * slack) * sm(fb(P, 4.5, 311, 2) + .22 * o, .36, .62); net = sm(vein(warpP(P, 1.4, .8, 313), 1.7, 315), .050, .008) * sm(fb(P, 5, 316, 2), .34, .54) * slack
+    t = .58 + .22 * n1 + .15 * n2 + .04 * n3 + .24 * e - .30 * o + .22 * (h1 - .6) * on1 + .10 * (h2 - .6) * on2 + .13 * (strand - .55) * tight + .07 * fine * tight + .07 * sm(-up, .1, .9); c = ramp(HIDE, t); c = mix(c, (186, 128, 74), sm(n1 + .6 * n2 + .2 * e, -.10, .26) * .36)
+    dark = sm(up + 1.0 * n1 + .5 * n2 + .02 * (P[..., 1] - 40), .10, .85); c = mix(c, ramp(BACK, t - .02), dark * .60); c = mix(c, ramp(BACK, t - .18), sm(fb(P, 2.6, 321, 3) + .10 * dark, .60, .67) * .34 * sm(up + n1, -.3, .5))
+    meat = ramp(LIVID, .40 + .42 * (strand - .5) + .30 * fine + .25 * e); c = mix(c, meat, tight * (.13 + .13 * sm(fb(P, 6, 355, 2), .42, .62))); cord = sm(np.abs(vn(F_ * (1, .6, 1) + 23, 2.6, 357) - .5), .035, .008) * tight * sm(fb(P, 7, 359, 2), .46, .58); c = mix(c, (214, 190, 158), cord * .50)
+    c = mix(c, (196, 146, 124), np.clip(sm(-up, .10, .9) * .42 + .18 * o, 0, .6) * (.5 + .5 * slack)); c = mix(c, (84, 36, 36), np.clip(o - .25, 0, 1) * .60); v1 = sm(vein(P, 6.0, 325), .014, .003) * sm(fb(P, 9, 327, 2) + .2 * e, .46, .58); c = mix(c, (74, 60, 78), v1 * (.25 + .40 * tight))
+    dk = .50 * k1 * on1 + .32 * k2 * on2 + .15 * net + .34 * gap * tight; c = c * (1 - np.clip(dk, 0, .78)[..., None] * np.array((.84, .96, 1.)))
+    u, v = G0[..., 1] / 1.25, (X_[..., 0] + .8 * X_[..., 1] - .6 * X_[..., 2]) / 1.35; row = np.floor(u + .6 * n2); cu = np.mod(u + .6 * n2, 1) - .5; cv = np.mod(v + .5 * np.mod(row, 2), 1) - .5; rnd = np.mod(np.sin(row * 12.99 + np.floor(v + .5 * np.mod(row, 2)) * 78.23) * 43758.5, 1); d = np.hypot(cu, cv); there = sm(fb(P, 6, 361, 2), .40, .56) * (rnd > .25); bump = sm(d, .42, .18) * there; pit = sm(d, .20, .10) * there; c = c * (1 + .11 * bump - .46 * pit)[..., None]          # the pits of the feathers
+    quill = (rnd > .93) * sm(np.abs(cv + .25 * cu), .13, .05) * sm(np.abs(cu), .46, .38) * sm(fb(P, 7, 363, 2), .44, .56); c = mix(c, (20, 19, 26), quill * .85)
+    dust = sm(P[..., 1], 12, 1) * sm(fb(P, 3.4, 329, 3), .34, .62); c = mix(c, (122, 74, 52), dust * .40); h = 1.25 * h1 * on1 + .46 * h2 * on2 - .10 * net + .16 * n2 + .22 * v1 + tight * (.46 * strand + .14 * fine) + .30 * cord + .16 * bump - .22 * pit + .18 * quill
+    a = V(1, 1, 1); s = np.maximum(near_(P, (STUB0 + STUB) / 2 + V(2.0, 3.4, 2.0), 10), near_(P, WRIST + V(.9, 5.6, 4.6), 10)); s = np.maximum(s, np.clip(1 - np.linalg.norm(P - TAIL[4] - V(0, 0, 1.0), axis=-1) / 10, 0, 1) * 1.05); r = s + .45 * (fb(P, 1.9, 331, 3) - .5); k = sm(r, .06, .50); c = mix(c, ramp(LIVID, .54 + .5 * n2 + .12 * (h2 - .5)), k * .62)
+    z = ((P - NECK[-1]) @ TILT)[..., 2] / HK; rag = 9.0 * (fb(P, 2.6, 365, 3) - .5); rim = np.exp(-((z - 1.0 - rag) / 1.25) ** 2) * sm(z, 7, 3) * (np.linalg.norm(P - NECK[-1], axis=-1) < 17); c = mix(c, ramp(hx("1c0505", "4a0e10", "842420", "b64a3c", "d88a70"), .42 + .8 * n3 + .5 * n2), rim * .80); h = h + .5 * rim * (n3 + .3)                                                                                              # here they cut when they took his face
+    kb = sm(r, .50, .64); mel = fb(P, 1.1, 333, 3) - .5; c = mix(c, ramp(CHAR, .5 + 1.3 * mel), kb * .9); h = h * (1 - .4 * kb) + kb * .9 * mel; w = .13 + .42 * tight * (.4 + .6 * strand) + .28 * k * (1 - kb) + .5 * kb * sm(mel, .05, .2) + .8 * rim; return mix(c, (120, 36, 26), sm(vein(P, 1.7, 335), .05, .012) * kb * .7), h, w
+def skinned(B, bone, pts, W, D, sides, F=(0, 0, -1), far=1.5, res=4.6, caps=(0, 0), own="limbs", look=None, dim=.46):
     """rings round a limb, pushed out to the sculpt: where two limbs meet, both lie on the same surface. bone: a name, or one for each gap. caps: close an end. own: the sculpt for what lies buried in another part until it moves; None: it never moves, leave those faces out"""
+    look = look or hide_at
     f, f2 = flesh(), flesh(own or "limbs"); C, C2 = Clay([("hide", f)]), Clay([("hide", f2)]); lost = []; P = np.array(pts, float); n = len(P); T = nrm_(np.gradient(P, axis=0)); F = V(*F); R_ = []
     for i in range(n):
         g = nrm_(F - T[i] * (T[i] @ F)); S_ = np.cross(T[i], g); ring = []
@@ -257,33 +277,42 @@ def skinned(B, bone, pts, W, D, sides, F=(0, 0, -1), far=1.5, res=4.6, caps=(0, 
     V_ = np.concatenate(R_); m = len(R_) - 1; I = np.eye(3); real = B.face; B.face = lambda *a, **k: real(*a, **{**k, "grow": .15})                 # bent faces overlap a little more, or light shows through the seams
     for i in range(m):
         b = bone if isinstance(bone, str) else bone[min(max(i - caps[0], 0), len(bone) - 1)]; F_ = [[i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k] for k in range(sides)]
-        for c_, Fs in ((C, [q for q in F_ if not any(lost[v] for v in q)]), (C2, [q for q in F_ if any(lost[v] for v in q) and own])): c_.dress(B, b, V_, Fs, lambda x, y, z: V(x, y, z), I, 1.0, lambda nm, P, N, e, o, c_=c_: hide_at(P, N, e, o) if c_ is C or own == "core" else hide_at(P, N, np.minimum(e, .25), np.maximum(o, .15)), res, out=.5, far=1.8, even=.6)
+        for c_, Fs in ((C, [q for q in F_ if not any(lost[v] for v in q)]), (C2, [q for q in F_ if any(lost[v] for v in q) and own])): c_.dress(B, b, V_, Fs, lambda x, y, z: V(x, y, z), I, 1.0, lambda nm, P, N, e, o, c_=c_: look(P, N, e, np.minimum(o, .55)) if c_ is C or own == "core" else look(P, N, np.minimum(e, .25), np.minimum(np.maximum(o, .15), .5)), res, out=.5, far=1.8, even=.6, dim=dim)
     B.face = real
 def trunkform(v, th): a = abs(th); return 1 + .07 * math.exp(-(a / .4) ** 2) * (v > .3) - .07 * math.exp(-((a - .95) / .4) ** 2) + .05 * math.exp(-((a - math.pi) / .35) ** 2)
 def onback(z): T, _, D = TRUNK; Z = [p[2] for p in T][::-1]; return float(np.interp(z, Z, [p[1] + d * .525 for p, d in zip(T, D)][::-1]))
-def build(heads=16):
-    S = skeleton(); B = Body(lo=(-52, -6, -96), hi=(52, 76, 84), step=.8); T, W, D = TRUNK; zs = [45, 41, 36, 30.5, 25, 19.5, 14, 8.5, 3, -2.5, -8, -13.5, -19, -24]; Z = [p[2] for p in T][::-1]; at = lambda a: [float(np.interp(z, Z, a[::-1])) for z in zs]
-    skinned(B, ["pelvis"] * 5 + ["belly"] * 4 + ["chest"] * 5, list(zip([0] * 14, at([p[1] for p in T]), zs)), at(W), at(D), 16, (0, -1, 0), 1.32, caps=(0, 1), own="core")
+def build(heads=14):
+    S = skeleton(); B = Body(lo=(-52, -6, -96), hi=(52, 76, 84), step=.8); T, W, D = TRUNK; zs = [45, 40, 34, 27.5, 21, 14, 7, 0, -6.5, -13, -19, -24]; Z = [p[2] for p in T][::-1]; at = lambda a: [float(np.interp(z, Z, a[::-1])) for z in zs]
+    skinned(B, ["pelvis"] * 4 + ["belly"] * 2 + ["chest"] * 6, list(zip([0] * 12, at([p[1] for p in T]), zs)), at(W), at(D), 14, (0, -1, 0), 1.32, caps=(0, 1), own="core")
     for z, h, b, n in ((-17, .9, 2.6, "chest"), (-9, 1.3, 3.0, "chest"), (0, 1.5, 3.2, "chest"), (9, 1.3, 3.0, "belly"), (18, .9, 2.6, "belly")):    # spines, sawn flat
         y = onback(z); sl = (onback(z - 2) - onback(z + 2)) / 4; up = un(V(0, 1, sl + .15)); a = V(0, y - 3, z); e = a + up * (h + 2.9); B.loft(n, [a, a + up * 3, e], [b * 1.6, b, b * .8], sawn(), [b * 2.6, b * 1.8, b * 1.5], sides=6); r = V(b * .36, 0, 0); g = un(np.cross(up, V(1, 0, 0))) * b * .72; B.face(n, [e - r - g, e + r - g, e + r + g, e - r + g], e - up, sawn_top(), flatargs(e), 6, grow=.3)
     mid = lambda a, b, t: tuple(V(*a) * (1 - t) + V(*b) * t); N_ = NECK
-    for i, (w, d) in enumerate((((16.5, 14.4, 12.8), (22, 18.5, 16)), ((13.4, 12.2, 11.2), (17, 15, 13.6)), ((11.6, 10.6, 9.8), (14, 12.6, 11.6)))): skinned(B, f"neck{i+1}", [mid(N_[i], N_[i + 1], -.22 if i else -.5), mid(N_[i], N_[i + 1], .4), mid(N_[i], N_[i + 1], 1.08)], w, d, 12, (0, -1, -.2), 1.3, own="core")
+    for i, (w, d) in enumerate((((15, 13, 11.6), (20, 17, 15)), ((12.2, 11.2, 10.4), (16, 14, 12.8)), ((10.8, 10, 9.4), (13.2, 12, 11.2)))): skinned(B, f"neck{i+1}", [mid(N_[i], N_[i + 1], -.22 if i else -.95), mid(N_[i], N_[i + 1], .4), mid(N_[i], N_[i + 1], 1.08)], w, d, 10, (0, -1, -.2), 1.3, own="core")
     a = NECK[-1]; ax = TILT @ V(0, 0, -1); B.loft("head", [a - ax * 4.0, a - ax * 1.4, a + ax * 1.6], [9.0, 11.4, 9.6], leather(.46, 1.5, 1., back=.6), [10.4, 12.6, 10.6], sides=10, F=(0, -1, 0)); head_(B, heads)
-    for i, r in enumerate(((12.4, 11, 9.6), (9.4, 8, 6.7), (6.6, 5.3, 4.1), (4.0, 2.4, .7))): skinned(B, f"tail{i+1}", [mid(TAIL[i], TAIL[i + 1], -.12 if i else -.4), mid(TAIL[i], TAIL[i + 1], .5), mid(TAIL[i], TAIL[i + 1], 1.06 if i < 3 else 1.0)], r, r, 10 if i < 2 else 7, (0, -1, 0), 1.3, own="core")
+    for i, r in enumerate(((11.6, 10, 8.6), (8.4, 7.4, 6.3), (6.2, 5.5, 4.9), (4.8, 4.5, 4.2))): skinned(B, f"tail{i+1}", [mid(TAIL[i], TAIL[i + 1], -.12 if i else -.4), mid(TAIL[i], TAIL[i + 1], .5), mid(TAIL[i], TAIL[i + 1], 1.06 if i < 3 else 1.0)], r, r, 9 if i < 2 else 7, (0, -1, 0), 1.3, own="core", caps=(0, i == 3))
+    a = TAIL[4]; d = un(TAIL[4] - TAIL[3]); B.loft("tail4", [a - d * 1.5, a + d * 1.0, a + d * 1.9], [3.9, 3.6, 2.2], paint_(lambda q: (ramp(CHAR, .5 + 1.2 * (fb(q.P, 1.1, 333, 3) - .5)), fb(q.P, 1.1, 333, 3), .4 + 0 * q.u), 5), sides=7, F=(0, 1, 0), dome=(0, .2)); B.loft("tail4", [a + d * .6, a + d * 2.9], [2.0, 1.7], sawn(), sides=6, F=(0, 1, 0), dome=(0, .25))          # the last bone, cut through
     lo = leather()
     def side(s, n):
         m = lambda p: V(p[0] * s, p[1], p[2]); L = lambda *p: [m(x) for x in p]
-        skinned(B, "scap_" + n, L((6.6, 50, -7), (9.2, 46.5, -10), (11.6, 42.4, -13), (13.6, 38.0, -12.6), (14.6, 33.6, -12.0)), (10, 13, 15, 14, 11), (15, 19, 21, 18, 13), 11, (0, 0, -1), 1.35, own=None)
-        skinned(B, "arm_" + n, L((12.6, 41.5, -14.6), (14.8, 37.4, -11), (17.0, 33.8, -6.6), (19.2, 30.4, -1.8), (21.0, 27.8, 1.8), (22.0, 26.4, 3.8)), (12, 12.6, 12, 10.4, 8.6, 6.0), (15, 15.6, 15, 13, 10, 7.0), 12, (0, 0, -1), 1.35, caps=(1, 1))
-        skinned(B, "fore_" + n, L((21.7, 28.6, 3.4), (21.2, 25.6, 1.0), (20.4, 21.8, -2.0), (19.0, 17.2, -5.8), (17.8, 13.4, -9.0), (17.0, 10.4, -11.6)), (6.6, 9.4, 11, 9.4, 7.2, 6.2), (7, 10.4, 12, 10, 7.6, 6.6), 11, (0, 0, -1), 1.35, caps=(1, 0))
+        skinned(B, "scap_" + n, L((6.8, 49.6, -7.4), (10.2, 44.8, -11.6), (13.0, 39.4, -12.8), (14.4, 34, -12.0)), (9.6, 12.6, 12.6, 9.6), (15, 19, 18, 12.5), 10, (0, 0, -1), 1.35, own=None)
+        skinned(B, "arm_" + n, L((12.8, 41.0, -14.2), (15.4, 36.4, -9.6), (18.2, 32.0, -4.0), (20.6, 28.4, .8), (21.9, 26.6, 3.4)), (10.6, 11.4, 10.4, 8.0, 5.4), (13.6, 14.4, 13, 9.6, 6.4), 10, (0, 0, -1), 1.35, caps=(1, 1))
+        skinned(B, "fore_" + n, L((21.7, 28.4, 3.2), (21.0, 24.4, .2), (19.8, 19.6, -3.8), (18.2, 14.6, -8.0), (17.0, 10.4, -11.6)), (5.8, 8.8, 9.0, 6.6, 5.8), (6.2, 9.8, 9.6, 7.0, 6.2), 10, (0, 0, -1), 1.35, caps=(1, 0))
         d = un(WRIST - ELBOW); w = WRIST; B.loft("fore_" + n, [m(w - d * 15.0), m(w - d * 13.4), m(w - d * 12.4)], [7.0, 8.4, 7.4], lo, [7.8, 9.4, 8.2], sides=9, F=(0, 0, -1), dome=(0, .3))          # one roll of hide, pushed up by the iron
         iron_hand(B, n, s); u = un(STUB - STUB0); skinned(B, "stub_" + n, [m(STUB0 - u * 1.5), m(STUB0 + u * 2), m(STUB0 + u * 5), m(STUB0 + u * 8), m(STUB - u * 2.0)], (12, 9.4, 8, 7, 6.6), (14, 11, 8.6, 7.4, 7), 10, (0, 0, -1), 3.0); cap_(B, n, s)
-        skinned(B, "thigh_" + n, L((6.8, 35.4, 35), (8.2, 31.8, 33), (9.8, 27.8, 30.6), (11.2, 24, 28), (12.2, 20.6, 25.6), (12.8, 17.8, 23.4)), (13, 14.6, 14, 11.6, 8.8, 6.2), (18, 20, 18, 14, 10, 7), 12, (0, 0, -1), 1.35, caps=(1, 1)); legs_(B, n, s)
-        cloth(B, "arm_" + n, [[m(p) for p in r] for r in (((11.5, 37, -12), (16, 33, -5), (20, 28, 1.0)), ((11.6, 27, -8), (16, 22.6, -.4), (21, 22.6, 5.6)), ((12, 21.5, -5), (16.4, 17.6, 2), (21.2, 20, 7)))], flap(.48), up=(s, 0, 0))         # hide that was made for wings, hanging from the arm
-        cloth(B, "belly", [[m(p) for p in r] for r in (((7.6, 29.5, -4), (8.6, 28.5, 5), (7.8, 28, 15), (6, 28.6, 24)), ((12.2, 20.6, -3), (12.6, 17, 5.6), (11.6, 16.6, 15), (9.2, 20, 23.4)), ((11.4, 15.4, -1.4), (11.4, 11.6, 6), (10.4, 11.8, 14.4), (8.6, 17, 22)))], flap(.50), up=(s, .1, 0))
+        skinned(B, "thigh_" + n, L((6.6, 35.6, 34.6), (8.4, 31.2, 32.4), (10.4, 26.0, 29.2), (11.9, 21.0, 25.8), (12.7, 17.9, 23.6)), (11, 12.2, 10.6, 7.4, 5.0), (15, 16.6, 14, 9.6, 5.8), 10, (0, 0, -1), 1.35, caps=(1, 1)); legs_(B, n, s)
+        cloth(B, "arm_" + n, [[m(p) for p in r] for r in (((12.5, 37.4, -11.5), (17, 32.6, -4.4), (20.6, 27.8, 1.2)), ((12.8, 30.4, -8.6), (17.2, 26.4, -1.0), (21.2, 23.8, 3.6)))], flap(.48), up=(s, 0, 0))         # hide that was made for a wing, hanging from the arm
     mirror(side)
-    cloth(B, "wattle1", [[(.2, 24.5, -19), (-.2, 26, -26), (0, 27, -33), (.2, 28, -40)], [(1.4, 15, -19), (-1.7, 15.4, -26.5), (1.2, 18.6, -34), (-.5, 23, -41.6)], [(.2, 10.4, -19), (1.2, 9, -26), (-1.2, 13.6, -34.4), (.2, 20, -42.4)]], flap(.52)); cloth(B, "apron", [[(0, 20, -13), (0, 19.6, -2), (0, 19.8, 9), (0, 21.6, 20)], [(1.6, 13, -12), (-1.6, 11.4, -1), (1.4, 12, 10), (-.6, 16, 20)], [(.2, 9, -10.5), (.9, 6.6, 0), (-1.1, 8, 10.4), (.4, 13.6, 20)]], flap(.52))
+    cloth(B, "wattle1", [[(.1, 27.5, -20), (-.1, 28, -27), (0, 28.5, -34), (.1, 29, -40.5)], [(.9, 20.4, -20), (-1.1, 20.2, -27), (.8, 22.6, -34.4), (-.3, 26, -41.4)]], flap(.52)); cloth(B, "apron", [[(0, 26.5, -12), (0, 27, -2), (0, 28.6, 9), (0, 30, 20)], [(1.0, 18.6, -11), (-1.1, 18.4, -1), (.9, 21, 10), (-.4, 25.4, 20)]], flap(.52))
+    for bone, p, d, L_ in (("neck1", (3.4, 42.6, -27), (.5, .25, 1), 7), ("neck2", (-2.4, 40.4, -31), (-.4, .3, 1), 6), ("chest", (-7.2, 50.6, -12), (-.5, .2, 1), 8), ("chest", (5.0, 53.4, -4), (.2, .35, 1), 7), ("belly", (-4.0, 52.0, 12), (-.3, .15, 1), 8), ("pelvis", (4.6, 46.0, 28), (.3, .1, 1), 9), ("pelvis", (-3.6, 42.6, 36), (-.25, .1, 1), 8), ("tail2", (2.0, 35.6, 53), (.3, .2, 1), 7), ("arm_l", (19.6, 33.6, -2), (.5, -.1, 1), 7), ("arm_r", (-17.4, 37.0, -6), (-.5, .1, 1), 8)):    # the few feathers they missed
+        p, d = V(*p), un(V(*d)); d = un(d * (.5, 0, 1) + V(0, -.30, 0)); w = un(np.cross(d, V(np.sign(p[0]) * 1.0, .55, 0))) * 1.5; e = p + d * L_; B.face(bone, [p - w * .5, p + w * .5, e + w, e - w], p - V(0, 3, 0), feather(ragged=.5), flatargs(p), 5, two=True, grow=.02)
     return S, B
+FEATHER = hx("050507", "0c0d13", "171a26", "272c40", "46506e", "8692ae")
+def feather(ragged=0., gloss=1., res=5):
+    """one feather, u across, v along: a pale shaft, barbs that slant off it, black with oil in it: blue, green, violet by the way it lies"""
+    def f(q):
+        P = q.P; x = (q.u - .5) * 2; a = np.abs(x); barb = np.mod(q.v * 16 - a * 2.6 + .5 * (fb(P, 2, 701, 2) - .5), 1); b = .5 + .5 * np.cos(barb * 2 * np.pi); n = fb(P, 5, 703, 2) - .5; c = ramp(FEATHER, .26 + .16 * (b - .5) + .20 * n + .10 * (1 - a)); hue = .5 + .5 * np.sin(q.v * 5 + 3 * n + x); oil = mix(mix(c * 0 + np.array((26, 60, 92.)), (24, 84, 74), hue), (72, 42, 104), sm(hue, .2, 0)); c = mix(c, oil, gloss * .20 * sm(b * (1 - .5 * a), .35, .95)); sh = sm(a, .10, .04); c = mix(c, (70, 66, 68), sh * .55)
+        wide = 1 - np.clip((q.v - .72) / .28, 0, 1) ** 2.2 * .96; split = ragged * (vn(np.stack((np.floor(q.v * 9 - a * 1.6), np.sign(x) * 7, 0 * x), -1), 1.0, 705) - .32); return c, .30 * b + .3 * sh, .45 + 0 * a, (a > wide) | (a > 1 - split)
+    return paint_(f, res, .1, .2)
 def flatargs(e):
     from types import SimpleNamespace as NS
     return lambda u, v: NS(N=np.broadcast_to(V(0, 1., 0), u.shape + (3,)).copy(), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u)

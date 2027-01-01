@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: **only the naked body, round 4; no metal until he says it is done** (his word, 2027-01-01, 01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body, **round 5**, and what the species was before; waits for his look. **No metal until he says the naked one is done** (2027-01-01, 01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## His words (2027-01-01, 00:35), tidied
 
@@ -31,6 +31,21 @@ Not in the repository; their outline of the head lives on as numbers (`SKULLLINE
 2. **Head:** lump on the crown, drooping tip with **two points**, jaw that hooks up, **the nostril goes right through** from one side to the other, **tongue like a woodpecker's**: long, straight, barbed.
 3. **Armour, broad concept:** smooth spearhead with a short jagged mouth line, tall riveted sleeve over the arm, plates over one another behind; **head crack:** the steel opens and the real beak is inside.
 - **On my first skull (01:11):** it should "have these curves and not be so angular and discordant, one smooth shape". Rule for this head: no struts, no spikes, no cracks for show.
+
+## What he was before (his words, 2027-01-01, 01:55, tidied)
+
+"Imagine how it would have looked when its species was once in full splendour." The front claws and the wing stubs would have been **four wings**, and the legs basically residual: an animal **like a swift**, a bird that almost never touches the ground because of its long, strong wings. **Feathers all over, black, a long swirl of a tail.** They cut two wings, changed the other two for claws and **peeled its face off**. That is why he looks as he does.
+
+Built: [`species.py`](../../../tools/ares/species.py) on the same skull, trunk and wing roots, [portrait](../../../tools/ares/pictures/species.jpg); 1735 faces, 54 bones, moves `fly` and `glide`; on his page as "Before the capture". Mine: it is blind too (the skull has no eye), crown feathers, a little blue oil in the black, a dusty red sky. **Whether it ever appears in the game is his to say.**
+
+## Round 5, naked (2027-01-01)
+
+[Picture](../../../tools/ares/pictures/round_5_naked.jpg). His order: better textures; more muscular, the skin so loose that where its own weight draws it tight the muscles show; fewer faces, the detail into the paint; less bulky, the hanging skin too.
+
+- **2452 faces** (was 2809, guide 2500), sheet 1024 x 1024. Belly drawn up, back line as he drew it; flaps about half as long.
+- **Tight and slack** (`hide_at`): on top and over what stands out the strands of the muscle, cords and veins show; below and behind the joints it hangs in folds.
+- From the story, mine: **plucked** (rows of pits, broken quills, a few feathers they missed), a **raw torn rim where the face was cut off**, a **docked, burned tail** with the bone showing.
+- Flaws left: dark creases before and behind the shoulder, small slivers of light under the breast, folds on the upper arm a little pixelated.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 

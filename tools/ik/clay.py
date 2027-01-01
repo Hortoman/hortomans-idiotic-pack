@@ -99,8 +99,8 @@ class Clay:
         F = pair(V, keep, flat)
         if twin: m = len(V); V = np.concatenate((V, V * (-1, 1, 1))); F = F + [[i + m for i in f][::-1] for f in F]
         return V, F
-    def dress(s, B, bone, V, F, place, turn, k, look, res=6., out=1.3, far=3.4, sss=1.0, hole=False, two=False, NV=None, even=.85):
-        """place(p): from the clay's measure into the body's; turn: its rotation; k: its scale. hole: where the look inwards meets nothing the face is open"""
+    def dress(s, B, bone, V, F, place, turn, k, look, res=6., out=1.3, far=3.4, sss=1.0, hole=False, two=False, NV=None, even=.85, dim=.93):
+        """place(p): from the clay's measure into the body's; turn: its rotation; k: its scale. hole: where the look inwards meets nothing the face is open. dim: the deepest shadow (a face that lies inside the sculpt until something moves would bake black)"""
         NV = {i: s.N(V[i], .5) for t in F for i in t} if NV is None else NV
         for t in F:
             K = [V[i] for i in t] if len(t) == 4 else [V[t[0]], V[t[1]], V[t[2]], V[t[2]]]; M = [NV[i] for i in t] if len(t) == 4 else [NV[t[0]], NV[t[1]], NV[t[2]], NV[t[2]]]; W = [place(*p) for p in K]; n0 = nrm_(np.cross(K[2] - K[0], K[3] - K[1])); mid = sum(W) / 4
@@ -113,7 +113,7 @@ class Clay:
                 for i, (nm, _) in enumerate(s.parts):
                     m = w == i
                     if m.any(): c[m], h[m], wt[m] = look(nm, H[m], n[m], np.clip(edge[m] - .25, 0, 1), np.clip(oc[m] - .25, 0, 1)); raw |= m & (nm in ("fire", "void"))
-                q.N = nrm_(n @ turn.T); a = np.clip(oc * .80, 0, .93)[..., None] * (1 - raw[..., None]); keep_ = c.copy(); c = c * (1 - a * np.array((.90, .98, .96))); r = (c, h, wt * (1 - .7 * np.clip(oc, 0, 1)))
+                q.N = nrm_(n @ turn.T); a = np.clip(oc * .80, 0, dim)[..., None] * (1 - raw[..., None]); keep_ = c.copy(); c = c * (1 - a * np.array((.90, .98, .96))); r = (c, h, wt * (1 - .7 * np.clip(oc, 0, 1)))
                 c = lit(c, h, r[2], q.N, *axes(q.P), res, sss); c = np.where(raw[..., None], keep_, c)
                 if even: g = lambda y: .66 + .40 * np.clip(.5 + .5 * y, 0, 1); c = c * (1 + even * (np.clip(g(q.N[..., 1]) / g(float((turn @ n0)[1])), .72, 1.38) - 1))[..., None]       # the game lights each flat plate by itself; what it will do wrong is painted in the other way, so the seams go
                 if hole: c = c.copy(); c[miss] = np.nan
