@@ -61,3 +61,5 @@ A ragged brown sheet with noise holes reads as **rust**. What makes it skin (`pe
 Seven worms on one skeleton: what tells them apart at ten blocks is the **outline** (twigs, suckers, an apron of fat, splinters, lumps), paint comes second. A second state (full of blood) must keep the skin of the first: multiply the red **into** the pattern, do not paint it over (`FED`). Fatness is a scale on leaf bones that carry only the body, so no second model and no change to any move.
 
 **Sheets:** a body painted with `few(200)` fits a PNG with a palette, pixel for pixel the same: 16 MB of sheets became 6 (2026-12-31, not tried in the game yet).
+
+**Bare skin that reads as mud or chocolate (Ares, 2027-01-01):** brown shade on brown skin. Pale skin is shaded with rose and violet (multiply green most, red least), blue veins thin, fat yellow, no dirt, hardly any shine.

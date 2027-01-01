@@ -2,7 +2,22 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: naked body, **round 5**, and what the species was before; waits for his look. **No metal until he says the naked one is done** (2027-01-01, 01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body, **round 6**, waits for his look; the living species: "looks great" (2027-01-01, 02:20). **The whole fight is told, below.** No metal until he says the naked one is done (01:38). Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+
+## The fight, as he told it (2027-01-01, 02:20, tidied)
+
+**What it means:** a forgotten weapon, left behind by masters long gone, that could never die, found by a player who helps it **without knowing**.
+
+**Place:** he hangs by the stumps from chains in the middle of a giant room at the bottom of the factory. A shaft joins that pit to the rest of the factory.
+
+| Phase | What he is | What he does |
+|---|---|---|
+| 1, armour | fully armoured | gathers a lot of speed and tries to **ram** you; if you get out of the way he rolls and turns, for he only wants to get at you, **even if it harms himself**. Like some monsters of Monster Hunter, and Darkeater Midir |
+| 2, helmet open | **forces his own helmet open with his claws** | the blows we already have (scissor, harpoon, reap) come in between the moves of phase 1. **A grab:** he skewers you on one claw and **throws** you if it does not kill, **chews** you if it does |
+| 3, naked | loses the whole armour; lava, or bashing the walls: he is not sure | at the end he **fakes his death**; the player believes it |
+| 4, the original form | his back opens, **like a phoenix, and the original form flies out** ([species](#what-he-was-before-his-words-2027-01-01-0155-tidied)) | he wants ideas; "pretty straightforward and clean" |
+
+**The end: nobody dies.** When it has taken enough it comes down to the ground and **looks straight at the player, with the kind of plea a herd animal uses**; both understand that they were not meant to fight each other. It **drops what is expected of the fight** and flies away up the shaft.
 
 ## His words (2027-01-01, 00:35), tidied
 
@@ -46,6 +61,10 @@ Built: [`species.py`](../../../tools/ares/species.py) on the same skull, trunk a
 - **Tight and slack** (`hide_at`): on top and over what stands out the strands of the muscle, cords and veins show; below and behind the joints it hangs in folds.
 - From the story, mine: **plucked** (rows of pits, broken quills, a few feathers they missed), a **raw torn rim where the face was cut off**, a **docked, burned tail** with the bone showing.
 - Flaws left: dark creases before and behind the shoulder, small slivers of light under the breast, folds on the upper arm a little pixelated.
+
+## Round 6, naked (2027-01-01)
+
+His word: "looks a bit like he's covered in chocolate or mud". Cause: brown shade on brown skin, brown blots, a wet shine. Now [a plucked bird](../../../tools/ares/pictures/round_6_naked.jpg): rose and cream, yellow fat, slate where the black feathers grew, **shade rose and violet, never brown**, raised goosebumps, dull.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 
