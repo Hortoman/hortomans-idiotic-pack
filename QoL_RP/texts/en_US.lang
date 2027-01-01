@@ -350,3 +350,6 @@ item.spawn_egg.entity.qol:rock_troll.name=Rock Troll Spawn Egg
 item.spawn_egg.entity.qol:soldier_ant.name=Soldier Ant Spawn Egg
 item.spawn_egg.entity.qol:tree_lurker.name=Tree Lurker Spawn Egg
 item.spawn_egg.entity.qol:worker_ant.name=Worker Ant Spawn Egg
+entity.qol:ares_1.name=War Engine Ares
+entity.qol:ares_2.name=Runaway Ares
+entity.qol:ares_3.name=Forgotten Abomination

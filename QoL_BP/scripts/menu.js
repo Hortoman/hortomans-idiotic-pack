@@ -5,6 +5,7 @@ import { giveChain, giveEyes, SWORD, HILT } from "./chainsword.js";
 import { fightHere, stopHere, toSummit, summonHere } from "./humbaba.js";
 import { fightHere as hydraHere, stopHere as hydraAway } from "./hydra.js";
 import { fightHere as nyarHere, stopHere as nyarAway } from "./nyarlathotep.js";
+import { fightHere as aresHere, stopHere as aresAway } from "./ares.js";
 import { digHere as caveHere, seek as caveSeek } from "./cenote.js";
 import { bossGear } from "./boss_gear.js";
 import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
@@ -976,8 +977,14 @@ const NYAR_PAGE = page("Nyarlathotep §7(BETA)", "Boss without a home yet. Flat 
   action("Take him away", "Him, his towers and all worms", ICON("back"), (player) => { nyarAway(player); return "close"; }),
 ]);
 
+const ARES_PAGE = page("Ares §7(BETA)", "Boss without a home yet. Flat open ground, 50 wide", ICON("mars"), [
+  BOSS_KIT,
+  ...[[1, "War Engine Ares", "The whole fight, first body to last"], [2, "Runaway Ares", "Nothing holds his mouth. Let him run into walls"], [3, "Forgotten Abomination", "Naked, and nothing stops him"]].map(([n, name, sub]) => action(`Phase ${n}: ${name}`, sub, ICON("tools"), (player) => { try { aresHere(player, n); } catch (e) { warnOnce("ares-here", e); } return "close"; })),
+  action("Take him away", "Ends the fight", ICON("back"), (player) => { aresAway(player); return "close"; }),
+]);
+
 /** every boss, each body of his, right where you stand */
-const BOSSES_PAGE = page("Boss Tests §7(BETA)", "Humbaba, the Pale Hydra, Nyarlathotep", "textures/items/qol_humbaba_eye", [HUMBABA_PAGE, HYDRA_PAGE, NYAR_PAGE, BOSS_KIT]);
+const BOSSES_PAGE = page("Boss Tests §7(BETA)", "Humbaba, the Pale Hydra, Nyarlathotep, Ares", "textures/items/qol_humbaba_eye", [HUMBABA_PAGE, HYDRA_PAGE, NYAR_PAGE, ARES_PAGE, BOSS_KIT]);
 
 const cave = (what) => (player) => { try { caveSeek(player, what); } catch (e) { warnOnce("cenote-" + what, e); } return "close"; };
 const CENOTE_PAGE = page("The Hydra's Cave", "Find one, go there, or dig one", ICON("cenote"), [

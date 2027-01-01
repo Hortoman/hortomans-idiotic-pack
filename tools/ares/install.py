@@ -1,5 +1,51 @@
-"""Puts Ares into the pack from models/game. Run again after the exporter; never edit what it writes. Example: tools/humbaba/living/install.py"""
-import sys
+"""Puts Ares into the pack: his drawn bodies (models/game/hull and naked, written by moves.py) and the moves of fight.py, through tools/boss/pack_boss.py. Never edit what it writes; draw again and run this again.
+    python3 install.py            everything      python3 install.py 2:butt,ram 3:frenzy      only these moves drawn again, the rest from ~/.cache/ares (the first full run makes it)
+Bodies: 1 War Engine Ares and 2 Runaway Ares wear the same model and sheet, and the render controller hides the one or the other state of his jaw pistons (blown.py); 3 the Forgotten Abomination, naked. The doll (bone prey) stays out of the pack."""
+import json, shutil, sys, tempfile
 from pathlib import Path
-HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE.parent / "boss")); from pack_boss import pack_boss
-if __name__ == "__main__": pack_boss(dict(name="ares", src=HERE / "models/game", by="tools/ares/install.py", scale=1.5, dark=(), bodies={"1": "phase1"}, names={"1": "Ares"}, health={"1": 500}, box={"1": (1.6, 4.0)}))
+HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE.parent / "ik"), str(HERE.parent / "boss")]
+import numpy as np
+import fight, grab, chains, exo, blown, naked, bedrock
+from pack_boss import pack_boss, RP, save
+NAMES = {"1": "War Engine Ares", "2": "Runaway Ares", "3": "Forgotten Abomination"}; HEALTH = {"1": 400, "2": 440, "3": 400}; FOLDER = {"1": "engine", "2": "runaway", "3": "abomination"}; SRC = {"1": "hull", "2": "hull", "3": "naked"}
+CACHE = Path.home() / ".cache/ares"; N = fight.LIMBS
+def bodies():
+    """only the skeletons are needed here, with every bone the model has"""
+    return {"hull": exo.hull()[0], "naked": naked.build()[0]}
+def one(S, b, only=None):
+    """-> clips, joints, moves of one body"""
+    f = CACHE / f"{b}.json"
+    if only is not None and not only: q = json.loads(f.read_text()); return q["clips"], q["joints"], q["mv"]
+    M = fight.all_(S, int(b)); know = {k: v[3] for k, v in M.items()}; M = {k: v[:3] for k, v in M.items() if not only or k in only or k == "idle"}; M = chains.hang(S, M, 1.3 if b == "3" else 4.2); clips, joints, mv = {}, {}, {}
+    if "prey" in S.names(): grab.carry(S, M)
+    for k, (F, sec, loop) in M.items():
+        x = know[k]; sec = len(F) / 20 if loop and k != "walk" else sec; clips[k] = bedrock.animation(S, F, sec, loop, tol=(.35, .05)); clips[k]["bones"].pop("prey", None); J = np.array([fight.points(S, P) for P in F]); n = round(sec * 20)
+        if len(F) != n + (0 if loop else 1): i = np.arange(n + (0 if loop else 1)) * len(F) / n; a = np.floor(i).astype(int) % len(F); w = (i % 1)[:, None, None]; J = J[a] * (1 - w) + J[(a + 1) % len(F)] * w          # drawn slower or faster than it is played
+        joints[k] = np.round(J, 3).tolist(); m = dict(seconds=round(sec, 4), loop=loop)
+        if x.get("strikes"): m["strikes"] = [dict(a=p, b=q, limb=l, power=w) for p, q, l, w in x["strikes"]]
+        if x.get("events"): m["events"] = [dict(frame=t, what=w) for t, w in x["events"]]
+        if x.get("road"): m["road"] = [round(-v, 3) for v in x["road"]]
+        for w in ("blocks_a_second", "open", "links", "tells", "behind"):
+            if x.get(w): m[w] = x[w]
+        if x.get("hold"):
+            H = J[:, 21] - (0, .95, 0); mouth = (J[:, 5] + J[:, 6] + J[:, 7]) / 3 - (0, .8, 0)
+            if k == "devour":
+                for i in range(len(H)): w = float(np.clip((i - 37) / 4, 0, 1)); H[i] = H[i] * (1 - w) + mouth[i] * w
+            H[:, 1] = np.maximum(.02, H[:, 1]); m["held"] = np.round(H, 2).tolist()
+        mv[k] = m
+    if only: q = json.loads(f.read_text()); keep = lambda A, B: {**A, **{k: v for k, v in B.items() if k in only}}; clips, joints, mv = keep(q["clips"], clips), keep(q["joints"], joints), keep(q["mv"], mv)
+    clips = json.loads(json.dumps(clips)); CACHE.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(dict(clips=clips, joints=joints, mv=mv))); return clips, joints, mv
+def main():
+    want = {a.split(":")[0]: a.split(":")[1].split(",") for a in sys.argv[1:] if ":" in a}; S = bodies() if not want or True else {}; out = Path(tempfile.mkdtemp())
+    for b, folder in FOLDER.items():
+        clips, J, mv = one(S[SRC[b]], b, want.get(b, [] if want else None)); d = out / folder; d.mkdir(parents=True); n = f"ares_{folder}"; src = HERE / "models/game" / SRC[b]; g = json.loads((src / f"ares_{SRC[b]}.geo.json").read_text()); q = g["minecraft:geometry"][0]
+        for e in q["bones"]:
+            if e["name"] in grab.PREY: e.pop("cubes", None)
+        q["bones"] = [e for e in q["bones"] if e["name"] not in grab.PREY]; q["description"].update(visible_bounds_width=18, visible_bounds_height=12, visible_bounds_offset=[0, 3, 0]); have = {e["name"] for e in q["bones"]}; miss = {x for c in clips.values() for x in c["bones"]} - have; assert not miss, (b, miss)
+        (d / f"{n}.geo.json").write_text(json.dumps(g)); (d / f"{n}.animation.json").write_text(json.dumps(dict(format_version="1.8.0", animations={f"animation.{n}.{k}": v for k, v in clips.items()}))); shutil.copy(src / f"ares_{SRC[b]}.png", d / f"qol_{n}_a.png"); (d / f"{n}.joints.json").write_text(json.dumps(J)); (d / f"{n}.moves.json").write_text(json.dumps(mv)); print(b, len(mv), "moves", flush=True)
+    pack_boss(dict(name="ares", src=out, by="tools/ares/install.py", scale=1.0, dark=(), bodies=FOLDER, wears={"2": "engine"}, names=NAMES, health=HEALTH, box={b: (2.8, 3.2) for b in FOLDER}))
+    for b, off in (("1", blown.BLOWN), ("2", blown.WHOLE)):                                             # one model, two states of the mouth
+        n = f"ares_{FOLDER[b]}"; p = RP / f"render_controllers/{n}.render_controllers.json"; r = json.loads(p.read_text()); r["render_controllers"][f"controller.render.qol_{n}"]["part_visibility"] = [{"*": True}, *[{x + s: False} for x in off for s in "lr"]]; save(p, r)
+    shutil.rmtree(out)
+    for p in sorted([*RP.glob("animations/ares_*"), *RP.glob("models/entity/ares_*"), *RP.glob("textures/entity/ares/*")]): print(p.name, p.stat().st_size // 1024, "KB")
+if __name__ == "__main__": main()

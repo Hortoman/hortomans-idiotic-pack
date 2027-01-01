@@ -32,7 +32,7 @@ export function turdLives(dim, block, kind, rnd = Math.random) {
 /** who smells best: the nearest living thing that is not huge, tame or a worm */
 function prey(w) {
   const e = w.e, l = e.location; let best, near = SEE;
-  for (const q of e.dimension.getEntities({ location: l, maxDistance: SEE, excludeFamilies: ["qol_poop_worm", "inanimate", "qol_still", "qol_humbaba", "qol_hydra", "qol_nyarlathotep", "qol_nyarlathotep_worm"], excludeTypes: ["minecraft:item", "minecraft:armor_stand"] })) { try { if (!q.getComponent("minecraft:health") || isDown(q)) continue; if (q.typeId === "minecraft:player" ? spared(q) : massive(q) || tame(q)) continue; const d = Math.hypot(q.location.x - l.x, (q.location.y - l.y) * 1.5, q.location.z - l.z); if (d < near) { near = d; best = q; } } catch { /* gone */ } }
+  for (const q of e.dimension.getEntities({ location: l, maxDistance: SEE, excludeFamilies: ["qol_poop_worm", "inanimate", "qol_still", "qol_humbaba", "qol_hydra", "qol_nyarlathotep", "qol_ares", "qol_nyarlathotep_worm"], excludeTypes: ["minecraft:item", "minecraft:armor_stand"] })) { try { if (!q.getComponent("minecraft:health") || isDown(q)) continue; if (q.typeId === "minecraft:player" ? spared(q) : massive(q) || tame(q)) continue; const d = Math.hypot(q.location.x - l.x, (q.location.y - l.y) * 1.5, q.location.z - l.z); if (d < near) { near = d; best = q; } } catch { /* gone */ } }
   return best && { q: best, d: near };
 }
 const leave = (w) => { act(w, "sink"); sound(w.e.dimension, "mob.slime.small", w.e.location, 0.5, 1); };
