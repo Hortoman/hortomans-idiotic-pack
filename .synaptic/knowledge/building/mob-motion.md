@@ -2,7 +2,7 @@
 description: "Moves with weight: feet first, trunk driven by the stride, a head with its own beat, strikes, and the faults of legs"
 type: playbook
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, mobs, animation]
 ---
 
@@ -67,6 +67,17 @@ Learned on the Therizinosaurus, 2026-12-31. **Judged on drawings and films, not 
 - **Turning on the spot:** head, trunk, tail last; the chest twists over the hips, the feet planted. The speed of the clip matches the ground it covers.
 - **A gesture is a function with a side:** mirrored, it gives a second beat for nothing. Each eye has its own lids: one open eye turned to you says more than the whole body.
 - **A plate over a hinge of a long neck** needs a bone that turns half of it, or a deep look back shows steps. Each new stretch opens some slit: look from near, at three quarters.
+
+### A trunk that bends, and a turn on the spot
+
+Learned on one animal, the Baryonyx, 2027-01-01. **Measured on its files and films, not seen in the game.**
+
+- **A rigid trunk shows as equal turns of hips and chest:** measure both. Three stretches are enough for sway: two more bones.
+- **When the trunk bends, the root of the neck is stiff.** If its first stretches give freely, the chest opens in the turn.
+- **The turn:** head, chest, hips, tail. The hips drop a little first; each foot lifts, peels and lands. Never turn on a foot that bears weight: that is what "planted" means above.
+- **Hips that sway splay the thighs,** because the feet stay. Hold the thigh in line with the hips and let the knee give. If its top plates still stand off, sink the thigh into the flank; leaning it bows the legs. Too deep, and the plate of the hip cuts the thigh.
+- **Measure a foot by the beat of the step, not by how low it is,** and count slide only while it bears weight. Counting the push-off gives false alarms; a toe that floats by mistake stops counting, and its slide looks like a gain. Give the mean and the whole step beside the worst picture.
+- **Thin the keys from parent to child:** work out each bone over the keys already written for the one above, or the errors add up at the toes. Same number of keys, a third of the slide.
 
 ## Legs: the faults that make a move look rough
 

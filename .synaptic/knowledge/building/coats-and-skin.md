@@ -2,7 +2,7 @@
 description: "How to give a mob fur, feathers and scaly skin that read as such: which kind to choose, rules, weight on a phone"
 type: playbook
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, mobs, looks]
 ---
 
@@ -58,6 +58,7 @@ Drawn on the skin, no extra box. Same head, same frown, much more depth. In use:
 - **Teeth tiny and inside,** seen when it opens.
 - **Crease:** a dark line, deepest in its middle and gone at both ends, **with a lit edge just below**. The lit edge does the work: without it, it is a scratch. From the corner of the eye to the nostril, two under the eye, short ones across the nose, three at the corner of the jaw.
 - **Light by areas, not by scale:** cheekbone lit; dark stripe between eye and nose; dark under the brow, behind the ear and under the jaw. A little of the colour round the eye spreads into the cheek.
+- **On the whole body, light is one multiplied layer** over all coats, the head left out. Keep a floor (.56 on the Baryonyx, one animal, not seen in the game): below it knees and armpits turn to blotches.
 - Leave horn, lip and eye out of it, and compare before and after with the same camera: the expression must not change.
 
 ## Check

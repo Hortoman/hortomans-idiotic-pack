@@ -2,7 +2,7 @@
 description: "The bar for any animal: in which order it is drawn, when it passes, and the checks that found the faults numbers did not"
 type: playbook
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, mobs, looks]
 ---
 
@@ -52,5 +52,14 @@ An animal passes when its outline names it, its face has presence, it moves as i
 - **Our outline against the published one in numbers, part by part.** The picture alone hides one or two units.
 - **"At least as strong as before" holds for what names the animal,** not for every piece: two animals came back with paws like brushes.
 - **Before closing,** look from below, from behind, and at the armpit with the arm up: holes there never show in the usual views. To know which box shows in a crack, give each its own flat colour and read the dot.
+
+From one animal, the Baryonyx, refined after it was approved (2027-01-01; files and films, **not seen in the game**):
+
+- **Refine an approved animal on its accepted files,** not on the drawing program. With the same bones, pivots and boxes, what must not change is the same bytes: prove it by counting texels.
+- **A slit at a joint** closes by swelling the box of the joint, at no cost. Write the swelling into the box: not every viewer reads `inflate`. Look at three quarters, in mid-step.
+- **Count closed pockets of sky and open gaps:** a part that stands off leaves a notch open to the outside. Count the sky that a small disc cannot enter between the two parts, from above and at three quarters, through the whole stride.
+- **Look at the head of every coat.** An exporter that keeps faces from one coat can put them on all, and boxes painted on first look take the coat that is on: ask for the geometry before choosing a coat.
+- **Look at 150 pixels too:** light that reads near can vanish at the distance of play.
+- **Test the cause before building on it:** a good explanation changed the picture by 1 %. Put the fault back on purpose: if the old files come out byte for byte, that was the cause.
 
 Keep every state as a file, so that a trait dropped on the way can be asked back. **Several animals at once:** two pilots first, then the recipe and the shared pieces, then the rest; one owner for each file. **Forms and young:** leave out of the sheet a form that nobody will wire, its paint is paid from the first day; write the young at grown size and let the entity make it small, so that every clip fits.
