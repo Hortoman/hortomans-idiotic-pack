@@ -1,22 +1,20 @@
-// The map of the zoo on the front of the north wing, west of its door: seen from the hub. The picture is `qol:zoo_mural`, painted by tools/zoo_mural.py from the plan the game builds.
+// The map of the zoo on the front of the museum's hall, right of its door: seen on arrival. The picture is `qol:zoo_mural`, painted by tools/zoo_mural.py from the plan the game builds.
 // Under it stands a map table: a tap on it (or on the wall behind the picture) asks where to, and takes the visitor there (zoo_guide.js and zoo_isles.js say where that is, travel in zoo_isle.js does it). Both are put back when missing, so a rebuild of the zoo costs nothing. Only mock-tested.
 import { world, system } from "@minecraft/server";
-import { FLOOR } from "./zoo_land.js";
+import { DESK, HANG, MUSEUM_DIM, WALL } from "./zoo_museum.js";
 import { ZOO } from "./zoo_data.js";
-import { ZOO_ID, plan, isZooBuilding } from "./zoo.js";
+import { planIn } from "./zoo.js";
 import { ISLES, isle, isZoo } from "./zoo_isles.js";
 import { askFirst, backOf, goBack, travel } from "./zoo_isle.js";
-import { guide, goalOf, placeName, placesOf, setGoal, there, usePlan } from "./zoo_guide.js";
+import { goalIn, goalOf, houses, placeName, placesOf, setGoal, there, usePlan } from "./zoo_guide.js";
 import { showShelf } from "./forms.js";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 
 export const MURAL = "qol:zoo_mural", TABLE = "minecraft:cartography_table";
-export const WALL = { x0: -19, x1: -5, y0: FLOOR + 1, y1: FLOOR + 9, z: -23 };                    // the stone front it hangs on
-export const HANG = { x: -11.5, y: FLOOR + 2.12, z: WALL.z + 1.03 }, DESK = { x: -12, y: FLOOR + 1, z: WALL.z + 2 };
 const TAG = "qolzoo_mural", NEAR = 40;
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
-const hub = () => { try { return world.getDimension(ZOO_ID); } catch { return undefined; } };
+const hub = () => { try { return world.getDimension(MUSEUM_DIM); } catch { return undefined; } };
 
 function hang(dim) {
   const wall = dim.getBlock({ x: WALL.x0 + 1, y: WALL.y0, z: WALL.z }), desk = dim.getBlock(DESK);
@@ -24,20 +22,20 @@ function hang(dim) {
   const all = dim.getEntities({ type: MURAL });
   for (const e of all.slice(1)) e.remove();                     // one that came back late with its chunk
   const e = all[0] ?? dim.spawnEntity(MURAL, HANG);
-  if (!all.length) { e.addTag(TAG); e.setRotation({ x: 0, y: 0 }); }
+  if (!all.length) { e.addTag(TAG); e.setRotation({ x: 0, y: 180 }); }
   if (desk.isAir) desk.setType(TABLE);
 }
 
 function arrive(p) {
-  const g = goalOf(p.id);
-  if (!g || p.dimension.id !== ZOO_ID || !there(g, p.location)) return;
+  const g = goalIn(p.id, p.dimension.id);
+  if (!g || !there(g, p.location)) return;
   setGoal(p.id); say(p, `§aHere you are: §f${g.title}`);
   try { p.playSound("random.orb"); } catch {}
 }
 export function muralTick() {
-  const inZoo = world.getAllPlayers().filter((p) => { try { return p.dimension.id === ZOO_ID; } catch { return false; } });
-  for (const p of inZoo) arrive(p);
-  if (isZooBuilding() || !inZoo.some((p) => Math.abs(p.location.x) < NEAR && Math.abs(p.location.z) < NEAR && p.location.y > FLOOR - 2)) return;
+  const all = world.getAllPlayers().filter((p) => { try { return isZoo(p.dimension.id); } catch { return false; } });
+  for (const p of all) arrive(p);
+  if (!all.some((p) => p.dimension.id === MUSEUM_DIM && Math.hypot(p.location.x - HANG.x, p.location.z - HANG.z) < NEAR && p.location.y > WALL.y0 - 3)) return;
   const dim = hub(); if (dim) hang(dim);
 }
 
@@ -65,16 +63,11 @@ function goalsPage(p, title, goals, back) {
   const again = () => goalsPage(p, title, goals, back);
   shelf(p, title, "§7Choose, and you are there.", goals.map((g) => [`§f${fit(g.title)}`, iconOf(g.ids) ?? g.icon, () => visit(p, g, again)]), back);
 }
-/** One island: its shelves, or its places if it has only a few. The hub is a place of it for whoever is in the zoo; from outside Go to the Zoo leads there. */
+/** One island: its places. The museum: its three houses, and in each the rooms. */
 function openIsle(p, i, back) {
   const again = () => openIsle(p, i, back);
-  if (i.places) return goalsPage(p, i.title, placesOf(i), back);
-  const parts = guide().map((x) => ({ ...x, goals: x.goals.filter((g) => g.title !== "Museum Hub" || isZoo(p.dimension.id)) })).filter((x) => x.goals.length), kinds = parts.filter((x) => x.key === "animals");
-  const kindsPage = () => shelf(p, "Animals", "§7Which kind?", kinds.map((k) => [`§f${fit(k.title)}`, iconOf([k.face, ...k.goals.flatMap((g) => g.ids)]), () => goalsPage(p, k.title, k.goals, kindsPage)]), again);
-  shelf(p, i.title, "§7Animals stand in the museum and the two houses beside it. The living ones walk free, deep under the basement.", [
-    [`§fAnimals\n${many(kinds.reduce((n, k) => n + k.goals.length, 0), "rooms")}`, iconOf([kinds[2]?.face ?? kinds[0]?.face]) ?? "mobs", kindsPage],
-    ...parts.filter((x) => x.key !== "animals").map((x) => [x.key === "safari" ? "§fLiving\nAnimals" : `§f${x.title}\n${many(x.goals.length, "places")}`, iconOf(x.goals.flatMap((g) => g.ids)) ?? x.icon, () => goalsPage(p, x.title, x.goals.map((g) => ({ ...g, icon: x.icon })), again)]),
-  ], back);
+  if (i.plan) return shelf(p, i.title, "§7Which house?", houses().map((h) => [`§f${fit(h.title)}\n${many(h.goals.length - 1, "scenes")}`, iconOf(h.goals[1].ids) ?? h.icon, () => goalsPage(p, h.title, h.goals, again)]), back);
+  return goalsPage(p, i.title, placesOf(i), back);
 }
 const DIMS = { "minecraft:overworld": "the Overworld", "minecraft:nether": "the Nether", "minecraft:the_end": "the End", "qol:mars": "Mars" };
 const whereIs = (at) => (isZoo(at.d) ? placeName(at.x, at.y, at.z, at.d) : DIMS[at.d] ?? "outside");
@@ -91,11 +84,11 @@ export function openGuide(p, back) {
 
 const isWall = (l) => l.z === WALL.z && l.x >= WALL.x0 && l.x <= WALL.x1 && l.y >= WALL.y0 && l.y <= WALL.y1, isDesk = (l) => l.x === DESK.x && l.y === DESK.y && l.z === DESK.z;
 export function initMural() {
-  usePlan(plan);
+  usePlan(planIn);
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
     try {
       const l = e.block.location;
-      if (!(isDesk(l) || (isWall(l) && e.player.location.z > WALL.z)) || e.player.dimension.id !== ZOO_ID) return;
+      if (!(isDesk(l) || (isWall(l) && e.player.location.z < WALL.z)) || e.player.dimension.id !== MUSEUM_DIM) return;
       e.cancel = true;
       if (e.isFirstEvent === false) return;
       const p = e.player; system.run(() => openGuide(p));

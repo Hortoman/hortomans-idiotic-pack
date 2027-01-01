@@ -1,1 +1,0 @@
-{"format_version":"1.8.0","render_controllers":{"controller.render.qol_still_look_therizinosaurus_crane":{"arrays":{"textures":{"Array.coats":["Texture.a_grey"]}},"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Array.coats[query.property('qol:coat')]"]}}}

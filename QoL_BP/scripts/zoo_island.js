@@ -1,10 +1,10 @@
 // The land of the zoo's island (T40.7, his order 2026-12-30): hills, a mountain, a lake, woods, a road round it all. Pure: no game.
-// WHAT IS SACRED (his word): the museum's corridors stay flat and free to the edge, every amenity keeps its place and its flat ground, and room is kept for what comes.
-//   - A corridor holds an avenue only from the wing's far door outwards. A longer wing simply takes ground from its avenue.
+// WHAT IS SACRED (his word): the four corridors along the axes stay flat and free to the edge, every amenity keeps its place and its flat ground, and room is kept for what comes.
+//   - A corridor holds an avenue from the plaza (zoo_land.js) outwards. The museum's wings stood there until it got an island of its own.
 //   - PADS: flat ground under the amenities of zoo_land.js. A new amenity needs a line there or, better, a plot.
-//   - PLOTS: eight lawns of 40 x 40 beyond the road. A plot's NUMBER has a fixed place: never renumber or move one. Building on it: give it a `use`.
+//   - PLOTS: eight lawns of 40 x 40 beyond the road. A plot's NUMBER has a fixed place: never renumber or move one.
 // The land is worked out column by column, one tile at a time (country), so that a phone never has to do all of it at once.
-import { FLOOR as F, HALF, DOME } from "./zoo_land.js";
+import { FLOOR as F, HALF, AVENUE } from "./zoo_land.js";
 import * as G from "./marsgeo.js";
 import { sewer, SINK, AXIS, HALL } from "./zoo_sewer.js";
 
@@ -17,7 +17,7 @@ export const MARS_AT = { x: 4096, z: 2592 };
 export const MARS_DY = BED;
 export const marsAt = (x, z) => G.heightIn((((MARS_AT.x + x) % G.W) + G.W) % G.W + 0.5, MARS_AT.z + z + 0.5) + MARS_DY;
 
-export const PLOTS = [[152, -76], [157, -142], [152, 37], [37, 152], [-129, 152], [-191, 37], [-191, -76], [-76, -191]].map(([x0, z0], i) => ({ n: i + 1, x0, z0, x1: x0 + 39, z1: z0 + 39, use: { 4: "insect house", 5: "gods and monsters" }[i + 1] }));
+export const PLOTS = [[152, -76], [157, -142], [152, 37], [37, 152], [-129, 152], [-191, 37], [-191, -76], [-76, -191]].map(([x0, z0], i) => ({ n: i + 1, x0, z0, x1: x0 + 39, z1: z0 + 39}));
 const PADS = [[-40, 40, -40, 40], [40, 122, -68, -31], [48, 121, -83, -69], [33, 43, -104, -92], [32, 42, -124, -104], [-127, -114, -67, -53], [AXIS - 4, AXIS + 4, HALL - 4, HALL + 4]];
 export const TRAIL = [[-30, -30], [-60, -30], [-60, -54], [-36, -54], [-36, -82], [-74, -82], [-74, -112], [-110, -112], [-110, -34], [-60, -34]];
 const STREAMS = [[[86, -73], [120, -73], [134, -84], [158, -93], [184, -90]], [[-72, 118], [-72, 134], [-60, 152], [-70, 172], [-66, 184]]];
@@ -55,12 +55,9 @@ function mountain(x, z) {
 }
 const quarter = (x, z) => { const a = x + (wave(x, z, 22, 90) - 0.5) * 26, b = z + (wave(x, z, 22, 91) - 0.5) * 26; return a < 0 ? (b < 0 ? "overworld" : "nether") : b < 0 ? "mars" : "end"; };
 
-/** How far this wing's building and its porch reach: its avenue starts there. */
-const doorOf = (p, wing) => (p.ends[wing] ?? 20) + DOME.cap + 2;
-const armOf = (x, z) => (Math.abs(x) >= Math.abs(z) ? (x > 0 ? "east" : "west") : z > 0 ? "south" : "north");
 /** One column of land: { h: its top, skin, body, water: how deep, tunnel, way, wild: how far into another world's ground } */
 export function column(x, z, p) {
-  const ax = Math.abs(x), az = Math.abs(z), u = Math.max(ax, az), v = Math.min(ax, az), out = HALF - 1 - u, road = toRoad(x, z), arm = v < 32 ? armOf(x, z) : undefined, door = arm ? doorOf(p, arm) : 0;
+  const ax = Math.abs(x), az = Math.abs(z), u = Math.max(ax, az), v = Math.min(ax, az), out = HALF - 1 - u, road = toRoad(x, z), arm = v < 32, door = AVENUE;
   const lake = Math.max(lakeAt(x, z), (SINK.r + wave(x, z, 6, 75) * 2 - 1 - Math.hypot(x - SINK.x, z - SINK.z)) * 2), stream = streamAt(x, z), trail = x < 0 && z < 0 ? toLine(x, z, TRAIL) - 2.2 : 99, spur = v > 126 ? Math.abs(ax - az) * 0.71 : 99;
   let flat = v - 31; for (const r of PADS) flat = Math.min(flat, toRect(x, z, ...r)); for (const q of PLOTS) flat = Math.min(flat, toRect(x, z, q.x0 - 1, q.x1 + 1, q.z0 - 1, q.z1 + 1));
   const plaza = Math.hypot(ax - 194, az - 194); flat = Math.max(0, Math.min(flat, -lake - 8, stream - 1, trail - 1, spur - 3, plaza - 11));
@@ -69,7 +66,7 @@ export function column(x, z, p) {
   const peak = mountain(x, z), step = tier(x, z); if (peak > m) m = Math.min(peak, Math.max(flat, 0) * 1.7);
   if (step) m = Math.max(m, step);
   // the land beside the island: it meets Mars at its height, the others at the floor's
-  if (out < 26) { const far = arm && door > HALF - 34; let e = 0; if (x > 0 && z < 0 && !far) e = Math.max(0, marsAt(Math.min(x, HALF), Math.max(z, -HALF)) - F) * sm((v - 2) / 24); m = e + (m - e) * sm(out / 26); }
+  if (out < 26) { let e = 0; if (x > 0 && z < 0) e = Math.max(0, marsAt(Math.min(x, HALF), Math.max(z, -HALF)) - F) * sm((v - 2) / 24); m = e + (m - e) * sm(out / 26); }
   if ((m < 11 || peak < m) && !step) m = Math.min(m, Math.max(0, road - 2.6) * 1.3);
   let h = F + Math.round(m), skin, way, water = 0, tunnel = false;
   const tone = wave(x, z, 11, 93), grain = hash(x >> 1, z >> 1, 94), path = grain < 0.1 ? "coarse_dirt" : "grass_path", avenue = arm && u > door && v <= 3;
@@ -190,7 +187,7 @@ export function* country(p, [tx, tz]) {
 function furniture(p, col) {
   const ops = [], box = (...o) => ops.push(o), lamp = (x, z, post = "spruce_fence", light = "lantern") => { const h = col(x, z).h; box(x, h + 1, z, x, h + 2, z, post); box(x, h + 3, z, x, h + 3, z, light); };
   const kinds = { east: "oak", west: "oak", north: "spruce", south: "cherry" }, turn = { east: (u, v) => [u, v], west: (u, v) => [-u, -v], south: (u, v) => [-v, u], north: (u, v) => [v, -u] };
-  for (const wing of Object.keys(turn)) for (let u = doorOf(p, wing) + 6, i = 0; u < HALF - 8; u += 12, i++) for (const s of [-1, 1]) {
+  for (const wing of Object.keys(turn)) for (let u = AVENUE + 6, i = 0; u < HALF - 8; u += 12, i++) for (const s of [-1, 1]) {
     const put = (a, b) => turn[wing](a, s * b), clearOf = (x, z, d) => toRoad(x, z) > d && !col(x, z).water;
     let [x, z] = put(u, 5); if (clearOf(x, z, 3.5)) lamp(x, z);
     [x, z] = put(u + 6, 13); if (u + 6 < HALF - 6 && clearOf(x, z, 6)) tree(box, kinds[wing], x, col(x, z).h + 1, z, 0.2 + hash(i, s, 120) * 0.45);
@@ -200,7 +197,7 @@ function furniture(p, col) {
     const a = ((k + 0.5) / 40) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); let r = 120; while (r < 220 && (inside(c * r, s * r) > 0 || toRoad(c * r, s * r) < 4)) r += 0.5;
     const x = Math.round(c * r), z = Math.round(s * r), q = col(x, z); if (!q.water && !q.way && q.h < F + 6 && Math.min(Math.abs(x), Math.abs(z)) > 8 && !(q.arm && q.u <= q.door)) lamp(x, z);
   }
-  for (const q of PLOTS) if (!q.use) for (const x of [q.x0 - 1, q.x1 + 1]) for (const z of [q.z0 - 1, q.z1 + 1]) { box(x, F + 1, z, x, F + 1, z, "cobblestone_wall"); box(x, F + 2, z, x, F + 2, z, "lantern"); }
+  for (const q of PLOTS) for (const x of [q.x0 - 1, q.x1 + 1]) for (const z of [q.z0 - 1, q.z1 + 1]) { box(x, F + 1, z, x, F + 1, z, "cobblestone_wall"); box(x, F + 2, z, x, F + 2, z, "lantern"); }
   // the jetty of the lake
   box(-50, F + 1, 74, -32, F + 1, 76, "spruce_planks"); for (const x of [-50, -44, -38]) for (const z of [74, 76]) { box(x, F - 6, z, x, F, z, "spruce_log"); box(x, F + 2, z, x, F + 2, z, "spruce_fence"); } box(-50, F + 3, 74, -50, F + 3, 74, "lantern"); box(-31, F + 1, 74, -31, F + 1, 76, 'spruce_stairs ["weirdo_direction"=1,"upside_down_bit"=false]');
   // four gates, one to each land: four piers, a lintel all round, something of that land in the middle

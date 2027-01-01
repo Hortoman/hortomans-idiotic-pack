@@ -6,9 +6,10 @@ SKY = np.array((158, 194, 232), np.float32)
 
 def march(grid, o, dirs, steps, solid=None):
     """First cell each ray hits: (hit mask, distance, axis, id). `solid`: ids that count (bool per id)."""
-    n = len(dirs); size = np.array(grid.shape); cell = np.floor(o).astype(np.int32); step = np.sign(dirs).astype(np.int32)
+    # a ray that starts outside jumps to the box round the grid first
+    n = len(dirs); size = np.array(grid.shape); a, b = -o / dirs, (size - o) / dirs; enter = np.maximum(np.minimum(a, b).max(1) - 1e-3, 0); miss = np.maximum(a, b).min(1) <= enter; o = o + dirs * enter[:, None]; cell = np.floor(o).astype(np.int32); step = np.sign(dirs).astype(np.int32)
     inv = np.abs(1 / dirs); tmax = ((cell + (step > 0)) - o) / dirs
-    t = np.zeros(n, np.float32); ax = np.zeros(n, np.int8); vid = np.zeros(n, np.uint8); live = np.arange(n)
+    t = np.zeros(n, np.float32); ax = np.zeros(n, np.int8); vid = np.zeros(n, np.uint8); live = np.flatnonzero(~miss)
     for _ in range(steps):
         if not len(live): break
         a = np.argmin(tmax[live], axis=1); tt = tmax[live, a]
@@ -17,7 +18,7 @@ def march(grid, o, dirs, steps, solid=None):
         ins = ((c >= 0) & (c < size)).all(1); v = np.zeros(len(live), np.uint8); q = c[ins]; v[ins] = grid[q[:, 0], q[:, 1], q[:, 2]]
         hit = solid[v]; i = live[hit]; t[i] = tt[hit]; ax[i] = a[hit]; vid[i] = v[hit]
         live = live[~(hit | out)]
-    return vid > 0, t, ax, vid
+    return vid > 0, t + enter, ax, vid
 
 def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), haze=520, steps=900, sky=SKY, ambient=0.46, direct=0.62, glow=None):
     """Underground: sky = the colour of the haze, small ambient and direct, glow = glow_of(grid, lamps). Palette entries of lamps shine by themselves."""

@@ -8,7 +8,7 @@ tags: [zoo, island]
 
 # Zoo island
 
-First read [the spirit of the zoo](zoo-spirit.md).
+First read [the spirit of the zoo](zoo-spirit.md). Since layout 27 this island is **Nature**: the museum, both small houses, the basement and the hub left for [the museum island](museum-v2.md). Where they stood there is a round plaza (`PLAZA` in `zoo_land.js`) with a small pavilion: its stair leads to the safari. What is said of wings below is history.
 
 **His word (2026-12-30):** the spirit of the museum layout, the future-proofing and the amenities are sacred; nothing may break or conflict; the island is due an overhaul in size and scope. Then: "build the changes and then well iterate if necessary". Released in 2.82.0, mock-tested.
 
@@ -20,7 +20,7 @@ Hub at 0 0, four wings with their corridors of 28 to each side, every amenity at
 - **Real land:** hills, a snowy mountain behind the cliffs, a lake with jetty and islet, two streams, woods by district (oak, birch, spruce; cherry in the south-east).
 - **It grows into its neighbours:** the last 50 blocks turn to nether ground, end stone or red sand, ragged; on the Mars side the land also climbs to the height Mars really has there (`marsAt`). A gate of that land's stone in each corner.
 - **A road** all round, level, through the mountain by a tunnel. **Four avenues** from the wings' far doors to the edge.
-- **Eight plots** (`PLOTS`), 40 x 40, level, lit at the corners. Taken: 4 (insect house), 5 (gods and monsters).
+- **Eight plots** (`PLOTS`), 40 x 40, level, lit at the corners. All free again since layout 27.
 
 ## One bedrock, one height (second round, his order and answers 2026-12-30)
 Every land keeps its own terrain, has its bedrock at y -64 and meets the island at y 64. `zoo_terrain.js` says how; in short:

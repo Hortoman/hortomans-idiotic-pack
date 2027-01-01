@@ -19,7 +19,7 @@ def views(i):
     return {"air": (x0 - w * .25, F + w * .62, z0 - w * .38, mx, F, mz, 56), "back": (x1 + w * .25, F + w * .62, z1 + w * .38, mx, F, mz, 56), "arrive": (a["x"], a["y"] + 1.62, a["z"], k["x"], k["y"], k["z"], 78)}
 def view(sc, v, w=1100, h=720):
     g, P, lo, _ = sc; q = lambda p: tuple((a - o) * 2 for a, o in zip(p, lo)); return shoot(g, P, q(v[:3]), q(v[3:6]), w, h, v[6] if len(v) > 6 else 78, sun=(-.5, .75, -.42), haze=3000, steps=1500)
-def island(key, d=None): return next(i for i in (d or dump())["isles"] if i["key"] == key)
+def island(key, d=None): return next(i for i in (d or dump(False, [key]))["isles"] if i["key"] == key)
 if __name__ == "__main__":
     i = island(sys.argv[2]); sc = scene(i); V = views(i)
     for n, s in enumerate(sys.argv[3:] or V): view(sc, V[s] if s in V else tuple(map(float, s.split(",")))).save(f"{sys.argv[1]}/isle_{i['key']}_{s if s in V else n}.png"); print(s)

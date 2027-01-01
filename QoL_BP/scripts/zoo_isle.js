@@ -1,9 +1,9 @@
-// Builds and enters the islands of zoo_isles.js that have a dimension of their own (the main island: zoo.js). An island is built on the first visit, piece by piece, the piece somebody waits for first; he stays where he is until he can stand there.
+// Builds, tends and enters the islands of zoo_isles.js that have a dimension of their own (the main island: zoo.js). An island is built on the first visit, piece by piece, the piece somebody waits for first; he stays where he is until he can stand there.
 // Built anew when its list of blocks has changed. What a player put on it himself is cleared then, as on the main island. Nobody there: nothing of it is held in memory. Only mock-tested.
 import { world, system } from "@minecraft/server";
 import { ISLES, TESTS, isle, isleOf, isZoo } from "./zoo_isles.js";
 import { FLOOR } from "./zoo_land.js";
-import { addArea, clip, commands, dropArea, forgetStones, HOME_KEY, tiles, tripHold, whenLoaded, ZOO_ID, isEntering, zooEnter, zooVisit } from "./zoo.js";
+import { addArea, BUILT_KEY, clip, commands, dropArea, forgetStones, HOME_KEY, misplaced, stock, tend, tiles, tripHold, whenLoaded, ZOO_ID, isEntering, zooEnter, zooVisit } from "./zoo.js";
 import { timed } from "./ruler.js";
 import { showShelf } from "./forms.js";
 import { warnOnce } from "./util.js";
@@ -89,6 +89,8 @@ export function askFirst(p, i, goal, go, back) {
 export const askTests = (p, goal, go, back) => askFirst(p, TESTS, goal, go, back);
 /** Builds an island anew, from its menu. */
 export function isleRebuild(player) { const i = isleOf(player.dimension.id); if (!i?.ops) return false; if (work) return say(player, "§7It is being built already."), true; start(i); say(player, `§bBuilding ${i.title} anew. §7Blocks you put on it are cleared.`); return true; }
+/** Every island is built as new when somebody next comes there. */
+export function allAnew() { for (const i of OWN) put(key(i, "built"), undefined); world.setDynamicProperty(BUILT_KEY, undefined); }
 const loaded = (dim, at) => { try { return !!dim.getBlock({ x: Math.floor(at.x), y: FLOOR, z: Math.floor(at.z) }); } catch { return false; } };
 const hold = (dim, g) => { if (!g.letGo && !loaded(dim, g.to)) { const x = Math.floor(g.to.x), z = Math.floor(g.to.z); g.letGo = tripHold(dim, x - 8, z - 8, x + 8, z + 8); } };   // none free: he waits his turn
 function arrive() {
@@ -99,7 +101,7 @@ function arrive() {
       const dim = dimensionOf(g.i);
       if (!stands(g.i, g.to) || !loaded(dim, g.to)) { if (system.currentTick > g.until) { say(p, `§c${g.i.title} could not be loaded. §7Try again in a moment.`); end("lost"); } else hold(dim, g); continue; }
       if (p.dimension.id !== g.i.dim) remember(p);
-      p.teleport(g.to, { dimension: dim, ...(g.look ? { rotation: facing(g.to, g.look) } : {}) }); end();
+      wants.add(g.i.key); p.teleport(g.to, { dimension: dim, ...(g.look ? { rotation: facing(g.to, g.look) } : {}) }); end();
     } catch (e) { warnOnce("isle-go", e); end("lost"); }
   }
 }
@@ -127,23 +129,29 @@ export function isleForget(id) { going.get(id)?.letGo?.(); going.delete(id); }
 
 // ---- nobody is left in the air, in a wall, or falling for ever beside an island
 const sound = new Map();                                      // player id -> the island of today on which he was found to stand well
-const free = (b) => !b || b.isAir || b.isLiquid || /light_block|sign|torch|lantern|chain|vine|grass|fern|bush|leaves|flower|carpet|button|ladder|scaffolding/.test(b.typeId);
 /** He came back to ground that is another one now: into the arrival, unless he stands well where he is. */
 function settle(i, p) {
   const l = p.location, mark = i.key + plan(i).sign, home = () => p.teleport(i.arrive, { dimension: p.dimension, rotation: facing(i.arrive, i.look) });
   if (l.y < (i.low ?? FLOOR - 24)) { if (stands(i, i.arrive)) home(); return; }
   if (sound.get(p.id) === mark || !stands(i, l) || !stands(i, i.arrive) || !loaded(p.dimension, l)) return;
-  sound.set(p.id, mark); if (p.isFlying || p.isGliding) return;
-  const at = (dy) => p.dimension.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y + dy), z: Math.floor(l.z) });
-  if (!free(at(1.5)) || [-0.1, -1, -2, -3, -4].every((dy) => free(at(dy)))) home();
+  sound.set(p.id, mark); if (misplaced(p)) home();
 }
+// ---- its figures and its supply chests
+const wants = new Set();                                      // islands whose chests are to be filled: somebody has come
+function keep(i, inside) {
+  const dim = dimensionOf(i), p = i.plan(); tend(dim, p, inside.map((q) => q.location), (e) => stands(i, e.spot));
+  if (i.chests && wants.has(i.key) && i.chests.every((c) => stands(i, c) && loaded(dim, c))) { wants.delete(i.key); stock(dim, i.chests); }
+}
+let beat = 0;
 export function isleTick() {
+  beat++;
   for (const id of sound.keys()) if (!world.getAllPlayers().some((p) => p.id === id && isleOf(p.dimension.id)?.ops)) sound.delete(id);
   for (const i of OWN) {
     const inside = world.getAllPlayers().filter((p) => { try { return p.dimension.id === i.dim; } catch { return false; } }), waits = [...going.values()].filter((g) => g.i === i);
     if (!inside.length && !waits.length) continue;
     if (!isBuilt(i)) start(i);                                // he was there when a new version came: under his feet the floor is only swapped
     for (const p of inside) try { settle(i, p); } catch (e) { warnOnce("isle-settle", e); }
+    if (i.plan && inside.length && beat % 4 === 0) try { keep(i, inside); } catch (e) { warnOnce("isle-keep", e); }
     const left = pending(i); if (!left.length) continue;
     const all = tiles(plan(i).land).length, near = waits[0]?.to ?? inside[0].location;
     for (const p of [...inside, ...waits.map((g) => g.player)]) bar(p, `§b${i.title} §7building ${Math.max(0, all - left.length) + 1}/${all}`);

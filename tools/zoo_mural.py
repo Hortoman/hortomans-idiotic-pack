@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The map of the zoo on the wall of the hub (scripts/zoo_mural.js): one picture on one flat sheet, `qol:zoo_mural`. Left the island from above, right who lives where.
-Everything is read from the plan the game builds (zoo_land.js) and from the pack's own animal pictures, so it is true by construction; run it again after any change to the zoo:
+"""The map of the zoo on the front of the museum (scripts/zoo_mural.js): one picture on one flat sheet, `qol:zoo_mural`. The four islands from above, below them who has a scene in which house, and who lives.
+Everything is read from the plans the game builds (zoo_isles.js) and from the pack's own animal pictures, so it is true by construction; run it again after any change to the zoo:
     python3 tools/zoo_mural.py            tests/mural_test.mjs says when it is out of date. Needs numpy and pillow."""
 import json, os, sys
 import numpy as np
@@ -13,44 +13,46 @@ from make_zoo_lab import FONT
 W, H, F, HALF, Y0, Y1 = 1280, 720, 64, 224, 38, 150
 FONT = {**FONT, "J": "00111 00010 00010 00010 00010 10010 01100", "Q": "01110 10001 10001 10001 10101 10010 01101", "6": "01110 10000 10000 11110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00001 01110",
         ",": "00000 00000 00000 00000 00100 00100 01000", ".": "00000 00000 00000 00000 00000 01100 01100", ":": "00000 01100 01100 00000 01100 01100 00000", "?": "01110 10001 00001 00110 00100 00000 00100", "-": "00000 00000 00000 01110 00000 00000 00000"}
+SEA = (30, 48, 62)                                                  # round an island there is nothing
 CREAM, BRASS, BOARD = (240, 232, 208), (206, 168, 92), (22, 32, 40)
-WINGS = {"east": ("EAST", (232, 104, 62)), "west": ("WEST", (240, 190, 60)), "north": ("NORTH", (74, 170, 240)), "south": ("SOUTH", (150, 214, 70)), "basement": ("BASEMENT", (206, 130, 240)), "insects": ("INSECT HOUSE", (196, 224, 90)), "gods": ("GODS", (255, 110, 110))}
-KINDS = [(232, 104, 62), (240, 190, 60), (120, 200, 230), (74, 140, 240), (150, 214, 70), (255, 110, 110), (206, 130, 240)]      # a colour for each shelf, in the order of byKind in zoo_catalog.js
-SAFARI = ("LIVING ANIMALS: ", (245, 150, 90))
-# name, x, z, size of the letters, colour
-PLACES = [("RACE TRACK", 78, 72, 1), ("ARENA", 78, 56, 1), ("RESIDENCE", 81, -50, 1), ("CLIFFS", 83, -100, 1), ("MOUNTAIN", 88, -160, 1), ("WOODS", -84, -84, 1), ("LAKE", -84, 82, 1), ("RUINS", 62, 104, 1), ("INSECT HOUSE", 56, 198, 1), ("GODS, MONSTERS", -106, 145, 1),
-          ("OVERWORLD", -168, -206, 2), ("MARS", 190, -206, 2), ("NETHER", -180, 208, 2), ("THE END", 178, 208, 2)]
+HOUSES = (("hall", "MUSEUM HALL", (240, 190, 60)), ("insects", "INSECT HOUSE", (170, 220, 80)), ("gods", "GODS AND MONSTERS", (255, 110, 110)))
+LIVING = ("LIVING ANIMALS, UNDER THE PLAZA OF NATURE", (245, 150, 90))
+# island: where its picture stands (x, y, width, height), its words, and the names on it: text, x, z, size of the letters
+MAPS = {"museum": ((24, 92, 500, 420), "THE BEST, BY SCENE", (("HALL", 0, 78, 2), ("INSECTS", 62, 62, 2), ("GODS AND", -62, 46, 2), ("MONSTERS", -62, 54, 2))),
+        "zoo": ((540, 92, 420, 420), "ANIMALS, LAND, GATES", (("PLAZA", 0, -30, 2), ("RESIDENCE", 81, -50, 2), ("CLIFFS", 83, -100, 2), ("MOUNTAIN", 88, -160, 2), ("WOODS", -84, -84, 2), ("LAKE", -84, 82, 2), ("OVERWORLD", -150, -206, 2), ("MARS", 190, -206, 2), ("NETHER", -180, 208, 2), ("THE END", 170, 208, 2))),
+        "games": ((976, 92, 280, 200), "RACE, FIGHT", (("TRACK", 82, 30, 2), ("ARENA", 82, 60, 2), ("RUINS", 80, 138, 2))),
+        "tests": ((976, 346, 280, 166), "HALL, PANTHEON", (("PANTHEON", 50, 30, 2), ("HALL", 110, 104, 2), ("ARCHIVE", 60, -46, 2)))}
 
 def blur(a, r):
     for axis in (0, 1, 0, 1):
         q = np.cumsum(np.pad(a, [(r + 1, r) if k == axis else (0, 0) for k in (0, 1)], mode="edge"), axis, dtype=np.float64); a = (np.take(q, range(2 * r + 1, q.shape[axis]), axis) - np.take(q, range(q.shape[axis] - 2 * r - 1), axis)) / (2 * r + 1)
     return a.astype(np.float32)
 
-def relief(ops, seed=4):
+def relief(ops, land, seed=4):
     """Colour and height of the highest block of every column, then sun, shadows, water and grain: the way the map of the HUD does it, with nothing to save."""
-    n = 2 * HALF; g = np.zeros((n, Y1 - Y0, n), np.uint16); names = [""]; at = {}
+    x0, z0 = min(l["x0"] for l in land), min(l["z0"] for l in land); nx, nz = max(l["x1"] for l in land) - x0 + 1, max(l["z1"] for l in land) - z0 + 1; g = np.zeros((nx, Y1 - Y0, nz), np.uint16); names = [""]; at = {}
     for a, b, c, e, f, h, t in ops:
         name = t.split(" ")[0]
-        if name == "barrier" or e < -HALF or a >= HALF or h < -HALF or c >= HALF or f < Y0 or b >= Y1: continue
+        if name == "barrier" or e < x0 or a >= x0 + nx or h < z0 or c >= z0 + nz or f < Y0 or b >= Y1: continue
         k = 0 if name == "air" or name.startswith("light_block") else at.setdefault(name, len(at) + 1)
-        g[max(a, -HALF) + HALF:min(e, HALF - 1) + HALF + 1, max(b, Y0) - Y0:min(f, Y1 - 1) - Y0 + 1, max(c, -HALF) + HALF:min(h, HALF - 1) + HALF + 1] = k
+        g[max(a - x0, 0):e - x0 + 1, max(b, Y0) - Y0:min(f, Y1 - 1) - Y0 + 1, max(c - z0, 0):h - z0 + 1] = k
     names += list(at); solid = np.array([False] + [q != "water" for q in names[1:]]); wet = g == at.get("water", 65535)
     def top(mask): any_ = mask.any(1); return np.where(any_, mask.shape[1] - 1 - mask[:, ::-1].argmax(1), 0), any_
-    height, _ = top(g > 0); bed, _ = top(solid[g]); X, Z = np.mgrid[:n, :n]; pal = np.array([(0, 0, 0)] + [color(q) for q in names[1:]], np.float32)
+    height, there = top(g > 0); bed, _ = top(solid[g]); X, Z = np.mgrid[:nx, :nz]; pal = np.array([(0, 0, 0)] + [color(q) for q in names[1:]], np.float32)
     rgb = pal[g[X, height, Z]]; water = wet[X, height, Z]; glass = np.array(["glass" in q for q in names])[g[X, height, Z]]
     under = pal[g[X, bed, Z]]; deep = np.clip((height - bed) / 9, 0, 1)[..., None]
     rgb = np.where(water[..., None], under * (1 - deep) * .45 * np.array([.55, .8, 1]) + np.array([30, 92, 150]) * (.55 + .3 * (1 - deep)), rgb)
     rgb = np.where(glass[..., None], rgb * .55 + np.array([150, 196, 214]) * .4, rgb)
     S = 3; up = lambda a: a.repeat(S, 0).repeat(S, 1); hgt = up(height).astype(np.float32); r = np.random.default_rng(seed)
     leaf = up(np.array(["leaves" in q or "wart" in q or q in ("grass_block", "moss_block", "podzol") for q in names])[g[X, height, Z]])
-    hgt += np.where(leaf, r.random(hgt.shape) * .9, r.random(hgt.shape) * .18); hgt = np.where(up(water), up(height) + .12 * np.sin(np.arange(n * S)[:, None] / 3.1 + np.arange(n * S)[None] / 5.3), hgt)
+    hgt += np.where(leaf, r.random(hgt.shape) * .9, r.random(hgt.shape) * .18); hgt = np.where(up(water), up(height) + .12 * np.sin(np.arange(nx * S)[:, None] / 3.1 + np.arange(nz * S)[None] / 5.3), hgt)
     dx, dz = np.gradient(blur(hgt, 1) * S / 2.2); light = (1.0 + .62 * dx + .62 * dz) / np.sqrt(1 + dx * dx + dz * dz); light = np.clip(light, .45, 1.5)
     shade = np.ones_like(hgt)                                           # the sun stands north-west: whoever is lower than the line to it lies in shadow
     for k in range(1, 40 * S, 2):
         q = np.full_like(hgt, -99); q[k:, k:] = hgt[:-k, :-k] - k * 1.414 / S * .82; shade = np.minimum(shade, 1 - .46 * np.clip((q - hgt) * 1.3, 0, 1))
     big = blur(up(height).astype(np.float32), 9 * S); hollow = np.clip(1 - (big - up(height)) * .016, .72, 1.12)
     out = up(rgb) * (light * shade * hollow)[..., None] * (1 + (r.random(hgt.shape) - .5) * .12)[..., None] * np.array([1.05, 1.0, .93]) * (1 + np.clip((up(height) + Y0 - F) / 90, -.1, .3))[..., None]
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8).transpose(1, 0, 2)), S
+    out = np.where(up(there)[..., None], out, np.array(SEA)); return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8).transpose(1, 0, 2)), (x0, z0, nx, nz)
 
 def write(im, x, y, text, rgb, size=2, middle=False, edge=None):
     """Letters of five by seven, `size` pixels a dot. Returns where they end."""
@@ -62,50 +64,32 @@ def write(im, x, y, text, rgb, size=2, middle=False, edge=None):
     return x + len(text) * 6 * size
 
 def main():
-    d = dump(); p = d["p"]; mobs = {m["id"]: m for m in d["mobs"]}
-    im = Image.new("RGB", (W, H), BOARD); isle, S = relief(d["ops"]); MAP, MX, MY = 672, 24, 24
-    tint = Image.new("RGBA", isle.size); at = lambda v: int((v + HALF) * S)
-    for wing, end in p["ends"].items():
-        c = WINGS[wing][1] + (92,); a, b = 21, end + 2
-        tint.paste(c, tuple(at(v) for v in {"east": (a, -21, b, 21), "west": (-b, -21, -a, 21), "north": (-21, -b, 21, -a), "south": (-21, a, 21, b)}[wing]))
-    isle = Image.alpha_composite(isle.convert("RGBA"), tint).convert("RGB").resize((MAP, MAP), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 60, 2))
-    im.paste(BRASS, (MX - 4, MY - 4, MX + MAP + 4, MY + MAP + 4)); im.paste(isle, (MX, MY)); to = lambda x, z: (round(MX + (x + HALF) * MAP / 2 / HALF), round(MY + (z + HALF) * MAP / 2 / HALF))
-    for name, x, z, size in PLACES: write(im, *to(x, z), name, CREAM, size + 1, True, (16, 20, 24))
-    for wing, letter in (("east", "E"), ("west", "W"), ("north", "N"), ("south", "S")):
-        r = p["ends"][wing] / 2 + 12; write(im, *to(*{"east": (r, 0), "west": (-r, 0), "north": (0, -r), "south": (0, r)}[wing]), letter, WINGS[wing][1], 3, True, (16, 20, 24))
-    for q in (q for q in d["plots"] if not q.get("use")): write(im, *to(q["x0"] + 20, q["z0"] + 20), str(q["n"]), (196, 206, 186), 2, True, (40, 56, 36))
-    hx, hz = to(0, 0)
-    for r, c in ((11, (20, 20, 24)), (9, CREAM), (6, (222, 40, 40))): im.paste(c, (hx - r, hz - r, hx + r, hz + r), disc(r))
-    write(im, hx, hz + 24, "YOU ARE HERE", CREAM, 2, True, (16, 20, 24))
-    # who lives where
-    x0, y, step, row = 720, 22, 44, 12
-    write(im, x0, y, "THE ZOO", BRASS, 4); write(im, x0 + 196, y + 14, "TAP THE TABLE TO GO THERE", CREAM, 2); y += 42
-    def shelf(title, rgb, ids, wings=()):
-        nonlocal y
-        im.paste(rgb, (x0, y, x0 + 10, y + 14)); write(im, x0 + 18, y, title, rgb, 2); y += 20
-        mark = lambda i, a: wings and write(im, a[0] + step - 15, a[1] + step - 19, wings[i][0].upper(), WINGS[wings[i]][1], 2, edge=(20, 30, 38))      # the letter on the plan
-        for i, one in enumerate(ids):
-            if i and i % row == 0: y += step
-            a = (x0 + i % row * step, y); im.paste((38, 52, 62), (a[0], a[1], a[0] + step - 4, a[1] + step - 4))
-            if "icon" not in mobs[one]: write(im, a[0] + 21, a[1] + 21, "?", rgb, 4, True); mark(i, a); continue      # no portrait yet
+    d = dump(); mobs = {m["id"]: m for m in d["mobs"]}; isles = {i["key"]: i for i in d["isles"]}; isles["zoo"] = {"ops": d["ops"], "land": d["land"], "title": "Nature"}
+    im = Image.new("RGB", (W, H), BOARD); edge = (16, 20, 24); write(im, 24, 20, "THE ZOO", BRASS, 5); write(im, 262, 34, "FOUR ISLANDS. TAP THE TABLE TO GO THERE", CREAM, 3)
+    for key, ((X, Y, w, h), words, names) in MAPS.items():
+        i = isles[key]; pic, (x0, z0, nx, nz) = relief(i["ops"], i["land"]); k = min((w - 8) / nx, (h - 8) / nz); pic = pic.resize((round(nx * k), round(nz * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 60, 2)); ox, oy = X + (w - pic.width) // 2, Y + (h - pic.height) // 2
+        im.paste(BRASS, (X - 3, Y - 3, X + w + 3, Y + h + 3)); im.paste(SEA, (X, Y, X + w, Y + h)); im.paste(pic, (ox, oy)); to = lambda x, z: (round(ox + (x - x0) * k), round(oy + (z - z0) * k))
+        for name, x, z, size in names: write(im, *to(x, z), name, CREAM, size, True, edge)
+        write(im, X, Y - 26, i["title"].upper(), BRASS, 3); write(im, X + len(i["title"]) * 18 + 10, Y - 19, words, CREAM, 2)
+        if key == "museum":
+            hx, hy = to(0, 4)
+            for r, c in ((10, (20, 20, 24)), (8, CREAM), (5, (222, 40, 40))): im.paste(c, (hx - r, hy - r, hx + r, hy + r), disc(r))
+            write(im, hx, hy + 22, "YOU ARE HERE", CREAM, 2, True, edge)
+    shown = {}; step = 46
+    def shelf(x, y, title, rgb, ids):
+        im.paste(rgb, (x, y, x + 10, y + 14)); write(im, x + 18, y, title, rgb, 2); y += 20
+        for n, one in enumerate(ids):
+            a = (x + n * step, y); im.paste((38, 52, 62), (a[0], a[1], a[0] + step - 4, a[1] + step - 4))
+            if "icon" not in mobs[one]: write(im, a[0] + 21, a[1] + 21, "?", rgb, 4, True); continue      # no portrait yet
             pic = Image.open(f"{RP}/{mobs[one]['icon']}.png").convert("RGBA"); pic = pic.crop(pic.getchannel("A").point(lambda v: 255 * (v > 40)).getbbox()); k = (step - 6) / max(pic.size); pic = pic.resize([max(1, round(v * k)) for v in pic.size], Image.LANCZOS); im.paste(pic, (a[0] + (step - 4 - pic.width) // 2, a[1] + (step - 4 - pic.height) // 2), pic)
-            mark(i, a)
-        y += step + 10
-    shown = {}
-    for kind, rgb in zip(d["kinds"], KINDS, strict=True):
-        es = kind["list"]; shown[kind["title"]] = [e["title"] for e in es]; shelf(kind["title"].upper().replace("&", "AND"), rgb, [owner(e, mobs) for e in es], [e["house"] if e["house"] in WINGS else e["wing"] for e in es])
-    for r in p["safari"]:
-        if r["members"]: ids = list(dict.fromkeys(m.get("alive", m["id"]) for m in r["members"])); shelf(SAFARI[0] + r["title"].split("\n")[0].split("§")[0].upper(), SAFARI[1], ids); shown["safari"] = ids
-    write(im, x0, y + 4, "N E S W: WING, B: BASEMENT, I G: HOUSES", (150, 162, 160), 2)
-    print("ends at", y, "of", H, {k: len(v) for k, v in shown.items()})
-    assert y + 18 < H - 8, "the shelves run off the picture"
-    im.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(f"{RP}/textures/entity/zoo_mural.png", optimize=True); files(shown)
+        return x + len(ids) * step
+    x = 24
+    for house, title, rgb in HOUSES:
+        es = [e for e in isles["museum"]["rooms"] if e["house"] == house]; shown[house] = [e["title"] for e in es]; x = shelf(x, 530, title, rgb, [next(m["alive"] for m in e["members"] if m["alive"] in mobs) for e in es]) + 40
+    ids = list(dict.fromkeys(m["id"] for r in d["p"]["safari"] for m in r["members"])); shown["living"] = ids; shelf(24, 612, *LIVING, ids)
+    im.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(f"{RP}/textures/entity/zoo_mural.png", optimize=True); files(shown); print({k: len(v) for k, v in shown.items()})
 
 def disc(r): m = Image.new("L", (2 * r, 2 * r)); m.putdata([255 if (x - r + .5) ** 2 + (z - r + .5) ** 2 <= r * r else 0 for z in range(2 * r) for x in range(2 * r)]); return m
-def owner(e, mobs):
-    """The animal a scene is about: the first in it whose name is in the title, else the first."""
-    ids = [m.get("alive", m["id"]) for m in e["members"]]; return next((i for i in ids if i in mobs and mobs[i]["name"].split(" (")[0] == e["title"]), next(i for i in ids if i in mobs))
-
 BW, BH = 12, 6.75                                                          # blocks; the frame stands out round it
 def files(shown):
     def wj(path, o): json.dump(o, open(path, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)

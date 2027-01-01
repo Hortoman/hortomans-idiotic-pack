@@ -1,7 +1,7 @@
 // The Gigatitan (mock only): the glide never gains height, ends where it must, lets a rider down softly; the call; the wild ways it shares with the mantis; files agree.
 import { readFileSync, existsSync } from "node:fs";
 import { world, system, ItemStack } from "@minecraft/server";
-const M = await import("./scripts/mounts.js"), W = await import("./scripts/mantis.js"), G = await import("./scripts/gigatitan.js"), Z = await import("./scripts/zoo.js"), { ZOO } = await import("./scripts/zoo_data.js");
+const M = await import("./scripts/mounts.js"), W = await import("./scripts/mantis.js"), G = await import("./scripts/gigatitan.js"), MU = await import("./scripts/zoo_museum.js"), { ZOO } = await import("./scripts/zoo_data.js");
 const BP = process.env.QOL_BP, RP = process.env.QOL_RP, rd = (p) => JSON.parse(readFileSync(p, "utf8")), ok = (c, m) => console.log((c ? "ok   " : "FAIL ") + m);
 const look = (pitch, yaw = 0) => { const a = pitch * Math.PI / 180, b = yaw * Math.PI / 180; return { x: -Math.sin(b) * Math.cos(a), y: -Math.sin(a), z: Math.cos(b) * Math.cos(a) }; };
 
@@ -53,4 +53,4 @@ ok(e.component_groups["qol:foot"]["minecraft:input_ground_controlled"] && !e.com
 const tames = Object.entries(e.events).filter(([, v]) => JSON.stringify(v.sequence ?? v).includes('"qol:tamed"')); ok(tames.length >= 2 && tames.every(([, v]) => JSON.stringify(v).includes('"qol:foot"')), "however it is tamed, it can be steered: " + tames.map(([k]) => k));
 const bones = new Set(geo.bones.map((b) => b.name)); ok(Object.values(clips).every((a) => Object.keys(a.bones).every((b) => bones.has(b))), "every clip moves bones it has"); ok(Object.values(c.textures).every((t) => existsSync(`${RP}/${t}.png`)), "textures");
 ok(geo.bones.length <= rd(`${RP}/models/entity/mantis.geo.json`)["minecraft:geometry"][0].bones.length, `no more bones than the mantis (${geo.bones.length})`);
-ok(!existsSync(`${BP}/spawn_rules/gigatitan.json`) && Z.plan().house.some((e) => e.shows.includes(G.GIGA)) && !Z.plan().exhibits.some((e) => e.shows.includes(G.GIGA)), "never born wild; its room is in the insect house");
+ok(!existsSync(`${BP}/spawn_rules/gigatitan.json`) && MU.museumPlan().rooms.filter((e) => e.shows.includes(G.GIGA)).map((e) => e.house).join() === "insects", "never born wild; its room is in the insect house");

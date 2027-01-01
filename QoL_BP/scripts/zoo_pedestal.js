@@ -1,9 +1,9 @@
-// The pedestal before each room of the museum and of the two houses beside it (zoo_land.js, zoo_bugs.js, zoo_gods.js): one tap on it, button or plaque, opens the page of that animal in the Creaturepedia (tome.js).
-// The page carries what the button did before: See It Move plays the moves of the room's star (seeMove in zoo.js), Tame One brings a tame one to the museum's centre. An animal without a page gets a small plaque with the same two.
+// The pedestal before each room of the museum island (zoo_museum.js): one tap on it, button or plaque, opens the page of that animal in the Creaturepedia (tome.js).
+// The page carries what the button did before: See It Move plays the moves of the room's star (seeMove in zoo.js), Tame One brings a tame one to the square before the hall. An animal without a page gets a small plaque with the same two.
 // And the other way round: from a page to the room of its animal, or to its figure in the Pantheon if it has none, for everybody inside the zoo and for a creative player anywhere.
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { ZOO_ID, plan, roomAt, seeMove, tameAt } from "./zoo.js";
+import { planIn, roomAt, seeMove, tameAt } from "./zoo.js";
 import { alias, openPage, pageOf, useRooms } from "./tome.js";
 import { plain } from "./zoo_catalog.js";
 import { pantheonOf, roomOf } from "./zoo_guide.js";
@@ -30,14 +30,13 @@ export function initPedestal() {
   useRooms({ of: (p, a) => { const his = (id) => alias(id) === a.id; return mayTravel(p) ? roomOf(his) ?? pantheonOf(his) : undefined; }, go: (p, g) => visit(p, g) });
   world.afterEvents.buttonPush.subscribe((ev) => {
     try {
-      const p = ev.source, e = ev.dimension.id === ZOO_ID && p?.typeId === "minecraft:player" && roomAt(ev.block.location);
+      const p = ev.source, e = p?.typeId === "minecraft:player" && roomAt(ev.block.location, ev.dimension.id);
       if (e) openPedestal(p, e);
     } catch (err) { warnOnce("pedestal-button", err); }
   });
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     try {
-      if (ev.player.dimension.id !== ZOO_ID) return;
-      const e = plan().rooms.find((x) => isPost(x, ev.block.location));
+      const e = planIn(ev.player.dimension.id)?.rooms.find((x) => isPost(x, ev.block.location));
       if (!e) return;
       ev.cancel = true;
       if (ev.isFirstEvent === false) return;

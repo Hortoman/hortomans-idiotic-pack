@@ -2,7 +2,7 @@
 description: "The safari under the zoo since 2.70.0: fixed room slots, how to add an ecosystem, the Outback, what he wants next"
 type: note
 status: active
-updated: "2026-12-30"
+updated: "2027-01-01"
 tags: [zoo, safari]
 ---
 
@@ -28,7 +28,7 @@ First read [the spirit of the zoo](zoo-spirit.md).
 ## As built (`zoo_safari.js`), my choices
 - **A room is a slot number with a fixed place; never renumber or move one.** Level 0 (floor y 24): corridor west to east, four rooms each side, 48 x 48 inside, 20 high. Slots 8-15 the same a level lower (y 0), 16-23 below that.
 - **A new ecosystem:** one entry in `ECOSYSTEMS` (next free slot, animals and how many) and its scenery in `room`. An entry-less slot is an empty lit room.
-- Way in: basement passage west, stairs down. Rooms: glass front, one gate (1 wide, so large animals stay in), light blocks.
+- Way in: the pavilion on the plaza of Nature, stairs down. Rooms: glass front, one gate (1 wide, so large animals stay in), light blocks.
 - Level 1 needs: its own stairs from the corridor, and `BUILT_SLOTS` raised. Below y 0 the rebuild's clearing (`buildTile` in zoo.js) must reach lower.
 - Outback: kangaroo and all seven megafauna. They stay together (his word).
 
@@ -48,4 +48,4 @@ Scenery: `zoo_biomes.js`, one entry per room; places of the animals in `ECOSYSTE
 
 ## Not done
 - **Interactions.** The megafauna are still look-only models that wander (tap: next move). Hunting, drinking, herding and the like are new behaviour work, per species.
-- Look at it without the game: `python3 tools/zoo_view.py OUTDIR safari`.
+- Look at it without the game: `python3 tools/safari_view.py OUTDIR`.

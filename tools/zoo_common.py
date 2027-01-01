@@ -1,4 +1,4 @@
-"""Shared by zoo_map.py and zoo_view.py: the zoo's fill list, read from zoo_land.js, and a colour for every block."""
+"""Shared by the pictures of the zoo: every island's fill list as the scripts make it, and a colour for every block."""
 import json, os, subprocess
 BP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "QoL_BP")
 
@@ -12,9 +12,10 @@ def lands(R, step):
     finally: os.remove(probe)
     return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])
 
-def dump():
+def dump(zoo=True, isles=None):
+    """zoo: with Nature's own blocks (the slow part); isles: only these, by key"""
     probe = os.path.join(BP, "tests", f"zz_zoo_dump{os.getpid()}.mjs")
-    open(probe, "w").write('const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), I = await import("./scripts/zoo_island.js"), D = await import("./scripts/zoo_data.js"), C = await import("./scripts/zoo_catalog.js"), N = await import("./scripts/zoo_isles.js"), T = await import("./scripts/pantheon.js"); const p = Z.plan(); console.log("@@" + JSON.stringify({ p, kinds: C.byKind(p.rooms), mobs: [...D.ZOO.mobs, ...D.ZOO.figures], ops: Z.design(p), land: L.land(p), plots: I.PLOTS, gates: I.GATES, isles: N.ISLES.filter((i) => i.ops).map((i) => ({ key: i.key, title: i.title, land: i.land(), ops: i.ops(), arrive: i.arrive, look: i.look, places: i.places() })), pantheon: T.pantheon() }));\n')
+    open(probe, "w").write('const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), I = await import("./scripts/zoo_island.js"), D = await import("./scripts/zoo_data.js"), N = await import("./scripts/zoo_isles.js"), T = await import("./scripts/pantheon.js"); const p = Z.plan(); console.log("@@" + JSON.stringify({ p, mobs: [...D.ZOO.mobs, ...D.ZOO.figures], ops: %s ? Z.design(p) : [], land: L.land(p), plots: I.PLOTS, gates: I.GATES, isles: N.ISLES.filter((i) => i.ops && (!%s || %s.includes(i.key))).map((i) => ({ key: i.key, title: i.title, land: i.land(), ops: i.ops(), arrive: i.arrive, look: i.look, places: i.places(), rooms: i.plan?.().rooms })), pantheon: T.pantheon() }));\n' % (json.dumps(zoo), json.dumps(isles), json.dumps(isles)))
     try: out = subprocess.run(["sh", "tests/run_tests.sh", os.path.basename(probe)], cwd=BP, capture_output=True, text=True, check=True).stdout
     finally: os.remove(probe)
     return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])

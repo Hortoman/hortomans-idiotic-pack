@@ -1,19 +1,19 @@
 """Which animal is where on the way to a good body. Writes the table of .synaptic/knowledge/building/mob-status.md from roster.json and the pack's own files.
     python3 tools/roster.py
-roster.json, one row per animal, in the order of the zoo's museum:
-    hall    large, medium, small: its wing. basement: waits for one, last in a wing
-    family  the page of Spawn Mobs, and who stands together in the museum
+roster.json, one row per animal, in the order of the Pantheon:
+    hall    large, medium, small: its size among the others
+    family  the page of Spawn Mobs, and who stands together in the Pantheon
     state   new, repaint, redo, leave (told in the note)
     turn    redo only: 1 before 2
     radar   boss, mega, arthropod, aquatic, plain: its sign on the minimap
     crowd   star, herd, swarm: what it costs of the room for animals near a player
     food    plants, prey, ants, none: the land that brings more of it
     nospawn, noicon   why it has no biome row or no portrait on purpose (tests/roster_test.mjs asks)
-    house   insects, gods: which house of the zoo has its room; none: the museum. Which hall: HALLS in zoo_catalog.js
-    figure  true: no animal to call, only its statue stands in the zoo (the bosses); icon: its portrait, where that has another name
-    nomuseum          why it has no room in the zoo
+    house   insects, gods: which house of the museum island would have its room; none: the hall. A room has who stands in a scene (scripts/zoo_dioramas.js)
+    figure  true: no animal to call, only its statue stands in the museum (the bosses); icon: its portrait, where that has another name
+    nomuseum          why it is no mob of the zoo's lists
 The Pantheon (the Tests island: every body, standing still) reads the same rows:
-    show    museum, active, archive: what it is for. Archive stands in the Archive, all others in Active; none: active. ONE WORD MOVES A BODY
+    show    museum, active, archive: what it is for. Museum: has a scene on the museum island (tests/museum_test.mjs asks). Archive stands in the Archive, all others in Active; none: active. ONE WORD MOVES A BODY
     bodies, parts     an animal with several bodies (stages, kinds): their files, and a word for each; "name:3" is the third look of one file
     plate   a shorter name for the sign; lives: where it lives, when the files do not tell
     rest    a clip or moment to stand in, when the idle one turns the head aside

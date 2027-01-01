@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws images/zoo_map.png: the whole zoo dimension, its lands, the island, every floor and what lies below, read from the same fill list the game builds (zoo_land.js), so it is the plan, not a screenshot.
-Glass roofs and the upper dome are cut away. Run after any change to the zoo."""
+"""Draws images/zoo_map.png: the museum island with its rooms by name, and Nature with its lands and all that lies below, read from the same fill lists the game builds, so it is the plan, not a screenshot.
+Roofs are cut away. Run after any change to the zoo. The other two islands: isle_view.py and isle_map.py."""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -10,12 +10,12 @@ import math, random
 from zoo_common import dump, lands, color
 d = dump()
 p, ops, F = d["p"], d["ops"], 64
-UP = F + 10
+museum = next(i for i in d["isles"] if i["key"] == "museum"); rooms = museum["rooms"]
 
 def font(n, bold=True):
     for f in (f"/usr/share/fonts/truetype/dejavu/DejaVuSans{'-Bold' if bold else ''}.ttf", f"/System/Library/Fonts/Supplemental/Verdana{' Bold' if bold else ''}.ttf"):
         if os.path.exists(f): return ImageFont.truetype(f, n)
-def plan_of(x0, x1, z0, z1, cut, bottom, S, base, inside=lambda x, z: True):
+def plan_of(x0, x1, z0, z1, cut, bottom, S, base, inside=lambda x, z: True, ops=ops):
     """The blocks seen from above, everything higher than `cut` taken off where inside(x, z)."""
     top = {}
     for a, b, c, e, f, g, t in ops:
@@ -33,33 +33,20 @@ def plan_of(x0, x1, z0, z1, cut, bottom, S, base, inside=lambda x, z: True):
     img = Image.new("RGB", (x1 - x0 + 1, z1 - z0 + 1), base)
     for (x, z), col in top.items():
         if col:
-            y = max(col); k = max(0.6, 1 + min(y - F, 16) * 0.018 - (0.25 if y < cut - 9 and cut == UP + 2 and inside(x, z) else 0))
+            y = max(col); k = max(0.6, 1 + min(y - F, 16) * 0.018)
             img.putpixel((x - x0, z - z0), tuple(min(255, int(v * k)) for v in color(col[y])))
     return img.resize((img.width * S, img.height * S), Image.NEAREST)
 
-ends = p["ends"]; HOUSES = [(37, 75), (-128, -90)]      # insects; gods and monsters
-def under(x, z):  # the museum and the houses: cut the roof off
-    if any(a <= x <= b and 153 <= z <= 190 for a, b in HOUSES): return True
-    if max(abs(x), abs(z)) <= 21: return True
-    return (abs(z) <= 21 and 14 <= abs(x) <= ends["east" if x > 0 else "west"] + 2) or (abs(x) <= 21 and 14 <= abs(z) <= ends["south" if z > 0 else "north"] + 2)
-
-X = max(224, ends["east"] + 24, ends["west"] + 24); Z = max(224, ends["north"] + 24, ends["south"] + 24)
-up = [e for e in p["exhibits"] if e["wing"] != "basement"]; down = [e for e in p["exhibits"] if e["wing"] == "basement"]
-order = sorted(up, key=lambda e: (["east", "north", "south", "west"].index(e["wing"]), e["floor"], e["u0"], e["side"])) + down + p["house"] + p["temple"]
-num = {e["title"]: i + 1 for i, e in enumerate(order)}
-GOLD = (255, 214, 70)
-hue = lambda e: GOLD if e.get("still") else "white"     # a diorama; white would be living animals behind glass
-def numbers(img, floor, x0, z0, S, size, among=up):
+X = Z = 224
+num = {e["title"]: i + 1 for i, e in enumerate(rooms)}
+def numbers(img, among, x0, z0, S, size):
     dr = ImageDraw.Draw(img)
-    for e in among:
-        if e.get("level", e["floor"]) == floor:
-            dr.text((((e["x0"] + e["x1"]) / 2 - x0) * S, ((e["z0"] + e["z1"]) / 2 - z0) * S), str(num[e["title"]]), font=font(size), anchor="mm", fill=hue(e), stroke_width=3, stroke_fill="black")
+    for e in among: dr.text((((e["x0"] + e["x1"] + 1) / 2 - x0) * S, ((e["z0"] + e["z1"] + 1) / 2 - z0) * S), str(num[e["title"]]), font=font(size), anchor="mm", fill=(255, 214, 70), stroke_width=3, stroke_fill="black")
 
 S = 4
-ground = plan_of(-X, X, -Z, Z, F + 7, F, S, (44, 66, 40), under)
-numbers(ground, 0, -X, -Z, S, 20)
+ground = plan_of(-X, X, -Z, Z, F + 30, F, S, (44, 66, 40))
 dr = ImageDraw.Draw(ground)
-for x, z, t in [(0, -9, "HUB"), (82, 80, "race track, stands outside"), (82, 60, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 98, "ruins to jump"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
+for x, z, t in [(0, -9, "plaza"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
     dr.multiline_text(((x + X) * S, (z + Z) * S), t, font=font(22), anchor="mm", align="center", fill="white", stroke_width=3, stroke_fill="black")
 # what lies below, as dashed outlines
 def dashed(pts, col, wide=4, step=14):
@@ -79,24 +66,12 @@ for box, col, text, at, anchor in [((0, 0, cx, cz), (58, 104, 52), "NORTH-WEST: 
     b.rectangle(box, fill=col); b.text(at, text, font=font(36), anchor=anchor, fill="white", stroke_width=3, stroke_fill="black")
 big.paste(ground, (M, M))
 
-# upstairs, closer
-R = max(ends.values()) + 4
-upper = plan_of(-R, R, -R, R, UP + 2, F, 8, (44, 66, 40), under)
-numbers(upper, 1, -R, -R, 8, 30)
-# the basement
-low = plan_of(-36, max([36] + [e["x1"] + 3 for e in down]), -8, 32, F - 6, F - 12, 7, (24, 26, 34))
-cd = ImageDraw.Draw(low)
-for e in down:
-    cd.text((((e["x0"] + e["x1"]) / 2 + 36) * 7, ((e["z0"] + e["z1"]) / 2 + 8) * 7), str(num[e["title"]]), font=font(24), anchor="mm", fill=hue(e), stroke_width=3, stroke_fill="black")
-
-# the two other houses: the ground floor of each, and below it the cellar and the cavern
-def storey(rooms, level, box, cut, bottom): im = plan_of(*box, cut, bottom, 12, (24, 26, 34)); numbers(im, level, box[0], box[2], 12, 30, rooms); return im
-def pair(*ims):
-    out = Image.new("RGB", (sum(i.width for i in ims) + 40, max(i.height for i in ims)), (24, 26, 34)); x = 0
-    for i in ims: out.paste(i, (x, 0)); x += i.width + 40
-    return out
-bugs = pair(*[storey(p["house"], *v) for v in ((0, (35, 77, 150, 192), F + 7, F), (-1, (35, 77, 150, 192), F - 3, F - 9))])
-gods = pair(*[storey(p["temple"], *v) for v in ((0, (-130, -88, 150, 192), F + 6, F), (-1, (-136, -82, 180, 226), F - 4, F - 16))])
+# the museum island: the rooms with their roofs off, and what lies under the house of the gods
+l = museum["land"][0]; box = (l["x0"], l["x1"], l["z0"], l["z1"])
+deep = [e for e in rooms if e["y"] < F - 1]; upper = [e for e in rooms if e not in deep]
+houses = plan_of(*box, F + 7, F, 9, (24, 26, 34), ops=museum["ops"]); numbers(houses, upper, box[0], box[2], 9, 34)
+below = (min(e["x0"] for e in deep) - 4, max(e["x1"] for e in deep) + 4, min(e["z0"] for e in deep) - 10, max(e["z1"] for e in deep) + 4)
+pit = plan_of(*below, F - 4, F - 30, 12, (24, 26, 34), ops=museum["ops"]); numbers(pit, deep, below[0], below[2], 12, 34)
 
 # the sewer, turned so that north is left: everything above the banks taken off
 SX, SZ = (-150, -104), (-92, 80)
@@ -163,21 +138,21 @@ for x in range(-CX, CX):
         if x < 0: c[x + CX, Y1 - y] = (56, 56, 60) if y < -60 else (112, 46, 46) if y <= h else (222, 96, 24) if y <= -33 else (150, 196, 232)
         elif y <= F: c[x + CX, Y1 - y] = (16, 12, 24)
 cut = cut.resize((cut.width * 3, cut.height * 3), Image.NEAREST); v = ImageDraw.Draw(cut)
-for x, y, t in [(-278, 84, "Nether"), (278, 84, "The End, void\n(its island begins\nfarther south)"), (0, 100, "hub"), (-56, 97, "museum, west wing"), (56, 97, "museum, east wing"), (-128, 60, "sewer"), (0, 57, "basement"), (0, 34, "safari, level 1"), (0, -14, "solid rock: three more safari levels fit here"), (-190, -14, "solid"), (190, -14, "solid"), (0, -58, "one bedrock for all lands, y -64"), (-300, 68, "y 64")]:
+for x, y, t in [(-278, 84, "Nether"), (278, 84, "The End, void\n(its island begins\nfarther south)"), (0, 84, "plaza, and the pavilion with the way down"), (-128, 60, "sewer"), (0, 34, "safari, level 1"), (0, -14, "solid rock: three more safari levels fit here"), (-190, -14, "solid"), (190, -14, "solid"), (0, -58, "one bedrock for all lands, y -64"), (-300, 68, "y 64")]:
     v.multiline_text(((x + CX) * 3, (Y1 - y) * 3), t, font=font(20), anchor="mm", align="center", fill="white", stroke_width=3, stroke_fill="black")
 
 W = big.width
-cols, per = 4, (len(order) + 3) // 4
-list_h = per * 36 + 60
-parts = [("The zoo dimension from above (north is up)", world), ("Cut open from west to east", cut), ("The island, ground floor", big), ("Museum, upper floor", upper), ("Rooms: every one a diorama, one per species, in one of the three houses", None),
-         ("Basement, under the hub", low), ("Insect house: ground floor, and the cellar", bugs), ("House of gods and monsters: inside the ziggurat, and the cavern under it", gods),
-         ("Sewer, west of the safari (north is left)", pipe), ("Safari, deep under the basement: the Outback lives, the rest waits (level 1 of 4)", wild)]
+cols, per = 4, (len(rooms) + 3) // 4
+list_h = per * 44 + 60
+parts = [("MUSEUM: its three houses, roofs off (north is up)", houses), ("The scenes", None), ("Under the house of gods and monsters: the cavern", pit),
+         ("NATURE: the whole dimension from above", world), ("Cut open from west to east", cut), ("Its island", big),
+         ("Sewer, west of the safari (north is left)", pipe), ("Safari, deep under the plaza: the Outback lives, the rest waits (level 1 of 4)", wild)]
 height = sum(80 + (im.height if im else list_h) for _, im in parts) + 30
 sheet = Image.new("RGB", (W, height), (24, 26, 34)); s = ImageDraw.Draw(sheet); y = 0
 for t, im in parts:
     s.text((20, y + 40), t, font=font(40), anchor="lm", fill="white"); y += 80
     if im: sheet.paste(im, ((W - im.width) // 2, y)); y += im.height; continue
-    for i, e in enumerate(order): s.text((30 + (i // per) * (W // cols), y + (i % per) * 36), f"{num[e['title']]}  {e['title'].removeprefix('New ')}", font=font(28, False), fill=hue(e))
+    for i, e in enumerate(rooms): s.text((30 + (i // per) * (W // cols), y + (i % per) * 44), f"{num[e['title']]}  {e['title']}", font=font(32, False), fill=(255, 214, 70))
     y += list_h
 sheet.save(os.path.join(ROOT, "images", "zoo_map.png"), optimize=True)
-print(sheet.size, len(up), "exhibits up,", len(down), "below")
+print(sheet.size, len(rooms), "scenes")

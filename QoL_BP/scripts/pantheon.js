@@ -14,7 +14,7 @@ const shortName = (b) => b.plate ?? plain(b.name);
 function sets(bodies) {
   const out = new Map();
   for (const b of bodies) {
-    const group = catalog({ id: `qol:${b.of}`, family: b.family, house: b.house || undefined }).group, key = group ?? b.of;
+    const group = catalog({ id: `qol:${b.of}` }).group, key = group ?? b.of;
     if (!out.has(key)) out.set(key, { title: group ?? shortName(b), shows: [`qol:${b.of}`], house: b.house, family: b.family, bodies: [] });
     out.get(key).bodies.push(b);
   }

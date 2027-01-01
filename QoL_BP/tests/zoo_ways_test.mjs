@@ -5,7 +5,7 @@ import { world, system } from "@minecraft/server";
 const Z = await import("./scripts/zoo.js"), G = await import("./scripts/zoo_guide.js"), M = await import("./scripts/menu.js"), U = await import("./scripts/zoo_mural.js"), D = await import("./scripts/pack_diag.js"), T = await import("./scripts/tome.js"), P = await import("./scripts/zoo_pedestal.js"), L = await import("./scripts/zoo_lab.js");
 const I = await import("./scripts/zoo_isles.js").catch(() => null), B = await import("./scripts/zoo_isle.js").catch(() => null);
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + t); };
-const plan = Z.plan(); G.usePlan(() => plan);
+const plan = Z.plan(); G.usePlan(Z.planIn);
 
 // the ground of each dimension, out of the blocks the builders lay
 const ground = (ops) => { const grid = new Map(); for (const o of ops) for (let a = o[0] >> 4; a <= o[3] >> 4; a++) for (let b = o[2] >> 4; b <= o[5] >> 4; b++) { const k = a + "," + b; (grid.get(k) ?? grid.set(k, []).get(k)).push(o); }
@@ -30,7 +30,8 @@ function someone({ at, mode, from }) {
   p.props["qol:zoo_home"] = JSON.stringify({ d: "minecraft:overworld", x: 500, y: 70, z: 500 }); if (from) p.props["qol:isle_back"] = JSON.stringify(from);
   return p;
 }
-const where = () => { const l = p.location; if (p.dimension.id === "minecraft:overworld") return l.x === 500 ? "home" : "Overworld"; return `${p.dimension.id === "qol:zoo" ? "" : `${I.isleOf(p.dimension.id)?.title ?? "nowhere"}: `}${G.placeName(l.x, l.y, l.z, p.dimension.id)}${L.labState().run || L.labState().waiting ? " (the performance test starts)" : ""}`; };
+/** Where one stands. Before a door the name is that of the house. */
+const where = () => { const l = p.location; if (p.dimension.id === "minecraft:overworld") return l.x === 500 ? "home" : "Overworld"; return `${I.isleOf(p.dimension.id)?.title ?? "nowhere"}: ${G.placeName(l.x, l.y, l.z, p.dimension.id)}${L.labState().run || L.labState().waiting ? " (the performance test starts)" : ""}`; };
 const START = { menu: (q) => M.openMenu(q), wheel: (q) => M.openQuickWheel(q), command: (q) => M.openZooMenu(q, true), wall: (q) => U.openGuide(q), diagnostics: (q) => D.showPackDiagnostics(q, () => {}, () => {}, () => {}) };
 /** Opens a menu, presses what the path says, and waits. wait: whether somebody is under way after the last one. */
 async function walk(who, start, path, wait) {
@@ -55,11 +56,11 @@ async function ways(who, start, inMap = false) {
   await go([], []); return out;
 }
 const HOME = { d: "qol:games", x: 82.5, y: 65, z: 75.5, rx: 0, ry: 180 };
-const PEOPLE = { "outside, survival": { at: "minecraft:overworld", mode: "Survival" }, "outside, creative": { at: "minecraft:overworld", mode: "Creative" }, "in the zoo": { at: "qol:zoo", mode: "Survival" }, ...(I ? { "on Tests, from the arena": { at: "qol:tests", mode: "Survival", from: HOME } } : {}) };
+const PEOPLE = { "outside, survival": { at: "minecraft:overworld", mode: "Survival" }, "outside, creative": { at: "minecraft:overworld", mode: "Creative" }, "in the museum": { at: "qol:museum", mode: "Survival" }, "on Nature": { at: "qol:zoo", mode: "Survival" }, ...(I ? { "on Tests, from the arena": { at: "qol:tests", mode: "Survival", from: HOME } } : {}) };
 if (B) for (const i of I.ISLES.filter((i) => i.ops)) { someone({ at: i.dim, mode: "Survival" }); p.location = { ...i.arrive }; for (let n = 0; n < 20 && !B.isReady(i); n++) await pass(100); ok(B.isReady(i), `the island ${i.title} stands`); }
 const list = {}; let broken = [], twice = [];
 for (const [who, as] of Object.entries(PEOPLE)) for (const start of Object.keys(START)) {
-  if (start === "wall" && as.at !== "qol:zoo") continue;
+  if (start === "wall" && as.at !== "qol:museum") continue;
   const l = (list[`${who} | ${start}`] = await ways(as, start, start === "wall")), ends = new Map();
   for (const w of l) { if (w.end === "nowhere" || (w.end === "Overworld" && !/Leave/.test(w.way))) broken.push(`${who}, ${start}: ${w.way}`); ends.set(w.end, [...(ends.get(w.end) ?? []), w.way]); }
   for (const [e, all] of ends) { const v = all.filter((n) => !/Back to Where/.test(n)); if (v.length > 1) twice.push(`${who}, ${start}: ${e} by ${v.join(" and ")}`); }
@@ -68,23 +69,23 @@ if (process.env.WAYS) { for (const [k, l] of Object.entries(list)) { console.log
 const count = Object.values(list).flat().length;
 ok(count > 300 && !broken.length, `${count} ways in ${Object.keys(list).length} menus, every one leads somewhere: ${broken.slice(0, 5).join("; ")}`);
 ok(!twice.length, `no menu has two ways to one place: ${twice.slice(0, 5).join("; ")}`);
-const wall = list["in the zoo | wall"] ?? [], goals = [...G.guide().flatMap((q) => q.goals), ...I.ISLES.filter((i) => i.places).flatMap((i) => G.placesOf(i))], lost = goals.filter((g) => !wall.some((w) => w.way.split(" > ").some((n) => n === g.title) || w.way.endsWith("> Go There") && w.way.includes(g.title)));
+const wall = list["in the museum | wall"] ?? [], goals = [...G.houses().flatMap((h) => h.goals.map((g) => ({ ...g, name: g.title === "To Its Door" ? `${h.title} > To Its Door` : g.title }))), ...I.ISLES.filter((i) => !i.plan).flatMap((i) => G.placesOf(i))].map((g) => ({ name: g.title, ...g })), lost = goals.filter((g) => !wall.some((w) => ` > ${w.way} > `.replace(/ \d+ scenes/, "").includes(` > ${g.name} > `)));
 ok(wall.length === goals.length && !lost.length, `Zoo Map leads to all ${goals.length} places, each once (${wall.length}): ${lost.map((g) => g.title)}`);
 { const names = G.placesOf(I.TESTS).map((g) => g.title).join(); ok(names === "Test Hall,Pantheon: Active,Pantheon: Archive", `the Tests island offers all it holds: ${names}`); }
-const wrong = wall.filter((w) => { const g = goals.find((g) => w.way.endsWith(`> ${g.title}`) || w.way.endsWith(`> ${g.title} > Go There`)); return g && g.note !== "deep under the basement" && !w.end.endsWith(g.title); }); ok(!wrong.length, `and where one comes out has the name that was pressed: ${wrong.map((w) => `${w.way}: ${w.end}`).slice(0, 4)}`);
+const wrong = wall.filter((w) => { const g = goals.find((g) => w.way.endsWith(`> ${g.title}`) || w.way.endsWith(`> ${g.title} > Go There`)); return g && !["Living Animals", "To Its Door"].includes(g.title) && !w.end.endsWith(g.title); }); ok(!wrong.length, `and where one comes out has the name that was pressed: ${wrong.map((w) => `${w.way}: ${w.end}`).slice(0, 4)}`);
 { const f = async (who, path = []) => (await walk(who, "wall", path)).form, label = (x) => x.buttons.map(name);
-  const a = await f(PEOPLE["in the zoo"]), b = await f(PEOPLE["on Tests, from the arena"]);
-  ok(I.ISLES.every((i, n) => label(a)[n].startsWith(i.title)) && a.buttons.filter((x) => /you are here/.test(x)).length === 1 && /Zoo Island/.test(a.buttons.find((x) => /you are here/.test(x))), `Zoo Map opens with the islands, the one he is on marked: ${label(a)}`);
+  const a = await f(PEOPLE["in the museum"]), b = await f(PEOPLE["on Tests, from the arena"]);
+  ok(I.ISLES.every((i, n) => label(a)[n].startsWith(i.title)) && a.buttons.filter((x) => /you are here/.test(x)).length === 1 && /Museum/.test(a.buttons.find((x) => /you are here/.test(x))), `Zoo Map opens with the islands, the one he is on marked: ${label(a)}`);
   ok(/Tests/.test(b.buttons.find((x) => /you are here/.test(x))) && label(b).includes("Back to Where You Were") && /You came from: §eArena/.test(b.body), `on Tests the way back stands beside them: ${label(b)}`);
-  const nth = I.ISLES.indexOf(I.TESTS), ask = await f(PEOPLE["in the zoo"], [nth, 0]); ok(/Go to Tests\?/.test(ask.title) && /Way back|way back/.test(ask.body) && label(ask).join() === "Go There,Close" || label(ask).join() === "Go There,Back", `before it takes him to Tests it says so: ${plain(ask.title)} ${label(ask)}`);
-  await walk(PEOPLE["in the zoo"], "wall", [nth, 0], false); ok(p.dimension.id === "qol:zoo" && !p.moves, "and nobody is moved before he says yes");
+  const nth = I.ISLES.indexOf(I.TESTS), ask = await f(PEOPLE["in the museum"], [nth, 0]); ok(/Go to Tests\?/.test(ask.title) && /Way back|way back/.test(ask.body) && label(ask).join() === "Go There,Close" || label(ask).join() === "Go There,Back", `before it takes him to Tests it says so: ${plain(ask.title)} ${label(ask)}`);
+  await walk(PEOPLE["in the museum"], "wall", [nth, 0], false); ok(p.dimension.id === "qol:museum" && !p.moves, "and nobody is moved before he says yes");
   const back = (await ways(PEOPLE["on Tests, from the arena"], "wall", true)).find((w) => /Back to Where/.test(w.way)); ok(back?.end === "Games: Arena", `Back to Where You Were: ${back?.end}`);
-  const all = [a, b, await f(PEOPLE["in the zoo"], [0]), await f(PEOPLE["in the zoo"], [nth])]; ok(all.every((x) => /^§d(Back|Close)$/.test(x.buttons.at(-1)) && /^§q§m\d§r/.test(x.title)), "the small Back is the last, in the fixed row"); }
+  const all = [a, b, await f(PEOPLE["in the museum"], [0]), await f(PEOPLE["in the museum"], [nth])]; ok(all.every((x) => /^§d(Back|Close)$/.test(x.buttons.at(-1)) && /^§q§m\d§r/.test(x.title)), "the small Back is the last, in the fixed row"); }
 // the book: an animal with a room goes to its room, one without to its figure
 { const page = (id) => (q) => T.openPage(q, T.pageOf(id)), press = async (id, who) => { const { form } = await walk(who, page(id), []); const i = form.buttons.findIndex((b) => /Go to Its Room|See It in the Pantheon/.test(b)); if (i < 0) return "no button"; const t = name(form.buttons[i]); let r = await walk(who, page(id), [i], true); if (r.form) await walk(who, page(id), [i, 0], true); return `${t}: ${where()}`; };
-  const room = await press("qol:seagull", PEOPLE["in the zoo"]), from = await press("qol:seagull", PEOPLE["outside, creative"]), none = await press("qol:seagull", PEOPLE["outside, survival"]), tests = await press("qol:seagull", PEOPLE["on Tests, from the arena"]);
-  ok(room === "Go to Its Room: Seagull" && from === room && tests === room && none === "no button", `the page of an animal with a room leads before it: ${[room, from, tests, none].join("; ")}`);
-  const { ANIMALS } = await import("./scripts/tome_data.js"), homeless = ANIMALS.map((a) => a.id).filter((id) => !G.roomOf((x) => T.alias(x) === id)), ends = []; for (const id of homeless) ends.push([id, await press(id, PEOPLE["in the zoo"])]);
+  const room = await press("qol:mantis", PEOPLE["in the museum"]), from = await press("qol:mantis", PEOPLE["outside, creative"]), none = await press("qol:mantis", PEOPLE["outside, survival"]), tests = await press("qol:mantis", PEOPLE["on Tests, from the arena"]);
+  ok(room === "Go to Its Room: Museum: Mantis" && from === room && tests === room && none === "no button", `the page of an animal with a room leads before it: ${[room, from, tests, none].join("; ")}`);
+  const { ANIMALS } = await import("./scripts/tome_data.js"), homeless = ANIMALS.map((a) => a.id).filter((id) => !G.roomOf((x) => T.alias(x) === id)), ends = []; for (const id of homeless) ends.push([id, await press(id, PEOPLE["in the museum"])]);
   ok(ends.every(([, e]) => /^See It in the Pantheon: Tests: Pantheon/.test(e)), `a page whose animal has no room leads to its figure: ${ends.map((e) => e.join(" ")).join("; ") || "none today, each has a room"}`);
   const was = B && G.pantheonOf((id) => id === "qol:baryonyx"); ok(was?.isle === "tests" && /Baryonyx/.test(was.title), `and the way there is ready: ${was?.title} at ${was?.x}, ${was?.z}`); }
 process.exit(bad ? 1 : 0);

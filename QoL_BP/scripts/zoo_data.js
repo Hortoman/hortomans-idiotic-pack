@@ -762,7 +762,8 @@ export const ZOO = {
    "speed": 0.16,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_humbaba_phase4"
   },
   {
    "stages": [],

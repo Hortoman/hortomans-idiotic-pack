@@ -123,8 +123,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | wheel.js | reusable contextual radial wheel (`§q§w`), six keys around, four in a grid round the middle and the hub (Close or Back) for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits (animals only near a player: `tend`), probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
-| zoo_mural.js | the map on the hub's wall with its table: hangs both, asks where to, islands first, and takes the visitor there (`travel` in zoo_isle.js). Picture, model and entity are made by `tools/zoo_mural.py` |
-| zoo_guide.js | where things are in the zoo, in words: `placeName` for the line under the minimap, `guide` (everything one can go to, with the spot to stand on and what to look at) and the goal that map.js shows while a part is still being built |
+| zoo_mural.js | the map on the front of the museum's hall with its table: hangs both, asks where to, islands first, and takes the visitor there (`travel` in zoo_isle.js). Picture, model and entity are made by `tools/zoo_mural.py` |
+| zoo_guide.js | where things are in the zoo, in words: `placeName` for the line under the minimap, `houses` and `placesOf` (everything one can go to, with the spot to stand on and what to look at), `roomOf` and `pantheonOf` (the figure of an animal), and the goal that map.js shows while a part is still being built |
 | zoo_isles.js | the islands of the zoo, one row each: dimension, land, fills, arrival, places. `isZoo` says whether somebody is on any of them ([how to add one](../game/zoo-isles.md)) |
 | zoo_base.js | what everything that builds the zoo shares: the height of its floor, how stairs and slabs are written; imports nothing |
 | zoo_games.js | the Games island as pure data: track, court, posts, ruins, its ground and places |
@@ -132,15 +132,16 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | pantheon.js | the Pantheon as pure data: who stands where, stages, plates, and the choices packed for the QR |
 | pantheon_data.js | written by `make_pantheon.py`: every body with its size, its feet and its words |
 | pantheon_keeper.js | the Pantheon in the game: figures come and go by distance in one loop, plates, the three choices and their report |
-| zoo_land.js | the zoo's layout as a list of block fills: island, two-floor museum, grounds. After changing it, redraw the map on the features page: `python3 tools/zoo_map.py`, and look at it with `python3 tools/zoo_view.py OUTDIR` (`tools/zoo_common.py` reads the plan and block colours for both) |
+| zoo_land.js | the layout of Nature as a list of block fills: island, plaza, pavilion with the way down, safari, grounds. After changing it, redraw the map on the features page: `python3 tools/zoo_map.py` (`tools/zoo_common.py` reads the plans and block colours for all such tools) |
+| zoo_museum.js | the museum island as pure data: its garden, the hall, who hangs in it, where the map, the chests and the arrival are (note: museum) |
 | ../../tools/voxel_view.py | camera with sun and shadow for big builds; used by `tools/babel_view.py` (Babel), `tools/town_view.py` and `tools/tomb_view.py` (Mars). `tools/check_blocks.py` tells whether the game knows every block we name (`tools/blocks.json`, Mojang's list) |
 | zoo_island.js | the land of the zoo's island, tile by tile: hills, lake, road, avenues, plots, gates (note: zoo-island). Look: `tools/zoo_island_view.py` |
 | zoo_biomes.js | scenery of the safari rooms, one entry per ecosystem (note: safari) |
 | zoo_pedestal.js | the pedestal before each room: a tap opens the animal's page (tome.js) with See It Move and Tame One, or a plaque; and the way from a page to its room (`goRoom`) |
-| zoo_dioramas.js | the scenes of the museum, and the painted backs of all exhibits (note: museum) |
-| zoo_bugs.js | the insect house on plot 4 of the zoo: its walls, walk and cellar, `p.house` (note: museum, three houses). Look: `tools/house_view.py house` |
-| zoo_gods.js | the house of gods and monsters on plot 5: ziggurat, walk, stair and cavern, `p.temple` (same note). Figures only. Look: `tools/house_view.py temple` |
-| zoo_rooms.js | one room of those two houses: its place, walls, edge, pedestal, sign, light and scene, by the rules of the museum |
+| zoo_dioramas.js | the scenes of the museum and their painted backs (note: museum) |
+| zoo_bugs.js | the insect house on the museum island: its walls, its walk, and the plan of its rooms (note: museum) |
+| zoo_gods.js | the house of gods and monsters on the museum island: ziggurat, walk, stair and cavern, and the plan of its rooms. Figures only (note: museum) |
+| zoo_rooms.js | one room of the museum's three houses: its place, walls, edge, pedestal, sign, light, scene, and where its visitor stands (`view`) |
 | zoo_stills.js | generated by `make_stills.py`: poses, coats, ages, size and colours of the still figures, and how long their moves behind the button last |
 | ../solid.py | list of the animals that wear the plain material (no hole in any coat); read by the scripts that write entity files and held by `solid_test` |
 | zoo_sewer.js | the sewer between lake and river: vault, round hall, two flooded caves, as one list of fills (note: zoo-island) |
@@ -153,7 +154,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | score_data.js | GENERATED by `tools/sound/pack.py`: bars, zones and ticks of every sound |
 | radio_data.js | the songs of the two stations (empty until they arrive) |
 | zoo_pick.js | the pictured pick list of the race and arena posts |
-| zoo_catalog.js | museum: who shares an exhibit, each one's biome, and the kinds the map sorts them by (hall, family and order are in tools/roster.json) |
+| zoo_catalog.js | which bodies share one exhibit, a name without "New", and the kinds by which the Pantheon sorts (the rest is in tools/roster.json) |
 | zoo_lab.js | the test hall on the zoo's Tests island: the one menu of its post for both kinds of tests (mechanics: the two rows below), the results and the final board; and performance whole: the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), the Automatic Test and its bodies (made by `make_cost_bodies.py`), the colour samples over the board (`make_tint_samples.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
 | lab_scenes.js | the scenes of the test hall, one row of data each (name, line, seconds, what happens, what a script can judge), and what the hall cannot show. A new one is a new row: see [testing](testing.md#a-scene-for-the-test-hall) |
 | lab_stage.js | plays those scenes: writes down what it borrows from the player and the world, asks Good, Odd or Skip, gives everything back however it ends, keeps the marks and makes their QR |

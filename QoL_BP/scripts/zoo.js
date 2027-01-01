@@ -1,16 +1,12 @@
-// THE ZOO (T25): a museum dimension `qol:zoo` to test everything, reached only from Cheats > Zoo. A floating island (zoo_land.js): spawn and utilities
-// in the exact centre, museum wings leaving it, test grounds in the four corners. What is shown comes from zoo_data.js (make_zoo.py reads the pack's
-// files); when that changes, it is rebuilt on the next visit, tile by tile so that no size is too big. Built by script, only mock-tested.
-// Past the island the ground of four dimensions goes on for ever (zoo_terrain.js).
+// THE ZOO (T25). Here: NATURE, the island of the dimension `qol:zoo` (zoo_land.js, zoo_island.js), built tile by tile so that no size is too big, and anew on the next visit when its layout changes. Past it the ground of four dimensions goes on for ever (zoo_terrain.js).
+// And what every island with animals or figures uses: who stands where is filled as somebody comes near and emptied behind him (tend), signs, supply chests, moves, tame ones. The other islands: zoo_isles.js, built by zoo_isle.js. Only mock-tested.
 import { world, system, ItemStack } from "@minecraft/server";
 import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
 import { MOUNTS, tame as tameMount } from "./mounts.js";
-import { isZoo } from "./zoo_isles.js";
-import { HALF, FLOOR, WINGS, CHESTS, CORE, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
+import { isleOf, isZoo } from "./zoo_isles.js";
+import { HALF, FLOOR, CORE, plan as layout, land, design as buildings } from "./zoo_land.js";
 import { country, wholeLand } from "./zoo_island.js";
-import { plate } from "./zoo_bugs.js";
-import { templePlate } from "./zoo_gods.js";
 import { tendSettlers } from "./zoo_mars.js";
 import { terrainTick, forget, isDone } from "./zoo_terrain.js";
 import { plain } from "./zoo_catalog.js";
@@ -24,8 +20,8 @@ let kept;                                // the list of buildings costs a phone 
 const buildingsOf = (p) => (kept?.key === signature() ? kept.ops : (kept = { key: signature(), ops: buildings(p) }).ops);
 /** Everything at once, the land first: for tests and pictures. The game asks for one tile at a time. */
 export const design = (p) => [...wholeLand(p), ...buildings(p)];
-export const HOME_KEY = "qol:zoo_home"; const BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 26;
-const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 64, WAIT_Y = FLOOR + 70, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
+export const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built"; const SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 27;
+const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 64, WAIT_Y = FLOOR + 70, MAX_FILL = 32768, SKY = 319, DEEP = -64;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => e.tag ?? "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
 const LEFT = new Set(["qol_lab_wild", "qol_wave"]);                                // what the test hall let run free (lab_stage.js) and who came in a wave (zoo_waves.js), when hall and court still stood on this island
@@ -39,13 +35,15 @@ const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minec
 // Every size of an animal has its own box (his order): young, teenage where there is one, grown.
 const STAGE_NO = { young: 0, teen: 1, adult: 2 }, STAGE_NAME = { young: "young", teen: "teenage" };
 export const exhibits = (data = ZOO) => [...data.mobs, ...(data.figures ?? [])].filter((m) => !m.away).flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false, w: (m.w ?? 1) / 2, h: (m.h ?? 1) / 2 })), m]);
-const layOut = (data, wings) => layout({ ...data, mobs: exhibits(data) }, wings), signOf = (data) => {
+const layOut = (data) => layout({ ...data, mobs: exhibits(data) }), signOf = (data) => {
   const s = LAYOUT + JSON.stringify(data) + GEAR.join();
   let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
   return String(h);
 };
 let ours, oursSign;                      // our own zoo never changes while the game runs, and zooTick asks twice a second: worked out once. Read only, everybody shares it
-export const plan = (data = ZOO, wings = WINGS) => (data === ZOO && wings === WINGS ? (ours ??= layOut(data, wings)) : layOut(data, wings));
+export const plan = (data = ZOO) => (data === ZOO ? (ours ??= layOut(data)) : layOut(data));
+/** What stands on the island of a dimension: { rooms, boxes, safari, plates }, or nothing. */
+export const planIn = (dimId) => (dimId === ZOO_ID ? plan() : isleOf(dimId)?.plan?.());
 export function supplies(data = ZOO) {
   return { "Mod items": data.items, "Mod blocks": data.blocks, "Spawn eggs": [...data.mobs.map((m) => m.id + "_spawn_egg"), "qol:hydra_spawn_egg"], "Food and lures": data.foods, "Gear": GEAR };
 }
@@ -217,6 +215,7 @@ function buildHubFirst(dim, p, player, done, fail) {
         for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some(exhibitTag)) m.remove();
       } catch (e) { warnOnce("zoo-old-animals", e); recordErr("old-animals", e); }
       rushJob((function* () {
+        laying = hubTile; lift();
         try {
           const onProg = (dCount, tot, fCount, fErr) => {
             markStage("tile-build", { build: { done: dCount, total: tot, fail: fCount, firstErr: fErr } });
@@ -231,7 +230,7 @@ function buildHubFirst(dim, p, player, done, fail) {
             world.setDynamicProperty(OLD_KEY, "");
             world.setDynamicProperty(PENDING_KEY, "[]");
           }
-          done(rest.length);
+          setDown(dim); done(rest.length);
         } catch (e) { fail("tile-build", e); }
       })());
     }, 20);
@@ -250,6 +249,35 @@ function buildHubFirst(dim, p, player, done, fail) {
   });
 }
 
+// ---- nobody falls or is walled in where the ground is laid anew
+let laying;                              // the tile whose ground is open just now
+const lifted = new Map();                // player id -> { player, x, z }: who stood or walked there. He hovers over it until he can be set down again
+const inTile = ([x, z], l, more = 0) => l.x >= x - more && l.x < x + TILE + more && l.z >= z - more && l.z < z + TILE + more;
+function lift() {
+  if (!laying) return;
+  for (const q of world.getAllPlayers()) try { if (q.dimension.id === ZOO_ID && !lifted.has(q.id) && !q.isFlying && q.id !== buildHover?.player?.id && inTile(laying, q.location, 1)) { lifted.set(q.id, { player: q, x: q.location.x, z: q.location.z }); say(q, "§bThe ground here is laid anew. §7You hover over it for a moment."); } } catch {}
+  for (const [id, h] of lifted) try { if (!h.player.isValid) { lifted.delete(id); continue; } h.player.teleport({ x: h.x, y: WAIT_Y + 1, z: h.z }); } catch { lifted.delete(id); }
+}
+function setDown(dim) {
+  laying = undefined;
+  for (const [id, h] of lifted) { lifted.delete(id); try { let y = WAIT_Y; while (y > FLOOR - 20 && free(dim.getBlock({ x: Math.floor(h.x), y, z: Math.floor(h.z) }))) y--; if (h.player.isValid) { h.player.teleport(y > FLOOR - 20 ? { x: h.x, y: y + 1, z: h.z } : SPOTS.hall, { dimension: dim }); h.player.addEffect("slow_falling", 60, { showParticles: false }); } } catch (e) { warnOnce("zoo-set-down", e); } }
+}
+const free = (b) => !b || b.isAir || b.isLiquid || /light_block|sign|torch|lantern|chain|vine|grass|fern|bush|leaves|flower|carpet|button|ladder|scaffolding/.test(b.typeId);
+/** He came back to ground that is another one now: his head is in a block, or under his feet there is nothing for a long way. */
+export function misplaced(p) {
+  if (p.isFlying || p.isGliding) return false;
+  const l = p.location, at = (dy) => p.dimension.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y + dy), z: Math.floor(l.z) });
+  return !free(at(1.5)) || [-0.1, -1, -2, -3, -4].every((dy) => { const b = at(dy); return free(b) && !b?.isLiquid; });
+}
+const sound = new Map();                 // player id -> the zoo of today in which he was found to stand well
+function settle(inside, pending) {
+  for (const id of sound.keys()) if (!inside.some((q) => q.id === id)) sound.delete(id);
+  for (const q of inside) try {
+    if (sound.get(q.id) === signature() || lifted.has(q.id) || pending.some((t) => inTile(t, q.location)) || !loadedAt(q.dimension, Math.floor(q.location.x), Math.floor(q.location.z))) continue;
+    sound.set(q.id, signature()); if (misplaced(q)) { goTo(q, q.dimension, "hall"); say(q, "§7The zoo was built anew while you were away: here is its plaza."); }
+  } catch (e) { warnOnce("zoo-settle", e); }
+}
+
 let ahead;                               // the tile after this one, already loading: { tile, name }
 export const dropArea = (dim, name) => { try { world.tickingAreaManager?.removeTickingArea?.(name); } catch {} mgrAreas.delete(name); try { dim.runCommand(`tickingarea remove ${name}`); } catch {} };
 function streamNextTile(dim, inside, p, pending) {
@@ -265,6 +293,7 @@ function streamNextTile(dim, inside, p, pending) {
   if (ahead && `${ahead.tile}` !== `${tile}`) { dropArea(dim, ahead.name); ahead = undefined; }
   const waiting = !!ahead, areaName = ahead?.name ?? `${AREA}2`; ahead = undefined;
   const cleanup = () => {
+    if (laying) setDown(dim);
     dropArea(dim, areaName);
     streamBusy = false;
     streamTile = null;
@@ -275,6 +304,7 @@ function streamNextTile(dim, inside, p, pending) {
     if (!streamBusy) return;
     if (rushing() && next) { ahead = { tile: next, name: areaName === `${AREA}2` ? `${AREA}3` : `${AREA}2` }; addArea(dim, next[0], next[1], next[0] + TILE - 1, next[1] + TILE - 1, ahead.name, "stream-ta-ahead"); }   // the game loads the next one meanwhile
     rushJob((function* () {
+      laying = tile; lift();
       try {
         try {
           for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some(exhibitTag)) m.remove();
@@ -300,12 +330,12 @@ function streamNextTile(dim, inside, p, pending) {
   }, { maxTries: STREAM_MAX_TRIES });
 }
 
-/** The hub's supply chests, emptied and filled again on every visit. */
-export function stock(dim) {
+/** The supply chests of an island, emptied and filled again on every visit. */
+export function stock(dim, spots) {
   let at = 0; const missing = [];
   for (const ids of Object.values(supplies())) {
     for (let i = 0; i < ids.length; i += 27) {
-      const spot = CHESTS[at++];
+      const spot = spots[at++];
       if (!spot) { warnOnce("zoo-chests", "more supplies than chests"); break; }
       const b = dim.getBlock(spot);
       if (!b) continue;
@@ -393,8 +423,7 @@ export function seeMove(dim, e) {
 }
 /** Every box has its animal: missing ones are spawned (named, so they never despawn), extra ones removed. */
 export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
-  for (const x of [...p.rooms, ...p.safari, plate(FLOOR), templePlate(FLOOR)]) label(dim, x);
-  for (const wing of p.wings) { const n = nameplate(wing); label(dim, { sign: n, title: n.text }); }
+  for (const x of [...p.rooms, ...p.rooms.flatMap((r) => r.labels ?? []), ...p.safari, ...p.plates]) label(dim, x);
   for (const e of boxes) {
     const tag = tagOf(e);
     let have = []; try { have = dim.getEntities({ type: e.id, tags: [tag] }); } catch {}
@@ -415,12 +444,12 @@ export const NEAR_IN = 26, NEAR_OUT = 40;
 const gap = (e, q) => Math.hypot(Math.max(e.x0 - q.x, 0, q.x - e.x1), Math.max(e.z0 - q.z, 0, q.z - e.z1), e.y - q.y);
 /** The boxes of every exhibit within `range` blocks of any of these places. */
 export const nearBoxes = (p, places, range = NEAR_IN) => [...p.rooms, ...p.safari].filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
-const OTHERS = /^qolzoo_(mural|calm|tame|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
+const OTHERS = /^qolzoo_(calm|tame|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
 /** Fills the near ones, empties the far ones. The band between the two ranges stays as it is. */
 export function tend(dim, p, places, open = () => true) {
   const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Map(p.boxes.map((e) => [tagOf(e), e]));
   // gone as well: what an older zoo put up and this one does not know. It can come back with its chunk after the rebuild has passed, and stood there for ever
-  const old = (t) => LEFT.has(t) || (t.startsWith("qolzoo_") && !mine.has(t) && !OTHERS.test(t));
+  const old = (t) => LEFT.has(t) || (t.startsWith("qolzoo_") && !mine.has(t) && !OTHERS.test(t) && !p.keeps?.includes(t));
   // a figure's tag is its room and number: the room may have changed hands since, or its floor moved
   const stray = (m, e) => e.still && (m.typeId !== e.id || Math.hypot(m.location.x - e.spot.x, m.location.y - e.y, m.location.z - e.spot.z) > 1.5);
   try { for (const m of dim.getEntities({})) if (m.getTags().some((t) => (mine.has(t) && (!keep.has(t) || stray(m, mine.get(t)))) || old(t))) m.remove(); } catch (e) { warnOnce("zoo-far", e); }
@@ -460,13 +489,11 @@ const unload = (dim) => {
   }
   for (const n of ["", 0, 1, 2, 3, 4, 5, "probe"]) { try { dim.runCommand(`tickingarea remove ${AREA}${n}`); } catch {} }
 };
-/** While someone visits, the hub and the start of every wing stay ticking (two strips, within the game's limit); the rest is loaded by whoever walks there. */
-const keepHub = (dim, p) => {
+/** While someone visits, the plaza stays ticking; the rest is loaded by whoever walks there. */
+const keepHub = (dim) => {
   unload(dim);
-  const reach = (wing) => Math.min(Math.max(p.ends[wing] ?? 0, 16), HELD);
-  const a0 = addArea(dim, -reach("west"), -16, reach("east"), 16, `${AREA}0`, "hub-ta0");
-  const a1 = addArea(dim, -16, -reach("north"), 16, reach("south"), `${AREA}1`, "hub-ta1");
-  markStage("hub-load", { loadMode: a0.mode, hub: { ta0Err: a0.ok ? "" : a0.err, ta1Err: a1.ok ? "" : a1.err } });
+  const a0 = addArea(dim, -24, -24, 23, 23, `${AREA}0`, "hub-ta0");
+  markStage("hub-load", { loadMode: a0.mode, hub: { ta0Err: a0.ok ? "" : a0.err } });
 };
 
 export const isZooBuilding = () => building;
@@ -485,7 +512,7 @@ export function cancelZooBuild(player) {
   const had = building || busy.size > 0 || streamBusy;
   const dim = dimension();
   const hoverPlayer = buildHover?.player ?? player;
-  building = false;
+  building = false; if (laying && dim) setDown(dim);
   buildHover = null;
   streamBusy = false;
   streamTile = null;
@@ -563,7 +590,7 @@ export function zooEnter(player, where = "hall", rebuild = false) {
   say(player, fresh ? "§7Building the zoo, please stay put (hovering above each part)..." : "§7Opening the zoo...");
   const fail = (stage, e) => {
     const reason = String(e?.message ?? e ?? "unknown error");
-    building = false;
+    building = false; if (laying) setDown(dim);
     buildHover = null;
     busy.delete(player.id);
     unload(dim);
@@ -578,7 +605,6 @@ export function zooEnter(player, where = "hall", rebuild = false) {
   const arrive = () => {
     try {
       markStage("arrive");
-      stock(dim);
       goTo(player, dim, where);
       system.runTimeout(() => {
         try { tend(dim, p, [SPOTS[where]]); } catch (e) { warnOnce("zoo-populate", e); recordErr("populate", e); }
@@ -592,11 +618,11 @@ export function zooEnter(player, where = "hall", rebuild = false) {
           }
         }, 60);
       }, 60);   // wait for the saved animals to load first
-      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals on two floors along the four wings (they appear as you come near), a safari deep under the basement, villas and grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Menu > Zoo.");
+      say(player, "§a§oWelcome to Nature. §r§7The pavilion on the plaza leads down to the living animals. Mountain and cliffs lie north-east, the woods north-west, the lake south-west, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Every other place: Zoo Map.");
     } catch (e) { fail("arrive", e); }
   };
   const open = () => {
-    keepHub(dim, p);
+    keepHub(dim);
     whenLoaded(dim, [[0, 0], [-11, 9], [11, -9]], () => {
       markStage("hub-load", { hub: { corners: [1, 1, 1] } });
       arrive();
@@ -674,6 +700,7 @@ export function zooLeave(player) {
 }
 /** While someone builds, keeps them hovering and refreshes the progress bar. Streams pending outer tiles sequentially, then terrain. */
 export function zooTick(tick) {
+  if (tick % 4 === 0) lift();
   if (building && buildHover) {
     const h = buildHover;
     rushHeld(h.player.id); rushNeed(getPendingTiles().length + 1, "the zoo", 99);
@@ -696,6 +723,7 @@ export function zooTick(tick) {
   if (world.getDynamicProperty(BUILT_KEY) !== signature()) return;
   const p = plan();
   const pending = getPendingTiles();
+  settle(inside, pending);
   if (pending.length) {
     rushNeed(pending.length, "the zoo", pending.length * 16);
     const total = Number(world.getDynamicProperty(TOTAL_KEY)) || pending.length;
@@ -716,28 +744,29 @@ export function zooTick(tick) {
   try { tendSettlers(dim, inside.map((q) => q.location), NEAR_IN, NEAR_OUT, (x, z) => isDone(Math.floor(x / 64), Math.floor(z / 64))); } catch (e) { warnOnce("zoo-settlers", e); }
 }
 export const zooForget = (id) => {
+  lifted.delete(id); sound.delete(id);
   busy.delete(id);
   if (buildHover?.player?.id === id) buildHover = null;
 };
 
-/** The room whose pedestal has its button here. */
-export const roomAt = (at) => plan().rooms.find((e) => e.button.x === at.x && e.button.y === at.y && e.button.z === at.z);
-// ---- a tame one of the animal of a room, at the museum's centre, replacing the last
+/** The room of this dimension whose pedestal has its button here. */
+export const roomAt = (at, dimId) => planIn(dimId)?.rooms.find((e) => e.button.x === at.x && e.button.y === at.y && e.button.z === at.z);
+// ---- a tame one of the animal of a room, where visitors arrive, replacing the last
 export function tameAt(player, dim, at) {
-  const x = roomAt(at);
+  const x = roomAt(at, dim.id), home = isleOf(dim.id)?.arrive;
   if (!x || x.house === "gods") return false;                                        // nothing of that house ever wakes
   const pick = x.still ? { id: x.members[0].alive, name: plain(x.title) } : x.members.find((m) => !m.stage) ?? x.members[0];
   try { for (const old of dim.getEntities({ tags: [TAME] })) old.remove(); } catch (e) { warnOnce("zoo-tame-old", e); }
   let m;
-  try { m = dim.spawnEntity(pick.id, { x: 0.5, y: FLOOR + 1, z: -5.5 }); } catch (e) { say(player, `§cCould not spawn ${pick.name}: ${e?.message ?? e}`); return false; }
+  try { m = dim.spawnEntity(pick.id, { ...home, z: home.z + 5 }); } catch (e) { say(player, `§cCould not spawn ${pick.name}: ${e?.message ?? e}`); return false; }
   m.addTag(TAME); m.nameTag = `${pick.name} (yours)`;
   system.run(() => {
     try { resize(m, "adult"); } catch {}
     if (MOUNTS[m.typeId]) return tameMount(m, player);
     let tamed = false;
     try { const t = m.getComponent("minecraft:tameable"); if (t) { t.tame(player); m.triggerEvent("qol:tamed"); tamed = true; } } catch (e) { warnOnce("zoo-tame", e); }
-    if (!tamed) { calm(m); say(player, `§7${pick.name} cannot be tamed: here is a harmless one at the centre.`); }
-    else say(player, `§a${pick.name} is yours, at the museum's centre.`);
+    if (!tamed) { calm(m); say(player, `§7${pick.name} cannot be tamed: here is a harmless one on the square before the hall.`); }
+    else say(player, `§a${pick.name} is yours, on the square before the hall.`);
   });
   return true;
 }

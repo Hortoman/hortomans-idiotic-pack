@@ -36,8 +36,8 @@ import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
 import { marsEnter, marsLeave, marsGo, rebuildTemple } from "./mars.js";
 import { mayTravel, openGuide } from "./zoo_mural.js";
-import { isZoo } from "./zoo_isles.js";
-import { isleRebuild } from "./zoo_isle.js";
+import { isle, isleOf, isZoo } from "./zoo_isles.js";
+import { allAnew, isBuilt, isGoing, isleEnter, isleRebuild, isReady } from "./zoo_isle.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
 import { openCaveLegend } from "./cave_legend.js";
@@ -499,8 +499,10 @@ function spawnStatusText() {
   return `§aON§r §7· ${active}/${SPAWN_FAMILIES.length} fam · ${SPAWN_RATES[sc.rate]}`;
 }
 
-function zooStatusText() {
-  const s = zooStatus();
+/** The island one stands on, outside the zoo the museum, where one arrives. */
+function zooStatusText(player) {
+  const s = zooStatus(), i = isleOf(player?.dimension?.id) ?? isle("museum");
+  if (i.ops) return isReady(i) ? "§aReady§r" : isBuilt(i) || isGoing(player?.id) ? "§7Building..." : "§7Is built on the first visit";
   if (s.building) return "§7Building...";
   if (s.built && s.pending > 0) return `§7Streaming (${s.pending} left)`;
   if (s.built) return "§aReady§r";
@@ -899,26 +901,27 @@ function buildSettingsPage() {
 }
 
 // ---- Pillar 5: Zoo & Worlds
-function goZoo(player, ...args) {
-  try { zooEnter(player, ...args); } catch (e) { warnOnce("zoo-go", e); }
+/** Into the zoo: the square of the museum island, from where Zoo Map leads to all the others. anew: everything is built as new when somebody next comes there. */
+function goZoo(player, anew) {
+  try { if (anew) allAnew(); isleEnter(player, isle("museum")); } catch (e) { warnOnce("zoo-go", e); }
   return "close";
 }
 function leaveZoo(player) {
   try { zooLeave(player); } catch (e) { warnOnce("zoo-leave", e); }
   return "close";
 }
-const zooGo = (title, sub, icon, ...args) => action(title, sub, icon, (player) => goZoo(player, ...args));
+const zooGo = (title, sub, icon, anew) => action(title, sub, icon, (player) => goZoo(player, anew));
 
 function buildZooPage() {
   const s = zooStatus();
   const items = [
-    { ...zooGo("Go to the Zoo", "Into the middle of the museum", ICON("zoo"), "hall"), when: (cfg, player) => !isZoo(player?.dimension?.id) },
+    { ...zooGo("Go to the Zoo", "To the museum. Zoo Map leads on from there", ICON("zoo")), when: (cfg, player) => !isZoo(player?.dimension?.id) },
     { ...action("Zoo Map", "The islands, and every animal and place on them", ICON("zoom"), (player, cfg, back) => {
       system.runTimeout(() => openGuide(player, back), 1);
       return "async";
     }), when: (cfg, player) => mayTravel(player) },
-    { ...action("Rebuild This Island", "As new. Blocks you put on it are cleared", ICON("zoo_rebuild"), (player) => (isleRebuild(player) ? "close" : goZoo(player, "hall", true))), when: (cfg, player) => isZoo(player?.dimension?.id) },
-    { ...zooGo("Go and Rebuild the Zoo", "The same way in, with everything built as new", ICON("zoo_rebuild"), "hall", true), when: (cfg, player) => !isZoo(player?.dimension?.id) },
+    { ...action("Rebuild This Island", "As new. Blocks you put on it are cleared", ICON("zoo_rebuild"), (player) => { try { if (!isleRebuild(player)) zooEnter(player, "hall", true); } catch (e) { warnOnce("zoo-anew", e); } return "close"; }), when: (cfg, player) => isZoo(player?.dimension?.id) },
+    { ...zooGo("Go and Rebuild the Zoo", "The same way in, and every island is built as new", ICON("zoo_rebuild"), true), when: (cfg, player) => !isZoo(player?.dimension?.id) },
     { ...action("Leave the Zoo", "Return to your previous spot outside", ICON("back"), leaveZoo), when: (cfg, player) => isZoo(player?.dimension?.id) },
     action("Diagnostics & Copy JSON", "View summary, copy JSON or send to chat", ICON("diag"), (player, cfg, back) => {
       showZooDiagnostics(player, () => system.runTimeout(back, 1), (p, done) => runZooProbe(p, done));
@@ -935,8 +938,8 @@ function buildZooPage() {
       return "close";
     }));
   }
-  return page("Zoo & Diagnostics", () => (zooStatus().built ? "Ready" : "Needs build"), ICON("zoo"), items,
-    () => `§f§lStatus:§r ${zooStatusText()}\n§7If the Zoo fails to load, open Diagnostics to copy JSON.`);
+  return page("Zoo & Diagnostics", () => (isReady(isle("museum")) ? "Ready" : "Needs build"), ICON("zoo"), items,
+    (cfg, player) => `§f§lStatus:§r ${zooStatusText(player)}\n§7If the Zoo fails to load, open Diagnostics to copy JSON.`);
 }
 
 const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
@@ -995,7 +998,7 @@ const ANTHILLS_PAGE = page("Anthills", "Locate or raise a nest", "textures/ui/to
 ]);
 
 function buildWorldsPage() {
-  return page("Zoo & Worlds", () => (zooStatus().built ? "Zoo Ready · Mars · Babel" : "Zoo · Mars · Babel"), ICON("zoo"), [
+  return page("Zoo & Worlds", () => (isReady(isle("museum")) ? "Zoo Ready · Mars · Babel" : "Zoo · Mars · Babel"), ICON("zoo"), [
     buildZooPage(),
     MARS_PAGE,
     BABEL_PAGE,
@@ -1191,7 +1194,7 @@ function buildRoot() {
       TOOL_DETAILS_FORM,
     ],
     (cfg, player) =>
-      `§f§lMinimap:§r ${mapStatusText(cfg, player)}  §7·  §f§lZoo:§r ${zooStatusText()}\n` +
+      `§f§lMinimap:§r ${mapStatusText(cfg, player)}  §7·  §f§lZoo:§r ${zooStatusText(player)}\n` +
       `§f§lSpawns [World]:§r ${spawnStatusText()}  §7·  ${totalMobs} mobs (${fams.length} fam)  ·  /qol:menu`,
     true,
     { tabs: hubTabs("play"), dock: fixedDock(true) },
@@ -1459,9 +1462,9 @@ export function openQuickWheel(player) {
     const mars = (run) => (pl) => { try { run(pl); } catch (e) { warnOnce("mars-wheel", e); } return "close"; };
     return {
       title: "World & Cheats",
-      center: `§7Zoo: ${zooStatusText()}`,
+      center: `§7Zoo: ${zooStatusText(p)}`,
       slots: [
-        inZoo ? { slot: 0, label: "Leave Zoo", icon: ICON("back"), run: leaveZoo } : { slot: 0, label: "Go to Zoo", icon: ICON("zoo"), run: (pl) => goZoo(pl, "hall") },
+        inZoo ? { slot: 0, label: "Leave Zoo", icon: ICON("back"), run: leaveZoo } : { slot: 0, label: "Go to Zoo", icon: ICON("zoo"), run: (pl) => goZoo(pl) },
         mayTravel(p) && !mapUpFront(p) ? zooMap(1) : { slot: 1, label: "Bosses\n§7Tests", icon: "textures/items/qol_humbaba_eye", run: toPage(() => BOSSES_PAGE, world) },
         onMars ? { slot: 2, label: "Come Home\n§7From Mars", icon: ICON("back"), run: mars(marsLeave) } : { slot: 2, label: "Go to Mars", icon: ICON("mars"), run: mars(marsEnter) },
         { slot: 3, label: "Babel Menu", icon: ICON("babel"), run: toPage(() => BABEL_PAGE, world) },

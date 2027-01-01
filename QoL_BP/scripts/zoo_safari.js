@@ -48,16 +48,16 @@ export function safariPlan(data) {
   });
 }
 
-function stairsDown(box, stair, top) {                // from the basement passage, westward to the safari corridor
+function stairsDown(box, stair, top, from) {                // from the pavilion on the plaza (zoo_land.js), westward to the safari corridor
   const lid = DEPTH + 8;
   for (let i = 0; i <= top - DEPTH; i++) {
-    const x = -33 - i, y = top - i;
-    if (y + 5 > lid) box(x, Math.max(y - 1, lid), 11, x, y + 5, 15, "stone_bricks");
+    const x = from - i, y = top - i;
+    if (y + 5 > lid) box(x, Math.max(y - 1, lid), 11, x, Math.min(y + 5, top), 15, "stone_bricks");
     box(x, y + 1, 12, x, y + 4, 14, "air");
     if (y > DEPTH + 1) box(x, y > lid ? y - 1 : DEPTH + 1, 12, x, y - 1, 14, "stone_bricks");
     box(x, y, 12, x, y, 14, stair("stone_brick", "+x", false));
   }
-  const end = -33 - (top - DEPTH) - 1;                // close what is left of the shaft behind the last step
+  const end = from - (top - DEPTH) - 1;                // close what is left of the shaft behind the last step
   box(end, lid, 11, end, lid + 4, 15, "stone_bricks");
 }
 
@@ -132,5 +132,5 @@ export function safari(p, box, tools) {
     room(box, r, tools);
     box(r.sign.x, r.sign.y, r.sign.z, r.sign.x, r.sign.y, r.sign.z, `wall_sign ["facing_direction"=${r.face}]`);
   }
-  stairsDown(box, tools.stair, tools.top);
+  stairsDown(box, tools.stair, tools.top, tools.from);
 }

@@ -1,6 +1,6 @@
 // T40.7: the land of the zoo's island. What is sacred stays flat and free, water stays in its bed, the road can be walked.
 import { World } from "./world_mock.mjs";
-const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), I = await import("./scripts/zoo_island.js"), { ZOO } = await import("./scripts/zoo_data.js");
+const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), I = await import("./scripts/zoo_island.js");
 const ok = (c, t) => console.log((c ? "ok   " : "FAIL ") + t), F = L.FLOOR, H = L.HALF, p = Z.plan(), W = 2 * H, Y0 = -64, HI = 192;
 const lay = (ops, ids, g = new Uint8Array(W * W * HI)) => { for (const [a, b, c, d, e, f, t] of ops) { const n = t.split(" ")[0]; let v = ids.indexOf(n); if (v < 0) v = ids.push(n) - 1; if (n === "air" || n === "light_block_15") v = 0;
   for (let y = Math.max(b, Y0); y <= Math.min(e, Y0 + HI - 1); y++) for (let x = Math.max(a, -H); x <= Math.min(d, H - 1); x++) g.fill(v, ((y - Y0) * W + x + H) * W + Math.max(c, -H) + H, ((y - Y0) * W + x + H) * W + Math.min(f, H - 1) + H + 1); } return g; };
@@ -13,11 +13,7 @@ const bad = new Set(), LAND = new Set();
 for (const [a, b, c, d, e, f, t] of L.grounds()) { if (t === "water" || b > F + 30) continue; for (let x = a; x <= d; x += 2) for (let z = c; z <= f; z += 2) { if (z < -84 && x > 40) continue; if (e < F || (z < 152 && z > 142 && Math.abs(x + 109) <= 6)) continue; if (above(x, z) || at(only, x, F, z) === "water") bad.add(`${t} ${x},${z}`); } }
 ok(!bad.size, "every amenity stands on flat, free ground " + [...bad].slice(0, 5));
 let q = 0; for (const s of I.PLOTS) for (let x = s.x0; x <= s.x1; x++) for (let z = s.z0; z <= s.z1; z++) q += above(x, z) > 0 || at(only, x, F, z) !== "grass_block"; ok(!q && I.PLOTS.length === 8 && new Set(I.PLOTS.map((s) => s.n)).size === 8, "eight plots of 40 x 40, level and bare");
-ok(I.PLOTS.every((a, i) => I.PLOTS.every((b, j) => i === j || a.x1 < b.x0 || b.x1 < a.x0 || a.z1 < b.z0 || b.z1 < a.z0) && [[a.x0, a.x1], [a.z0, a.z1]].every(([m, n]) => m > L.CORRIDOR || n < -L.CORRIDOR)), "no plot on another or in a corridor");
-// the museum may grow to the edge and past it: nothing but its avenue in the corridors, and that gives way
-const many = (n) => ({ ...ZOO, mobs: Array.from({ length: n }, (_, i) => ({ ...ZOO.mobs[i % ZOO.mobs.length], id: "qol:x" + i, name: "x" + i })) });
-for (const n of [420, 900]) { const g = Z.plan(many(n)), far = lay(I.wholeLand(g), ids); let hit = 0; for (const w of g.wings) { const e = Math.min(H - 1, g.ends[w] + L.DOME.cap + 1), [dx, dz] = { east: [1, 0], west: [-1, 0], south: [0, 1], north: [0, -1] }[w];
-  for (let u = 20; u <= e; u++) for (let v = -22; v <= 22; v++) { const x = dx * u - dz * v, z = dz * u + dx * v; for (let y = F + 1; y < F + 30; y++) hit += at(far, x, y, z) !== "air"; } } ok(!hit, `${n} animals: nothing of the land stands in the longer wings (${Object.values(g.ends)}) ` + hit); }
+ok(I.PLOTS.every((a, i) => I.PLOTS.every((b, j) => i === j || a.x1 < b.x0 || b.x1 < a.x0 || a.z1 < b.z0 || b.z1 < a.z0) && [[a.x0, a.x1], [a.z0, a.z1]].every(([m, n]) => m > 30 || n < -30)), "no plot on another or on an avenue");
 // water lies in beds
 let leak = 0, where = ""; for (let x = -H; x < H; x++) for (let z = -H; z < H; z++) for (let y = Y0 + 1; y <= F; y++) if (at(only, x, y, z) === "water") for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) { const t = at(only, x + a, y + b, z + c); if (t === "air" || t === "edge" || PLANT.test(t)) { leak++; where = `${x},${y},${z} ${t}`; } }
 ok(!leak, "no water beside or over air " + where);
@@ -35,7 +31,7 @@ const S = await import("./scripts/zoo_sewer.js");
   const A = await import("./scripts/zoo_safari.js"), R = A.RESERVE, it = S.sewer(I.lakeAt); let e; while (!(e = it.next()).done); const O = e.value;
   ok([...Array(32).keys()].every((n) => { const r = A.slot(n); return r.x0 > R.x0 && r.x1 < R.x1 && r.z0 > R.z0 && r.z1 < R.z1 && r.y - 1 >= R.y0 && r.y + A.HIGH < R.y1 + 1; }), "all 32 safari rooms lie in the ground kept for them");
   let dug = 0; for (let x = R.x0; x <= R.x1; x++) for (let z = R.z0; z <= R.z1; z++) for (let y = R.y0; y <= R.y1; y++) { const t = at(only, x, y, z); if (t === "air" || t === "water") dug++; } ok(!dug && O.every((o) => o[3] < R.x0), "and neither sewer nor lake nor river touches it: " + (R.x0 - Math.max(...O.map((o) => o[3]))) + " blocks between");
-  ok(O.every(([, , c, , y, f]) => c > L.CORRIDOR + 4 || f < -L.CORRIDOR - 4 || y < F - 4), "under the west wing's corridor the sewer stays below its foundations, however long it grows"); }
+  ok(O.every(([, , c, , y, f]) => c > 34 || f < -34 || y < F - 4), "under the west avenue the sewer stays below the ground"); }
 // all together
 const TWO = /^(large_fern|tall_grass|kelp)$/;                     // these stand on themselves
 const all = lay(L.design(p), ids, only.slice()); let float = 0, loose = 0, f0 = "";
