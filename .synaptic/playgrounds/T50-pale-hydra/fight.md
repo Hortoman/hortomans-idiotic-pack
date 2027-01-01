@@ -2,6 +2,8 @@
 
 **The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Body: he picked C, the starved; then asked for less lizard: third round, the unborn; "looks pretty good"; fourth round, one skin, new mouths, ready to be parted, drawn (2026-12-30); waits for his word.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
+**Its music (2027-01-01):** made from his two songs, not in the pack, waits for his ears: [T58](../T58-soundscapes/tasks.md).
+
 ## Released in 2.92.0 (2026-12-31)
 
 - **His word (09:03):** "Continue everything and commit to push only stop when all is done and update is live". I took it as his yes to the release, cave included; the shaft went out in the deeper, thinner form he asked for at 03:56, which he had not seen before.
