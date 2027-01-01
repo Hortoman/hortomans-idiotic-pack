@@ -4,7 +4,7 @@
     "description": {
       "identifier": "qol:solifuge",
       "materials": {
-        "default": "entity"
+        "default": "entity_alphatest"
       },
       "textures": {
         "a": "textures/entity/qol_solifuge_a",
@@ -15,13 +15,23 @@
         "default": "geometry.qol_solifuge"
       },
       "animations": {
+        "idle": "animation.qol_solifuge.idle",
         "walk": "animation.qol_solifuge.walk",
         "attack": "animation.qol_solifuge.attack"
       },
       "scripts": {
+        "initialize": [
+          "variable.step = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.step = variable.step + query.delta_time * query.ground_speed;"
+        ],
         "animate": [
           {
-            "walk": "query.modified_move_speed > 0.01"
+            "idle": "!(query.modified_move_speed > 0.02)"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.02"
           },
           {
             "attack": "query.property('qol:strike')"

@@ -45,8 +45,7 @@
   "qol:humbaba_4acd": "lost 3 limbs a moment ago and is busy killing you with the rest",
   "qol:humbaba_4bcd": "lost 3 limbs a moment ago and is busy killing you with the rest",
   "qol:humbaba_4abcd": "lost 4 limbs a moment ago and is busy killing you with the rest",
-  "qol:look_solifuge_redrawn": "each leg is one bone, nothing to fold: standing it goes through the ground, flat it still sinks a quarter",
-  "qol:look_solifuge_redrawn": "each leg is one bone, nothing to fold: standing it goes through the ground, flat it still sinks a quarter",
+  "qol:solifuge": "each leg is one bone, nothing to fold: standing it goes through the ground, flat it still sinks a quarter",
   "qol:gigatitan": "not tried yet: upright, wings as long as its body would go through the ground",
   "qol:nyarlathotep_1": "a boss: its own script moves it",
   "qol:nyarlathotep_2": "a boss: its own script moves it",
@@ -60,5 +59,8 @@
   "qol:hydra_3": "a boss: its own script moves it, and it lies more than it stands",
   "qol:hydra_4": "a boss: its own script moves it, and it lies more than it stands",
   "qol:hydra_l": "a boss: its own script moves it, on two legs of four",
-  "qol:hydra_r": "a boss: its own script moves it, on two legs of four"
+  "qol:hydra_r": "a boss: its own script moves it, on two legs of four",
+  "qol:baryonyx": "an old name in a saved world: it becomes its heir as soon as it is there (scripts/heirs.js)",
+  "qol:therizinosaurus": "an old name in a saved world: it becomes its heir as soon as it is there (scripts/heirs.js)",
+  "qol:look_solifuge_redrawn": "an old name in a saved world: it becomes its heir as soon as it is there (scripts/heirs.js)"
 }

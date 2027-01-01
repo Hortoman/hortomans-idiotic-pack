@@ -87,5 +87,5 @@ const wrong = wall.filter((w) => { const g = goals.find((g) => w.way.endsWith(`>
   ok(room === "Go to Its Room: Museum: Mantis" && from === room && tests === room && none === "no button", `the page of an animal with a room leads before it: ${[room, from, tests, none].join("; ")}`);
   const { ANIMALS } = await import("./scripts/tome_data.js"), homeless = ANIMALS.map((a) => a.id).filter((id) => !G.roomOf((x) => T.alias(x) === id)), ends = []; for (const id of homeless) ends.push([id, await press(id, PEOPLE["in the museum"])]);
   ok(ends.every(([, e]) => /^See It in the Pantheon: Tests: Pantheon/.test(e)), `a page whose animal has no room leads to its figure: ${ends.map((e) => e.join(" ")).join("; ") || "none today, each has a room"}`);
-  const was = B && G.pantheonOf((id) => id === "qol:baryonyx"); ok(was?.isle === "tests" && /Baryonyx/.test(was.title), `and the way there is ready: ${was?.title} at ${was?.x}, ${was?.z}`); }
+  const was = B && G.pantheonOf((id) => id === "qol:deinocheirus"); ok(was?.isle === "tests" && /Deinocheirus/.test(was.title), `and the way there is ready: ${was?.title} at ${was?.x}, ${was?.z}`); }
 process.exit(bad ? 1 : 0);

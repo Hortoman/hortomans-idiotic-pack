@@ -495,6 +495,9 @@
             }
           ]
         }
+      },
+      "qol:kept": {
+        "minecraft:persistent": {}
       }
     },
     "events": {
@@ -893,6 +896,45 @@
           "component_groups": [
             "qol:arena_solo"
           ]
+        }
+      },
+      "qol:from_look_0": {
+        "add": {
+          "component_groups": [
+            "qol:wild",
+            "qol:v0",
+            "qol:adult",
+            "qol:kept"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 2
+        }
+      },
+      "qol:from_look_1": {
+        "add": {
+          "component_groups": [
+            "qol:wild",
+            "qol:v1",
+            "qol:adult",
+            "qol:kept"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 2
+        }
+      },
+      "qol:from_look_2": {
+        "add": {
+          "component_groups": [
+            "qol:wild",
+            "qol:v2",
+            "qol:adult",
+            "qol:kept"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 2
         }
       }
     }

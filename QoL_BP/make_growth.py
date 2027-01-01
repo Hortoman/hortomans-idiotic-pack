@@ -15,8 +15,8 @@ SIZES = {
                "mixopterus": FISH, "komodo": MEAT, "spitter": BUG, "kangaroo": ["minecraft:carrot"]},
     "large": {"mantis": MEAT, "mantis_male": MEAT, "gigatitan": MEAT, "solifuge": MEAT, "scorpion": BUG, "amblypygid": ["minecraft:glow_berries"],
               "uropygid": ["minecraft:fermented_spider_eye"], "anomalocaris": FISH, "mosasaur": FISH, "elasmosaur": FISH, "jaekelopterus": FISH,
-              "hatzegopteryx": MEAT, "gigantoraptor": MEAT + SEEDS, "therizinosaurus": ["minecraft:apple", "minecraft:wheat"],
-              "deinocheirus": FISH + ["minecraft:kelp"], "maip": MEAT, "baryonyx": FISH + MEAT, "saurophaganax": MEAT},
+              "hatzegopteryx": MEAT, "gigantoraptor": MEAT + SEEDS, 
+              "deinocheirus": FISH + ["minecraft:kelp"], "maip": MEAT, "saurophaganax": MEAT},
 }
 # size, health and damage as a share of the adult; a medium animal has only the first
 STAGES = {"medium": {"young": (0.5, 0.4, 0.4)}, "large": {"young": (0.25, 0.2, 0.25), "teen": (0.55, 0.55, 0.6)}, "small": {}}

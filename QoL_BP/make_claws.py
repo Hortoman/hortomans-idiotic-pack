@@ -12,13 +12,11 @@ def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(
 MOBS = {
  "chupacabra": ("Chupacabra", ("#38a2b8", "#c41414"), (1.1, 1.7), 30, 6, 0.28, 0.4, ["plains", "savanna", "desert", "mesa"]),
  "gigantoraptor": ("Gigantoraptor", ("#2c282c", "#bc281e"), (1.8, 3.4), 60, 9, 0.2, 0.34, ["savanna", "plains"]),
- "therizinosaurus": ("Therizinosaurus", ("#563e2c", "#d6c6a0"), (1.9, 3.8), 90, 14, 0.16, 0.28, ["forest", "taiga"]),
  "deinocheirus": ("Deinocheirus", ("#765c40", "#aa3c28"), (1.9, 3.9), 100, 12, 0.16, 0.28, ["swamp", "mangrove_swamp"]),
  "maip": ("Maip", ("#3a383c", "#c43c28"), (1.7, 3.0), 60, 11, 0.22, 0.38, ["cold", "taiga", "savanna"]),
- "baryonyx": ("Baryonyx", ("#506446", "#c85a28"), (1.6, 2.6), 50, 9, 0.22, 0.36, ["river", "swamp", "jungle"]),
  "saurophaganax": ("Saurophaganax", ("#a8703c", "#b0281e"), (1.9, 3.6), 80, 13, 0.2, 0.34, ["savanna", "mesa"]),
 }
-GIANTS, HUNTERS = ("gigantoraptor", "therizinosaurus", "deinocheirus"), ("maip", "baryonyx", "saurophaganax")
+GIANTS, HUNTERS = ("gigantoraptor", "deinocheirus"), ("maip", "saurophaganax")
 
 def build(mob, k):
     if mob == "chupacabra": D.chupacabra(k, D.CHUPA[k])

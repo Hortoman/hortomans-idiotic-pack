@@ -16,6 +16,7 @@ The Pantheon (the Tests island: every body, standing still) reads the same rows:
     show    museum, active, archive: what it is for. Museum: has a scene on the museum island (tests/museum_test.mjs asks). Archive stands in the Archive, all others in Active; none: active. ONE WORD MOVES A BODY
     bodies, parts     an animal with several bodies (stages, kinds): their files, and a word for each; "name:3" is the third look of one file
     plate   a shorter name for the sign; lives: where it lives, when the files do not tell
+    design_of   the animal it is a later design of, when that one has left the pack; look_x_y beside a row x needs no word
     rest    a clip or moment to stand in, when the idle one turns the head aside
 After a change to any of these: python3 QoL_BP/make_pantheon.py (needs numpy). tests/pantheon_test.mjs asks.
 After a change to house, radar, crowd or food: python3 make_zoo.py in QoL_BP, which hands them to the scripts."""

@@ -4,7 +4,7 @@ const GROUPS = [
   [/^(worker_ant|soldier_ant|ant_queen|ant_larva)$/, "Leafcutter ants"],
   [/^look_termite_/, "Termites"], [/^look_beetle_/, "Dung beetles"], [/^look_rhino_/, "Rhinoceros beetles"],
   [/^mantis(_male)?$/, "Mantis"],
-  [/^look_humbaba_/, "Humbaba"], [/^nyarlathotep_/, "Nyarlathotep"], [/^hydra_/, "Pale Hydra"], [/^evil_skeleton$/, "Evil Fucking Skeletons"], [/^marrow_skeleton$/, "Marrow Skeletons"], [/^(look_)?baryonyx/, "Baryonyx"], [/^(look_)?therizinosaurus/, "Therizinosaurus"], [/^(look_)?solifuge/, "Giant Solifuge"],
+  [/^look_humbaba_/, "Humbaba"], [/^nyarlathotep_/, "Nyarlathotep"], [/^hydra_/, "Pale Hydra"], [/^evil_skeleton$/, "Evil Fucking Skeletons"], [/^marrow_skeleton$/, "Marrow Skeletons"], [/^look_baryonyx/, "Baryonyx"], [/^look_therizinosaurus/, "Therizinosaurus"], [/^solifuge/, "Giant Solifuge"],
   [/^alien_/, "Aliens"], [/^astronaut_/, "Astronauts"],
 ];
 /** The name that several bodies or members share, if they do. */
@@ -15,7 +15,7 @@ export const plain = (title) => title.replace(/^New /, "");
 const KINDS = [
   ["Insects & Spiders", "scorpion", (s, e) => e.house === "insects"],
   ["Gods & Monsters", "look_humbaba_phase4", (s, e) => e.house === "gods"],
-  ["Dinosaurs & Lizards", "therizinosaurus", (s, e) => e.family === "kings" || /^(deinocheirus|gigantoraptor|saurophaganax|maip|komodo|spitter)$/.test(s)],
+  ["Dinosaurs & Lizards", "look_therizinosaurus_canon", (s, e) => e.family === "kings" || /^(deinocheirus|gigantoraptor|saurophaganax|maip|komodo|spitter)$/.test(s)],
   ["Mammals", "look_diprotodon_adult", (s, e) => e.family === "megafauna" || /^(kangaroo|shrew)$/.test(s)],
   ["Fliers", "microraptor", (s, e) => e.family === "sky"],
   ["Sea", "mosasaur", (s, e) => e.family === "sea" || s === "trilobite"],

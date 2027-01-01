@@ -69,6 +69,6 @@ With [the world that remembers](ecosystem.md) or the director on, the cap of 6 g
 2. The menu, World & Cheats: world spawns on, its family on, the rate at Normal.
 3. It is there and gone again: the gate took it. `spawnStats` in `/qol:diag` counts allowed, blocked, by the helper, cleared.
 4. Its light and its land: a night animal at noon, a cave animal on a meadow.
-5. The old bodies of the Therizinosaurus and the Baryonyx are taken away by the gate on purpose (`LEGACY_REPLACED_WILD`); their new ones have their own names.
+5. `qol:therizinosaurus` and `qol:baryonyx` are old names: whoever appears under one becomes the new animal at once ([heirs](kept-designs.md)).
 
 Related: [the rows a new animal needs](mob-recipe.md#the-rows-a-new-animal-needs) · [growth](../game/growth.md) · [module map](module-map.md)

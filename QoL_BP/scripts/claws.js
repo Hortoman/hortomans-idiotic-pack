@@ -6,8 +6,8 @@ import { timed } from "./ruler.js";
 import { isDancing } from "./boogie.js";
 import { bareName } from "./hp.js";
 
-export const GIANTS = ["qol:gigantoraptor", "qol:therizinosaurus", "qol:deinocheirus"];
-export const HUNTERS = ["qol:maip", "qol:baryonyx", "qol:saurophaganax"];
+export const GIANTS = ["qol:gigantoraptor", "qol:deinocheirus"];
+export const HUNTERS = ["qol:maip", "qol:saurophaganax"];
 export const CHUPA = "qol:chupacabra";
 export const WARN_AT = 14, WARNING = 60, STALK = 24, LEAP_AT = 9, AGAIN = 80, DRAIN = 4;
 const state = new Map();     // id -> { s, at }

@@ -7,7 +7,7 @@ const SIZES = {
   small: ["shrew", "sharovipteryx", "microraptor"],
   medium: ["trilobite", "seagull", "pelican", "frigatebird", "mixopterus", "komodo", "spitter", "kangaroo"],
   large: ["mantis", "mantis_male", "gigatitan", "solifuge", "scorpion", "amblypygid", "uropygid", "anomalocaris", "mosasaur", "elasmosaur", "jaekelopterus", "hatzegopteryx",
-    "gigantoraptor", "therizinosaurus", "deinocheirus", "maip", "baryonyx", "saurophaganax"],
+    "gigantoraptor", "deinocheirus", "maip", "saurophaganax"],
 };
 const stages = { small: [], medium: ["young"], large: ["young", "teen"] };
 for (const [size, list] of Object.entries(SIZES)) for (const n of list) {

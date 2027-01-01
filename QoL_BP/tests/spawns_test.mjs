@@ -277,41 +277,5 @@ ok(
   JSON.stringify(kingsFam?.entities) === JSON.stringify(["qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix"]),
   "SPAWN_FAMILIES kings lists latest Canon Therizinosaurus & Concept + Fossil Baryonyx",
 );
-ok(
-  SP.LEGACY_REPLACED_WILD?.has("qol:therizinosaurus") && SP.LEGACY_REPLACED_WILD?.has("qol:baryonyx"),
-  "LEGACY_REPLACED_WILD exports legacy therizinosaurus & baryonyx",
-);
-SP.spawnsReset();
-const lw = new World();
-const lp = mkPlayer("lp1", lw, 0, 0);
-const legWild = lw.spawnEntity("qol:therizinosaurus", { x: 10, y: 64, z: 10 });
-const legBary = lw.spawnEntity("qol:baryonyx", { x: 11, y: 64, z: 10 });
-const legManual = lw.spawnEntity("qol:therizinosaurus", { x: 12, y: 64, z: 10 });
-legManual.addTag("qol_manual");
-const legZoo = lw.spawnEntity("qol:baryonyx", { x: 13, y: 64, z: 10 });
-legZoo.addTag("qolzoo_hub");
-const legNamed = lw.spawnEntity("qol:therizinosaurus", { x: 14, y: 64, z: 10 });
-legNamed.nameTag = "OldKing";
-const legTamed = lw.spawnEntity("qol:baryonyx", { x: 15, y: 64, z: 10 });
-const origLegComp = legTamed.getComponent.bind(legTamed);
-legTamed.getComponent = (n) => (n === "minecraft:is_tamed" ? {} : origLegComp(n));
-system.currentTick = 300;
-globalThis.__fire("after", "itemUseOn", {
-  source: lp,
-  itemStack: { typeId: "qol:therizinosaurus_spawn_egg" },
-  block: { location: { x: 40, y: 64, z: 40 } },
-});
-const legEgg = lw.spawnEntity("qol:therizinosaurus", { x: 41, y: 64, z: 40 });
-for (const ent of [legWild, legBary, legManual, legZoo, legNamed, legTamed, legEgg]) {
-  globalThis.__fire("after", "entitySpawn", { entity: ent, cause: "Spawned" });
-}
-system.__flush();
-ok(
-  legWild.isValid === false && legBary.isValid === false &&
-  legManual.isValid === true && legZoo.isValid === true && legNamed.isValid === true &&
-  legTamed.isValid === true && legEgg.isValid === true,
-  "LEGACY_REPLACED_WILD blocks wild old Kings while sparing manual/zoo/named/tamed/egg",
-);
-
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
 process.exit(fails ? 1 : 0);

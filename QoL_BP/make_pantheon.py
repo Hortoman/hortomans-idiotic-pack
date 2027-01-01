@@ -115,7 +115,7 @@ def dump(path, d): open(path, "w").write(json.dumps(d, separators=(",", ":")) + 
 def main():
     lang = dict(l.strip().split("=", 1) for l in open(f"{RP}/texts/en_US.lang", encoding="utf-8") if "=" in l); wild = {os.path.basename(f)[:-5] for f in glob.glob(f"{H}/spawn_rules/*.json")}; rows = load(f"{R}/tools/roster.json"); ids = {r["id"] for r in rows}
     for f in glob.glob(f"{H}/entities/pan_*.json") + glob.glob(f"{RP}/entity/pan_*.entity.json"): os.remove(f)
-    species = {r["id"]: next((o for o in ids if o != r["id"] and re.match(rf"look_{o}_", r["id"])), r["id"]) for r in rows}; designs = {}          # look_baryonyx_concept is a later design of baryonyx
+    species = {r["id"]: r.get("design_of") or next((o for o in ids if o != r["id"] and re.match(rf"look_{o}_", r["id"])), r["id"]) for r in rows}; designs = {}          # look_x_y is a later design of x; "design_of" says so where x itself has left the pack
     for r in rows: designs.setdefault(species[r["id"]], []).append(r["id"])
     poses, controllers, out = {}, {}, []
     controllers[SHARED] = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}

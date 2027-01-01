@@ -7,6 +7,7 @@ import { COURT, GAMES_DIM, POSTS } from "./zoo_games.js";
 import { made } from "./boss_gear.js";
 import { courtBoss, endless, HUMBABA, HYDRA } from "./zoo_arena.js";
 import { MARROW, SKELETON, mindOf, notice, ours, stage } from "./evil_skeleton.js";
+import { KING, kingLab, kingState } from "./claws.js";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 
@@ -36,7 +37,7 @@ export const hearts = (w) => Math.max(0, Math.min(10, Math.floor((w - 25) / 2)))
 export function kitAt(w) { const worn = {}, bag = {}; for (const [n, , a, b] of LADDER) if (n <= w) { Object.assign(worn, a); Object.assign(bag, b); } return { worn, bag }; }
 // ---- who comes
 /** [entity, born as, from wave, weight, until wave]. The husks are the crowd: they do not burn by day. */
-export const CROWD = [["minecraft:husk", 0, 1, 10, 14], [SKELETON, "kind_3", 1, 3, 99], [SKELETON, "kind_2", 1, 3, 99], [SKELETON, "kind_0", 2, 5, 99], ["minecraft:spider", 0, 2, 4, 12], [SKELETON, "kind_1", 3, 4, 99], ["qol:solifuge", 0, 4, 4, 99], ["qol:amblypygid", 0, 6, 3, 99], [SKELETON, "pair", 6, 3, 99], ["qol:uropygid", 0, 8, 3, 99], ["minecraft:vindicator", 0, 9, 4, 99], ["qol:scorpion", 0, 11, 2, 99], ["qol:rock_troll", 0, 12, 2, 99], [MARROW, "kind_3", 11, 2, 99], [MARROW, "kind_0", 13, 4, 99], [MARROW, "kind_1", 14, 4, 99], ["qol:mantis", 0, 16, 2, 99], [MARROW, "pair", 18, 3, 99], ["qol:therizinosaurus", 0, 21, 1, 99]];
+export const CROWD = [["minecraft:husk", 0, 1, 10, 14], [SKELETON, "kind_3", 1, 3, 99], [SKELETON, "kind_2", 1, 3, 99], [SKELETON, "kind_0", 2, 5, 99], ["minecraft:spider", 0, 2, 4, 12], [SKELETON, "kind_1", 3, 4, 99], ["qol:solifuge", 0, 4, 4, 99], ["qol:amblypygid", 0, 6, 3, 99], [SKELETON, "pair", 6, 3, 99], ["qol:uropygid", 0, 8, 3, 99], ["minecraft:vindicator", 0, 9, 4, 99], ["qol:scorpion", 0, 11, 2, 99], ["qol:rock_troll", 0, 12, 2, 99], [MARROW, "kind_3", 11, 2, 99], [MARROW, "kind_0", 13, 4, 99], [MARROW, "kind_1", 14, 4, 99], ["qol:mantis", 0, 16, 2, 99], [MARROW, "pair", 18, 3, 99], [KING, 0, 21, 1, 99]];
 /** Every fifth wave, round and round: [name, entity, how many the first time]. The two of the pack come with everything they can do. */
 export const BOSSES = [["The Ravager", "minecraft:ravager", 1], ["The Elder Marrow", MARROW, 1], ["The Warden", "minecraft:warden", 1], ["The Pale Hydra", HYDRA, 1], ["The Wither", "minecraft:wither", 1], ["Humbaba", HUMBABA, 1]];
 export const bossOf = (w) => (w % BOSS_EVERY ? undefined : (() => { const i = w / BOSS_EVERY - 1, [name, id, n] = BOSSES[i % BOSSES.length], round = Math.floor(i / BOSSES.length); return { name, id, n: [HYDRA, HUMBABA].includes(id) ? 1 : n + round, round }; })());
@@ -143,7 +144,7 @@ function born([id, as], more = 1) {
   try {
     const at = spot(P), e = island().spawnEntity(id, id === "minecraft:wither" ? { ...at, y: at.y + 2 } : at, as ? { spawnEvent: `qol:${as}` } : undefined); e.addTag(TAG); e.addTag(EVENT); G.alive.set(e.id, { e, at: system.currentTick });
     const x = tough(G.wave) * more, pack = id.startsWith("qol:"); try { island().spawnParticle("minecraft:large_explosion", { ...at, y: at.y + 1 }); } catch { /* */ }
-    system.run(() => { if (!ok(e)) return; try { if (pack && !ours(e)) { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); e.triggerEvent("qol:arena_solo"); } if (as) e.triggerEvent(as === "kind_3" ? "qol:crawl" : "qol:chase"); } catch (err) { warnOnce("waves-wake-" + id, err); }
+    system.run(() => { if (!ok(e)) return; try { if (pack && !ours(e) && id !== KING) { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); e.triggerEvent("qol:arena_solo"); } if (as) e.triggerEvent(as === "kind_3" ? "qol:crawl" : "qol:chase"); } catch (err) { warnOnce("waves-wake-" + id, err); }
       try { const h = hp(e), max = h.effectiveMax, amp = Math.min(255, Math.ceil((max * (x - 1)) / 4)) - 1; if (amp >= 0) { e.addEffect("health_boost", 1000000, { amplifier: amp, showParticles: false }); system.run(() => { try { h.resetToMaxValue(); } catch { /* */ } }); } const s = Math.floor((G?.wave ?? 0) / 7) - 1; if (s >= 0 && !ours(e)) e.addEffect("strength", 1000000, { amplifier: Math.min(4, s), showParticles: false }); if ((G?.wave ?? 0) >= 6 && id === "minecraft:husk") e.addEffect("speed", 1000000, { amplifier: G.wave >= 11 ? 1 : 0, showParticles: false }); } catch (err) { warnOnce("waves-strong", err); } });
     return e;
   } catch (err) { warnOnce("waves-born-" + id, err); return undefined; }
@@ -156,6 +157,7 @@ function herd() {
     const e = r.e; if (!ok(e)) { G.alive.delete(id); continue; } const l = e.location, p = P.reduce((a, b) => (Math.hypot(a.location.x - l.x, a.location.z - l.z) <= Math.hypot(b.location.x - l.x, b.location.z - l.z) ? a : b)), d = Math.hypot(p.location.x - l.x, p.location.z - l.z);
     if (!inside(l, 1) || (few && d > 20 && now - G.since > 900)) { try { e.teleport(spot(P)); } catch { /* */ } continue; }
     if (ours(e)) { if (!mindOf(e) && e.getProperty?.("qol:kind") !== 4) notice(e, p); continue; }
+    if (e.typeId === KING) { if (["calm", "snub"].includes(kingState(e.id))) kingLab(e, p, "angry", false); continue; }          // he fights by his own script (claws.js), which leaves an animal of the zoo alone until told
     if (now - r.at > 40) { let t; try { t = e.target; } catch { /* */ } if (!t && !r.goad) { r.goad = now; courtBoss.goad(e, p); } else if (t || now - (r.goad ?? 0) > 100) r.goad = 0; }
   }
 }

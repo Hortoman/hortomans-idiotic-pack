@@ -52,7 +52,7 @@ def dancers():
     rows = []
     for d, ts in (("default", (.35, 1.1, 1.9, 2.6)), ("gangnam", (.3, .9, 1.7, 2.4)), ("carlton", (.3, .9, 1.4, 2.0))):
         r = []
-        for (n, clip, coat), t in zip((("solifuge", None, 0), ("look_baryonyx_concept", None, 0), ("look_therizinosaurus_canon", None, 1), ("alien_gun", None, 0)), ts): r.append(dict(mob=n, dance=d, t=t, coat=coat, yaw=12, say={"default": "default dance", "gangnam": "Gangnam Style", "carlton": "the Carlton"}[d]))
+        for (n, clip, coat), t in zip((("scorpion", None, 0), ("look_baryonyx_concept", None, 0), ("look_therizinosaurus_canon", None, 1), ("alien_gun", None, 0)), ts): r.append(dict(mob=n, dance=d, t=t, coat=coat, yaw=12, say={"default": "default dance", "gangnam": "Gangnam Style", "carlton": "the Carlton"}[d]))
         rows.append(r)
     return rows
 def ages():
@@ -135,7 +135,7 @@ def overlays():
         im = Image.new("RGB", (640, 360), (120, 160, 210)); im.paste((96, 140, 70), (0, 190, 640, 360)); (m.face(im, 0) if what == "f" else m.hands(im, what)); im = im.resize((424, 238), Image.LANCZOS); S.paste(im, (i * 430, 60)); d = ImageDraw.Draw(S); words(d, (i * 430 + 212, 30), ("idle: a drink", "idle: a smoke", "saved from a deadly fall")[i], 20)
     return S.crop((0, 0, 1284, 310))
 MEGA = [("look_diprotodon_adult", "Diprotodon"), ("look_megatherium_adult", "Megatherium"), ("look_thylacoleo_adult", "Thylacoleo"), ("look_whollydooleya_adult", "Whollydooleya"), ("look_palorchestes_adult", "Palorchestes"), ("look_pangolin_adult", "giant pangolin"), ("look_echidna_adult", "giant echidna")]
-CLAW = ["chupacabra", "gigantoraptor", "deinocheirus", "maip", "saurophaganax", "therizinosaurus", "baryonyx"]
+CLAW = ["chupacabra", "gigantoraptor", "deinocheirus", "maip", "saurophaganax"]
 PICTURES = {
     "solifuge": lambda: sheet([coats("solifuge", ["", "", ""])]), "scorpion": lambda: sheet([coats("scorpion", ["", "", ""])]), "amblypygid": lambda: sheet([coats("amblypygid", ["", "", ""], pitch=30)]), "uropygid": lambda: sheet([coats("uropygid", ["", "", ""], pitch=26)]),
     "mantis": lambda: sheet([coats("mantis", ["female", "", ""]), coats("mantis_male", ["male", "", ""])]), "sea_mounts": lambda: sheet([[one("mosasaur", "Mosasaur"), one("elasmosaur", "elasmosaur"), one("hatzegopteryx", "Hatzegopteryx")], coats("jaekelopterus", ["Jaekelopterus", "", ""], pitch=24)]),

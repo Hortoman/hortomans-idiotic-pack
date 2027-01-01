@@ -34,8 +34,6 @@ KINGS |= {
     "rhino": dict(home="small/models/rhino", family=("arthropod",), title="Rhinoceros beetle", box=(.9, .7), step=.436, speed=.06, egg=("#622614", "#bc6e4a"), names=dict(male="Male", female="Female", grub="Grub"), own=dict(grub=dict(box=(.7, .3), step=.25, speed=.03))),
     "termite": dict(home="small/models/termite", family=("arthropod",), box=(.5, .3), step=.252, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
 }
-# a new drawing beside today's animal, which stays; tools/light/solifuge_look.py writes its folder
-KINGS["solifuge"] = dict(home="light/models/zoo", family=("arthropod",), title="Solifuge", box=(1.6, 1.5), step=2.05, speed=.2, any_coat=True, egg=("#8a6e47", "#7c2d0e"), names=dict(redrawn="Redrawn"))
 # the boss of Babel, only to be looked at: he hurts nobody here. Written by tools/humbaba/living/game.py. step: blocks one round of his walk covers. erased: its coats s1 to s8 are the stages of being erased
 KINGS["humbaba"] = dict(home="humbaba/living/models/museum", title="Humbaba", box=(1.8, 5.8), step=19.1, speed=.16, egg=("#cbbf8c", "#7a1512"), names=dict(phase0="Hung skeleton", phase1="Starved", phase2="Flayed", phase3="Held by the shadow", phase4="Whole", dying="Dying", erased="Erased"),
     own=dict(phase0=dict(speed=0., step=1), phase3=dict(speed=0., step=1), phase4=dict(step=9.), dying=dict(speed=0., step=1), erased=dict(speed=0., step=1)))

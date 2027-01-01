@@ -4,7 +4,7 @@ const RP = process.env.QOL_RP, BP = process.env.QOL_BP;
 let bad = 0;
 const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + t); };
 const load = (p) => JSON.parse(readFileSync(p, "utf8"));
-const list = (d) => readdirSync(`${RP}/${d}`).filter((f) => f.startsWith("look_"));
+const list = (d) => readdirSync(`${RP}/${d}`).filter((f) => f.startsWith("look_") && !f.startsWith("look_solifuge_redrawn."));   // an old name that only wears the look of its heir: heirs_test
 const png = (t) => { const b = readFileSync(`${RP}/${t}.png`); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const all = (d, key) => Object.assign({}, ...list(d).map((f) => load(`${RP}/${d}/${f}`)[key]));
 const geo = new Map(list("models/entity").flatMap((f) => load(`${RP}/models/entity/${f}`)["minecraft:geometry"]).map((g) => [g.description.identifier, g]));

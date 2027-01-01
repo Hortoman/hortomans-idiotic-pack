@@ -141,8 +141,7 @@ function mobSubtitle(m, short) {
   if (m.customSub) return m.customSub;
   if (short.startsWith("look_")) return `Look preview · ${m.large ? "Large" : "Small"}`;
   const tags = [];
-  if (short === "therizinosaurus" || short === "baryonyx") tags.push("Icon");
-  else if (short === "mantis" || short === "scorpion") tags.push("Star");
+  if (short === "mantis" || short === "scorpion") tags.push("Star");
   tags.push(m.large ? "Large" : "Small");
   tags.push(m.water ? "Water" : "Land");
   return tags.join(" · ");

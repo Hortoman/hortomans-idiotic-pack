@@ -33,7 +33,7 @@ Only when its moves are final, and only if it is over [the budget](performance.m
 | Scorpion, lightened | 1,422 to 900 | 60 | 1.28 to .37 | .01 / .09 % |
 | Anomalocaris, lightened | 2,256 to 1,100 | 59 | .39 to .07 | .16 / .41 % |
 
-The first two are kept in [`tools/light/models`](../../../tools/light/models), beside the accepted ones. The solifuge is also an animal of the pack with its own egg, to be put beside today's (`look_solifuge_redrawn`); the light Baryonyx is not wired into the game. `lean_test` holds them to the joints of the originals.
+The first two are kept in [`tools/light/models`](../../../tools/light/models), beside the accepted ones. The solifuge wears its body in the pack (`python3 tools/light/solifuge_look.py` puts it there); the light Baryonyx is not wired into the game. `lean_test` holds them to the joints of the originals.
 
 ## The skin comes first
 

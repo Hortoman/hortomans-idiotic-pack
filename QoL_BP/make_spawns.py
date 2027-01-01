@@ -31,9 +31,6 @@ def megafauna_and_beetles():
         rule(name, "animal", MEGA_BLOCKS, [tag(b) for b in biomes], weight, herd, (7, 15),
              {"minecraft:density_limit": {"surface": surface}})
 def kings_latest():
-    for legacy in ("therizinosaurus.json", "baryonyx.json"):
-        p = os.path.join(H, "spawn_rules", legacy)
-        if os.path.exists(p): os.remove(p)
     rule("look_therizinosaurus_canon", "animal", MEGA_BLOCKS, [tag(b) for b in ["forest", "taiga", "birch", "roofed"]], 2, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
     rule("look_baryonyx_concept", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp", "jungle"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
     rule("look_baryonyx_fossil_mix", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp"]], 4, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})

@@ -99,7 +99,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | gigatitan.js | the Gigatitan: the glide (its rule is one pure function, always downwards; the server moves the mount), the soft way down for a rider who gets off, the call |
 | mantis.js | the wild giant mantis and the Gigatitan: watch, freeze, pounce; the female spares whoever wears a mantis head |
 | gliders.js | sharovipteryx and microraptor: glide to a wall or block top, cling, climb |
-| claws.js | the seven clawed mobs: giants warn then attack, hunters stalk and leap, the chupacabra drinks |
+| claws.js | the five clawed mobs: giants warn then attack, hunters stalk and leap, the chupacabra drinks; from `KING` on the wild Therizinosaurus. `kingLab` sets it on somebody (test hall, endless waves) |
+| heirs.js | an animal of a retired body becomes its heir when its chunk loads: [how to retire one](kept-designs.md#to-retire-another-body) |
 | scorpion.js | grab, crush, sting, for scorpion, whip spider and whip scorpion |
 | whips.js | the whip scorpion's poison spray |
 | spitter.js | the spit and the frill |

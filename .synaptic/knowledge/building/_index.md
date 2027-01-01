@@ -18,6 +18,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 
 *Before drawing*
 - [state of each animal's body](mob-status.md): is this one done, and which comes next
+- [designs kept, and designs that left](kept-designs.md): Condor, Cassowary and Crane as ideas; the old bodies and their last commit; how to retire one
 - [real animals and upgrades](mob-study.md): a real animal to study, or an old mob to improve without losing what is good
 - [mechanic glossary](mob-mechanics.md): you need a verb, a signal or a missing partner
 - [animals that live together](mob-families.md): a design of several, who does what for whom

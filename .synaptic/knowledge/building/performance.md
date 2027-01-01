@@ -184,7 +184,7 @@ His question: excess bulk, irrelevant things, conflicts, redundance.
 
 ## The Pantheon
 
-Counted on the plan, 2027-01-01, not measured on a device. 106 still bodies, 4,570 bones in all. They exist only within 22 blocks (gone beyond 28), 8 a second, by one loop; none while somebody is only in the test hall, so they are in no measure of it. Worst place along the walks: 21 figures, 1,755 bones, before the great forms of Nyarlathotep; the museum's worst is 231 bones *in motion*. Standing on the ground between two walks it can be 2,203. By the phone's .001 ms a bone that is about 2 ms, moving or not. If a phone stutters there: lower `IN` and `OUT` in `pantheon_keeper.js` first.
+Counted on the plan, 2027-01-01, not measured on a device. 103 still bodies, 4,478 bones in all. They exist only within 22 blocks (gone beyond 28), 8 a second, by one loop; none while somebody is only in the test hall, so they are in no measure of it. Worst place along the walks: 22 figures, 1,671 bones, before the great forms of Humbaba; the museum's worst is 231 bones *in motion*. Standing on the ground between two walks it can be 2,203. By the phone's .001 ms a bone that is about 2 ms, moving or not. If a phone stutters there: lower `IN` and `OUT` in `pantheon_keeper.js` first.
 
 ## The zoo in islands
 
@@ -196,6 +196,6 @@ Counted on the plans, 2027-01-01, before and after by the same script; seconds o
 | Museum | 15,650 | 71 | 231, 8 figures | 1,554, 34 figures | 11.5 s | 211 s |
 | Nature | 143,559 | none (32 living animals in the safari) | 0 | 0 | 46 s | 1,940 s |
 | Games | 6,174 | none | 0 | 0 | 11 s | 98 s |
-| Tests | 399 | 106 | 0 | 1,755, 21 figures | 2.5 s | 26 s |
+| Tests | 388 | 103 | 0 | 1,671, 22 figures | 2.5 s | 26 s |
 
 Go to the Zoo leads to the museum: the first step there takes a twelfth of the time, and Nature is built only for who goes there. An island with nobody on it holds nothing. The museum's figures are 35 files in place of 73.

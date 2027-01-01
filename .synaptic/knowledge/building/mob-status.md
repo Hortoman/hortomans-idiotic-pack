@@ -16,12 +16,10 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 - When a new body takes the place of an old one, the old one goes whole to `tools/<animal>/archive/<round>/`. It is never deleted.
 - **Which goes first or later, and who is left alone, is a proposal** of the megafauna's designer. The pack's owner has the last word on every row.
 
-## To redo with the new way, first (16)
+## To redo with the new way, first (14)
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
-| Therizinosaurus | 91 | 512x112 | 3 | events, places | its new body (Canon) took its place in the wild; the old one stays for the animals that exist |
-| Baryonyx | 119 | 512x96 | 3 | events, places | two new bodies in the zoo (concept, fossil); one to be chosen |
 | Deinocheirus | 111 | 512x160 | 3 | wild |  |
 | Gigantoraptor | 114 | 512x96 | 3 | wild |  |
 | Saurophaganax | 100 | 512x128 | 3 | wild |  |
@@ -37,14 +35,13 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | Microraptor | 136 | 256x48 | 1 | wild |  |
 | Sharovipteryx | 101 | 512x48 | 2 | wild |  |
 
-## To redo with the new way, later (17)
+## To redo with the new way, later (16)
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
 | Giant Mantis | 140 | 256x96 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
 | Giant Mantis (male) | 140 | 256x48 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
 | Giant Scorpion | 237 | 512x112 | 3 | wild |  |
-| Giant Solifuge | 425 | 256x144 | 3 | wild | a new body is drawn in tools/remodel, light files in tools/light/models; an animal of its own with an egg, the museum shows this one; waits for a yes |
 | Whip Spider | 288 | 512x48 | 3 | wild |  |
 | Whip Scorpion | 250 | 256x112 | 3 | wild |  |
 | Chupacabra | 188 | 512x48 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
@@ -81,7 +78,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Therizinosaurus: Crane | 432 | 1024x528 | 1 | zoo only |  |
 | New Baryonyx: Concept | 462 | 1024x576 | 3 | wild | the owner's concept, polished: three coats, ten moves |
 | New Baryonyx: Fossil | 452 | 512x656 | 1 | wild | the animal the bones allow; five more readings in tools/baryonyx/fossil |
-| New Solifuge: Redrawn | 469 | 512x272 | 3 | zoo only | the new body of the solifuge, to be compared with today's |
+| Giant Solifuge | 469 | 512x272 | 3 | wild | its second body: drawn in tools/remodel, light files in tools/light/models |
 | New Termite: Queen | 90 | 256x176 | 1 | zoo only |  |
 | New Termite: King | 81 | 128x80 | 1 | zoo only |  |
 | New Termite: Jaw soldier | 72 | 128x80 | 1 | zoo only |  |

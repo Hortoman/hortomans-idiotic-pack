@@ -8,7 +8,7 @@
 | [`fossil/`](fossil/README.md) | the animal the bones allow, six readings to go on from, 4 animations |
 | the rest of this page | the looks made before his concept |
 
-**In the zoo since 2.66.0:** the concept (three coats, ten moves) and the fossil `mix`, at life size, one metre one block. Harmless, beside today's Baryonyx, which has not changed. Hand: next move. Crouch and hand: next coat. The rest is only here, not in the game.
+**In the zoo since 2.66.0:** the concept (three coats, ten moves) and the fossil `mix`, at life size, one metre one block. Harmless. The first Baryonyx left the pack on 2027-01-02 ([where it lies](../../.synaptic/knowledge/building/kept-designs.md)). Hand: next move. Crouch and hand: next coat. The rest is only here, not in the game.
 
 ![Three shapes, the threat, swimming, the young](pictures/baryonyx.webp)
 

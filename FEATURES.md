@@ -37,7 +37,7 @@ Mount a tamed one and reins appear in your hand. **Attack button:** jaws or pinc
 #### Giant solifuge (2.27.0, riding works in the owner's test, 2026-12-30)
 ![the giant solifuge in its three coats](images/f_solifuge.webp)
 
-40 health, as fast as the best horse. Three coats at random. **Tame:** throw raw meat beside it and stand still, three times. Each time a jaw closes, every half second, 3 damage; the lunge 10, three seconds between lunges. Wild ones lunge at you from 4 to 9 blocks; a tame one bites monsters in front of you and whatever you hit. Weak to Bane of Arthropods. A redrawn body with bristles is in Spawn Mobs (New Solifuge: Redrawn), to compare.
+40 health, as fast as the best horse. Three coats at random. **Tame:** throw raw meat beside it and stand still, three times. Each time a jaw closes, every half second, 3 damage; the lunge 10, three seconds between lunges. Wild ones lunge at you from 4 to 9 blocks; a tame one bites monsters in front of you and whatever you hit. Weak to Bane of Arthropods. **New body (untested):** bristles, eyes and heavier jaws in the same three coats; a saved one keeps its owner and name and wears it too.
 
 #### Giant scorpion (2.28.0, riding works in the owner's test, 2026-12-30)
 ![the giant scorpion in its three coats](images/f_scorpion.webp)
@@ -172,12 +172,12 @@ At the **arena post** of the zoo, for one or more players. Nobody can win; the w
 
 * Your own things are stored in the world first and come back when it ends, when you leave, or when you return after the game was shut. If they cannot be stored safely, it does not start.
 * **Equipment:** something better every other wave: wooden sword (1), stone, bow and leather (3), iron sword and shield (5), iron armour and golden apples (7), enchanted (9), laser gun (11), diamond sword (13), diamond armour (15), laser shotgun (17), netherite (19), chainsword (21), Protection IV and a totem (23), better guns (25). After that two more hearts every other wave, up to twenty.
-* **Who comes:** husks, spiders and the skeletons at first; later solifuge, amblypygid, uropygid, vindicator, scorpion, rock troll, Marrow (11), mantis (16), Therizinosaurus (21). 8 in the first wave, 2 more each wave, 48 at most; up to 12 at once for one player. Waves ending in 7 are skeletons only. Health and harm grow for ever: health x1.7 at wave 10, x3.4 at 20, x6.7 at 30.
+* **Who comes:** husks, spiders and the skeletons at first; later solifuge, amblypygid, uropygid, vindicator, scorpion, rock troll, Marrow (11), mantis (16), the wild Therizinosaurus with all its tricks (21). 8 in the first wave, 2 more each wave, 48 at most; up to 12 at once for one player. Waves ending in 7 are skeletons only. Health and harm grow for ever: health x1.7 at wave 10, x3.4 at 20, x6.7 at 30.
 * **Boss every fifth wave,** round and round: Ravager, Elder Marrow with his gang, Warden, Pale Hydra, Wither, Humbaba. The second time round there are two of each but the hydra and Humbaba.
 * Who falls is back with the next wave while somebody else still stands. Twelve seconds of rest, healed, food and ammunition partly refilled. Now and then a kill drops *Full ammo*, *Kaboom* (everything but a boss dies), *One blow is enough* (20 seconds) or *All healed, all mended*.
 
 #### Clawed mobs (2.31.0, works in the owner's test, 2026-12-30)
-![the seven clawed mobs, each in three coats](images/f_claws.webp)
+![the five clawed mobs, each in three coats](images/f_claws.webp)
 
 Giants rear up as a warning and attack whoever is still there 3 seconds later. Hunters stalk you, then leap. The chupacabra comes out in the dark, takes farm animals, leaps with open wings and heals 4 from each bite.
 
@@ -188,8 +188,8 @@ Giants rear up as a warning and attack whoever is still there 3 seconds later. H
 | Deinocheirus | 100 | 12 | swamp, mangrove |
 | Maip | 60 | 11 | cold biomes, taiga, savanna |
 | Saurophaganax | 80 | 13 | savanna, badlands |
-| Therizinosaurus, first version | 90 | 14 | only Spawn Mobs: the new one took its place |
-| Baryonyx, first version | 50 | 9 | only Spawn Mobs: the new one took its place |
+
+The first Therizinosaurus and the first Baryonyx are gone (untested): one in a saved world turns into the new one, with its name and its share of health.
 
 #### Sea, sky and small beasts (2.30.0, untested in game)
 ![Mosasaur, Elasmosaur, Hatzegopteryx, Sharovipteryx and its rainbow rarity, Microraptor](images/f_small_beasts.webp)
@@ -293,14 +293,14 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 |---|---|---|
 | small | shrew, sharovipteryx, microraptor | none |
 | medium | trilobite, seagull, pelican, frigatebird, Mixopterus, Komodo dragon, spitter, kangaroo | young, then adult |
-| large | mantis and male, solifuge, scorpion, whip spider, whip scorpion, anomalocaris, mosasaur, elasmosaur, Jaekelopterus, Hatzegopteryx, gigantoraptor, therizinosaurus, deinocheirus, maip, baryonyx, saurophaganax | young, teenage, adult |
+| large | mantis and male, solifuge, scorpion, whip spider, whip scorpion, anomalocaris, mosasaur, elasmosaur, Jaekelopterus, Hatzegopteryx, gigantoraptor, deinocheirus, maip, saurophaganax | young, teenage, adult |
 
 | fed with | animals |
 |---|---|
 | raw meat | mantis, solifuge, Hatzegopteryx, gigantoraptor (also seeds), maip, saurophaganax, Komodo, microraptor (also fish) |
-| raw cod or salmon | anomalocaris, mosasaur, elasmosaur, Jaekelopterus, Mixopterus, pelican, frigatebird, seagull (also bread), deinocheirus (also kelp), baryonyx (also meat) |
+| raw cod or salmon | anomalocaris, mosasaur, elasmosaur, Jaekelopterus, Mixopterus, pelican, frigatebird, seagull (also bread), deinocheirus (also kelp) |
 | spider eye | scorpion, spitter, sharovipteryx, shrew (also seeds) |
-| other | trilobite: kelp or seagrass; whip spider: glow berries; whip scorpion: fermented spider eye; kangaroo: carrot; therizinosaurus: apple or wheat |
+| other | trilobite: kelp or seagrass; whip spider: glow berries; whip scorpion: fermented spider eye; kangaroo: carrot |
 
 * Feed two grown ones to breed them; 20 minutes a stage, food speeds it up. Tame at any age, ride only grown ones. World & Cheats > Spawn Mobs > Young / grown changes the one you look at.
 
@@ -503,7 +503,7 @@ The eye drops from [Humbaba](#humbaba-2900-rebuilt-in-2980-untested), once for e
 **Mars minerals:** one ore per terracotta colour: iron in red, gold in cream, redstone in dark brown, coltan in plain.
 
 ### Boogie Bomb (2.86.0, untested)
-![solifuge, Baryonyx, Therizinosaurus and gun alien in the three dances](images/f_boogie.webp)
+![scorpion, Baryonyx, Therizinosaurus and gun alien in the three dances](images/f_boogie.webp)
 
 Throw it: everything alive within 8 blocks dances, except you; up to 40 at once. Each one picks its own dance at random, the Fortnite default dance (6.4 s), Gangnam Style (7.3 s) or the Carlton (5.5 s), and does it twice. Meanwhile it cannot walk or hurt, its arrows vanish and creepers do not blow up. 85 kinds of mob have the real dance fitted to their own body, cows, horses, scorpions and dinosaurs included: whoever has no arms stands up on its last pair of legs and uses the others. Everybody else hops and turns on the beat. A mount with somebody on it is left alone. Other players dance too. It bursts into coloured glitter, lights the ground like a dance floor for the length of the song, and notes rise from the dancers on the beat. The song is its own: 14.5 s, a choir of very small animals in trouble. **No recipe, on purpose:** too strong. Cheats > Give Mod Items > Pack & Weapons (16), or the creative inventory.
 
@@ -669,7 +669,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 **The Tests island (untested in game).** What is for trying and comparing lies apart from the zoo now, on an island of its own: **Zoo Map > Tests**. It asks before it takes you there and is built on the first visit, while you wait where you are. Back: Zoo Map > Back to Where You Were, or Leave the Zoo, which goes home. A world you already had must be closed and opened once after the update. Rebuilding an island clears what you built on it.
 
-**The Pantheon (untested in game).** On the Tests island: every body of the pack once, 106 of them, standing still and facing you, in two halls. **Active** holds the new bodies, the parts of the bosses, aliens and astronauts; **Archive** every old body. The Archive is only a place here: who lives in the wild goes on living there, and its plate says "still wild". All designs of an animal and all stages of a boss stand side by side, oldest first; the one in use stands on green. The plate says the name, which one it is, where it lives (wild, event, only here) and how many coats and ages are not shown. Its button asks where you would keep it, **Museum, Active or Archive**: nothing changes in the game, but **My Choices** puts all your answers on one screen with a QR code.
+**The Pantheon (untested in game).** On the Tests island: every body of the pack once, 103 of them, standing still and facing you, in two halls. **Active** holds the new bodies, the parts of the bosses, aliens and astronauts; **Archive** every old body. The Archive is only a place here: who lives in the wild goes on living there, and its plate says "still wild". All designs of an animal and all stages of a boss stand side by side, oldest first; the one in use stands on green. The plate says the name, which one it is, where it lives (wild, event, only here) and how many coats and ages are not shown. Its button asks where you would keep it, **Museum, Active or Archive**: nothing changes in the game, but **My Choices** puts all your answers on one screen with a QR code.
 
 ![the Tests island from above: the hall, the walks of the Pantheon with a box for every body; gold would go to the museum, blue stays active, violet is the archive](images/zoo_tests_island.png)
 

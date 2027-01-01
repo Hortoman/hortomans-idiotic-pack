@@ -11,8 +11,6 @@ from mob_raster import bake, client, number
 W = lambda t, w=1: ("walk", t, w)
 SAT = {k: {"position": [0, -100, 0], "scale": [0, 0, 0]} for k in ("legR", "legL")}          # a sitting bird's move sends the legs far up; here they shrink instead
 STILLS = {
-    "therizinosaurus": {"rear": ([("attack", .8)], {}), "threat": ([("attack", 1.15)], {}), "swipe": ([("attack", 1.5)], {}), "stand": ([W(.4, .5)], {}), "feed": ([W(1.2, .5)], {"neck0": [-14, 0, 0], "neck1": [-10, 0, 0], "head": [18, 0, 0]})},
-    "baryonyx": {"grab": ([("attack", 1.5)], {}), "roar": ([("attack", .8)], {}), "step": ([W(.4)], {}), "tug": ([("attack", 1.35), W(1.0, .6)], {})},
     "deinocheirus": {"wade": ([W(.4)], {}), "call": ([("attack", .8)], {}), "reach": ([("attack", 1.5)], {}), "step": ([W(1.1)], {})},
     "gigantoraptor": {"guard": ([("attack", .5)], {}), "scream": ([("attack", 1.1)], {}), "brood": ([], {"root": {"position": [0, -26, 0]}, "neck0": [8, 18, 0], "armR": [0, 0, 28], "armL": [0, 0, -28]}), "step": ([W(.4)], {})},
     "saurophaganax": {"bite": ([("attack", 1.5)], {}), "roar": ([("attack", .8)], {}), "step": ([W(.4)], {})},
@@ -100,10 +98,8 @@ HEAD = ["head"]
 NAMED = {"nyarlathotep_phase3": "nyarlathotep_1"}          # a phase has no name of its own
 LIFE = {
     # the first bodies of the big ones: each its own way of looking
-    "therizinosaurus": (11, [look(N(5) + HEAD, [(0, 0, 0), (1.6, 24, -4), (4.1, 24, 8), (5.4, -20, 0), (8.2, -6, -8)], .45), sway(N(5, "tail"), 1, 2.2, 2), sway(["body0"], 0, .5, 4)]),
     "gigantoraptor": (9, [look(N(4) + HEAD, [(0, 0, 0), (1.1, 18, 0), (2, 30, 6), (4.2, -14, 4), (5, -26, -6), (7.4, 4, 0)], .25), sway(N(6, "tail"), 1, 1.6, 2), sway(["armR", "armL"], 2, 1.5, 3, math.pi)]),
     "deinocheirus": (14, [look(N(4) + HEAD, [(0, 0, 0), (2, 12, 10), (6, 16, 2), (8.5, -18, 0), (11.5, -6, 8)], 1.1), nod(["jaw"], 0, 7, [3, 3.9, 7, 12], .7), sway(N(7, "tail"), 1, 2, 2), sway(["body0"], 0, .6, 4)]),
-    "baryonyx": (13, [look(N(3) + HEAD, [(0, 0, 0), (1.5, 10, 8), (6, 14, 6), (7.2, -16, 0), (10.5, -4, 4)], .8), nod(["jaw"], 0, 5, [5, 8.6], .6), sway(N(8, "tail"), 1, 2.4, 2, .5), sway(["body0"], 0, .5, 4)]),
     "saurophaganax": (12, [look(N(3) + HEAD, [(0, 0, 0), (2, 20, 2), (6.5, -18, 2)], 1.6), nod(["jaw"], 0, -6, [.5, 2.5, 4.5, 6.5, 8.5, 10.5], 1.4), sway(N(8, "tail"), 1, 2.6, 2, .45), sway(["body0"], 0, .7, 6)]),
     "maip": (8, [look(N(3) + HEAD, [(0, 0, 0), (.9, 16, -4), (2.6, 22, 4), (3.4, -20, 0), (6.2, 0, -4)], .3), nod(["jaw"], 0, -5, [1.5, 4.6], .5), sway(N(8, "tail"), 1, 3, 2, .45)]),
     "chupacabra": (7, [look(HEAD, [(0, 0, 0), (1, 20, -6), (3.2, -24, 4), (5.3, -6, -10)], .25), nod(["jaw"], 0, 8, [1.6, 1.9, 3.8], .25), sway(N(4, "tail"), 1, 5, 2, .7), twitch(["wingR", "wingL"], 2, 4, [2.4, 5.8])]),
@@ -119,7 +115,7 @@ LIFE = {
     "mantis": (10, [look(["head"], [(0, 0, 0), (1.2, 26, 0), (4.4, -30, 0), (7.5, -8, -6)], .2), sway(["neck"], 2, 1.6, 5), nod(["jawR"], 2, 10, [2, 2.4, 5.5], .3), nod(["jawL"], 2, -10, [2, 2.4, 5.5], .3), sway(N(5, "ring"), 0, .8, 3)]),
     "mantis_male": (9, [look(["head"], [(0, 0, 0), (.9, -24, 0), (3.1, 22, 0), (6, 6, 6)], .2), sway(["neck"], 2, 2.2, 6), sway(N(5, "ring"), 0, 1, 4)]),
     "scorpion": (8, [sway(N(5, "tail") + ["bulb"], 0, 1.5, 2, .5), sway(["tail0"], 1, 4, 1), nod(["fingerR"], 1, -16, [.8, 1.5, 5], .5), nod(["fingerL"], 1, 16, [2.6, 5.6, 6.2], .5)]),
-    "solifuge": (4, [sway(["fangLR", "fangLL"], 0, 11, 4, math.pi), sway(["jawR", "jawL"], 0, 3, 4, math.pi), sway(["palpR", "palpL"], 1, 5, 1, 1.6), sway(N(5, "ring"), 0, .8, 2)]),
+    "solifuge": (4, [sway(["fangLR", "fangLL"], 0, 11, 4, math.pi), sway(["jawR", "jawL"], 0, 3, 4, math.pi), sway(["ring0"], 0, 1.6, 2)]),
     "amblypygid": (9, [sway(["feelR"], 1, 24, 2), sway(["feelL"], 1, 20, 3, 0, 1.2), sway(["foreR", "foreL"], 1, 3, 2, math.pi), sway(["jawR", "jawL"], 0, 5, 6, math.pi)]),
     "uropygid": (8, [sway(["tail1", "tail2", "tail3", "tail4", "tail5"], 1, 5, 2, .5), nod(["movR"], 1, 14, [1, 4.6], .6), nod(["movL"], 1, -14, [2, 5.4], .6), sway(["jawR", "jawL"], 0, 5, 5, math.pi)]),
     # the fliers on the ground
@@ -150,7 +146,7 @@ SHOW = {
     "look_diprotodon_adult": ["charge"], "look_megatherium_adult": ["harvest", "attack"], "look_thylacoleo_adult": ["bite", "drop"], "look_whollydooleya_adult": ["scream", "attack"], "look_palorchestes_adult": ["rake", "dig"], "look_pangolin_adult": ["tongue", "curl", "uncurl"], "look_echidna_adult": ["trunk"],
     "look_humbaba_phase4": [["walk", 3]], "microraptor": [["air", 2], ["walk", 3]], "sharovipteryx": [["air", 2], ["walk", 3]], "pelican": [["walk", 2], ["fly", 2]], "frigatebird": [["fly", 2], ["walk", 2]], "seagull": [["walk", 3], ["fly", 3]], "hatzegopteryx": [["walk", 2], ["air", 2]],
     "shrew": [["walk", 4], ["attack", 2]], "jaekelopterus": [["walk", 1], ["attack", 2]], "mixopterus": [["attack", 2], ["walk", 2]], "amblypygid": [["attack", 2], ["walk", 2]], "alien_cat": [["walk", 3]], "devils_horse": [["walk", 2], ["attack", 2]],
-    **{m: [["walk", 1], "attack"] for m in ("therizinosaurus", "baryonyx", "deinocheirus", "gigantoraptor", "saurophaganax", "maip", "chupacabra")},
+    **{m: [["walk", 1], "attack"] for m in ("deinocheirus", "gigantoraptor", "saurophaganax", "maip", "chupacabra")},
     "gigatitan": [["strike", 2], ["call", 2]], "nyarlathotep_phase3": ["a13"], "hydra_1": ["a7"], "evil_skeleton": ["jawbone_dance"], "marrow_skeleton": ["jawbone_dance"],
     "tree_lurker": "poses", "rock_troll": "poses", "astronaut_husk": "poses", "astronaut_parched": "poses", "idiot": "poses", "ant_larva": "poses",
 }

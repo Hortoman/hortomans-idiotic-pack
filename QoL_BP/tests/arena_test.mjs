@@ -32,7 +32,7 @@ ok(A.boutState().winner === null && w.ents.every((e) => e.hp === 20), "the scrip
 w.ents[1].hp = 0; system.currentTick = 105; run();
 ok(A.boutState().winner === 0 && p.msgs.some((m) => /wins/.test(m)), "the winner is announced");
 p.location = { x: C.x1 - 1, y: L.FLOOR + 1, z: (C.z0 + C.z1) / 2 };
-A.choose([id("therizinosaurus")]); A.startBout(p); system.__flush();
+A.choose([id("deinocheirus")]); A.startBout(p); system.__flush();
 system.currentTick = 300; run();
 ok(!A.boutState().foe, "one fighter waits while you stay on its side");
 p.location = { x: C.x0 + 2, y: L.FLOOR + 1, z: (C.z0 + C.z1) / 2 }; system.currentTick = 305; run();

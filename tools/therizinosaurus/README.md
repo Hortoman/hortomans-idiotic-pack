@@ -1,6 +1,6 @@
 # Therizinosaurus, king of the forest: one main look and three guests
 
-**State: in the zoo files. Measured and drawn from those files, tried on the official server; not seen in the game nor on a phone yet.** `qol:therizinosaurus`, the old clawed one, has not changed. `canon` is the third body (2026-12-31): hair in locks over a smooth body, a pouch that swells, eyes that shut. The one before is in [second round](archive/second-round/README.md), the seven of the [first round](archive/first-round/README.md) too: its female and young until they are redrawn on this body. The three guests are still those of the second round.
+**State: in the zoo files. Measured and drawn from those files, tried on the official server; not seen in the game nor on a phone yet.** `qol:therizinosaurus`, the old clawed one, left the pack on 2027-01-02; the three guests stay as [ideas](../../.synaptic/knowledge/building/kept-designs.md). `canon` is the third body (2026-12-31): hair in locks over a smooth body, a pouch that swells, eyes that shut. The one before is in [second round](archive/second-round/README.md), the seven of the [first round](archive/first-round/README.md) too: its female and young until they are redrawn on this body. The three guests are still those of the second round.
 
 | Look | Leans on | Coats | Boxes, bones |
 |---|---|---|---|

@@ -92,8 +92,6 @@ export const SPAWN_FAMILIES = [
   },
 ];
 
-export const LEGACY_REPLACED_WILD = new Set(["qol:therizinosaurus", "qol:baryonyx"]);
-
 export const rateOf = (cfg) => RATE_MULT[cfg.rate] ?? 1;
 export const SPAWN_RATES = ["Rare (35%)", "Light (65%)", "Normal (100%)"];
 const RATE_MULT = [0.35, 0.65, 1.0];
@@ -240,24 +238,6 @@ export function initSpawns() {
       if ((entity.dimension?.id ?? "") !== "minecraft:overworld") return;
       if (!isWildCause(e.cause)) return;
       if (entity.hasTag?.("qol_herd") || entity.hasTag?.("qol_guard")) return;   // herds.js and guards.js have asked already
-      if (LEGACY_REPLACED_WILD.has(typeId)) {
-        if (isProtectedEntity(entity)) {
-          spawnStats.allowed++;
-          return;
-        }
-        if (hasEggGrace(entity)) {
-          try { entity.addTag?.("qol_manual"); } catch {}
-          spawnStats.allowed++;
-          return;
-        }
-        spawnStats.blocked++;
-        system.run(() => {
-          try {
-            if (entity.isValid !== false && !isProtectedEntity(entity)) entity.remove();
-          } catch (err) { warnOnce("spawns-remove", err); }
-        });
-        return;
-      }
       const famId = familyOfEntity(typeId);
       if (!famId) return;
       if (isProtectedEntity(entity)) {
