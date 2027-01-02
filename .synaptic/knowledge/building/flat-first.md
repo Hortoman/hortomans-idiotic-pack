@@ -53,11 +53,11 @@ His idea (2027-01-02), from a reel of a ground sloth and two of a wild horse and
 
 | | Stride | Blocks a second, in the game's size | Foot slides, units (limit 1) | Still wrong |
 |---|---|---|---|---|
-| Thylacoleo, gallop | .5 s, 3.8 blocks of the model | 3.8 | .58 | feet turn up to 74 degrees in one picture of 20 a second |
-| Diprotodon, gallop | .7 s, 3.0 | 2.1 | .54 | folded feet enter the belly |
-| Megatherium, heavy walk | 2.1 s, 2.1 | .5 | 1.28 | slides a little; on today's body the long claws go into the ground |
+| Thylacoleo, gallop | .5 s, 3.8 blocks | 7.6 | .58 | feet turn up to 74 degrees in one picture of 20 a second |
+| Diprotodon, gallop | .7 s, 3.0 | 4.3 | .54 | folded feet enter the belly |
+| Megatherium, heavy walk | 2.1 s, 2.1 | 1.0 | 1.28 | slides a little; on today's body the long claws go into the ground |
 
-The models are drawn at double size: blocks in the game are half those of the model. The speed of the animal has to be set to these, or the feet slide.
+All in blocks of the game (32 units of these models, drawn at double size); a player sprints at 5.6. The speed of the animal has to be set to these, or the feet slide.
 
 ### What he sent, measured where the picture repeats
 
