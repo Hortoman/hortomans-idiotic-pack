@@ -86,9 +86,9 @@ const nether = (mapZoom) => { hc.mapZoom = mapZoom; let r; for (let i = 0; i < 6
 ok(new Set([1, 2, 4, 5].map(nether)).size === 4, "each zoom of the Nether shows its own picture, also one after the other");
 
 const SNOW = MA.tileFor("snow", 0);
-hp.getSpawnPoint = () => ({ dimension: hell, x: 204, y: 64, z: 5 }); hc.mapSpawn = true;
+hp.getSpawnPoint = () => ({ dimension: hell, x: 204, y: 64, z: 5 }); hc.mapSpawn = true; hc.mapStickers = false;
 const rows = nether(1).split("\n"), r0 = rows.findIndex((r) => r.includes(MA.RADAR.spawn)), c0 = rows[r0]?.indexOf(MA.RADAR.spawn);
-ok(r0 > 0 && rows[r0][c0 - 1] === SNOW && rows[r0][c0 + 1] === SNOW && rows[r0 - 1][c0] === SNOW && rows[r0 + 1][c0] === SNOW, "a pin stands in a white cross");
+ok(r0 > 0 && rows[r0][c0 - 1] === SNOW && rows[r0][c0 + 1] === SNOW && rows[r0 - 1][c0] === SNOW && rows[r0 + 1][c0] === SNOW, "drawn as points, a pin stands in a white cross");
 pl.getSpawnPoint = () => undefined;
 ok(M.contextLines(pl, { ...cfg, giantMap: true, mapZoom: 5 }, "Overworld", 0).includes("Far \u00a77648 blocks wide"), "the full map says how much land it shows");
 

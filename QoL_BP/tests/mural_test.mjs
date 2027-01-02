@@ -37,7 +37,7 @@ p.location = { ...V.ARRIVE }; globalThis.__answers = [pick(/Nature/), pick(/Lake
 // the star, for what is still being built
 world.setDynamicProperty("qol:zoo_pending", JSON.stringify([[-96, 32]])); p.location = { x: 0.5, y: F + 1, z: 0.5 }; globalThis.__answers = [pick(/Nature/), pick(/Lake/)]; U.openGuide(p); await settle();
 ok(G.goalOf("a")?.title === "Lake" && stands() === "Plaza" && /still being built/.test(p.msgs.at(-1)), `not built yet: nobody is moved, the star leads: ${p.msgs.at(-1)}`);
-const cfg = C.getCfg(p); ok(/★ §fLake §b\d+m [NESW]+/.test(M.contextLines(p, cfg, "", 0)), "and under the minimap: " + M.contextLines(p, cfg, "", 0).split("\n").at(-1));
+const cfg = C.getCfg(p); ok(/§eLake §f\d+m [NESW]+/.test(M.contextLines(p, cfg, "", 0)), "and under the minimap: " + M.contextLines(p, cfg, "", 0).split("\n").at(-1));
 const lake = G.goalOf("a"); p.location = { x: lake.x, y: lake.y, z: lake.z }; U.muralTick(); ok(!G.goalOf("a") && stands() === "Lake", "there: the star goes, and the line says Lake");
 G.setGoal("a", lake); globalThis.__answers = [pick(/Leading Me/)]; U.openGuide(p); await settle(); ok(!G.goalOf("a"), "and it can be stopped"); world.setDynamicProperty("qol:zoo_pending", "[]");
 

@@ -209,7 +209,7 @@ const run = async (fn, ...answers) => {
   let backs = 0;
   const open = () => PD.showPackDiagnostics(pl, () => { backs++; });
   let s = await run(open);
-  ok(s[0].buttons.map((b) => plain(b).split("\n")[0]).join("|") === "Diagnostic QR Code|Live HUD Diag: OFF|Record Bug Clip (HUD + Chat)|Screenshot Cards (Page 1 & 2)|Test Overworld Spawn Roll|Run 5s Zoo Probe|Write JSON to the Content Log|Copy JSON (PC Keyboard Only)|Performance|Back" && backs === 1, "pack menu leads with phone actions, PC copy last");
+  ok(s[0].buttons.map((b) => plain(b).split("\n")[0]).join("|") === "Diagnostic QR Code|Live HUD Diag: OFF|Record Bug Clip (HUD + Chat)|Screenshot Cards (Page 1 & 2)|Test Overworld Spawn Roll|Run 5s Zoo Probe|Write JSON to the Content Log|Copy JSON (PC Keyboard Only)|Performance|Map Signs Check|Back" && backs === 1, "pack menu leads with phone actions, PC copy last");
 
   s = await run(open, pick("Diagnostic QR"), pick("Next QR"), pick("Prev QR"), pick("Live HUD: OFF"), pick("Screenshot Card"), pick("Next Page"), pick("QR Code"), pick("Back"));
   const titles = s.map((f) => f.title);
