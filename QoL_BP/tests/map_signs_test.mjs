@@ -99,9 +99,15 @@ const draw = (p, view = M.MINI[0], shape = "circle") => { system.currentTick += 
   p.location = { x: 200, y: 64, z: 4 }; E.world.getAllPlayers = () => [p, q]; q.location = { x: -900, y: 64, z: 0 }; P.placesTick(); const none = W.finds(p).length; p.location = { x: 0.5, y: 64, z: 0.5 }; P.placesTick(); P.placesTick();
   ok(!none && W.finds(p).length === 1 && W.finds(p)[0].k === "nest" && !W.finds(q).length, "an anthill goes on the map of who stood before it, once, and on nobody else's");
   ok(/nest 12\.0,4\.0/.test(say(cellsOf(draw(p).signs))), "and there it is");
-  const hell = Object.assign(flat(), { id: "minecraft:nether", getBlock: ({ x }) => ({ typeId: x < 10 ? "minecraft:portal" : "minecraft:air" }) });
-  P.throughPortal({ player: p, fromDimension: w, toDimension: hell, fromLocation: { x: -9, y: 64, z: -3 }, toLocation: { x: 2, y: 70, z: 0 } }); P.throughPortal({ player: q, fromDimension: w, toDimension: hell, fromLocation: { x: 0, y: 64, z: 0 }, toLocation: { x: 90, y: 70, z: 0 } });
-  ok(W.finds(p).filter((f) => f.k === "portal").length === 2 && !W.finds(q).length && /portal -9\.0,-3\.0/.test(say(cellsOf(draw(p).signs))), "a portal: both ends, for who went through it; sent by a command, nothing"); }
+  // As the official server does it: the event names the place he would stand at, unrounded by any portal; he stands in the real one some ticks later.
+  const due = []; E.system.runTimeout = (f, n = 1) => { due.push([E.system.currentTick + n, f]); }; const run = (n) => { for (let i = 0; i < n; i++) { E.system.currentTick++; for (const t of due.splice(0)) if (t[0] <= E.system.currentTick) t[1](); else due.push(t); } };
+  const hell = Object.assign(flat(), { id: "minecraft:nether", getBlock: ({ x, z }) => ({ typeId: Math.floor(x) === -1 && Math.floor(z) === -1 ? "minecraft:portal" : "minecraft:air" }) }), end = Object.assign(flat(), { id: "minecraft:the_end", getBlock: ({ y }) => ({ typeId: Math.floor(y) === 48 ? "minecraft:obsidian" : "minecraft:air" }) });
+  const go = (who, from, to, raw, real, wait = 8) => { const a = { ...who.location }; who.dimension = to; who.location = { ...raw }; P.throughPortal({ player: who, fromDimension: from, toDimension: to, fromLocation: a, toLocation: raw }); run(wait); who.location = { ...real }; run(210); };
+  const ends = (who, k) => W.finds(who).filter((f) => f.k === k).map((f) => `${f.d.slice(10)} ${f.x},${f.z}`).join(" | ");
+  p.location = { x: -8.5, y: 64, z: -2.5 }; q.location = { x: 0, y: 64, z: 0 }; go(p, w, hell, { x: 0, y: 66, z: 0 }, { x: -0.5, y: 60, z: -1 }); go(q, w, hell, { x: 90, y: 70, z: 0 }, { x: 90, y: 64, z: 0 });
+  ok(ends(p, "portal") === "overworld -9,-3 | nether -1,-1" && !W.finds(q).length, `a portal: both ends, for who went through it, where he really came out; sent by a command, nothing (${ends(p, "portal")} / ${ends(q, "portal")})`);
+  q.location = { x: 30, y: 30, z: 30 }; go(q, w, end, { x: 100, y: 50, z: 0 }, { x: 100.5, y: 49, z: 0.5 }); ok(ends(q, "gate") === "overworld 30,30", `the way into the End is kept (${ends(q, "gate")})`);
+  ok(!due.length, "and nobody is watched for longer than ten seconds"); p.dimension = q.dimension = w; p.location = { x: 0.5, y: 64, z: 0.5 }; ok(/portal -9\.0,-3\.0/.test(say(cellsOf(draw(p).signs))), "its picture lies where it is"); }
 
 // ---- the pin of an earlier version
 { const p = person(); p.setDynamicProperty("qol:wp", JSON.stringify({ name: "Pin", dim: "minecraft:overworld", x: 5, y: 70, z: -5 })); p.dimension.id = "minecraft:overworld";
@@ -114,6 +120,6 @@ const draw = (p, view = M.MINI[0], shape = "circle") => { system.currentTick += 
   const r = SN.renderSonarHud(p, C.getCfg(p), ++system.currentTick, M.MINI[0], "circle"); ok(/lead pin 7\.0,7\.0/.test(say(cellsOf(r.signs))), "the cave view shows the pin"); 
   w.ents.at(-1).location.y = 90; system.currentTick += 5; ok(!/boss/.test(say(cellsOf(SN.renderSonarHud(p, C.getCfg(p), system.currentTick, M.MINI[0], "circle").signs))), "and no boss that stands on the land above"); }
 { const w = flat(), p = person(w); for (let i = 0; i < 12; i++) W.setWaypoint(p, { name: "P" + i, x: i * 5 - 30, z: i * 3 - 15 }); for (let i = 0; i < 40; i++) w.ents.push(beast("c" + i, "minecraft:cow", i % 9, i % 7, { dimension: w }));
-  const cfg = C.getCfg(p), time = (on) => { cfg.mapStickers = on; for (let i = 0; i < 300; i++) draw(p, M.MINI[2]); const t = performance.now(); for (let i = 0; i < 2000; i++) draw(p, M.MINI[2]); return (performance.now() - t) / 2000; };
+  const cfg = C.getCfg(p), time = (on) => { cfg.mapStickers = on; for (let i = 0; i < 300; i++) draw(p, M.MINI[2]); let best = Infinity; for (let k = 0; k < 10; k++) { const t = performance.now(); for (let i = 0; i < 200; i++) draw(p, M.MINI[2]); best = Math.min(best, (performance.now() - t) / 200); } return best; };   // the best of ten: a busy computer only ever adds
   time(true); const a = time(false), b = time(true); console.log(`     a picture of 55 x 55 with 12 waypoints and 40 cows: ${a.toFixed(3)} ms as points, ${b.toFixed(3)} ms with stickers; ${draw(p).signs.length} letters sent`); ok(b < a + 0.15, "stickers cost next to nothing"); }
 console.log(bad ? `\n${bad} FAILED` : "\nall passed"); if (bad) process.exitCode = 1;
