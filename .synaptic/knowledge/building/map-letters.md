@@ -23,7 +23,8 @@ A page of 256 x 256 holds 16 x 16 letters in squares of 16. All sizes are in uni
 | How it is enlarged | nearest point, never smoothed | |
 
 - **Only the top 9 of the 16 rows are seen.** The next line is drawn over the rest. A picture of a tile that squeezes all 16 rows into one line is wrong: on a capture the mean error is 7.1 of 255 for it, and 5.5 for the rule above. Wujie's minimap found the same on Windows: [how it works](https://github.com/peter322930-wq/wujie-minimap/blob/main/docs/HOW_IT_WORKS.md) ("row 10 high, advance = opaque width + 1").
-- So a sign drawn over all 16 rows loses its lower half. The diamonds of the creatures look like triangles on the phone, and the cave view's "ore below you", which lives in the lower half only, is not seen at all.
+- So a sign drawn over all 16 rows loses its lower half. The diamonds of the creatures looked like triangles on the phone, and the cave view's "ore below you", which lived in the lower half only, was not seen at all. Since 2027-01-02 every mark is drawn whole in rows 0 to 8 (`MARKS` in `make_rei_atlas.py`), and `minimap_ux_test` holds it there. In the legend and in chat the whole letter shows, so a sign with a ground of its own goes on with it below.
+- **The width comes from the columns alone.** A letter with empty rows at the top stays in its place, like the small letters of any font. Where a mark leaves its first or last column free, one point in the last row, out of sight, keeps the step.
 - A point of the land is 11 wide and 9 high, 1.22 to 1. Code that says 1.195, or a line of 9.295, puts signs up to 2 units off at the edge of the Full Map.
 - The step of one point between two letters is a gap. A second label over the first, moved by that step, closes it. Moved by less, threads of the rows below shine through.
 - **Square points:** 8 wide and 9 high gives a step of 9 by 9. At `font_scale_factor` .25 and interface scale 4, one point of the page is one pixel of the glass. Nothing sharper exists on that phone: a larger page would only make the letters larger ([MCPE-129710](https://mojira.dev/MCPE-129710): "Doubling the size of these image just makes the characters physically larger on-screen").
@@ -50,5 +51,7 @@ A page of 256 x 256 holds 16 x 16 letters in squares of 16. All sizes are in uni
 - Odd ones: grass path and farmland are the same brown as dirt, lava is pure red like a red block. A map for travellers needs its own three.
 
 ## What the letters may cost
+
+(The trial. What the finished painter costs in the map: [the sharp land](sharp-map.md).)
 
 Written as plain numbers over an `Int16Array` of heights with a margin, the rules "colour, slope, edge" for 4,895 points take 1.0 to 2.2 ms seen from above, against 0.6 to 0.9 ms for the flat painter of today, and 1.7 to 3.2 ms with raised blocks against 1.3 to 1.6 ms, in Node on a Mac with the compiler off (`--jitless`, as on the phone). The same rules with objects, closures and text keys took ten times that. A point whose look follows from the land alone keeps its letter when the player walks: only the new edge has to be painted, 0.03 to 0.09 ms.

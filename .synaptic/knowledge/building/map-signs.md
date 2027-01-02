@@ -13,6 +13,7 @@ A sign used to be made of the same points as the land: six across, no edge, no s
 | I want | File | Run | Test |
 |---|---|---|---|
 | a new picture, or another drawing | `QoL_BP/make_signs.py`: a drawing of 16 x 16 letters; edge, outline and shadow come by themselves | `uv run --with pillow python make_signs.py` | `map_signs_test` |
+| **a picture for one more creature** | `CREATURES` in `make_signs.py`: its name, the identifiers it stands for, a drawing of 16 x 16 letters | the same | `map_signs_test` |
 | another kind of sign, its weight, who gives way | `scripts/map_signs.js`: `KINDS`, `gather`, `layOut` | nothing | `map_signs_test` |
 | more signs at once, their size, the boxes | `SIGN_*` in `hud_gen.py` and the same numbers in `map_signs.js` | `python3 hud_gen.py` | `map_signs_test` holds the two together |
 | the two pages, or the pin button | `scripts/map_pages.js`; the small pictures that are off come from `make_signs.py` too | nothing | `map_pages_test` |
@@ -22,10 +23,10 @@ A sign used to be made of the same points as the land: six across, no edge, no s
 
 A HUD file can move a control by a number: `use_anchored_offset: true` and the properties `#anchored_offset_value_x` and `_y`, a part of the parent's size. The game's own phone HUD does it with the height. So the script sends digits, and the file cuts them out of the subtitle.
 
-- **Where:** at the head of the subtitle, before `qolbar`. First the mark `§d§0`, then for each sign eight digits, each behind its `§`, then `§r`. A digit behind `§` is a colour: no label shows it.
-- **The eight:** two for the picture, three for east, three for south. Ten signs on the minimap, 20 on the Full Map: 166 and 326 letters.
-- **The box** of the layer is larger than the map, which fills its part from .1 to 1. So a place is always 100 to 999, never a number that begins with 0. One step is 0.14 units, 0.4 of a screen point. Pictures are 10 to 99: `0` and `1` would be read as no and yes.
-- **The first place** is the sign that leads, the second its golden pointer. An empty place is picture 10, which is clear.
+- **Where:** at the head of the subtitle, before `qolbar`. First the mark `§d§0`, then for each sign nine digits, each behind its `§`, then `§r`. A digit behind `§` is a colour: no label shows it.
+- **The nine:** three for the picture, three for east, three for south. Ten signs on the minimap, 20 on the Full Map: 186 and 366 letters. (Two digits for the picture left ten numbers free; three leave over 700.)
+- **The box** of the layer is larger than the map, which fills its part from .1 to 1. So a place is always 100 to 999, never a number that begins with 0. One step is 0.14 units, 0.4 of a screen point. Pictures are 100 to 999, so every number has three digits and none is read as no or yes.
+- **The first place** is the sign that leads, the second its golden pointer. An empty place is picture 100, which is clear.
 
 ## What the language of the file wants
 
@@ -46,6 +47,10 @@ Each line cost somebody a round; `tests/sign_reader.mjs` refuses what breaks the
 - **Weight:** the lead, death, players, bosses, waypoints, home, pets, finds. Closer than 11 units the weightier one stays and carries a blue plus.
 - Players and bosses out of sight are a dot at the rim. Animals keep the small marks; beside one of its kind, closer than four points, a peaceful animal is left out.
 - A small mark under a sign is not drawn, and no sign but the lead lies under his arrow. The arrow is above all of them (layer 56, the signs 53 and 55).
+
+## Creatures
+
+A tame animal or a boss shows its own picture if `CREATURES` has one, else the paw or the mask. That is all a new one needs: one entry, one run. An identifier without a colon means the game's own. Only the head, seen from the side or from the front, with a clean outline: at 24 points nothing else can be told apart. Peaceful and hostile herds keep the small marks, or the map would be full of pictures.
 
 ## What it costs
 
