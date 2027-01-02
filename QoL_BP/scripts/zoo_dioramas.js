@@ -110,7 +110,7 @@ export const DIORAMAS = {
   // night in the desert, and it has heard you
   "Chupacabra": { sky: "night", far: "dunes", skin: ["sand", "red_sand", "coarse_dirt"], ground: rise(9, 11, 1),
     cast: [["chupacabra", "pounce", "adult", 0, 5.6, 5, -22, 0]],
-    dress(t) { t.at(9, 2, 9, 2, 1, 1, "lantern"); t.at(1, 9, 1, 9, 1, 3, "cactus", "sand"); t.at(9, 9, 9, 9, 1, 2, "cactus", "sand"); t.at(3, 10, 4, 10, 1, 1, 'bone_block ["pillar_axis"="x"]'); strew(t, 9, 9, ["deadbush"]); } },
+    dress(t) { t.at(9, 2, 9, 2, 1, 1, "lantern"); t.at(1, 8, 1, 8, 1, 3, "cactus", "sand"); t.at(9, 8, 9, 8, 1, 2, "cactus", "sand"); t.at(3, 10, 4, 10, 1, 1, 'bone_block ["pillar_axis"="x"]'); strew(t, 9, 9, ["deadbush"]); } },
   // the whole gang, one of each kind, round a hole they have just come out of
   "Evil Fucking Skeletons": { sky: "storm", far: "hills", skin: ["podzol", "coarse_dirt", "dirt_with_roots"], ground: rise(9, 11, 1),
     cast: [["evil_skeleton", "jawbone", "adult", 0, 3, 3.6, -12, 0], ["evil_skeleton", "legless", "adult", 3, 5.9, 1.9, -6, 0], ["evil_skeleton", "thighbone", "adult", 1, 8.4, 4.2, -30, 0], ["evil_skeleton", "spare_arm", "adult", 2, 5.7, 6, -6, 0], ["evil_skeleton", "legs", "adult", 4, 2.8, 7.2, 10, 0]],
