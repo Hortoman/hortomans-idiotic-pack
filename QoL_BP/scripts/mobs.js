@@ -148,7 +148,8 @@ function tamedBy(e, player) {
   const now = system?.currentTick ?? 0, old = owners.get(e.id);
   if (old && now >= old.at && now - old.at < ASK_AGAIN) return old.who === true || old.who === player.id;
   let who = null;
-  try { const t = e.getComponent("minecraft:tameable"); who = t?.tamedToPlayerId ?? (e.getComponent("minecraft:is_tamed") ? true : null); } catch {}
+  for (const c of ["minecraft:tameable", "minecraft:tamemount"]) { try { who ??= e.getComponent(c)?.tamedToPlayerId ?? null; } catch {} }
+  try { who ??= e.getComponent("minecraft:is_tamed") ? true : null; } catch {}   // most lose both once tame: then nobody can say whose it is
   if (owners.size > 400) owners.clear();
   owners.set(e.id, { at: now, who });
   return who === true || who === player.id;

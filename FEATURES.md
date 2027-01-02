@@ -1011,11 +1011,12 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 ### Signs on the map and waypoints (untested in game)
 ![the full map and the minimap with their signs, and sixteen of the stickers; drawn from the pack's own files](images/f_signs.webp)
 
-* **Stickers:** every sign is a small picture of its own over the land, with a pale edge and a light shadow, upright and the same size at every zoom: home a bed, where you died a skull, players, bosses, your own tamed animals, portals, towers, cenotes, anthills, and your waypoints.
+* **Stickers:** every sign is a small picture of its own over the land, with a pale edge and a light shadow, upright and the same size at every zoom: home a bed, where you died a skull, players, bosses, tame animals, portals, towers, cenotes, anthills, and your waypoints.
 * **Only what you know:** a portal shows once you went through it, a tower, a cenote or an anthill once you were there. Each player has his own; nothing on the map gives away what is still to be found.
 * **Waypoints, 30 at most,** each with one of twelve pictures, a name and its distance: Play > Waypoints. `Set One Here`, choose the picture, and it has a name already. One is followed at a time: it has a golden edge, the line under the map says how far and which way, and out of sight it waits at the rim with a golden pointer. Nobody followed: where you died a moment ago, else home.
 * **The pin button of the Full Map** sets one under the cross of a moved map, or where you stand. On one you have it follows that; once more and it lets go (a pin without a name is taken away). It needs slot 6 or 7 empty. The key `Waypoint` of the wheel sets and clears one where you stand, as before.
 * **Map > Map Signs:** one page, a picture for each kind, grey while it is off; one tap each. Also the small marks of animals and monsters (icons, dots, off), who waits at the rim, and the way back to signs made of map points.
+* **Tame animals:** the game often does not say whose an animal is. Then it shows to everybody; one it knows to be another player's does not.
 * **When two meet** the weightier stays and carries a blue plus: the one you follow, then death, players, bosses, waypoints, home, animals, places. Of a herd one mark is drawn, not seven.
 * The death sign and the chat line with the place of your death are one switch, `Last Death`.
 

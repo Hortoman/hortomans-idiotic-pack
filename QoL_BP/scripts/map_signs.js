@@ -19,7 +19,7 @@ const HALF = 8, MEET = 11, HIDE = 6, MIDDLE = 9;   // half a sticker; closer tha
 export const KINDS = [
   { key: "pin", name: "Waypoints", pic: "pin" }, { key: "home", name: "Home", pic: "home", cfg: "mapSpawn" }, { key: "death", name: "Last Death", pic: "death", cfg: "deathCoords" },
   { key: "portal", name: "Portals", pic: "portal" }, { key: "place", name: "Towers & Cenotes", pic: "tower" }, { key: "nest", name: "Anthills", pic: "nest" },
-  { key: "player", name: "Players", pic: "player" }, { key: "boss", name: "Bosses", pic: "boss" }, { key: "pet", name: "Your Animals", pic: "pet" },
+  { key: "player", name: "Players", pic: "player" }, { key: "boss", name: "Bosses", pic: "boss" }, { key: "pet", name: "Tame Animals", pic: "pet" },
 ];
 const OF = { portal: "portal", gate: "portal", tower: "place", cenote: "place", nest: "nest" };
 export const wanted = (cfg, key) => { const k = KINDS.find((q) => q.key === key); return k?.cfg ? !!cfg[k.cfg] : !cfg.mapSignsOff?.[key]; };
