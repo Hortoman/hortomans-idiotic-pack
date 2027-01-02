@@ -40,7 +40,7 @@ Each line cost somebody a round; `tests/sign_reader.mjs` refuses what breaks the
 ## Who shows, and who gives way
 
 - **Only what he found or set, or what the map showed before:** his waypoints, home, a fresh death, portals he went through, towers, cenotes and anthills he was at, players, bosses, tame animals. Never what is still to be found.
-- **Whose animal:** `tameable` and `tamemount` name the owner, but most animals drop them once tame, and `is_tamed` names nobody. Such a one shows to every player (`tamedBy` in `mobs.js`).
+- **Whose animal:** `tameable` and `tamemount` name the owner, but most animals drop them once tame, and `is_tamed` names nobody. Such a one shows to every player (`tamedBy` in `mobs.js`). The answer is kept for ten seconds, "wild" only for two: on the official server a horse tamed while on the map had waited ten seconds for its sign.
 - **One leads:** the goal set on the zoo's map, else the waypoint he follows, else a fresh death, else home. It has a golden edge, and out of sight it waits inside the rim with a pointer outside it.
 - **Weight:** the lead, death, players, bosses, waypoints, home, pets, finds. Closer than 11 units the weightier one stays and carries a blue plus.
 - Players and bosses out of sight are a dot at the rim. Animals keep the small marks; beside one of its kind, closer than four points, a peaceful animal is left out.

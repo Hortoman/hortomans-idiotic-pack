@@ -143,10 +143,10 @@ export function drawMobs(grid, mobs, place, view = "top", glyph = "█") {
 // Who gets a sticker of his own over the map (map_signs.js): players, bosses, and animals tamed by this player. Statues do not.
 const REAL_BOSS = /^minecraft:(warden|ender_dragon|wither|elder_guardian)$/;
 const TAMES = /^minecraft:(wolf|cat|parrot|horse|donkey|mule|llama|trader_llama|camel|skeleton_horse|zombie_horse|nautilus)$/;
-const owners = new Map(), ASK_AGAIN = 200;
+const owners = new Map(), ASK_AGAIN = 200, ASK_WILD = 40;   // a wild one may be tamed any moment: its sign must not wait ten seconds
 function tamedBy(e, player) {
   const now = system?.currentTick ?? 0, old = owners.get(e.id);
-  if (old && now >= old.at && now - old.at < ASK_AGAIN) return old.who === true || old.who === player.id;
+  if (old && now >= old.at && now - old.at < (old.who === null ? ASK_WILD : ASK_AGAIN)) return old.who === true || old.who === player.id;
   let who = null;
   for (const c of ["minecraft:tameable", "minecraft:tamemount"]) { try { who ??= e.getComponent(c)?.tamedToPlayerId ?? null; } catch {} }
   try { who ??= e.getComponent("minecraft:is_tamed") ? true : null; } catch {}   // most lose both once tame: then nobody can say whose it is
