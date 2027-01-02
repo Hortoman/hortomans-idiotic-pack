@@ -34,7 +34,7 @@ const DEFAULTS = {
   sonarPing: false,   // leaving the crouch view sends a sonar ping (layer-by-layer sweep)
   mapSlice: false,    // crouching switches the map to a side view (sagittal slice)
   mapTucked: false,   // he hid the map himself: a button stays to bring it back. Not for a screen kept bare by a preset
-  mapQuick: true,     // zoom and hide as buttons beside the map, see hud_buttons.js
+  mapQuick: true,     // zoom and hide as buttons on corners of the map, see hud_buttons.js
   mapDrag: true,      // dragging moves the Full Map, see map_pan.js
   mapCoords: true,    // coordinates line under the map
   mapSpawn: true,     // your current spawn point as a waypoint on the overworld map
@@ -72,7 +72,7 @@ const DEFAULTS = {
   rush: null,         // land is made in bursts while everybody stands still, see rush.js: null = not asked yet
   gunButtonAt: 0,     // where it stands: 0 right of the crosshair, 1 left of it, 2 at the top (hud_buttons.js)
   gunButton: true,    // the ability button while a gun is in the hand (T52)
-  mapButton: true,    // the compass beside the minimap opens the Map page
+  mapButton: true,    // the compass on a corner of the minimap opens the Map page
   menuItem: null,     // the Pack Menu item in the bag: null = not chosen (off on phones, on elsewhere)
   jadeHud: true,      // top-center Jade-style entity inspector pill (avoids actionbar clashes)
   petWheel: false,    // crouch + tap tamed mount opens 6-slot wheel (also opens with Pack Menu/Reins/Whistle)

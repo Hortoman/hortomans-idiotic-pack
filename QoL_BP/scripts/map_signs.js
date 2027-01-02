@@ -13,7 +13,7 @@ import { signKind } from "./mobs.js";
 const LINE = 9.295;                              // height of a row of the map for a letter scale of 1, as measured on a phone
 export const PANELS = { c: { w: 76, h: 76, k: 0.206 }, m: { w: 94, h: 94, k: 0.208 }, l: { w: 110, h: 110, k: 0.198 }, h: { w: 216, h: 140, k: 0.224 } };
 export const BOX = 140, BOX_HUGE = [240, 160], SLOTS = 10, SLOTS_HUGE = 20, MARK = "\u00a7d\u00a70";
-const HALF = 8, MEET = 11, HIDE = 6, MIDDLE = 9;   // half a sticker; closer than MEET two signs are one; small marks this close to a sign are left out; the arrow's own room
+const HALF = 8, SEEN = 5, MEET = 11, HIDE = 6, MIDDLE = 9, BESIDE = 11, UNDER = 7;   // half a sticker, and half of what one sees of it, a little under; closer than MEET two signs are one; small marks this close to a sign are left out; the arrow's own room; how far the sign he follows stays behind its pointer; a sign closer than UNDER to the pointer would be hidden by it
 
 /** What can be shown or hidden, in the order of the page: key, name, picture, and the setting when it is an older one. */
 export const KINDS = [
@@ -69,9 +69,25 @@ function gather(player, cfg, dimId, creatures, at) {
   return { signs: out, met };
 }
 
+/** Where the map's own buttons lie, from its middle: the compass, zoom and hide, each { x, y, w, h } with half its seen width and height. The same sums as button_places in hud_gen.py; map_buttons_test holds them together. */
+const RIM = { circle: 0.461, hex: 0.414, square: 0.461 }, DIAL = 9.6, OVER = 3, ZOOM = [7.875, 6.75], HIDE_SIGN = [6, 4.5];
+export function buttonPlaces(corner, size, shape) {
+  const half = size / 2, rim = RIM[shape] * size, left = corner[1] === "L", square = shape === "square", far = left ? -1 : 1;
+  const dial = square ? half - DIAL : (rim + DIAL - OVER) / Math.SQRT2, sign = ([w, h]) => square ? [half - w, half - h] : [(rim - OVER) / Math.SQRT2 + (w + h) / 2, (rim - OVER) / Math.SQRT2 + (w + h) / 2];
+  const [zx, zy] = sign(ZOOM), [hx, hy] = sign(HIDE_SIGN), at = corner[0] === "T" ? [-zx, zy, hx, hy] : [far * zx, -zy, far * hx, hy], stay = left ? 9.1 - half : -half;
+  return [{ x: -far * dial, y: -dial, w: DIAL, h: DIAL, round: true }, { x: Math.max(at[0], stay), y: at[1], w: ZOOM[0], h: ZOOM[1] }, { x: Math.max(at[2], stay), y: at[3], w: HIDE_SIGN[0], h: HIDE_SIGN[1] }];
+}
+/** A sign that would lie under a button slides towards the middle of the map, so that its direction stays true. */
+function clearOf(x, y, buttons) {
+  const under = (k) => buttons.some((b) => { const dx = Math.abs(x * k - b.x), dy = Math.abs(y * k - b.y); return b.round ? Math.hypot(dx, dy) < b.w + SEEN + 1.5 : dx < b.w + SEEN && dy < b.h + SEEN; });
+  let k = 1;
+  while (k > 0.4 && under(k)) k -= 0.03;
+  return [x * k, y * k];
+}
+
 /** Places for the signs, in units from the middle of the map, and the small marks they cover. at: what the map was drawn with (renderMapHud). */
 export function layOut(signs, at) {
-  const { px, pz, hc, hr, shape, zoom, lifts, panel, giant, moved, rim, snap } = at, ch = LINE * panel.k, cw = ch * CELL_ASPECT;
+  const { px, pz, hc, hr, shape, zoom, lifts, panel, giant, moved, rim, snap, corner } = at, ch = LINE * panel.k, cw = ch * CELL_ASPECT;
   const room = giant ? SLOTS_HUGE : SLOTS, laid = [], edge = (HALF + 1) / ch;
   const cell = (s) => {
     const col = (snap(s.x, zoom) - px) / zoom, row = (snap(s.z, zoom) - pz) / zoom;
@@ -80,21 +96,26 @@ export function layOut(signs, at) {
   };
   // The small square map draws more columns than its frame lets through: land that is there but not seen.
   const onShow = (dx, dy) => insideShape(dx, dy, hc, hr, shape) && (giant || shape !== "square" || Math.abs(dx) * CELL_ASPECT <= hc);
+  const buttons = giant || !corner ? [] : buttonPlaces(corner, panel.w, shape);
   let lead = null, pointer = null;
   for (const s of signs) {
     let [dx, dy] = cell(s), pic = ONE[s.pic], far = false;
     if (!onShow(dx, dy)) {
       if (s.lead || s.kind === "you") {
         const [ex, ey] = clampToShape(dx, dy, hc, hr, shape, 0.3);
-        if (s.lead) { const k = Math.round(Math.atan2(dx * cw, -dy * ch) / (Math.PI / 8)) & 15; pointer = { pic: POINTER + k, x: ex * cw, y: ey * ch }; }
+        if (s.lead) { const k = Math.round(Math.atan2(dx * cw, -dy * ch) / (Math.PI / 8)) & 15; const [x, y] = clearOf(ex * cw, ey * ch, buttons); pointer = { pic: POINTER + k, x, y }; }
         [dx, dy] = clampToShape(dx, dy, hc, hr, shape, edge + (s.lead ? 2 : 0));
       } else if (rim && (s.kind === "player" || s.kind === "boss") && !moved) {
         [dx, dy] = clampToShape(dx, dy, hc, hr, shape, 1.5); pic = ONE[s.kind + "_far"]; far = true;
       } else continue;
     }
-    const x = dx * cw, y = dy * ch;
-    if (s.lead) { lead = { s, pic: LEAD[s.pic] ?? pic, x, y }; laid.push(lead); continue; }
+    let [x, y] = clearOf(dx * cw, dy * ch, buttons);
+    if (s.lead) {
+      const gap = pointer ? Math.hypot(pointer.x, pointer.y) - Math.hypot(x, y) : BESIDE, d = Math.hypot(x, y);
+      if (gap < BESIDE) { const k = Math.max(0, d - BESIDE + gap) / d; x *= k; y *= k; }     // pushed inwards, the pointer takes its sign along
+      lead = { s, pic: LEAD[s.pic] ?? pic, x, y }; laid.push(lead); continue; }
     if (at.arrow && Math.hypot(x, y) < MIDDLE) continue;      // he is there: nothing lies under his arrow
+    if (pointer && Math.hypot(x - pointer.x, y - pointer.y) < UNDER) continue;
     const hit = laid.find((o) => Math.hypot(o.x - x, o.y - y) < (far || o.far ? MEET - 3 : MEET));
     if (hit) { if (!far && !hit.far) hit.more = true; continue; }        // the weightier one stays and says that there is more here
     if (laid.length - (lead ? 1 : 0) >= room - 2) continue;
@@ -140,6 +161,6 @@ export function signsFor(player, cfg, at, creatures) {
   at.arrow = !at.moved && (cfg.mapPointer ?? 2) >= 2;
   const { signs, met } = gather(player, cfg, player.dimension.id, creatures, at);
   if (at.moved) signs.splice(signs[0]?.lead ? 1 : 0, 0, { kind: "you", pic: "you", x: player.location.x, z: player.location.z });
-  const { slots, covered, laid } = layOut(signs, at);
+  const { slots, covered, laid } = layOut(signs, { ...at, corner });
   return { text: signText(slots, at.panel, corner, at.giant), met, covered, laid };
 }

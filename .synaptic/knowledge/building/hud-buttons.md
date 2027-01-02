@@ -52,8 +52,8 @@ Asked for so that zooming and hiding need no menu. **Mock-tested only** (the pre
 
 | Button | Where | Key | Price |
 |---|---|---|---|
-| Zoom, its five steps lit | a small sign on the lower left corner of the map's square (a map at the bottom: its two outer corners; a square map: beside it, under the compass); on the Full Map under its options | slot 7, or 6 if 7 is in use | that empty slot cannot be chosen as an empty hand |
-| Hide | a small sign on the other corner | slot 6 (7 where there is no zoom) | the same |
+| Zoom, its five steps lit | a small sign on the lower left corner of the map's square (a map at the bottom: its upper outer corner); on the Full Map under its options | slot 7, or 6 if 7 is in use | that empty slot cannot be chosen as an empty hand |
+| Hide | a small sign on the lower right corner (a map at the bottom: its lower outer one) | slot 6 (7 where there is no zoom) | the same |
 | Pin | on the Full Map under its zoom: a waypoint under the cross, or where he stands | slot 6, or 7 where there is no zoom | the same; `§d§9`, `§d§b` |
 | Bring back | the small compass, alone in the map's corner, only after he hid it himself | slot 8, 7 or 6, the first empty | nothing while the map is shown |
 | Target, back to me | on the moved Full Map, in place of its options; in place of the × if slot 8 is in use | slot 8 or 9 | the options wait until the map is back |
@@ -61,22 +61,22 @@ Asked for so that zooming and hiding need no menu. **Mock-tested only** (the pre
 - **No slot is taken that holds something,** and none his hand has rested on for five ticks: an empty hand is a choice too. Fewer empty slots, fewer buttons; the wheel still has everything. The compass and the gun keep slot 8 as before.
 - Never on a keyboard or pad. Controls & HUD switches them off.
 - A tap on the empty slot 6 or 7 in the hotbar itself is the same key: it zooms or hides.
-- **One definition for twelve places** (`qol_mini_zoom_k7` and its like, in a panel for each corner and size); the compass too is drawn once, `qol_compass`, and named wherever it stands. Copies would have cost 250 KB.
+- **One definition for twelve places** (`qol_mini_zoom_k7`, `qol_map_btn_k8` and their like, in a panel `qol_mini_signs_*` for each corner, size and shape); the compass too is drawn once, `qol_compass`, and named wherever it stands. Copies would have cost 250 KB.
 - The letters behind `§d` are nearly used up, so these codes are capitals that `codeToken` turns into `§e§3` to `§e§9` and `§b§a` to `§b§e`. `hud_gen.py` holds the same list and the test compares them.
 - Signs: `make_map_buttons.py`; the pin is a sticker of the map (`make_signs.py`).
 - **The Full Map has one column at its left and the × at its right, all beside the land and with one plate** (`FULL_X`, `full()` in `hud_gen.py`). Before, the zoom lay on the land and had a plate of its own. The looks are written once for both slots of a button: 15 KB less.
 
 ### How they look: the sign, not the plate
-Seen on a phone with 2.113.0: three grey plates of 26 in a column beside the map were far too big, and the compass was lost among them. So:
+Seen on a phone with 2.113.0: three grey plates of 26 in a column beside the map were far too big, and the compass was lost among them. So: signs without plates, **one in each corner of the map, close to it and a little over its edge.** The map with its buttons takes hardly more room than the map alone: at most 2 units over its square.
 
-- **The compass leads.** 22 wide, on a shadow one hardly sees, over everything else of ours. It shows in every state of the map, the side view too, and 16 wide when the map is hidden.
-- **Zoom and hide are signs of 16 x 14 and 12 x 9 without a plate,** where a round or hexagonal map leaves its square empty: no extra room. A square map has land in its corners: there they stand beside it, under the compass, without a plate (`rim_places`).
+- **The compass leads.** 22 wide, on a shadow one hardly sees, over everything else of ours. It shows in every state of the map, the side view too, and 16 wide when the map is hidden. It has the upper corner towards the middle of the screen.
+- **Zoom and hide are signs of 16 x 14 and 12 x 9 without a plate.** `button_places` in `hud_gen.py` puts all three: round a circle or hexagon 3 units over the drawn edge, in what the square leaves empty; on a square map in its corners, over the land, on purpose. So each shape has its own panel.
+- **The fourth corner stays free:** the one at the edge of the screen, or next to the hotbar. A pin there would cost one more empty slot, pressed by mistake it leaves a waypoint behind, and the Full Map has it already.
+- **The stickers of the map keep out of the corners that have a button.** `buttonPlaces` in `map_signs.js` holds the same sums; a sticker, or the pointer with its sign, slides towards the middle, so its direction stays true. `map_buttons_test` compares the two and lets at most 15 % of a sticker lie under a button.
 - **What a thumb can hit is larger than what one sees:** a field of 26 round each sign, 30 round the compass (`MINI_BTN`, `MAP_BTN`). A pale ring lights up under the finger, so that a tap is seen to arrive.
 - A layer adds up: a button's own counts on top of its panel's. The panel of the signs is at 0, the compass at 22 in a panel at 40; otherwise the buttons cover it.
 
 **Why the compass seemed gone in 2.113.0.** Worked out with the real bindings and the real text, not seen on a phone: its controls are the same as in 2.112.0 and no code of 2.113.0 clashes with it. It was missing in three states: its switch off, the side view while crouching, and the map hidden, where a grey plate with a folded map stood instead. Which of them it was is not known. All three are mended; whoever had the switch off gets the compass back once (`qol:compass_back`), then the switch is theirs again.
-
-Signs and stickers keep clear of each other in every shape, corner and size; the waypoint one follows and its pointer are measured at the rim, the other stickers all round just inside it.
 
 `map_buttons_test` walks all states, corners and sizes with `ui_reader.mjs`, a small model of how the game reads `hud_screen.json`: what shows, where, how large, what lies over what. It does not lay out text: the lines under the map are taken as a box as wide as the idiot meter.
 

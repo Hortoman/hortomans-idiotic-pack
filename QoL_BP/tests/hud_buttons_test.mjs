@@ -135,12 +135,13 @@ for (const os of ["Desktop", "Console", null]) { const p = player({ os }); settl
 { const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9, ...Object.fromEntries(HB.GUN_AT.map((c) => [c, 8])) }; let n = 0;
   for (const [name, b] of Object.entries(hud)) if (b?.type === "button") {
     const keys = b.button_mappings.map((m) => m.to_button_id), code = /_(\d)$/.exec(name)?.[1]; n++;
-    const own = /^qol_(?:mini|fullmap)_(zoom|hide|show|me|pin)(?:_btn)?_k?(\d)$/.exec(name);
+    const own = /^qol_(?:mini|fullmap)_(zoom|hide|show|me|pin)(?:_btn)?_k?(\d)$/.exec(name), map = /^qol_map_btn_k(\d)$/.exec(name)?.[1];
     if (own) { const tok = HB.codeToken({ zoom: HB.ZOOM_KEY, hide: HB.HIDE_KEY, show: HB.SHOW_KEY, me: HB.ME_KEY, pin: HB.PIN_KEY }[own[1]][own[2] - 1]).slice(2); if (keys.join() !== `button.slot_${own[2]}` || !b.prevent_touch_input || !JSON.stringify(b.bindings).includes(tok)) bad.push(name); continue; }
+    if (map) { if (keys.join() !== `button.slot_${map}` || !b.prevent_touch_input || !JSON.stringify(b.bindings).includes("§d§" + { 8: C.map, 9: C.mapByNine }[map])) bad.push(name); continue; }
     if (keys.length !== 1 || !b.prevent_touch_input || b.consume_event !== true || b.button_mappings[0].consume_event !== true) bad.push(name);
     if (keys[0] !== `button.slot_${KEY[code] ?? 9}` || code && !JSON.stringify(b.bindings).includes("§d§" + code)) bad.push(name);
   }
-  ok(!bad.length && n === 43, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
+  ok(!bad.length && n === 21, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
   const art = JSON.stringify(hud).match(/textures\/ui\/qol_(btn|sign)_\w+/g), { existsSync } = await import("node:fs");
   ok(art.every((t) => existsSync(`${RP}/${t}.png`)), "every picture of theirs exists"); }
 
@@ -166,12 +167,13 @@ const last = (p) => p.sent.at(-1), press = async (p, slot) => { system.currentTi
 const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 { const W = 571, H = 256, bad = [], android = [W / 2 - 28.6, 1, W / 2 + 28.6, 19.5], hotbar = [W / 2 - 91, H - 40, W / 2 + 91, H];
   const top = ["qol_hud_btn"].map((n) => { const b = hud[n], x = W / 2 + b.offset[0]; return [x - 9, b.offset[1], x + 9, b.offset[1] + 18]; });
-  const maps = Object.entries(hud).filter(([n]) => /^qol_map_btn_.._._4$/.test(n)).map(([n, b]) => [n, box((/right/.test(b.anchor_from) ? W : 0) + b.offset[0], (/bottom/.test(b.anchor_from) ? H : 0) + b.offset[1], b.size)]);
+  const from = (b, [x, y]) => [x + (/right/.test(b.anchor_from) ? W - b.size[0] : 0) + b.offset[0] + b.size[0] / 2, y + (/bottom/.test(b.anchor_from) ? H - b.size[1] : 0) + b.offset[1] + b.size[1] / 2];
+  const maps = Object.entries(hud).filter(([n]) => /^qol_mini_signs_/.test(n)).map(([n, b]) => [n, box(...from(b, Object.values(b.controls.find((c) => Object.keys(c)[0].startsWith("map_8@")))[0].offset), hud.qol_map_btn_k8.size)]);
   const right = [W - 135, 86, W, H], left = [0, 100, 135, H], guns = HB.GUN_AT.map((c) => { const b = hud["qol_gun_btn_" + c]; return ["gun " + c, box(W / 2 + b.offset[0], (b.anchor_from === "center" ? H / 2 : 0) + b.offset[1], b.size)]; });     // the game's own touch buttons: action, jump, sneak; the stick
   for (const [n, g] of guns) { for (const o of [...top, android, hotbar, right, left]) if (hit(g, o)) bad.push(n); if (g[1] < 0 || g[3] > H) bad.push(n + " outside"); }
   for (const t of top) if (hit(t, android)) bad.push("top/android");
   for (const [n, m] of maps) { for (const o of [...top, android, hotbar]) if (hit(m, o)) bad.push(n); if (m[0] < 0 || m[1] < 0 || m[2] > W || m[3] > H) bad.push(n + " outside"); }
-  ok(!bad.length && maps.length === 12, `the buttons are clear of Android's, of the hotbar and of each other in every corner and size (${bad})`); }
+  ok(!bad.length && maps.length === 36, `the buttons are clear of Android's, of the hotbar and of each other in every corner and size (${bad})`); }
 // ---- the wheel: ten places and a hub on one set of lines, with the same air between all of them (QoL_BP/make_wheel.py writes them)
 { const part = (o, k) => o.controls.find((c) => Object.keys(c)[0].split("@")[0] === k), at = (o, k) => Object.values(part(o, k))[0], D = form.qol_wheel_dialog, bad = [], edges = (m) => box(...m.offset, m.size);
   const ids = [...Array(WH.MAX_SLOTS).keys(), "h"], M = ids.map((i) => at(D, `qol_wheel_mount_${i}`)), head = at(D, "wheel_head"), same = (what, ...v) => { if (new Set(v).size > 1) bad.push(`${what} ${v}`); };

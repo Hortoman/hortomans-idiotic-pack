@@ -114,12 +114,12 @@ const bezelW = byChild(hud.qol_map_tr_c.controls, "map_bezel_circ_white");
 const bezelB = byChild(hud.qol_map_tr_c.controls, "map_bezel_hex_brass");
 const bezelC = byChild(hud.qol_map_tr_c.controls, "map_bezel_sq_cyan");
 const nLab = byChild(hud.qol_map_tr_c.controls, "compass_n_std");
-const dial0 = byChild(hud.qol_map_tr_c.controls, "compass@hud.qol_compass");
+const dial0 = byChild(hud.qol_mini_signs_tr_c_circ.controls, "compass@hud.qol_compass");
 const arrow0 = byChild(hud.qol_map_tr_c.controls, "arrow_00");
 const effGrid = rootLayer + clip.layer + grid0.layer;
 const effBezel = rootLayer + bezelW.layer;
 const effCompass = rootLayer + nLab.layer;
-const effDial = rootLayer + dial0.layer;
+const effDial = hud.qol_mini_signs_tr_c_circ.layer + dial0.layer;
 const effArrow = rootLayer + arrow0.layer;
 ok(clip.clips_children === true && grid0 && grid1 && !byChild(clip.controls, "map_grid_y"), "map_clip clips 2 horizontal seam-closing grid copies");
 ok(bgC && bgH && bgS &&
@@ -194,7 +194,7 @@ for (const size of ["c", "m", "l"]) {
     normal.line_padding === -1 && seam.line_padding === -1 && seam.offset[0] === 0.19 &&
     normal.font_scale_factor === seam.font_scale_factor &&
     [...Array(16).keys()].every(i => byChild(panel.controls, "arrow_" + String(i).padStart(2, "0")).layer > nLab.layer) &&
-    byChild(panel.controls, "compass@hud.qol_compass") && [...Array(16).keys()].every(i => byChild(hud.qol_compass.controls, "compass_" + String(i).padStart(2, "0")).bindings.some(b => String(b.source_property_name).includes("§c§"))),
+    ["circ", "hex", "sq"].every((f) => byChild(hud[`qol_mini_signs_tr_${size}_${f}`].controls, "compass@hud.qol_compass")) && [...Array(16).keys()].every(i => byChild(hud.qol_compass.controls, "compass_" + String(i).padStart(2, "0")).bindings.some(b => String(b.source_property_name).includes("§c§"))),
     size + " ring clip, seam, padding, 16 arrows & 16 compass frames");
 }
 
