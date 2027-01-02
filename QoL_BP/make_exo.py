@@ -40,6 +40,9 @@ class Sheet:
             x, y, tall, left = s.at; right = s.W
             if x + w <= right and (y >= 32 or x >= 64): s.at = [x + w, y, max(tall, h), left]; assert y + h <= s.H, "the sheet is full"; return x, y, w, h
             y += tall; s.at = [64 if y < 32 else 0, y, 0, left]
+    def trim(s):
+        """nothing empty is loaded (sheets_test)"""
+        full = np.nonzero(s.a[..., 3].any(1))[0].max() + 1; s.H = int(np.ceil(full / N)); s.a = s.a[:s.H * N]
     def chain(s, face, p0, p1, n):
         x, y, w, h = face
         for i in range(n):
@@ -196,7 +199,7 @@ def main():
     dig = lambda s, tags: {"query": "query.any_tag(" + ", ".join(f"'{t}'" for t in tags) + ")", "speed": s}
     names["tantalum_sword"] = "Tantalum Sword"; item("tantalum_sword", "sword", {"minecraft:hand_equipped": True, "minecraft:damage": 10, "minecraft:durability": {"max_durability": 2031}, "minecraft:enchantable": {"slot": "sword", "value": 15}, "minecraft:repairable": REPAIR, "minecraft:can_destroy_in_creative": False, "minecraft:digger": {"use_efficiency": True, "destroy_speeds": [{"block": "minecraft:web", "speed": 15}, {"block": "minecraft:bamboo", "speed": 10}]}, "minecraft:tags": {"tags": ["minecraft:is_sword", "minecraft:netherite_tier"]}})
     names["tantalum_axe"] = "Tantalum Axe"; item("tantalum_axe", "axe", {"minecraft:hand_equipped": True, "minecraft:damage": 9, "minecraft:durability": {"max_durability": 2031}, "minecraft:enchantable": {"slot": "axe", "value": 15}, "minecraft:repairable": REPAIR, "minecraft:digger": {"use_efficiency": True, "destroy_speeds": [{"block": {"tags": dig(9, ["wood", "log", "pumpkin", "plant", "minecraft:is_axe_item_destructible"])["query"]}, "speed": 9}]}, "minecraft:tags": {"tags": ["minecraft:is_axe", "minecraft:is_tool", "minecraft:netherite_tier"]}})
-    a, b = Sheet(), Sheet(128, 64); helmet(a); chest(a); boots(a); legs(b); print({k: P.write(k) for k, P in volume(a, b).items()}, "boxes"); [Image.fromarray(s.a).save(f"{RP}/textures/attachable/qol_martian_exo_{k}.png") for k, s in ((1, a), (2, b))]
+    a, b = Sheet(), Sheet(128, 64); helmet(a); chest(a); boots(a); legs(b); V = volume(a, b); [S.trim() for S in (a, b)]; print({k: P.write(k) for k, P in V.items()}, "boxes"); [Image.fromarray(s.a).save(f"{RP}/textures/attachable/qol_martian_exo_{k}.png") for k, s in ((1, a), (2, b))]
     for n, i in icons().items(): Image.fromarray(i.a).save(f"{RP}/textures/items/qol_{n}.png")
     t = json.load(open(f"{RP}/textures/item_texture.json"))
     for n in names: t["texture_data"][f"qol_{n}"] = {"textures": f"textures/items/qol_{n}"}

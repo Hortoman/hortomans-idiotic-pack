@@ -38,7 +38,7 @@ jobs:
           python3 QoL_BP/handoff_check.py | grep -q "ALL GOOD"
           cd QoL_BP
           # some tests roll dice (ufo_test fails about 1 time in 40): three tries before it counts as broken
-          one() { for n in 1 2 3; do sh tests/run_tests.sh "$1" > "/tmp/$1.log" 2>&1 && ! grep -q FAIL "/tmp/$1.log" && return 0; done; echo "BROKEN $1"; tail -20 "/tmp/$1.log"; return 1; }
+          one() { for n in 1 2 3; do SEED=$n sh tests/run_tests.sh "$1" > "/tmp/$1.log" 2>&1 && ! grep -q FAIL "/tmp/$1.log" && return 0; done; echo "BROKEN $1"; tail -20 "/tmp/$1.log"; return 1; }
           export -f one; ls tests | grep '_test.mjs$' | xargs -P 4 -I% bash -c 'one %'
       - if: steps.v.outputs.new
         run: python3 tools/release.py && gh release create "v${{ steps.v.outputs.v }}" dist/Hortomans_Idiotic_Pack.mcaddon --target "$GITHUB_SHA" --title "${{ steps.v.outputs.v }}" --notes-file dist/notes.md
