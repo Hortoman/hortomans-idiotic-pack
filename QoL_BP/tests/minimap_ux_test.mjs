@@ -1475,15 +1475,15 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
   globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
-  // Matches: hdr, mapProjection, div, hdr, mapPointer, mapDrag, deathTrail, div, hdr, mapCoords, mapContext
+  // Matches: hdr, mapProjection, div, hdr, mapPointer, mapTap, mapDrag, deathTrail, div, hdr, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, 1, undefined, undefined, 1, true, true, undefined, undefined, false, true],
+    formValues: [undefined, 1, undefined, undefined, 1, false, true, true, undefined, undefined, false, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const scfg = CFG.getCfg(shiftP);
-  ok(scfg.mapProjection === 1 && scfg.mapDrag === true && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
+  ok(scfg.mapProjection === 1 && scfg.mapTap === false && scfg.mapDrag === true && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
     `Round 3: ModalFormData undefined slots do not shift Map Settings fields (proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
 
   // 2. Crosshair texture, §a§g token, menu/zoom.png & Fullmap top clearance

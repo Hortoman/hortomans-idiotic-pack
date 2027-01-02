@@ -35,6 +35,7 @@ const DEFAULTS = {
   mapSlice: false,    // crouching switches the map to a side view (sagittal slice)
   mapTucked: false,   // he hid the map himself: a button stays to bring it back. Not for a screen kept bare by a preset
   mapQuick: true,     // zoom and hide as buttons on corners of the map, see hud_buttons.js
+  mapTap: true,       // a tap on the minimap opens the Full Map, see hud_buttons.js
   mapDrag: true,      // dragging moves the Full Map, see map_pan.js
   mapCoords: true,    // coordinates line under the map
   mapSpawn: true,     // your current spawn point as a waypoint on the overworld map
@@ -120,6 +121,7 @@ export function getCfg(player) {
   if (typeof c.mapStickers !== "boolean") c.mapStickers = true;
   if (typeof c.mapEdgeTrack !== "boolean") c.mapEdgeTrack = true;
   if (typeof c.mapCompass !== "boolean") c.mapCompass = true;
+  if (typeof c.mapTap !== "boolean") c.mapTap = true;
   if (typeof c.hudButton !== "boolean") c.hudButton = true;
   if (typeof c.mapButton !== "boolean") c.mapButton = true;
   if (!(c.gunButtonAt >= 0 && c.gunButtonAt <= 2)) c.gunButtonAt = 0;

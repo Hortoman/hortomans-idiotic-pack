@@ -441,6 +441,7 @@ MINI_BTN = [26, 26]  # what a thumb can hit; the sign in its middle is smaller (
 ZOOM_SIGN, HIDE_SIGN = [15.75, 13.5], [12, 9]  # 21 x 18 and 16 x 12 points, three quarters of a unit each
 ZOOM_KEYS = ((7, "\u00a7e\u00a73"), (6, "\u00a7e\u00a74"))
 HIDE_KEYS = ((7, "\u00a7e\u00a75"), (6, "\u00a7e\u00a76"))
+OPEN_KEYS = ((7, "\u00a7b\u00a7f"), (6, "\u00a7b\u00a7g"), (5, "\u00a7b\u00a7h"))  # a tap on the map itself: the Full Map
 SHOW_KEYS = ((8, "\u00a7e\u00a77"), (7, "\u00a7e\u00a78"), (6, "\u00a7e\u00a79"))
 ME_KEYS = ((8, "\u00a7d\u00a72"), (9, "\u00a7d\u00a73"))
 PIN_KEYS = ((7, "\u00a7d\u00a79"), (6, "\u00a7d\u00a7b"))
@@ -529,6 +530,23 @@ def button_places(corner: str, size_px: int, shape: str):
     return [[round(x, 2), round(y, 2)] for x, y in ([dial if left else -dial, -dial], zoom, hide)]
 
 
+def tap_fields(size_px: int, shape: str, corner: str = ""):
+    """Where a tap on the map itself opens the Full Map: x, y from its middle, width, height. A cross between the fields of the three buttons, so that no field lies over another and nothing depends on which the game asks first.
+    The same for all four corners; with a corner, the one corner of a square map that has no button."""
+    places = [button_places(c, size_px, shape) for c in CORNERS]
+    a, b = (min(abs(at[i]) - f / 2 for p in places for at, f in zip(p, (MAP_BTN, *MINI_BTN))) for i in (0, 1))
+    wide = high = RIM[shape] * size_px
+    if corner:
+        down, right = (1 if corner[0] == "b" else -1), (-1 if corner in ("tl", "br") else 1)
+        return [[round(v, 2) for v in (right * (a + wide) / 2, down * (b + high) / 2, wide - a, high - b)]]
+    if shape == "circ":
+        wide, high = (wide ** 2 - b ** 2) ** 0.5, (high ** 2 - a ** 2) ** 0.5
+    elif shape == "hex":                                     # flat at the top, a point at each side
+        wide, high = 0.461 * size_px - b / 3 ** 0.5, 0.398 * size_px
+    y, h = (b + high) / 2, high - b
+    return [[round(v, 2) for v in f] for f in ((0, 0, 2 * wide, 2 * b), (0, -y, 2 * a, h), (0, y, 2 * a, h))]
+
+
 # The ability of the gun in the hand (T52): right edge, a little under the middle, where the right thumb is. hud_buttons.js holds the same letters.
 # The whole right edge below the jump button belongs to the game's own touch buttons: at first ours lay on the action button there (his test of 2.97.0). So it stands inside, above the hotbar, and he may move it: code -> anchor, offset
 GUN_BTN, GUN_PLACES = [26, 26], {"6": ("center", [106, 42]), "7": ("center", [-106, 42]), "8": ("top_middle", [66, 16])}
@@ -585,7 +603,7 @@ def add_buttons(d, ctrl):
 
     # One button in each corner of the map (button_places), no plates. Every corner, size and shape shows the same ones.
     small = [(f"qol_rim_zoom_{i + 1}", ZOOM_SIGN, tok, False) for i, tok in enumerate(ZOOM_STEPS)]
-    for kind, signs, keys, shadow in (("zoom", small, ZOOM_KEYS, None), ("hide", [("qol_rim_hide", HIDE_SIGN, None, False)], HIDE_KEYS, None),
+    for kind, signs, keys, shadow in (("zoom", small, ZOOM_KEYS, None), ("open", [], OPEN_KEYS, None), ("hide", [("qol_rim_hide", HIDE_SIGN, None, False)], HIDE_KEYS, None),
                                       ("show", [("qol_sign_map", MINI_BTN, "\u00a7d\u00a7c", True)], SHOW_KEYS, 22)):
         for state in bare_states(MINI_BTN, signs, shadow):
             for k, v in state.items():
@@ -596,6 +614,18 @@ def add_buttons(d, ctrl):
                 "controls": [{f"{k}@hud.qol_mini_{kind}_{k}": {}} for k in ("def", "hvr", "prs")],
                 "bindings": visible_when(has(SUB, tok)),
             }
+    # A tap on the map itself. It shows nothing but the pale ring under the finger.
+    def taps(name, fields):
+        for slot, _ in OPEN_KEYS:
+            d[f"{name}_k{slot}"] = {"type": "panel", "size": ["100%", "100%"], "controls": [
+                {f"tap{i}@hud.qol_mini_open_k{slot}": {"size": [w, h], "offset": [x, y]}} for i, (x, y, w, h) in enumerate(fields)]}
+    for sz_code, (size_px, _) in SIZES.items():
+        for shape in MAP_SHAPES:
+            taps(f"qol_tap_{sz_code}_{shape}", tap_fields(size_px, shape))
+        for c in CORNERS:
+            if c == "bl":                                  # there the map lies on the game's own stick (hud_buttons.js, STICK)
+                continue
+            taps(f"qol_tap_{sz_code}_{c}", tap_fields(size_px, "sq", c))
     for c in CORNERS:
         anchor, _, _, code_c = CORNERS[c]
         for sz_code, (size_px, _) in SIZES.items():
@@ -606,6 +636,7 @@ def add_buttons(d, ctrl):
                     "offset": list(CORNERS[c][1:3]),
                     "controls": [*({f"{kind}_{slot}@hud.{base}{slot}": {"offset": at}}
                                    for kind, base, keys, at in (("map", "qol_map_btn_k", MAP_KEYS, dial), ("zoom", "qol_mini_zoom_k", ZOOM_KEYS, zoom), ("hide", "qol_mini_hide_k", HIDE_KEYS, hide)) for slot, _ in keys),
+                                 *({f"{name}@hud.{name}": {}} for slot, _ in (OPEN_KEYS if c != "bl" else ()) for name in (f"qol_tap_{sz_code}_{shape}_k{slot}", *([f"qol_tap_{sz_code}_{c}_k{slot}"] if shape == "sq" else []))),
                                  {"compass@hud.qol_compass": {"size": [COMPASS, COMPASS], "layer": 62, "anchor_from": "center", "anchor_to": "center", "offset": dial}}],
                     "bindings": visible_when(has(TITLE, f"qolmap{code_c}{sz_code}"), *when),
                 })

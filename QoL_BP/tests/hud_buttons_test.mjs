@@ -135,13 +135,13 @@ for (const os of ["Desktop", "Console", null]) { const p = player({ os }); settl
 { const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9, ...Object.fromEntries(HB.GUN_AT.map((c) => [c, 8])) }; let n = 0;
   for (const [name, b] of Object.entries(hud)) if (b?.type === "button") {
     const keys = b.button_mappings.map((m) => m.to_button_id), code = /_(\d)$/.exec(name)?.[1]; n++;
-    const own = /^qol_(?:mini|fullmap)_(zoom|hide|show|me|pin)(?:_btn)?_k?(\d)$/.exec(name), map = /^qol_map_btn_k(\d)$/.exec(name)?.[1];
-    if (own) { const tok = HB.codeToken({ zoom: HB.ZOOM_KEY, hide: HB.HIDE_KEY, show: HB.SHOW_KEY, me: HB.ME_KEY, pin: HB.PIN_KEY }[own[1]][own[2] - 1]).slice(2); if (keys.join() !== `button.slot_${own[2]}` || !b.prevent_touch_input || !JSON.stringify(b.bindings).includes(tok)) bad.push(name); continue; }
+    const own = /^qol_(?:mini|fullmap)_(zoom|hide|open|show|me|pin)(?:_btn)?_k?(\d)$/.exec(name), map = /^qol_map_btn_k(\d)$/.exec(name)?.[1];
+    if (own) { const tok = HB.codeToken({ zoom: HB.ZOOM_KEY, hide: HB.HIDE_KEY, open: HB.OPEN_KEY, show: HB.SHOW_KEY, me: HB.ME_KEY, pin: HB.PIN_KEY }[own[1]][own[2] - 1]).slice(2); if (keys.join() !== `button.slot_${own[2]}` || !b.prevent_touch_input || !JSON.stringify(b.bindings).includes(tok)) bad.push(name); continue; }
     if (map) { if (keys.join() !== `button.slot_${map}` || !b.prevent_touch_input || !JSON.stringify(b.bindings).includes("§d§" + { 8: C.map, 9: C.mapByNine }[map])) bad.push(name); continue; }
     if (keys.length !== 1 || !b.prevent_touch_input || b.consume_event !== true || b.button_mappings[0].consume_event !== true) bad.push(name);
     if (keys[0] !== `button.slot_${KEY[code] ?? 9}` || code && !JSON.stringify(b.bindings).includes("§d§" + code)) bad.push(name);
   }
-  ok(!bad.length && n === 21, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
+  ok(!bad.length && n === 24, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
   const art = JSON.stringify(hud).match(/textures\/ui\/qol_(btn|sign)_\w+/g), { existsSync } = await import("node:fs");
   ok(art.every((t) => existsSync(`${RP}/${t}.png`)), "every picture of theirs exists"); }
 
@@ -162,6 +162,20 @@ const last = (p) => p.sent.at(-1), press = async (p, slot) => { system.currentTi
 { ok(!/§e§[3-9]/.test(draw(player({ os: "Win10", cfg: { mapView: 1 } }), 20)), "a keyboard keeps its keys 6 and 7"); ok(!/§e§[3-9]/.test(draw(player({ cfg: { mapView: 1, mapQuick: false } }), 20)), "the setting switches them off");
   const s = draw(player({ cfg: { mapView: 2 } }), 20); ok(!/§b§[a-e]/.test(s) && /§e§5/.test(s), "the cave view has one zoom: no zoom button, hide stays"); }
 { const p = player({ cfg: { mapView: 1, giantMap: true, mapZoom: 3 } }), c = CFG.getCfg(p); fresh(); p.slot = 2; const s = draw(p, 20); ok(/§e§3/.test(s) && /§b§c/.test(s) && !/§e§[56]/.test(s), "the Full Map has the zoom too, and no hide"); await press(p, 6); ok(c.giantMap && c.mapZoom === 4, "tapping it zooms and does not close the map"); }
+
+// ---- a tap on the map itself opens the Full Map
+{ const at = (cfg = {}, used = []) => { const p = player({ cfg: { mapView: 1, minimap: true, ...cfg } }); p.turn = { x: 10, y: 30 }; p.getRotation = () => ({ ...p.turn }); for (const k of used) p.bag[k] = TORCH; p.slot = 2; return p; };
+  const shows = (s) => [["open7", /§b§f/], ["open6", /§b§g/], ["open5", /§b§h/], ["zoom7", /§e§3/], ["zoom6", /§e§4/], ["hide7", /§e§5/], ["hide6", /§e§6/]].filter(([, r]) => r.test(s)).map(([n]) => n).join(" ");
+  const tap = async (p, slot, mid = () => {}) => { system.currentTick += 40; draw(p, 8); const back = p.slot; choose(p, slot); mid(); await tick(6); return back === p.slot && !!CFG.getCfg(p).giantMap; };
+  let p = at(); fresh(); ok(shows(draw(p, 20)) === "open5 zoom7 hide6", `slots 5 to 9 empty: zoom and hide keep their slots, the map has slot 5 (${shows(draw(p, 1))})`);
+  ok(await tap(p, 4) && !titles().length, "one tap: the Full Map, no menu, and the hand is back"); system.currentTick += 40; draw(p, 5); ok(!/§b§[fgh]/.test(last(p).s), "on the Full Map the field is gone"); choose(p, 8); ok(!CFG.getCfg(p).giantMap, "and the × closes it as before");
+  const bad = []; for (const [used, want] of [[[4], "open6 zoom7"], [[5], "open5 zoom7"], [[6], "open5 zoom6"], [[4, 5], "open7"], [[4, 6], "open6"], [[5, 6], "open5"], [[4, 5, 6], ""]]) { const q = at({}, used), got = shows(draw(q, 20)); if (got !== want || !/§d§4/.test(last(q).s)) bad.push(`${used.map((k) => k + 1)}: ${got}`); }
+  ok(!bad.length, `fewer empty slots: hide goes first, then the zoom, then the map, and the compass is always there (${bad})`);
+  ok(shows(draw(at({ mapView: 2 }), 20)) === "open6 hide7", "the cave view has no zoom: hide and the map"); ok(shows(draw(at({ mapTap: false }), 20)) === "zoom7 hide6", "switched off: as it was before"); ok(shows(draw(at({ mapCorner: 2 }), 20)) === "zoom7 hide6", "at the lower left the stick keeps its place: no tap there"); ok(shows(draw(at({ mapQuick: false }), 20)) === "open7", "zoom and hide switched off: the map keeps its tap");
+  p = at(); draw(p, 20); p.bag[4] = TORCH; const r = choose(p, 4); ok(!r && p.slot === 4, "the torch in slot 5 can be taken");
+  p = at(); ok(!(await tap(p, 4, () => { p.turn.y += 9; })), "the view turns just after the press: a thumb that looks round, no map"); ok(await tap(p, 4, () => { p.turn.y += 2; }), "a finger that trembles still opens it");
+  p = at(); system.currentTick += 40; draw(p, 8); for (let i = 0; i < 4; i++) { p.turn.y += 4; draw(p, 1); } choose(p, 4); await tick(6); ok(!CFG.getCfg(p).giantMap, "the view was turning just before it: no map either");
+  p = at(); p.turn.y = 179; ok(await tap(p, 4, () => { p.turn.y = -179; }), "over the seam of the circle two degrees are two degrees"); }
 
 // ---- places: nothing lies over anything else (HUD units, a phone of 571 x 256)
 const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];

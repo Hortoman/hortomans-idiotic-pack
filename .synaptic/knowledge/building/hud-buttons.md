@@ -54,17 +54,25 @@ Asked for so that zooming and hiding need no menu. **Mock-tested only** (the pre
 |---|---|---|---|
 | Zoom, its five steps lit | a small sign on the lower left corner of the map's square (a map at the bottom: its upper outer corner); on the Full Map under its options | slot 7, or 6 if 7 is in use | that empty slot cannot be chosen as an empty hand |
 | Hide | a small sign on the lower right corner (a map at the bottom: its lower outer one) | slot 6 (7 where there is no zoom) | the same |
+| The map itself | a tap on the small map opens the Full Map; not at the lower left, where it lies on the game's stick | slot 5; 6 or 7 if fewer are empty | that empty slot cannot be chosen as an empty hand |
 | Pin | on the Full Map under its zoom: a waypoint under the cross, or where he stands | slot 6, or 7 where there is no zoom | the same; `§d§9`, `§d§b` |
 | Bring back | the small compass, alone in the map's corner, only after he hid it himself | slot 8, 7 or 6, the first empty | nothing while the map is shown |
 | Target, back to me | on the moved Full Map, in place of its options; in place of the × if slot 8 is in use | slot 8 or 9 | the options wait until the map is back |
 
-- **No slot is taken that holds something,** and none his hand has rested on for five ticks: an empty hand is a choice too. Fewer empty slots, fewer buttons; the wheel still has everything. The compass and the gun keep slot 8 as before.
+- **No slot is taken that holds something,** and none his hand has rested on for five ticks: an empty hand is a choice too. Fewer empty slots, fewer buttons: **hide goes first, then the zoom, then the tap on the map, the compass last.** The wheel still has everything. The compass and the gun keep slot 8 as before.
 - Never on a keyboard or pad. Controls & HUD switches them off.
-- A tap on the empty slot 6 or 7 in the hotbar itself is the same key: it zooms or hides.
+- A tap on the empty slot 5, 6 or 7 in the hotbar itself is the same key: it opens the map, zooms or hides.
 - **One definition for twelve places** (`qol_mini_zoom_k7`, `qol_map_btn_k8` and their like, in a panel `qol_mini_signs_*` for each corner, size and shape); the compass too is drawn once, `qol_compass`, and named wherever it stands. Copies would have cost 250 KB.
-- The letters behind `§d` are nearly used up, so these codes are capitals that `codeToken` turns into `§e§3` to `§e§9` and `§b§a` to `§b§e`. `hud_gen.py` holds the same list and the test compares them.
+- The letters behind `§d` are nearly used up, so these codes are capitals that `codeToken` turns into `§e§3` to `§e§9` and `§b§a` to `§b§h`. `hud_gen.py` holds the same list and the test compares them.
 - Signs: `make_map_buttons.py`; the pin is a sticker of the map (`make_signs.py`).
 - **The Full Map has one column at its left and the × at its right, all beside the land and with one plate** (`FULL_X`, `full()` in `hud_gen.py`). Before, the zoom lay on the land and had a plate of its own. The looks are written once for both slots of a button: 15 KB less.
+
+### A tap on the map: what is known of press and drag
+- **JSON UI has no "released".** A mapping is `global`, `pressed`, `double_pressed` or `focused` ([list](https://wiki.bedrock.dev/json-ui/json-ui-documentation)); nothing in it says whether `pressed` comes as the finger goes down or up, and no mapping asks "without a drag".
+- The game's own hotbar has `button_up_right_of_first_refusal` beside `pressed`. Another project, which rebuilds the game, says that the hotbar of 26.30 chooses on release. Nobody has measured it for a button of a pack, which here goes without that flag.
+- **`prevent_touch_input` has a price here:** the same project says that a finger which begins on such a button turns no view, even when it slides off. So where the map is, a thumb cannot start to look round. Without the flag the tap would hit the world.
+- So the script looks at both sides of the press (`whenStill`): a view that turned more than 4 degrees in the six ticks before it, or turns in the three after it, was no tap. Mock-tested only. A thumb that starts on the map, turns nothing and sends the key as it comes down still opens it: for that there is a switch, Map Settings > Tap the small map.
+- **No field lies over another:** the tap has a cross between the three buttons (`tap_fields`), so nothing depends on which the game would ask first. About a sixth of the land is left out, at the sides of the buttons.
 
 ### How they look: the sign, not the plate
 Seen on a phone with 2.113.0: three grey plates of 26 in a column beside the map were far too big, and the compass was lost among them. So: signs without plates, **one in each corner of the map, close to it and a little over its edge.** The map with its buttons takes hardly more room than the map alone: at most 2 units over its square.
