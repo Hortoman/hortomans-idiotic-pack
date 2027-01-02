@@ -142,8 +142,11 @@ def foot(hs, t, S):
             return dict(x=h.x, z=h.z, lift=0., pitch=p, yaw=h.yaw, curl=max(0., -p), load=w, q=q)
         if i + 1 < len(hs) and h.t1 < t < hs[i + 1].t0:
             g = hs[i + 1]; q = (t - h.t1) / (g.t0 - h.t1); e = float(ease(0, S["over"], q)); pk = [-S["peel"], -S["fold"], S["land"] * .4, S["land"]]; p = float(np.interp(q, *_curve((0, .28, .8, 1), tuple(pk)))); cu = float(np.interp(q, *_curve((0, .3, .82, 1), (S["peel"], -S["curl"], 6., 0.))))
-            up = S["up"] * max(0., math.sin(math.pi * q ** .9)) ** .7; return dict(x=h.x + (g.x - h.x) * e, z=h.z + (g.z - h.z) * e, lift=up, pitch=p, yaw=h.yaw + (g.yaw - h.yaw) * e, curl=cu, load=0., q=-q)
+            up = S["up"] * max(0., math.sin(math.pi * q ** .9)) ** .7; return dict(x=h.x + (g.x - h.x) * e, z=h.z + (g.z - h.z) * e if not S.get("ride") else _ride(h, g, t, q, S), lift=up, pitch=p, yaw=h.yaw + (g.yaw - h.yaw) * e, curl=cu, load=0., q=-q)
     raise ValueError(f"no foothold at {t}")
+def _ride(h, g, t, q, S):
+    """the swing of a leap, seen from the body and not from the ground: the foot trails on a little, comes through, reaches past its mark and is drawn back before it lands. ride: (place of the body in time, share of the speed of the ground that the foot keeps at both ends)"""
+    w, k = S["ride"]; a, b = h.z - w(h.t1), g.z - w(g.t0); m = k * (w(h.t1) - w(g.t0)); return float(w(t) + (2 * q ** 3 - 3 * q * q + 1) * a + (q ** 3 - 2 * q * q + q) * m + (3 * q * q - 2 * q ** 3) * b + (q ** 3 - q * q) * m)
 _C = {}
 def _curve(x, y):
     if (x, y) not in _C:
@@ -192,7 +195,7 @@ def move(rig, N, sec, holds, B={}, S={}, where=None, body=None, pose=None, loose
                 w_, free = (loose(t).get(n) or (0., {})) if loose else (0., {})
                 if callable(free): free = free(P)
                 if w_ > 0: P.update({k: v for k, v in mix(m, {k: P.get(k, (Z, Z)) for k in free}, free, w_).items()})
-                if w_ < .02: worst = max(worst, e); sink[n[0]][i] = max(sink[n[0]][i], f["sink"])
+                if w_ < .02 and not ((SF if fr else SH).get("ride") and f["load"] == 0 and .12 < -f["q"] < .88): worst = max(worst, e); sink[n[0]][i] = max(sink[n[0]][i], f["sink"])          # in a leap a leg may hang short of its mark: the body does not stoop for it
             O.append(P)
         if max(q.max() for q in sink.values()) < .02: break
         for g in "FH": k = max(1, round(B["give"] * N / sec)); wide = np.max([np.roll(sink[g], j) for j in range(-k, k + 1)], 0); G[g]["give"] = G[g]["give"] + np.maximum(smooth(wide, sec, B["give"] * .5), 0) * (1. if lap < 3 else 1.1)

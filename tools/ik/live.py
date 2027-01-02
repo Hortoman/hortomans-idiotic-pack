@@ -1,5 +1,6 @@
 """One live page for any mob or boss: plays the game files (geometry, animation, texture), with every move on a button. Not a film: what is wrong in the files is wrong here.
     python3 tools/ik/live.py FOLDER [FOLDER ...] [--out page.html] [--title "The pale hydra"] [--scale 1.5]      one folder a body or phase: *.geo.json, *.animation.json, *.png
+    run.json in a folder, {"walk": units a second}: the floor goes by under that move
     ... --weigh                 only the numbers: faces, bones, sheet, what a boss still lacks, floor, seams of the loops
     ... --still idle:0,bite:1.2 [--yaw 35] [--pitch 12] [--zoom .8] [--body 0]      single pictures 1200 x 800 beside the page (needs node with playwright)
 The page is one file; publish it as his private page and update the same one. Needs numpy. Guide for a boss: 2500 faces, 135 bones (boss-pipeline.md)."""
@@ -53,7 +54,7 @@ def page(folders, title, scale, names=None, coat=None):
     D = []
     for j, f in enumerate(folders):
         f, _, look = f.partition("@"); look = look or f; same = next((i for i, d in enumerate(D) if d["_look"] == look), None)          # FOLDER@LOOK: the moves of one folder on the model of another; shared models are stored once
-        coats = [p for p in one(look, "*.png") if not coat or p.stem.endswith("_" + coat)]; D.append(dict(_look=look, name=names[j] if names else label(look), scale=scale, geo=same if same is not None else b64(gzip.compress(one(look, "*.geo.json")[0].read_bytes(), mtime=0)), anim=b64(gzip.compress(one(f, "*.animation.json")[0].read_bytes(), mtime=0)), coats=same if same is not None else [(p.stem, b64(p.read_bytes())) for p in coats]))
+        coats = [p for p in one(look, "*.png") if not coat or p.stem.endswith("_" + coat)]; D.append(dict(_look=look, run=json.loads((Path(f) / "run.json").read_text()) if (Path(f) / "run.json").exists() else {}, name=names[j] if names else label(look), scale=scale, geo=same if same is not None else b64(gzip.compress(one(look, "*.geo.json")[0].read_bytes(), mtime=0)), anim=b64(gzip.compress(one(f, "*.animation.json")[0].read_bytes(), mtime=0)), coats=same if same is not None else [(p.stem, b64(p.read_bytes())) for p in coats]))
     [d.pop("_look") for d in D]
     return (HERE / "live.html").read_text().replace('id="man" aria-pressed="true"', 'id="man" aria-pressed="false"' if os.environ.get("NOMAN") else 'id="man" aria-pressed="true"').replace("__TITLE__", title.replace("&", "&amp;").replace("<", "&lt;")).replace("__DATA__", json.dumps(D, separators=(",", ":")).replace("<", "\\u003c"))
 SHOT = """const {chromium}=require('playwright');(async()=>{const [f,b,y,p,z,...s]=process.argv.slice(2),br=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),g=await br.newPage({viewport:{width:1200,height:1000}});g.on('pageerror',e=>{console.error(String(e));process.exitCode=1});await g.goto('file://'+f);await g.waitForFunction('window.ready',null,{timeout:60000});

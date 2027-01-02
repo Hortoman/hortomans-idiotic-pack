@@ -1,5 +1,5 @@
 ---
-description: "Flat first, then fat: paint the animal as a picture, then give it a few leaning boxes that read it. Measured on three animals: what it saves, what it does not, for which animals, and the gallop he wants"
+description: "Flat first, then fat: paint the animal as a picture, then give it a few leaning boxes that read it. Measured on three animals: what it saves, what it does not, for which animals, and how the first gallops were made"
 type: technique
 status: draft
 updated: "2027-01-02"
@@ -43,12 +43,44 @@ His idea (2027-01-02), from a reel of a ground sloth and two of a wild horse and
 4. By hand afterwards: claws, ears, muzzle, eyes. The tool puts a second eye on top of the head, squares the claws and cuts the tail off blunt.
 5. No cards for the outline: they brought holes back and the outline got no better (7.0 against 6.7 %).
 
-## The moves he means
+## Movement first (his word, 2027-01-02)
 
-Seen in his clips of the horse, frame by frame. Look at them for the idea; body, paint and moves of ours are drawn by us, not copied.
-- **One stride is half a second** (measured). The feet gather under the belly with all four off the ground, then reach out far.
-- The trunk keeps its shape and only tips; the neck and the head answer it. **The tail is late:** level when the body is stretched, hanging when it gathers.
-- Few parts, big arcs. By eye: trunk of two or three boxes, neck, mane, head, a tail of three, three or four to a leg.
-- We have the engine, [`quad.py`](../../../tools/remodel/pieces/README.md), with planted feet; its only order of feet today is a walk. A gallop needs a new order, a moment in the air and a trunk that tips. On the phone a bone cost the same moving or still, so better moves on few bones should come nearly free; what a clip full of keys costs is not measured yet (HEAVY CLIPS in the hall).
+**"Forget about textures but stay on the pipeline, I think this is much better for movement."** So: plain clay, no paint, all effort in the gait. **And trials only on bosses or the megafauna:** the other mobs "were very bad to begin with"; the Komodo and the trilobite above say nothing about him liking them.
+
+![Clay lion, today's lion, clay Diprotodon, clay ground sloth](../../../tools/remodel/pictures/clay-gaits.webp)
+
+[`clay_gaits.py`](../../../tools/remodel/clay_gaits.py) draws the three by hand (26 to 33 boxes, 22 to 27 bones) **on the joints of their finished bodies**, so each new clip plays on today's body as it is. Seen in drawings and on [his page](https://claude.ai/artifact/MRvvZrRaTHB5KVbkYUHaUm), **not in the pack and not in the game.** None of the seven had a run before.
+
+| | Stride | Blocks a second, in the game's size | Foot slides, units (limit 1) | Still wrong |
+|---|---|---|---|---|
+| Thylacoleo, gallop | .5 s, 3.8 blocks of the model | 3.8 | .58 | feet turn up to 74 degrees in one picture of 20 a second |
+| Diprotodon, gallop | .7 s, 3.0 | 2.1 | .54 | folded feet enter the belly |
+| Megatherium, heavy walk | 2.1 s, 2.1 | .5 | 1.28 | slides a little; on today's body the long claws go into the ground |
+
+The models are drawn at double size: blocks in the game are half those of the model. The speed of the animal has to be set to these, or the feet slide.
+
+### What he sent, measured where the picture repeats
+
+| Clip | One stride | Look at |
+|---|---|---|
+| wild horse, big cat, camel | .5 s | see below |
+| lesser anteater, trot-like walk | .83 s | head low and still, arms turned in |
+| crocodile, walk | 1.25 s | the trunk snakes, belly just clear |
+| ground sloth, walk | 2.12 s | the forearm is thrown out level, then set down far ahead; the back hardly moves |
+| bison, pronghorn, maned wolf, grey whale, orca, seal-like hauler | not measured | swimmers: the wave runs from chest to fluke and grows |
+
+The numbers are of the steady part of each clip. Look at them for the idea; body and moves are ours.
+
+### A gallop, in the order it was learned
+
+1. **Order of feet:** hind, hind, a leap stretched out, front, front, a leap gathered. Each foot is down a fifth of the stride (the heavy one: under a third). `gallop()` takes it as numbers.
+2. **A lifted foot swings from the body, not from the ground.** From the ground it was left behind in the leap and the engine sank the hips to reach it: the animal ran on its belly. `ride` in `quad.py`: it trails, comes through, reaches past its mark and is drawn back before it lands. And the body does not stoop for a foot in the air.
+3. **The back does half the work:** loins tuck most when the feet gather, open when they stretch. Needs chest and loins as two bones: the lion has them, the Diprotodon does not and only rocks.
+4. Nose up as the hind feet push, down as the front ones land; neck and head give nearly all of it back.
+5. **The tail answers late** and its root undoes what the hips turn, or it goes through the floor.
+6. `quad_check` was made for walks: `air`, `step` and `kink` always fail a gallop. Trust `slide`, `under`, `twist`, `inbelly`, and the strip of ten pictures.
+7. **Let the floor go by** when you look (`run.json`, in `live.py`): on a still floor every run looks like sliding.
+
+**Next, after his word:** a walk, a trot and a gallop that change into each other by speed, then into the pack. Not done: set-off and stop for the gallop, turning, water.
 
 Related: [lean bodies](lean-bodies.md) · [motion](mob-motion.md) · [bodies](mob-bodies.md)

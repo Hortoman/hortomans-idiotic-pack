@@ -79,6 +79,8 @@ Learned on one animal, the Baryonyx, 2027-01-01. **Measured on its files and fil
 - **Measure a foot by the beat of the step, not by how low it is,** and count slide only while it bears weight. Counting the push-off gives false alarms; a toe that floats by mistake stops counting, and its slide looks like a gain. Give the mean and the whole step beside the worst picture.
 - **Thin the keys from parent to child:** work out each bone over the keys already written for the one above, or the errors add up at the toes. Same number of keys, a third of the slide.
 
+**A gallop or a leap on four legs:** [how the first ones were made](flat-first.md#a-gallop-in-the-order-it-was-learned).
+
 ## Legs: the faults that make a move look rough
 
 - **A knee bends one way only.** A solver that works from the foot back has two answers for a leg nearly straight and jumps between them: up to 150° from one key to the next in six of our seven animals.
