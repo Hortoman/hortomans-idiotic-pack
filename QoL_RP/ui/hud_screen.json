@@ -30258,8 +30258,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapTLc') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTLc') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_tl_c_sq": {
+    "type": "panel",
+    "size": [
+      76,
+      76
+    ],
+    "layer": 0,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [
+      4,
+      16
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            53.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            53.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            53.0,
+            27.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            53.0,
+            27.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTLc') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30316,8 +30380,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapTLm') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTLm') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_tl_m_sq": {
+    "type": "panel",
+    "size": [
+      94,
+      94
+    ],
+    "layer": 0,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [
+      4,
+      16
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            62.0,
+            -8.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            62.0,
+            -8.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            62.0,
+            18.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            62.0,
+            18.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTLm') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30374,8 +30502,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapTLl') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTLl') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_tl_l_sq": {
+    "type": "panel",
+    "size": [
+      110,
+      110
+    ],
+    "layer": 0,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [
+      4,
+      16
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            70.0,
+            -16.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            70.0,
+            -16.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            70.0,
+            10.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            70.0,
+            10.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTLl') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30478,8 +30670,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapTRc') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTRc') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_tr_c_sq": {
+    "type": "panel",
+    "size": [
+      76,
+      76
+    ],
+    "layer": 0,
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [
+      -24,
+      10
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            -53.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            -53.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            -53.0,
+            27.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            -53.0,
+            27.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTRc') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30536,8 +30792,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapTRm') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTRm') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_tr_m_sq": {
+    "type": "panel",
+    "size": [
+      94,
+      94
+    ],
+    "layer": 0,
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [
+      -24,
+      10
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            -62.0,
+            -8.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            -62.0,
+            -8.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            -62.0,
+            18.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            -62.0,
+            18.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTRm') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30594,8 +30914,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapTRl') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTRl') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_tr_l_sq": {
+    "type": "panel",
+    "size": [
+      110,
+      110
+    ],
+    "layer": 0,
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [
+      -24,
+      10
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            -70.0,
+            -16.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            -70.0,
+            -16.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            -70.0,
+            10.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            -70.0,
+            10.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapTRl') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30698,8 +31082,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapBLc') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBLc') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_bl_c_sq": {
+    "type": "panel",
+    "size": [
+      76,
+      76
+    ],
+    "layer": 0,
+    "anchor_from": "bottom_left",
+    "anchor_to": "bottom_left",
+    "offset": [
+      4,
+      -36
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            53.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            53.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            53.0,
+            27.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            53.0,
+            27.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBLc') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30756,8 +31204,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapBLm') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBLm') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_bl_m_sq": {
+    "type": "panel",
+    "size": [
+      94,
+      94
+    ],
+    "layer": 0,
+    "anchor_from": "bottom_left",
+    "anchor_to": "bottom_left",
+    "offset": [
+      4,
+      -36
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            62.0,
+            -8.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            62.0,
+            -8.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            62.0,
+            18.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            62.0,
+            18.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBLm') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30814,8 +31326,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapBLl') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBLl') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_bl_l_sq": {
+    "type": "panel",
+    "size": [
+      110,
+      110
+    ],
+    "layer": 0,
+    "anchor_from": "bottom_left",
+    "anchor_to": "bottom_left",
+    "offset": [
+      4,
+      -36
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            70.0,
+            -16.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            70.0,
+            -16.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            70.0,
+            10.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            70.0,
+            10.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBLl') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30918,8 +31494,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapBRc') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBRc') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_br_c_sq": {
+    "type": "panel",
+    "size": [
+      76,
+      76
+    ],
+    "layer": 0,
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
+    "offset": [
+      -116,
+      -36
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            -53.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            -53.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            -53.0,
+            27.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            -53.0,
+            27.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBRc') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -30976,8 +31616,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapBRm') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBRm') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_br_m_sq": {
+    "type": "panel",
+    "size": [
+      94,
+      94
+    ],
+    "layer": 0,
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
+    "offset": [
+      -116,
+      -36
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            -62.0,
+            -8.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            -62.0,
+            -8.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            -62.0,
+            18.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            -62.0,
+            18.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBRm') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -31034,8 +31738,72 @@
         "binding_name": "#hud_title_text_string"
       },
       {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_title_text_string - 'qolmapBRl') = #hud_title_text_string))",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBRl') = #hud_title_text_string)) and ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_mini_signs_br_l_sq": {
+    "type": "panel",
+    "size": [
+      110,
+      110
+    ],
+    "layer": 0,
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
+    "offset": [
+      -116,
+      -36
+    ],
+    "controls": [
+      {
+        "zoom_7@hud.qol_mini_zoom_k7": {
+          "offset": [
+            -70.0,
+            -16.0
+          ]
+        }
+      },
+      {
+        "zoom_6@hud.qol_mini_zoom_k6": {
+          "offset": [
+            -70.0,
+            -16.0
+          ]
+        }
+      },
+      {
+        "hide_7@hud.qol_mini_hide_k7": {
+          "offset": [
+            -70.0,
+            10.0
+          ]
+        }
+      },
+      {
+        "hide_6@hud.qol_mini_hide_k6": {
+          "offset": [
+            -70.0,
+            10.0
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'qolmapBRl') = #hud_title_text_string)) and (not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -32683,10 +33451,19 @@
             "qol_mini_signs_tl_c@hud.qol_mini_signs_tl_c": {}
           },
           {
+            "qol_mini_signs_tl_c_sq@hud.qol_mini_signs_tl_c_sq": {}
+          },
+          {
             "qol_mini_signs_tl_m@hud.qol_mini_signs_tl_m": {}
           },
           {
+            "qol_mini_signs_tl_m_sq@hud.qol_mini_signs_tl_m_sq": {}
+          },
+          {
             "qol_mini_signs_tl_l@hud.qol_mini_signs_tl_l": {}
+          },
+          {
+            "qol_mini_signs_tl_l_sq@hud.qol_mini_signs_tl_l_sq": {}
           },
           {
             "qol_mini_back_tl@hud.qol_mini_back_tl": {}
@@ -32695,10 +33472,19 @@
             "qol_mini_signs_tr_c@hud.qol_mini_signs_tr_c": {}
           },
           {
+            "qol_mini_signs_tr_c_sq@hud.qol_mini_signs_tr_c_sq": {}
+          },
+          {
             "qol_mini_signs_tr_m@hud.qol_mini_signs_tr_m": {}
           },
           {
+            "qol_mini_signs_tr_m_sq@hud.qol_mini_signs_tr_m_sq": {}
+          },
+          {
             "qol_mini_signs_tr_l@hud.qol_mini_signs_tr_l": {}
+          },
+          {
+            "qol_mini_signs_tr_l_sq@hud.qol_mini_signs_tr_l_sq": {}
           },
           {
             "qol_mini_back_tr@hud.qol_mini_back_tr": {}
@@ -32707,10 +33493,19 @@
             "qol_mini_signs_bl_c@hud.qol_mini_signs_bl_c": {}
           },
           {
+            "qol_mini_signs_bl_c_sq@hud.qol_mini_signs_bl_c_sq": {}
+          },
+          {
             "qol_mini_signs_bl_m@hud.qol_mini_signs_bl_m": {}
           },
           {
+            "qol_mini_signs_bl_m_sq@hud.qol_mini_signs_bl_m_sq": {}
+          },
+          {
             "qol_mini_signs_bl_l@hud.qol_mini_signs_bl_l": {}
+          },
+          {
+            "qol_mini_signs_bl_l_sq@hud.qol_mini_signs_bl_l_sq": {}
           },
           {
             "qol_mini_back_bl@hud.qol_mini_back_bl": {}
@@ -32719,10 +33514,19 @@
             "qol_mini_signs_br_c@hud.qol_mini_signs_br_c": {}
           },
           {
+            "qol_mini_signs_br_c_sq@hud.qol_mini_signs_br_c_sq": {}
+          },
+          {
             "qol_mini_signs_br_m@hud.qol_mini_signs_br_m": {}
           },
           {
+            "qol_mini_signs_br_m_sq@hud.qol_mini_signs_br_m_sq": {}
+          },
+          {
             "qol_mini_signs_br_l@hud.qol_mini_signs_br_l": {}
+          },
+          {
+            "qol_mini_signs_br_l_sq@hud.qol_mini_signs_br_l_sq": {}
           },
           {
             "qol_mini_back_br@hud.qol_mini_back_br": {}

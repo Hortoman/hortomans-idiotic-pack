@@ -52,7 +52,7 @@ Asked for so that zooming and hiding need no menu. **Mock-tested only** (the pre
 
 | Button | Where | Key | Price |
 |---|---|---|---|
-| Zoom, its five steps lit | a small sign on the lower left corner of the map's square (a map at the bottom: its two outer corners); on the Full Map under its options | slot 7, or 6 if 7 is in use | that empty slot cannot be chosen as an empty hand |
+| Zoom, its five steps lit | a small sign on the lower left corner of the map's square (a map at the bottom: its two outer corners; a square map: beside it, under the compass); on the Full Map under its options | slot 7, or 6 if 7 is in use | that empty slot cannot be chosen as an empty hand |
 | Hide | a small sign on the other corner | slot 6 (7 where there is no zoom) | the same |
 | Bring back | the small compass, alone in the map's corner, only after he hid it himself | slot 8, 7 or 6, the first empty | nothing while the map is shown |
 | Target, back to me | on the moved Full Map, in place of its options; in place of the × if slot 8 is in use | slot 8 or 9 | the options wait until the map is back |
@@ -68,13 +68,13 @@ Asked for so that zooming and hiding need no menu. **Mock-tested only** (the pre
 Seen on a phone with 2.113.0: three grey plates of 26 in a column beside the map were far too big, and the compass was lost among them. So:
 
 - **The compass leads.** 22 wide, on a shadow one hardly sees, over everything else of ours. It shows in every state of the map, the side view too, and 16 wide when the map is hidden.
-- **Zoom and hide are signs of 16 x 14 and 12 x 9 without a plate,** where a round map leaves its square empty. They cost no room on the screen.
+- **Zoom and hide are signs of 16 x 14 and 12 x 9 without a plate,** where a round or hexagonal map leaves its square empty: no extra room. A square map has land in its corners: there they stand beside it, under the compass, without a plate (`rim_places`).
 - **What a thumb can hit is larger than what one sees:** a field of 26 round each sign, 30 round the compass (`MINI_BTN`, `MAP_BTN`). A pale ring lights up under the finger, so that a tap is seen to arrive.
 - A layer adds up: a button's own counts on top of its panel's. The panel of the signs is at 0, the compass at 22 in a panel at 40; otherwise the buttons cover it.
 
 **Why the compass seemed gone in 2.113.0.** Worked out with the real bindings and the real text, not seen on a phone: its controls are the same as in 2.112.0 and no code of 2.113.0 clashes with it. It was missing in three states: its switch off, the side view while crouching, and the map hidden, where a grey plate with a folded map stood instead. Which of them it was is not known. All three are mended; whoever had the switch off gets the compass back once (`qol:compass_back`), then the switch is theirs again.
 
-`map_buttons_test` walks all states, corners and sizes with `ui_reader.mjs`, a small model of how the game reads `hud_screen.json`: what shows, where, how large, what lies over what.
+`map_buttons_test` walks all states, corners and sizes with `ui_reader.mjs`, a small model of how the game reads `hud_screen.json`: what shows, where, how large, what lies over what. It does not lay out text: the lines under the map are taken as a box as wide as the idiot meter.
 
 ## The wheel: one set of lines
 A title bar on top, a ring of six, a grid of four round the middle, and in the very middle the round hub: one step out.
