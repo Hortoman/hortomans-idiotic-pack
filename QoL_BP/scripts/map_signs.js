@@ -69,9 +69,11 @@ function gather(player, cfg, dimId, creatures, at) {
   return { signs: out, met };
 }
 
+/** One point of the map in units of the screen: across, down. */
+const pointSize = ({ geo, panel }) => (geo ? [geo.unit, geo.unit] : [LINE * panel.k * CELL_ASPECT, LINE * panel.k]);
 /** Places for the signs, in units from the middle of the map, and the small marks they cover. at: what the map was drawn with (renderMapHud). */
 export function layOut(signs, at) {
-  const { px, pz, hc, hr, shape, zoom, lifts, panel, giant, moved, rim, snap } = at, ch = LINE * panel.k, cw = ch * CELL_ASPECT;
+  const { px, pz, hc, hr, shape, zoom, lifts, panel, giant, moved, rim, snap, geo } = at, [cw, ch] = pointSize(at);
   const room = giant ? SLOTS_HUGE : SLOTS, laid = [], edge = (HALF + 1) / ch;
   const cell = (s) => {
     const col = (snap(s.x, zoom) - px) / zoom, row = (snap(s.z, zoom) - pz) / zoom;
@@ -79,17 +81,17 @@ export function layOut(signs, at) {
     return [col, row - (liftAt(lifts, row + hr, col + hc, hc * 2 + 1) ?? 0)];
   };
   // The small square map draws more columns than its frame lets through: land that is there but not seen.
-  const onShow = (dx, dy) => insideShape(dx, dy, hc, hr, shape) && (giant || shape !== "square" || Math.abs(dx) * CELL_ASPECT <= hc);
+  const onShow = (dx, dy) => insideShape(dx, dy, hc, hr, shape, geo) && (giant || shape !== "square" || (geo ? Math.max(Math.abs(dx), Math.abs(dy)) * cw <= panel.w / 2 - 4 : Math.abs(dx) * CELL_ASPECT <= hc));
   let lead = null, pointer = null;
   for (const s of signs) {
     let [dx, dy] = cell(s), pic = ONE[s.pic], far = false;
     if (!onShow(dx, dy)) {
       if (s.lead || s.kind === "you") {
-        const [ex, ey] = clampToShape(dx, dy, hc, hr, shape, 0.3);
+        const [ex, ey] = clampToShape(dx, dy, hc, hr, shape, 0.3, geo);
         if (s.lead) { const k = Math.round(Math.atan2(dx * cw, -dy * ch) / (Math.PI / 8)) & 15; pointer = { pic: POINTER + k, x: ex * cw, y: ey * ch }; }
-        [dx, dy] = clampToShape(dx, dy, hc, hr, shape, edge + (s.lead ? 2 : 0));
+        [dx, dy] = clampToShape(dx, dy, hc, hr, shape, edge + (s.lead ? 2 : 0), geo);
       } else if (rim && (s.kind === "player" || s.kind === "boss") && !moved) {
-        [dx, dy] = clampToShape(dx, dy, hc, hr, shape, 1.5); pic = ONE[s.kind + "_far"]; far = true;
+        [dx, dy] = clampToShape(dx, dy, hc, hr, shape, 1.5, geo); pic = ONE[s.kind + "_far"]; far = true;
       } else continue;
     }
     const x = dx * cw, y = dy * ch;
@@ -134,7 +136,7 @@ export const checkSpots = () => SPOTS;
 export function signsFor(player, cfg, at, creatures) {
   const corner = ["TL", "TR", "BL", "BR"][cfg.mapCorner ?? 1] ?? "TR";
   if (at.check) {
-    const ch = LINE * at.panel.k, cw = ch * CELL_ASPECT;
+    const [cw, ch] = pointSize(at);
     return { text: signText([null, null, ...SPOTS.map(([c, r, pic]) => ({ pic: ONE[pic], x: c * cw, y: r * ch }))], at.panel, corner, at.giant) + CHECK, met: new Set(), covered: [], laid: SPOTS.length };
   }
   at.arrow = !at.moved && (cfg.mapPointer ?? 2) >= 2;

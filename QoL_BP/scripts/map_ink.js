@@ -46,7 +46,7 @@ export class Brush {
   }
 
   paint(values, { zoom = 1, tilted = false, x0 = 0, z0 = 0, place = "", feet = undefined }) {
-    this.values = values;
+    this.values = values; this.edges = [];
     const { cols, rows, w, H, K } = this, key = `${zoom}${tilted}${place}`, cx = Math.round(x0 / zoom), cz = Math.round(z0 / zoom);
     const Z = zoom > 4 ? 4 : zoom, dc = cx - this.cx, dr = cz - this.cz;
     const fresh = key !== this.key || !(Math.abs(dc) < cols / 2 && Math.abs(dr) < rows / 2);
@@ -208,6 +208,7 @@ export class Brush {
       if (end <= at + w) continue;
       const south = H[i + w], drop = K[i + w] & VOID ? 0 : H[i] - south;
       const cliff = drop >= 2 && !slopes(drop, south - H[i + 3 * w], H[i - 2 * w] - H[i]);
+      if (cliff && drop > 2) { const s = this.values[j]; if (s && s.wall === undefined) this.edges.push([s, j]); }
       for (let b = at + w; b < end; b += w) S[b] = cliff ? i | (b === at + w ? (b + w >= end ? 4 : 1) : b + w >= end ? 3 : 2) << 20 : i;
     }
     let n = 0;
@@ -224,7 +225,7 @@ export class Brush {
   /** What a front is made of: the wall that was read under this edge, or one beside it, or else what lies on top. */
   front(i) {
     const { values: v, w, cols } = this, j = ((i / w | 0) - M) * cols + i % w - M;
-    return v[j]?.wall || v[j - 1]?.wall || v[j + 1]?.wall || this.K[i] & 0x1FF;
+    return (v[j]?.wall || v[j - 1]?.wall || v[j + 1]?.wall || this.K[i]) & 0x1FF;
   }
 
   /** Edges, shores and letters. */

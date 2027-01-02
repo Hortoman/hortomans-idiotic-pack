@@ -5,9 +5,10 @@
 import { system } from "@minecraft/server";
 import { MAT_BASE } from "./map_atlas.js";
 import { lookOf } from "./map_relief.js";
+import { materialCode } from "./map_colors.js";
 
-const CELL = 4, SIDE = 16, REGION = CELL * SIDE;       // 64 x 64 blocks in one region: 1 KB
-const CAP = 1500;                                      // regions: 2,400 x 2,400 blocks of land, 1.5 MB
+const CELL = 4, SIDE = 16, REGION = CELL * SIDE;       // 64 x 64 blocks in one region: 1.5 KB
+const CAP = 1500;                                      // regions: 2,400 x 2,400 blocks of land, 2.3 MB
 const AGAIN = 6000;                                    // a chunk is looked at again after five minutes
 const REACH = 10, CHECKS = 8;                          // chunks round the player; how many of them one tick asks about
 const MATS = Object.keys(MAT_BASE), MAT_NO = new Map(MATS.map((m, i) => [m, i]));
@@ -29,33 +30,38 @@ function regionAt(dimId, i, j, make) {
   let r = land.get(k);
   if (!r && make) {
     if (regions >= CAP) { const [old] = land.size ? land.keys() : []; if (old !== undefined) { land.delete(old); regions--; } }
-    land.set(k, r = { cells: new Int32Array(SIDE * SIDE), at: new Int32Array(16).fill(-AGAIN) });
+    land.set(k, r = { cells: new Int32Array(SIDE * SIDE), inks: new Uint16Array(SIDE * SIDE), at: new Int32Array(16).fill(-AGAIN) });
     regions++;
   }
   return r;
 }
 
+// The sharp map's share of a note: what the ground is (ink and hint), the ink of the leaves over it, and whether both were ever asked.
+const packInk = (code, leaf) => (code === undefined ? 0 : code & 511 | ((leaf ?? 0) & 63) << 9 | 32768);
 const pack = (s, leaf) => 1 | (MAT_NO.get(s.mat) ?? 0) << 1 | (s.water ? 128 : 0) | Math.min(7, Math.max(0, (s.depth || 1) - 1)) << 8 |
   (leaf ? LEAVES.indexOf(leaf) + 1 : 0) << 11 | Math.max(0, Math.min(1023, s.y + 128)) << 15;
 // The same note gives the same object: a picture compares them by what they are, and nothing is made anew for each cell.
 const notes = new Map();
-function read(n) {
-  let s = notes.get(n);
+function read(n, inks) {
+  const key = n + inks * 4294967296;
+  let s = notes.get(key);
   if (!s) {
     const mat = MATS[n >> 1 & 63], leaf = LEAVES[(n >> 11 & 15) - 1], y = (n >> 15 & 1023) - 128;
-    s = { y, mat, look: lookOf(mat), depth: (n >> 8 & 7) + 1, water: !!(n & 128), tick: 0, mem: true, tree: undefined };
-    if (leaf) s.tree = { ...s, y: y + 5, mat: leaf, look: lookOf(leaf), depth: 1, water: false };
+    s = { y, mat, look: lookOf(mat), depth: (n >> 8 & 7) + 1, water: !!(n & 128), tick: 0, mem: true, tree: undefined, code: undefined, wall: 0 };
+    const code = inks ? inks & 511 : materialCode(mat);
+    s.code = s.water ? code | 512 | Math.min(4, s.depth - 1 >> 1) << 10 : code;
+    if (leaf) s.tree = { ...s, y: y + 5, mat: leaf, look: lookOf(leaf), depth: 1, water: false, code: inks ? inks >> 9 & 63 | 5 << 6 : materialCode(leaf) };
     s.rank = mat === "path" ? 5 : BUILT.test(mat) ? 4 : mat === "lava" ? 3 : s.water ? 2 : 0;
     if (notes.size > 20000) notes.clear();
-    notes.set(n, s);
+    notes.set(key, s);
   }
   return s;
 }
 
 /** What was seen at this block, or null. */
 export function recall(dimId, x, z) {
-  const i = cellNo(x), j = cellNo(z), n = regionAt(dimId, i, j)?.cells[(j & 15) * SIDE + (i & 15)];
-  return n ? read(n) : null;
+  const i = cellNo(x), j = cellNo(z), r = regionAt(dimId, i, j), at = (j & 15) * SIDE + (i & 15), n = r?.cells[at];
+  return n ? read(n, r.inks[at]) : null;
 }
 /** What one point of the far picture shows: of its four notes the one that helps to find the way (road, house, lava, water), then the trees. */
 export function recallFar(dimId, x, z) {
@@ -111,8 +117,8 @@ export function surveyLand(id, dimId, x, z, rd, reads, look, loaded) {
       const i = i0 + (w.c & 3), j = j0 + (w.c >> 2), got = look(rd, i * CELL, j * CELL);
       w.c++;
       if (!got) continue;
-      const n = pack(got.s, got.leaf), at = (j & 15) * SIDE + (i & 15);
-      if (r.cells[at] !== n) { r.cells[at] = n; changes++; }
+      const n = pack(got.s, got.leaf), inks = packInk(got.s.code, got.ink), at = (j & 15) * SIDE + (i & 15);
+      if (r.cells[at] !== n || inks && r.inks[at] !== inks) { r.cells[at] = n; if (inks) r.inks[at] = inks; changes++; }
     }
     if (w.c < 16) return;
     r.at[slot] = tick; w.c = 0; w.n = (w.n + 1) % ring.length;

@@ -3,7 +3,7 @@
 import { system } from "@minecraft/server";
 import { RADAR } from "./map_atlas.js";
 import { insideShape, clampToShape } from "./map.js";
-import { setCell, tileCell } from "./map_relief.js";
+import { setCell, tileCell, isMark } from "./map_relief.js";
 import { ZOO } from "./zoo_data.js";
 import { prettyName } from "./util.js";
 
@@ -218,8 +218,8 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
   const shape = opts.shape ?? (opts.circular ? "circle" : "square");
   const edgeTrack = opts.edgeTrack !== false;
-  const inside = (r, c) => insideShape(c - hc, r - hr, hc, hr, shape);
-  const allow2x2 = style === 1 && !!opts.use2x2 && cols >= 45 && rows >= 45;
+  const inside = (r, c) => insideShape(c - hc, r - hr, hc, hr, shape, opts.geo);
+  const allow2x2 = style === 1 && !!opts.use2x2;
 
   const list = [];
   const offscreen = [];
@@ -232,7 +232,7 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
     const cls = radarClassOf(e.typeId, evil);
     const dx = p[0] - hc, dy = p[1] - hr;
     const d2 = dx * dx + dy * dy;
-    if (insideShape(dx, dy, hc, hr, shape)) {
+    if (insideShape(dx, dy, hc, hr, shape, opts.geo)) {
       list.push({ cls, cx: p[0], cy: p[1], d2 });
     } else if (edgeTrack && (cls.kind === "player" || cls.kind === "boss" || evil)) {
       offscreen.push({ cls, dx, dy, d2 });
@@ -247,7 +247,7 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   const radius = opts.pointer >= 1 ? 2.6 : 0;
   const free = (r, c) => r >= 0 && c >= 0 && r < rows && c < cols && inside(r, c) &&
     (r - hr) ** 2 + (c - hc) ** 2 >= radius ** 2 &&
-    !occupied[r * cols + c] && grid[r][c][1] !== RADAR.aim;
+    !occupied[r * cols + c] && !isMark(grid, r, c, RADAR.aim);
   const put = (r, c, glyph) => {
     setCell(grid, r, c, tileCell(glyph));
     occupied[r * cols + c] = 1;
@@ -282,7 +282,7 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
     for (const m of offscreen) {
       const rnk = rank(m.cls.kind);
       if (rnk === 1 && threatCount >= 4) continue;
-      const [ex, ez] = clampToShape(m.dx, m.dy, hc, hr, shape, 0.72);
+      const [ex, ez] = clampToShape(m.dx, m.dy, hc, hr, shape, 0.72, opts.geo);
       let c = Math.min(cols - 1, Math.max(0, Math.round(hc + ex)));
       let r = Math.min(rows - 1, Math.max(0, Math.round(hr + ez)));
       if (!inside(r, c)) {

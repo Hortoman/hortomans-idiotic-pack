@@ -1,7 +1,8 @@
 // North is up. Project the height field toward the north, paint far to near,
 // joining each exposed south edge to the next top. The anchor plane is the
 // local 5x5 center median, not player Y or a single overhead rib.
-import { tileFor, WATER_TILES, SONAR, FACES, DIORAMA } from "./map_atlas.js";
+import { tileFor, WATER_TILES, SONAR, FACES, DIORAMA, RADAR } from "./map_atlas.js";
+import { MARKS } from "./map_ink_data.js";
 
 // Renderers replace whole cells when overlaying icons. Share immutable tile
 // pairs across frames instead of allocating two pairs per terrain pixel.
@@ -30,11 +31,16 @@ export function overlay(base, text) {
   return grid;
 }
 
+// The sharp picture holds numbers of letters, and its marks are letters of its own size (map_ink_data.js).
+const MARK_OF = new Map(Object.entries(RADAR).filter(([k]) => MARKS[k]).map(([k, ch]) => [ch, MARKS[k].charCodeAt(0)]));
+MARK_OF.set(tileFor("snow", 0), MARKS.arm.charCodeAt(0));
 export function setCell(grid, r, c, cell) {
   const base = grid.base;
   if (base && grid[r] === base[r]) grid[r] = base[r].slice();
-  grid[r][c] = cell;
+  grid[r][c] = grid[r] instanceof Uint16Array ? MARK_OF.get(cell[1]) ?? cell[1].charCodeAt(0) : cell;
 }
+/** Is this mark drawn here? */
+export const isMark = (grid, r, c, glyph) => { const v = grid[r][c]; return typeof v === "number" ? v === MARK_OF.get(glyph) : v[1] === glyph; };
 
 const clampDepth = (d) => (d < 0 ? 0 : d > 7 ? 7 : d);
 
