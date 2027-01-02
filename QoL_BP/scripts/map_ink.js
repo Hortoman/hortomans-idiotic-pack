@@ -1,12 +1,13 @@
-// The sharp map's painter. It knows no block: a point has a height, one of 64 inks, and a hint of what it is made of (planks, bricks, furrows, rails, leaves).
-// Light and edges come from how a point meets its neighbours, so land, buildings and the blocks of other packs are drawn by the same few rules.
-// Two stages, each in plain numbers: the land (light, slopes), then the picture (edges, shores, letters). In the diorama the land is first laid out with its heights.
+// The 2.5D HD map's painter. It knows no block: a point has a height, one of 64 inks, and a hint of what it is made of (planks, bricks, furrows, rails, leaves).
+// Light, directional cast shadows, contact shade, ridgelines and edges come from real sampled heights only, so unknown cells never invent terrain or shadows.
+// Two stages, each in plain numbers: the land (light, slopes), then the picture (2.5D lift + facades, directional NW->SE cast shadows, contact AO, shores, letters).
 // Only what changed is worked out again: a step of the player moves the finished picture and paints its new rim. map_ink_test holds that against a picture painted whole.
-import { INKS, EDGES, PLAIN, PLAIN_STEP, FRONT, WATER, HINTS, FRONTS, LEAF_EDGES, MARKS } from "./map_ink_data.js";
+import { INKS, EDGES, PLAIN, PLAIN_STEP, FRONT, WATER, WATER_SHADOWS, HINTS, FRONTS, LEAF_EDGES, MARKS } from "./map_ink_data.js";
 
 export const GAP = -32768;
-const M = 3;                                            // points of margin round the picture: how far a rule looks
-// What one point is, in one number: ink 0-5, hint 6-8, water 9, depth 10-12, nothing seen 13. Then the land's answer: light 14-16, slope to the north 17, to the west 18; part of a front 19-21, gentle land 22.
+const M = 3;                                            // points of margin round the picture: how far a rule looks (and cast-shadow reach)
+// What one point is, in one number: ink 0-5, hint 6-8, water 9, depth 10-12, nothing seen 13.
+// Then the land's answer: light 14-16, slope to the north 17, to the west 18; part of a front 19-21, gentle land 22.
 export const HINT = { none: 0, p: 1, b: 2, r: 3, x: 4, l: 5, w: 6 };
 const LEAF = 5 << 6, HINT_MASK = 7 << 6, WET = 1 << 9, VOID = 1 << 13, LIGHT = 14, HILL_N = 1 << 17, HILL_W = 1 << 18, PART = 19, GENTLE = 1 << 22;
 export const codeOf = (ink, hint = 0, depth = 0) => ink | hint << 6 | (depth ? WET | Math.min(4, depth - 1 >> 1) << 10 : 0);
@@ -19,8 +20,8 @@ const LEAF_NO = new Int8Array(EDGES.length).fill(-1);
 LEAF_EDGES.forEach((e, i) => { LEAF_NO[e] = i; });
 const BY_HINT = [null, HINTS.p, HINTS.b, HINTS.r, HINTS.x, HINTS.l], FRONT_BY = [null, FRONTS.p, FRONTS.b, null, null, FRONTS.l, FRONTS.w];
 const UNKNOWN = MARKS.unknown.charCodeAt(0);
-const GRAIN = new Uint8Array(4096);                    // one plain point in ten has a speck, always the same one in the world
-for (let i = 0; i < 4096; i++) { let h = Math.imul(i & 63, 374761393) ^ Math.imul(i >> 6, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); GRAIN[i] = ((h ^ h >>> 16) >>> 0) % 100 < 10 ? 1 : 0; }
+const GRAIN = new Uint8Array(4096);                    // deterministic world-anchored micro-variation (zero shimmer on walk/pan)
+for (let i = 0; i < 4096; i++) { let h = Math.imul(i & 63, 374761393) ^ Math.imul(i >> 6, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); GRAIN[i] = ((h ^ h >>> 16) >>> 0) % 100 < 22 ? 1 : 0; }
 
 /** A step d that goes on the same way before it (b) or after it (a), both over two points: a slope, not an edge. */
 function slopes(d, b, a) {
@@ -35,13 +36,14 @@ export class Brush {
     const w = this.w = cols + 2 * M, n = w * (rows + 2 * M);
     this.cols = cols; this.rows = rows; this.margins = margins;
     this.H = new Int16Array(n); this.K = new Int32Array(n); this.G = new Int32Array(n);          // the land: height, what it is, its light
-    this.PH = this.PK = null; this.S = null;                                                     // the diorama's picture: height, what, and where it comes from
+    this.PH = this.PK = null; this.S = null;                                                     // the 2.5D HD picture: height, what, and where it comes from
     this.out = new Uint16Array(cols * rows);
     this.all = new Int32Array(cols * rows);
     for (let r = 0, k = 0; r < rows; r++) for (let c = 0; c < cols; c++) this.all[k++] = (r + M) * w + c + M;
     this.seen = new Uint8Array(n); this.list = new Int32Array(n); this.moved = new Int32Array(2 * n);
-    this.GROUND = [0, 1, 2, 3, -1, -2, -3, w, 2 * w, 3 * w, -w, -2 * w, -3 * w, w + 1, w - 1, 1 - w];      // who reads a point that changed
-    this.NEAR = [0, 1, -1, w, -w, w + 1, w - 1, 1 - w, -w - 1];
+    // Every neighbor or directional SE shadow receiver that reads a point that changed (guarantees 100% full-redraw parity).
+    this.GROUND = [0, 1, 2, 3, -1, -2, -3, w, 2 * w, 3 * w, -w, -2 * w, -3 * w, w + 1, w - 1, 1 - w, 2 * w + 2, 3 * w + 3];
+    this.NEAR = [0, 1, -1, w, -w, w + 1, w - 1, 1 - w, -w - 1, 2 * w + 2, 3 * w + 3];
     this.key = ""; this.grid = null; this.text = null; this.painted = 0;
   }
 
@@ -71,7 +73,7 @@ export class Brush {
           if (H[i] !== y || K[i] !== k) { H[i] = y; K[i] = k; moved[n++] = i; }
         }
       }
-      // The land goes on as it is beyond the rim: nothing is known there, so nothing is drawn of it.
+      // The land goes on flat beyond the rim: nothing is invented there.
       const a = (r + M) * w, hl = H[a + M], hr = H[a + M + cols - 1];
       if (H[a] !== hl || H[a + 1] !== hl || H[a + 2] !== hl) { H[a] = H[a + 1] = H[a + 2] = hl; moved[n++] = a + 2; moved[n++] = a + 1; moved[n++] = a; }
       const b = a + M + cols;
@@ -111,11 +113,15 @@ export class Brush {
     const { cols, rows, w, out } = this, by = dr * w + dc, bo = dr * cols + dc, move = (a, b) => { if (b > 0) a.copyWithin(0, b); else a.copyWithin(-b, 0, a.length + b); };
     move(this.H, by); move(this.K, by); move(this.G, by); move(out, bo);
     if (tilted && this.PH) { move(this.PH, by); move(this.PK, by); }
-    // What came in from the other side is nobody's: an impossible value makes it count as changed.
+    // What came in from the other side, plus the NW cast-shadow boundary strip when scrolling past the NW rim, counts as changed.
     const spoil = (r, a, b) => { const i = (r + M) * w + M; for (const A of tilted && this.PK ? [this.K, this.PK] : [this.K]) A.fill(-1, i + a, i + b); };
     for (let r = 0; r < rows; r++) {
       if (r + dr < 0 || r + dr >= rows) spoil(r, 0, cols);
-      else if (dc > 0) spoil(r, cols - dc, cols); else if (dc < 0) spoil(r, 0, -dc);
+      else {
+        if (dr > 0 && r < M) spoil(r, 0, cols);
+        if (dc > 0) { spoil(r, cols - dc, cols); spoil(r, 0, Math.min(M, cols)); }
+        else if (dc < 0) spoil(r, 0, -dc);
+      }
     }
   }
 
@@ -155,9 +161,9 @@ export class Brush {
     return n;
   }
 
-  /** The light on the land. Steep land is lit by its slope over five points, with a line every 32 blocks of height; gentle land by the step to the north and west. */
+  /** The light on the land. Steep land is lit by its slope over five points, with contour accents; gentle land by directional NW steps and elevation. */
   ground(list, count, zoom, Z) {
-    const { H, K, G, w, level } = this, steep = STEEP[Z], soft = SOFT[Z], band = BAND[Z] * 2, one = 0.5 * zoom, two = 2.2 * zoom, three = 8 * zoom, lines = zoom === 1 ? 5 : zoom === 2 ? 6 : zoom < 5 ? 7 : 8, w2 = 2 * w, w3 = 3 * w;
+    const { H, K, G, w, level } = this, steep = STEEP[Z], soft = SOFT[Z], band = BAND[Z] * 2, one = 0.5 * zoom, two = 2.0 * zoom, three = 7.0 * zoom, lines = zoom === 1 ? 5 : zoom === 2 ? 6 : zoom < 5 ? 7 : 8, w2 = 2 * w, w3 = 3 * w;
     for (let q = 0; q < count; q++) {
       const i = list[q], y = H[i], n = y - H[i - w], l = y - H[i - 1], s = H[i + w] - y, e = H[i + 1] - y;
       let light = 0, hill = 0;
@@ -170,16 +176,20 @@ export class Brush {
           light = g >= three ? 3 : g >= two ? 2 : g >= one ? 1 : g <= -three ? -3 : g <= -two ? -2 : g <= -one ? -1 : 0;
           const z = y >> lines;
           if ((H[i - w] >> lines < z || H[i - 1] >> lines < z || H[i + w] >> lines < z || H[i + 1] >> lines < z) && (K[i] & HINT_MASK) !== LEAF && light > -3) light--;
-        } else { const g = (n < steep && n > -steep ? n : 0) + (l < steep && l > -steep ? l : 0); light = g >= soft ? 1 : g <= -soft ? -1 : 0; }
+        } else {
+          const g = (n < steep && n > -steep ? n : 0) + (l < steep && l > -steep ? l : 0);
+          light = g >= soft ? 1 : g <= -soft ? -1 : 0;
+        }
       }
       if (!hill) { const high = Math.round((y - level) / band), up = high > 0 ? 1 : high < 0 ? -1 : 0; light += up; hill = GENTLE | up + 1 << 23; }
       G[i] = light + 3 << LIGHT | hill & ~1;
     }
   }
 
-  /** The diorama: high land stands up, one row for every four blocks over the player's feet, two rows at most so that no wall hides what lies behind it; what it leaves open below is its front. */
+  /** The 2.5D HD relief projection: height layers lift clearly (step=2 at Close, step=3 at Near, capped at 3/2 rows; canopies up to 2/1; 1-block thin ridges capped at 1)
+   * while keeping the center halo open and framing walls with their real block material. */
   project(lifts, zoom) {
-    const { H, K, G, PH, PK, S, w, cols, rows, origin, moved } = this, step = zoom === 1 ? 4 : 6, hr = rows >> 1, hc = cols >> 1;
+    const { H, K, G, PH, PK, S, w, cols, rows, origin, moved } = this, step = zoom === 1 ? 2 : 3, hr = rows >> 1, hc = cols >> 1;
     S.fill(0);
     for (let r = 0, j = 0, i = M * w + M; r < rows; r++, i += 2 * M) {
       const hz = r > hr ? r - hr : hr - r, room = r < rows - 1 - r ? r : rows - 1 - r;
@@ -189,10 +199,13 @@ export class Brush {
         let lift = Math.round(d / step);
         if (!lift) continue;
         const hx = c > hc ? c - hc : hc - c;
-        let max = (hx > hz ? hx : hz) - 1;                  // nothing may hide the player
+        let max = (hx > hz ? hx : hz) - 1;                  // nothing may hide the player arrow
         if (max > room) max = room;
-        const top = zoom === 1 && (k & HINT_MASK) !== LEAF ? 2 : 1;
+        const isLeaf = (k & HINT_MASK) === LEAF;
+        const top = zoom === 1 ? (isLeaf ? 2 : 3) : (isLeaf ? 1 : 2);
         if (max > top) max = top;
+        // A 1-cell-thick ridge (e.g. a narrow glass-dome arch) drops sharply on both N and S sides: cap lift to 1 so it never curtains the floor.
+        if (max > 1 && (lift > 1 || lift < -1) && !(K[i - w] & VOID) && !(K[i + w] & VOID) && y - H[i - w] >= 3 && y - H[i + w] >= 3) max = 1;
         if (max <= 0) continue;
         if (lift < 0) { let open = 0; for (let b = i - w; open < max && !(K[b] & VOID) && b >= M * w; b -= w) open++; max = open; }
         lifts[j] = lift > max ? max : lift < -max ? -max : lift;
@@ -222,15 +235,18 @@ export class Brush {
     for (let c = M - 1; c <= M + cols; c++) { beyond((M - 1) * w + c, M * w + c); beyond((M + rows) * w + c, (M + rows - 1) * w + c); }
     return n;
   }
+
   /** What a front is made of: the wall that was read under this edge, or one beside it, or else what lies on top. */
   front(i) {
     const { values: v, w, cols } = this, j = ((i / w | 0) - M) * cols + i % w - M;
     return (v[j]?.wall || v[j - 1]?.wall || v[j + 1]?.wall || this.K[i]) & 0x1FF;
   }
 
-  /** Edges, shores and letters. */
+  /** Edges, directional cast shadows, contact AO, shores and letters. */
   picture(H, K, list, count, zoom, Z, tilted) {
     const { G, out, w, cols, cx, cz } = this, steep = STEEP[Z], long = LONG[Z], tall = 2 * steep;
+    const sun = zoom === 1 ? 2 : zoom === 2 ? 3 : zoom * 2;
+    const umbraPad = zoom === 1 ? 1 : 2;
     for (let q = 0; q < count; q++) {
       const i = list[q], c = i % w - M, r = (i / w | 0) - M, k = K[i], o = r * cols + c;
       if (k & VOID) { out[o] = UNKNOWN; continue; }
@@ -238,8 +254,12 @@ export class Brush {
       if (part) { const t = FRONT_BY[hint], b = t ? t[ink] : -1; out[o] = (b < 0 ? FRONT + ink * 4 : b) + part - 1; continue; }
       const g = tilted ? k : G[i], y = H[i];
       let hn = H[i - w], hw = H[i - 1], nw = H[i - w - 1], N = 0, W = 0;
+      const nVoid = !!(K[i - w] & VOID), wVoid = !!(K[i - 1] & VOID), nwVoid = !!(K[i - w - 1] & VOID);
+      if (nVoid) hn = y;
+      if (wVoid) hw = y;
+      if (nwVoid) nw = y;
       if (hn !== y || hw !== y || nw !== y) {
-        let he = H[i + 1], hs = H[i + w], ne = H[i - w + 1], sw = H[i + w - 1];
+        let he = K[i + 1] & VOID ? y : H[i + 1], hs = K[i + w] & VOID ? y : H[i + w], ne = K[i - w + 1] & VOID ? y : H[i - w + 1], sw = K[i + w - 1] & VOID ? y : H[i + w - 1];
         if (tilted) {                   // a front to the north is higher land; beside or below it is only what it is part of
           if (K[i - w] >> PART) hn = y + Math.max(steep, hn - y); if (K[i - w - 1] >> PART) nw = y + Math.max(steep, nw - y); if (K[i - w + 1] >> PART) ne = y + Math.max(steep, ne - y);
           if (K[i - 1] >> PART && hw - y < steep) hw = y; if (K[i + 1] >> PART && he - y < steep) he = y; if (K[i + w] >> PART) hs = y; if (K[i + w - 1] >> PART) sw = y;
@@ -250,9 +270,11 @@ export class Brush {
         // A low step one point long is a speck on a slope, not an edge: it needs a companion beside it. Tall ones always count.
         if (N === 1) { if (hw - nw < steep && he - ne < steep) N = 0; } else if (N === 2 && hw - nw > -steep && he - ne > -steep) N = 0;
         if (W === 1) { if (hn - nw < steep && hs - sw < steep) W = 0; } else if (W === 2 && hn - nw > -steep && hs - sw > -steep) W = 0;
+        // Direct south-foot contact AO under any extruded facade (wall or canopy trunk).
+        if (tilted && (K[i - w] >> PART) && N !== 3) N = 2;
         if (!N && !W) { if (n >= 0 && l >= 0 && y - nw <= -steep) N = 4; }
         else if (N === 3 || W === 3) N = W = 3;
-        if (hint === 5 && N !== 3) {     // a wood is one mass: inside it only a tall crown over a low one is seen
+        if (hint === 5 && N !== 3) {     // a wood is one mass: inside it only a tall crown over a low one gets a hard step
           if (N === 5) N = 1; if (W === 5) W = 1;
           if ((K[i - w] & HINT_MASK) === LEAF && !(tilted && K[i - w] >> PART)) N = N === 2 && n <= -tall ? 2 : N === 4 ? 4 : 0;
           if ((K[i - 1] & HINT_MASK) === LEAF && !(tilted && K[i - 1] >> PART)) W = W === 2 && l <= -tall ? 2 : 0;
@@ -260,9 +282,28 @@ export class Brush {
         }
         if (N === 5) { if (W === 1) W = 5; else if (W === 2) { N = 1; } } else if (W === 5) { if (N === 1) N = 5; else if (N === 2) W = 1; }
       }
+
+      // Directional NW->SE cast shadow anchored strictly to real sampled cells inside the viewport (never VOID).
+      let cast = 0;
+      if (N !== 3) {
+        for (let s = 1, j = i - w - 1; s <= 3 && s <= r && s <= c; s++, j -= w + 1) {
+          const kj = K[j];
+          if (kj & VOID) continue;
+          const dh = H[j] - y;
+          if (dh >= s * sun) {
+            const umbra = s === 1 ? dh >= sun + umbraPad : s === 2 && dh >= s * sun + umbraPad + 1;
+            if (umbra) { cast = 2; break; }
+            if (cast < 1) cast = 1;
+          }
+        }
+      }
+      if (cast === 2) { N = W = 3; }
+      else if (cast === 1 && N !== 2 && W !== 2 && N !== 5 && W !== 5) { N = 6; W = 0; }
+
       if (k & WET) {
-        const dry = (j) => !(K[j] & (WET | VOID)), a = N === 3 ? 4 : N === 4 ? 5 : (N === 2 ? 1 : 0) + (W === 2 ? 2 : 0);
-        out[o] = WATER + ((k >> 10 & 7) * 16 + (a !== 1 && a < 3 && dry(i - w) ? 8 : 0) + (a !== 2 && a < 3 && dry(i - 1) ? 4 : 0) + (dry(i + w) ? 2 : 0) + (dry(i + 1) ? 1 : 0)) * 6 + a;
+        const dry = (j) => !(K[j] & (WET | VOID));
+        const a = N === 3 ? 4 : N === 6 ? 6 : N === 4 ? 5 : (N === 2 ? 1 : 0) + (W === 2 ? 2 : 0);
+        out[o] = WATER + ((k >> 10 & 7) * 16 + (a !== 1 && a !== 3 && a !== 4 && dry(i - w) ? 8 : 0) + (a !== 2 && a !== 3 && a !== 4 && dry(i - 1) ? 4 : 0) + (dry(i + w) ? 2 : 0) + (dry(i + 1) ? 1 : 0)) * WATER_SHADOWS + a;
         continue;
       }
       let light = (g >> LIGHT & 7) - 3;

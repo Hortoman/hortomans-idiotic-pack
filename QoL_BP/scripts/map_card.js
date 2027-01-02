@@ -43,7 +43,7 @@ function make() {
   for (const [q, engine] of ["rei2d", "relief"].entries()) {
     const spec = { zoom: 1, tilted: engine === "relief", feet: 64 }, [r, now] = timed(() => new Brush(SIDE, SIDE).paint(near, spec)), [, was] = timed(() => paintSurface(engine, before, { zoom: 1, cols: OLD }));
     r.grid.forEach((row, i) => grid[15 + i].set(row, 11 + q * 36));
-    costs.push(`${q ? "2.5D" : "Rei 2D"} §f${now.toFixed(1)} §7ms (older ${was.toFixed(1)})`);
+    costs.push(`${q ? "2.5D HD" : "HD 2D"} §f${now.toFixed(1)} §7ms (${q ? "2.5D" : "Rei 2D"} ${was.toFixed(1)})`);
   }
   const signs = ["pin", "dog", "warden", "heart", "flag"].map((pic, i) => { const c = 14 + i * 15, r = 50; put(r, c, MARKS.cross.charCodeAt(0)); return { pic: ONE[pic], x: (c - (COLS >> 1)) * UNIT, y: (r - (ROWS >> 1)) * UNIT }; });
   return { gridText: grid.map((row) => String.fromCharCode(...row)).join("\n"), signs: signText([null, null, ...signs], PANELS.h, "TR", true), sharp: true, hostiles: 0, modeLabel: "§eSharp Map Check", note: `§7A whole small map: ${costs.join(" · ")}` };

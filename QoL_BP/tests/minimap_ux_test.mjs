@@ -554,9 +554,9 @@ for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
 const msForm = globalThis.__modals.find((m) => m.title === "Map Settings");
 const hasTooltip = msForm?.controls.some((c) => c.some((v) => v && typeof v === "object" && "tooltip" in v));
 ok(Boolean(msForm && !hasTooltip) && !msForm.controls.some((c) => /Zoom|Shape|Border|Size|corner|Compass|§lView/.test(String(c[1]))), "Map Settings repeats no card of its page and has zero auto-opening tooltips");
-ok(!msForm?.controls.some((c) => /Edge|marker|Death marker/.test(String(c[1]))) &&
-  msForm?.controls.some((c) => String(c[1]).includes("Look of the Surface")),
-  "Map Settings has the Look of the Surface; what the map shows is on the page Map Signs alone");
+ok(!msForm?.controls.some((c) => /Edge|marker|Death marker|Sharp land/.test(String(c[1]))) &&
+  msForm?.controls.some((c) => String(c[1]).includes("Surface render style")),
+  "Map Settings has the 3-tier Surface render style without a duplicate Sharp land toggle; Map Signs owns what the map shows");
 
 // 11. Settings (personal only) & World & Cheats arcade grids
 globalThis.__shown = [];
@@ -666,13 +666,17 @@ ok(zooRows[10][10] === MA.tileFor("grass") && isGrassTile(zooRows[16][10]) && is
    !zooFrame.gridText.includes(MA.FACES.brick[0]) && !zooFrame.gridText.includes(MA.FACES.brick[1]),
   "Zoo quartz ribs render pale stone facades (1-row thin arch, floor open) without brick");
 
-// Swappable surface engine registry & perfected Rei 2D Satellite
-ok(ME.SURFACE_ENGINES.length === 2 && ME.SURFACE_ENGINES[0].id === "relief" && ME.SURFACE_ENGINES[1].id === "rei2d" &&
+// Swappable surface engine registry (3 tiers: 1 Rei 2D Fast, 0 2.5D Diorama, 2 2.5D HD)
+ok(ME.SURFACE_ENGINES.length === 3 && ME.SURFACE_ENGINES[0].id === "relief" && ME.SURFACE_ENGINES[1].id === "rei2d" && ME.SURFACE_ENGINES[2].id === "hd" &&
    ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 1 }, "minecraft:overworld").id === "relief" &&
    ME.resolveSurfaceEngine({ mapProjection: 1, mapZoom: 1 }, "minecraft:overworld").id === "rei2d" &&
+   ME.resolveSurfaceEngine({ mapProjection: 2, mapZoom: 1 }, "minecraft:overworld").id === "hd" &&
+   ME.resolveSurfaceEngine({ mapProjection: 2, mapZoom: 1 }, "minecraft:overworld").tilted === true &&
    ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 3 }, "minecraft:overworld").id === "rei2d" &&
-   ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 1 }, "minecraft:nether").id === "rei2d",
-  "engine registry switches relief/rei2d and falls back to rei2d at 3x-4x and Nether");
+   ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 1 }, "minecraft:nether").id === "rei2d" &&
+   ME.resolveSurfaceEngine({ mapProjection: 2, mapZoom: 3 }, "minecraft:overworld").tilted === false &&
+   ME.resolveSurfaceEngine({ mapProjection: 2, mapZoom: 1 }, "minecraft:nether").tilted === false,
+  "engine registry switches relief/rei2d/hd and falls back to 2D at 3x+ and Nether while keeping HD ink in HD mode");
 const reiSamples = Array.from({ length: 7 }, () => Array.from({ length: 7 }, () => ({ mat: "grass", y: 64, water: false })));
 reiSamples[1][2] = { mat: "grass", y: 65, water: false }; // 1-block rise vs N/W
 reiSamples[0][4] = { mat: "grass", y: 65, water: false }; // 1-block terrace step above [1][4]
@@ -796,11 +800,11 @@ system.__flush();
 const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
    nMenu?.title === "§q§6§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Map Signs")) &&
-   nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
+   nMenu?.body?.includes("Rei 2D in Nether") && nMenu?.body?.includes("2.5D") &&
    nMenu?.buttons?.some((b) => b.includes("Zoom: §bClose") && b.includes("37 blocks across")) &&
    nMenu?.buttons?.some((b) => b.includes("Shape:")) &&
    nMenu?.buttons?.some((b) => b.includes("Border:")),
-  "Nether 12-card MAP_PAGE body, Zoom, Shape & Border cards accurately report Rei 2D / 2D fallback");
+  "Nether 12-card MAP_PAGE body, Zoom, Shape & Border cards accurately report saved 2.5D with Rei 2D in Nether fallback");
 
 const owWorld = new World();
 owWorld.id = "minecraft:overworld";
@@ -1078,15 +1082,16 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
      fakeMount.props["qol:waiting"] === true && fakeMount.events.includes("qol:wait"),
     "UI Lab v2.2: openMountWheel shows honest Following/Waiting labels and leaves out an Ability it has not");
 
-  // Map Preset cycling (4 honest modes: Auto -> 2.5D Surface -> Rei 2D -> Cave Scanner -> Auto)
+  // Map Preset cycling (5 modes: Auto -> 2.5D Surface -> 2.5D HD -> Rei 2D -> Cave Scanner -> Auto)
   Object.assign(CFG.getCfg(wpPlayer), { minimap: true, mapView: 0, mapProjection: 0, mapZoom: 1 });
   const pr1 = MENU.cycleMapPreset(wpPlayer);
   const pr2 = MENU.cycleMapPreset(wpPlayer);
-  const zTactical = CFG.getCfg(wpPlayer).mapZoom;
   const pr3 = MENU.cycleMapPreset(wpPlayer);
+  const zTactical = CFG.getCfg(wpPlayer).mapZoom;
   const pr4 = MENU.cycleMapPreset(wpPlayer);
-  ok(pr1.id === "explore" && pr2.id === "tactical" && zTactical === 1 && pr3.id === "scanner" && pr4.id === "auto",
-    "UI Lab v2.2: cycleMapPreset cycles Auto -> 2.5D Surface -> Rei 2D (1x) -> Cave Scanner -> Auto");
+  const pr5 = MENU.cycleMapPreset(wpPlayer);
+  ok(pr1.id === "explore" && pr2.id === "hd" && pr3.id === "tactical" && zTactical === 1 && pr4.id === "scanner" && pr5.id === "auto",
+    "UI Lab v2.2: cycleMapPreset cycles Auto -> 2.5D Surface -> 2.5D HD -> Rei 2D (1x) -> Cave Scanner -> Auto");
 
   // Slot-9 springback bridge + springback even when debounced + non-menu item ignored
   wpPlayer.selectedSlotIndex = 2;
@@ -1484,15 +1489,15 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
   globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
-  // Matches: hdr, mapSharp, mapProjection, div, hdr, mapPointer, mapTap, mapDrag, deathTrail, div, hdr, mapCoords, mapContext
+  // Matches: hdr, mapProjection (dropdown index 0=Rei 2D, 1=2.5D, 2=2.5D HD), div, hdr, mapPointer, mapTap, mapDrag, deathTrail, div, hdr, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, true, 1, undefined, undefined, 1, false, true, true, undefined, undefined, false, true],
+    formValues: [undefined, 0, undefined, undefined, 1, false, true, true, undefined, undefined, false, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const scfg = CFG.getCfg(shiftP);
-  ok(scfg.mapSharp === true && scfg.mapProjection === 1 && scfg.mapTap === false && scfg.mapDrag === true && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
+  ok(scfg.mapSharp === null && scfg.mapProjection === 1 && scfg.mapTap === false && scfg.mapDrag === true && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
     `Round 3: ModalFormData undefined slots do not shift Map Settings fields (proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
 
   // 2. Crosshair texture, §a§g token, menu/zoom.png & Fullmap top clearance
@@ -1510,7 +1515,7 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
      JSON.stringify(chControl?.bindings).includes("§a§g") &&
      existsSync(`${RP}/textures/ui/qol_map_crosshair.png`) &&
      existsSync(`${RP}/textures/ui/menu/zoom.png`) &&
-     hud.qol_map_huge?.offset?.[1] === 28 && hud.qol_bar_hr_h?.offset?.[1] === 172,
+     hud.qol_map_huge?.offset?.[1] === 28 && hud.qol_bar_hr_h?.offset?.[1] === 170,
     `Round 3: crosshair emits §a§g, textures exist & Fullmap clears HUD button (y=${hud.qol_map_huge?.offset?.[1]}, bar=${hud.qol_bar_hr_h?.offset?.[1]})`);
 
   // 3. Zoo (0,0) quartz cross-rib surrounded by glass dome stays "over"; solid cave (including y=0 roof) stays "sonar"
@@ -1740,49 +1745,51 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
   const p5 = mkPlayer("r5_map_modes", w5, 0, 0);
   Object.assign(CFG.getCfg(p5), { minimap: false, mapView: 2, mapProjection: 1, mapZoom: 3, mapCorner: 0 });
 
-  // 1. Map Modes: Cave -> View returns to Surface (stored 2D), toggle to 2.5D clamps zoom<=2, toggle to 2D keeps 2x; Corner cycles clockwise TL(0)->TR(1)->BR(3)->BL(2)->TL(0)
+  // 1. Map Options: Surface switches view only; dedicated Render slot (3) cycles Rei 2D -> 2.5D -> 2.5D HD -> Rei 2D keeping zoom; Corner cycles clockwise TL->TR->BR->BL->TL
   globalThis.__shown = [];
   globalThis.__answers = [
-    () => ({ canceled: false, selection: 1 }), // Map Modes
-    () => ({ canceled: false, selection: 1 }), // View: Cave -> Surface (2D, zoom 3)
-    () => ({ canceled: false, selection: 1 }), // View: 2D -> 2.5D (zoom clamped to 2)
-    () => ({ canceled: false, selection: 1 }), // View: 2.5D -> 2D (zoom stays 2)
+    () => ({ canceled: false, selection: 1 }), // Map Options
+    () => ({ canceled: false, selection: 1 }), // Surface view only (keeps saved Rei 2D, zoom 3)
+    () => ({ canceled: false, selection: 3 }), // Render: Rei 2D -> 2.5D (zoom stays 3 with fallback note)
+    () => ({ canceled: false, selection: 3 }), // Render: 2.5D -> 2.5D HD (zoom stays 3 with HD 2D fallback note)
+    () => ({ canceled: false, selection: 3 }), // Render: 2.5D HD -> Rei 2D
     () => ({ canceled: false, selection: 9 }), // Corner: 0 -> 1
     () => ({ canceled: false, selection: 9 }), // Corner: 1 -> 3
     () => ({ canceled: false, selection: 9 }), // Corner: 3 -> 2
     () => ({ canceled: false, selection: 9 }), // Corner: 2 -> 0
     () => ({ canceled: true }),
   ];
-  const corners = [];
-  const viewSteps = [];
-  const origSave = CFG.saveCfg;
   MENU.openQuickWheel(p5);
-  for (let i = 0; i < 16; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  for (let i = 0; i < 20; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const afterModeForms = globalThis.__shown.slice(1);
   const cAfter = CFG.getCfg(p5);
-  const caveBackOk = afterModeForms[1]?.buttons?.[1]?.includes("Rei 2D") && afterModeForms[2]?.buttons?.[1]?.includes("2.5D");
-  const cornerCycle = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.buttons?.[9]?.split("Corner\n§b")[1]);
-  const cornerIcons = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.icons?.[9]?.split("/").at(-1));
-  const viewToggleOk = caveBackOk && cAfter.minimap === true && cAfter.mapView === 1 && cAfter.mapProjection === 1 && cAfter.mapZoom === 2;
+  const caveBackOk = afterModeForms[1]?.buttons?.[3]?.includes("Render: §bRei 2D") &&
+    afterModeForms[2]?.buttons?.[3]?.includes("Render: §b2.5D") && afterModeForms[2]?.buttons?.[3]?.includes("Zoom: Rei 2D") &&
+    afterModeForms[3]?.buttons?.[3]?.includes("Render: §b2.5D HD") && afterModeForms[3]?.buttons?.[3]?.includes("Zoom: HD 2D");
+  const cornerCycle = [5, 6, 7, 8].map((idx) => afterModeForms[idx]?.buttons?.[9]?.split("Corner\n§b")[1]);
+  const cornerIcons = [5, 6, 7, 8].map((idx) => afterModeForms[idx]?.icons?.[9]?.split("/").at(-1));
+  const viewToggleOk = caveBackOk && cAfter.minimap === true && cAfter.mapView === 1 && cAfter.mapProjection === 1 && cAfter.mapZoom === 3;
   const cornerOk = cAfter.mapCorner === 0 && cornerCycle.join(",") === "Top right,Bottom right,Bottom left,Top left" && cornerIcons.join(",") === "corner_tr,corner_br,corner_bl,corner_tl";
 
-  // Nether View is a no-op
+  // Nether explains temporary fallback on Render slot without losing saved choice, and still allows changing saved choice
   const nw5 = new World();
   nw5.id = "minecraft:nether";
   const np5 = mkPlayer("r5_nether", nw5, 0, 0);
   Object.assign(CFG.getCfg(np5), { minimap: true, mapView: 1, mapProjection: 0, mapZoom: 1 });
   globalThis.__shown = [];
   globalThis.__answers = [
-    () => ({ canceled: false, selection: 1 }), // Map Modes
-    () => ({ canceled: false, selection: 1 }), // View in Nether -> no-op
+    () => ({ canceled: false, selection: 1 }), // Map Options
+    () => ({ canceled: false, selection: 1 }), // Surface stays Surface (never mutates render)
+    () => ({ canceled: false, selection: 3 }), // Render cycles 2.5D -> 2.5D HD (shows Nether: HD 2D)
     () => ({ canceled: true }),
   ];
   MENU.openQuickWheel(np5);
-  for (let i = 0; i < 8; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
-  const netherViewBtn = globalThis.__shown[1]?.buttons?.[1] ?? "";
-  const netherNoop = netherViewBtn.includes("Nether") && CFG.getCfg(np5).mapProjection === 0;
+  for (let i = 0; i < 10; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const netherRenderBefore = globalThis.__shown[1]?.buttons?.[3] ?? "";
+  const netherRenderAfter = globalThis.__shown[3]?.buttons?.[3] ?? "";
+  const netherNoop = netherRenderBefore.includes("Nether: Rei 2D") && netherRenderAfter.includes("Render: §b2.5D HD") && netherRenderAfter.includes("Nether: HD 2D") && CFG.getCfg(np5).mapProjection === 2;
   ok(viewToggleOk && cornerOk && netherNoop,
-    `Round 5: Map Modes View toggle (${viewToggleOk}), clockwise Corner (${cornerCycle.join(",")}), Nether no-op (${netherNoop})`);
+    `Round 5: Map Options Render slot (${viewToggleOk}), clockwise Corner (${cornerCycle.join(",")}), Nether fallback (${netherNoop})`);
 
   // 2. Mount wheel: the four orders in the grid, the ability on top
   const mkMount = (id) => ({

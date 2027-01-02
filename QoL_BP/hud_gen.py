@@ -812,8 +812,8 @@ def build():
     }
     ctrl.append({"qol_map_huge@hud.qol_map_huge": {}})
 
-    # Centered bar directly under Huge Map (prefix: qolbarHRh)
-    d["qol_bar_hr_h"] = bar_label("qolbarHRh", "center", "top_middle", "top_middle", [0, 172])
+    # Centered single-line bar directly under Huge Map (y=170 clears the vanilla actionbar around y=179 on Android)
+    d["qol_bar_hr_h"] = bar_label("qolbarHRh", "center", "top_middle", "top_middle", [0, 170])
     ctrl.append({"qol_bar_hr_h@hud.qol_bar_hr_h": {}})
 
     for rows in PLATE_ROWS:

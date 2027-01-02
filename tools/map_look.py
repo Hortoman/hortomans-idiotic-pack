@@ -12,7 +12,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-UI = f"{ROOT}/QoL_RP/textures/ui"
+RP = os.environ.get("QOL_RP") or f"{ROOT}/QoL_RP"
+UI = f"{RP}/textures/ui"
 
 
 def font(size):
@@ -33,7 +34,7 @@ OLDER, OLDER_FULL, SHARP = (0.206, 0.19, 10), (0.224, 0.25, 10), (0.25, 0.25, 8)
 def letter(code):
     page = code >> 8
     if page not in PAGES:
-        PAGES[page] = np.asarray(Image.open(f"{ROOT}/QoL_RP/font/glyph_{page:02X}.png").convert("RGBA"))
+        PAGES[page] = np.asarray(Image.open(f"{RP}/font/glyph_{page:02X}.png").convert("RGBA"))
     y, x = (code >> 4 & 15) * 16, (code & 15) * 16
     return PAGES[page][y:y + 16, x:x + 16]
 
@@ -91,7 +92,9 @@ def sheet(data, out, which="full", places=None, zooms=None):
         k = (p["zoom"], p["engine"], bool(p.get("sharp")))
         if k not in heads:
             heads.append(k)
-    heads.sort(key=lambda k: (k[0], k[1] != "relief", k[2]))
+    ORDER = {"rei2d": 0, "relief": 1, "hd": 2}
+    LABELS = {"rei2d": "Rei 2D", "relief": "2.5D", "hd": "2.5D HD"}
+    heads.sort(key=lambda k: (k[0], ORDER.get(k[1], 1), k[2]))
     ims = {(p["place"], p["zoom"], p["engine"], bool(p.get("sharp"))): (panel(p), p) for p in picked}
     W, H = next(iter(ims.values()))[0].size
     S = Image.new("RGB", (len(heads) * (W + 16) + 16, len(order) * (H + 44) + 16), (27, 32, 40))
@@ -103,7 +106,10 @@ def sheet(data, out, which="full", places=None, zooms=None):
             im, p = ims[(place, *k)]
             x, y = 16 + i * (W + 16), 16 + j * (H + 44)
             across = (p.get("cols") or (81 if p["giant"] else 37)) * p["stride"]
-            d.text((x, y), f"{place}: {p['name']}, {across} blocks  {'2.5D' if p['engine'] == 'relief' else 'Rei 2D'}{', sharp' if p.get('sharp') else ''}", fill=(235, 238, 242), font=font(18 if W > 400 else 13))
+            label = LABELS.get(p["engine"], p["engine"])
+            if p["engine"] == "hd" and p.get("tilted") is False:
+                label = "2.5D HD (2D)"
+            d.text((x, y), f"{place}: {p['name']}, {across}b  {label}", fill=(235, 238, 242), font=font(18 if W > 400 else 13))
             S.paste(im, (x, y + 26), im)
     S.save(out)
     print(out, S.size)

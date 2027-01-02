@@ -24,8 +24,8 @@ const DEFAULTS = {
   mapEdgeTrack: true, // clamp off-screen players & nearby threats/bosses onto the rim
   mapCompass: true,   // animated 16-dir pixel-art brass pocket compass beside minimap
   mapSize: 0,   // minimap size: 0 Compact 37x37, 1 Medium 45x45, 2 Large 55x55 (index into MINI in map.js)
-  mapProjection: 0, // 0 2.5D Diorama (1x-2x outside Nether), 1 always Rei 2D Satellite
-  mapSharp: null, // the land in sharp letters (map_ink.js): true, false, or null = as SHARP_DEFAULT in map_engines.js has it for the engine in use
+  mapProjection: 0, // 0 2.5D Diorama (default baseline), 1 Rei 2D Fast, 2 2.5D HD (cast shadows & crisp detail)
+  mapSharp: null, // legacy sharp-land flag; normalized into mapProjection (2 = 2.5D HD) so no 4th confusing mode exists
   mapZoom: 1,   // 1 Close .. 5 Far, see map_zoom.js
   mapPointer: 2,      // player indicator: 0 none, 1 crosshair, 2 arrow, 3 arrow + edge aim
   mapEntityStyle: 1,  // 0 off, 1 archetype icons (2x2 bosses/megafauna on >=45x45), 2 clean dots
@@ -104,6 +104,9 @@ export function getCfg(player) {
       if (!saved.allOn) { c.faith = true; c.schizo = true; c.fillMode = true; c.eventOff = {}; }   // 2.20.0 (owner: "make everything on by default"), once; later choices are kept
       if (!saved.mapSignsOff && c.mapEntityStyle === 0) c.mapSignsOff = { player: true, boss: true, pet: true };   // he wanted no creatures on the map
       if (!saved.gesturesV2) c.gestures = true; // one-time migration from 2.66.0 gestures=false default
+      // Legacy Sharp land opt-in from earlier prototype migrates once to 2.5D HD (2) only when user had explicitly enabled mapSharp on 2.5D (0).
+      // Saved 0 (with mapSharp null/false) and saved 1 (Rei 2D) stay untouched; HD is never silently forced.
+      if (saved.mapSharp === true && (saved.mapProjection === undefined || saved.mapProjection === 0)) c.mapProjection = 2;
     }
   } catch {}
   // 2.0.3: the single `events` switch became one switch per event (`eventOff`); an old `events: false` switches the jockeys off.
@@ -121,7 +124,7 @@ export function getCfg(player) {
   if (!(c.mapShape >= 0 && c.mapShape <= 2)) c.mapShape = 0;
   if (!(c.mapFrameStyle >= 0 && c.mapFrameStyle <= 3)) c.mapFrameStyle = 0;
   if (typeof c.mapStickers !== "boolean") c.mapStickers = true;
-  if (typeof c.mapSharp !== "boolean") c.mapSharp = null;
+  c.mapSharp = null;
   if (typeof c.mapEdgeTrack !== "boolean") c.mapEdgeTrack = true;
   if (typeof c.mapCompass !== "boolean") c.mapCompass = true;
   if (typeof c.mapTap !== "boolean") c.mapTap = true;

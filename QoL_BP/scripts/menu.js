@@ -18,7 +18,7 @@ import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
 import { openWaypoints, openMapSigns, pinOnMap, waypointsLine, signsLine } from "./map_pages.js";
 import { MINI, POINTER_MODES, surfaceChance, projectionMode, pickView, surfaceView, FULL } from "./map.js";
-import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine, sharpFor } from "./map_engines.js";
+import { SURFACE_ENGINES, ENGINE_ORDER, surfaceEngineByIndex, nextSurfaceEngineIndex, resolveSurfaceEngine, surfaceFallbackReason } from "./map_engines.js";
 import { panForget, panHome } from "./map_pan.js";
 import { ZOOMS, zoomOf, strideOf, nextZoom } from "./map_zoom.js";
 import { renderSide, heightRange } from "./sidemap.js";
@@ -280,8 +280,13 @@ const F = {
   cropHarvest: { k: "cropHarvest", t: "toggle", l: "§f§lRight-click crops§r §7(harvest + replant)" },
   stalkHarvest: { k: "stalkHarvest", t: "toggle", l: "§f§lBreak stalks§r §7(cane, bamboo, kelp)" },
   chestSneak: { k: "chestSneak", t: "toggle", l: "§f§lSneak + empty hand dumps into chest" },
-  mapProjection: { k: "mapProjection", t: "choice", l: "§f§lLook of the Surface", opts: SURFACE_ENGINES.map((e) => e.option), tip: "2.5D Diorama draws Close and Near outside the Nether; everything else is Rei 2D." },
-  mapSharp: { k: "mapSharp", t: "toggle", l: "§f§lSharp land§r §7(smaller points, the colours of the blocks)", get: (c) => sharpFor(c) },
+  mapProjection: {
+    k: "mapProjection", t: "choice", l: "§f§lSurface render style",
+    opts: ENGINE_ORDER.map((i) => SURFACE_ENGINES[i].option),
+    get: (c) => { const idx = ENGINE_ORDER.indexOf(surfaceEngineByIndex(c?.mapProjection ?? 0).index); return idx >= 0 ? idx : 1; },
+    set: (c, pos) => { c.mapProjection = ENGINE_ORDER[pos] ?? 0; c.mapSharp = null; },
+    tip: "Rei 2D is fastest; 2.5D Diorama is default; 2.5D HD adds cast shadows and high-detail ink glyphs.",
+  },
   mapPointer: { k: "mapPointer", t: "choice", l: "§f§lPlayer pointer", opts: POINTER_MODES },
   mapCoords: { k: "mapCoords", t: "toggle", l: "§f§lCoordinates & facing" },
   mapContext: { k: "mapContext", t: "toggle", l: "§f§lSecond line§r §7(view, threats, the way to what you follow)" },
@@ -337,14 +342,16 @@ const current = (f, cfg, player) => (f.get ? f.get(cfg, player) : cfg[f.k]);
 const MAP_PRESETS = [
   { id: "auto", label: "Auto", sub: "Surface outside · Cave View under a roof", apply: (c) => { c.minimap = true; c.mapView = 0; } },
   { id: "explore", label: "2.5D Surface", sub: "Close · 2.5D Diorama", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 0; c.mapZoom = 1; } },
-  { id: "tactical", label: "Rei 2D", sub: "Close · Rei 2D Satellite", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 1; c.mapZoom = 1; } },
+  { id: "hd", label: "2.5D HD", sub: "Close · 2.5D HD shadows & detail", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 2; c.mapZoom = 1; } },
+  { id: "tactical", label: "Rei 2D", sub: "Close · Rei 2D Fast", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 1; c.mapZoom = 1; } },
   { id: "scanner", label: "Cave View", sub: "Rooms and tunnels at your height", apply: (c) => { c.minimap = true; c.mapView = 2; c.mapZoom = 1; } },
 ];
 
 export function mapPresetIndex(cfg) {
   if (cfg?.mapView === 0) return 0;
-  if (cfg?.mapView === 2) return 3;
-  if (cfg?.mapProjection === 1) return 2;
+  if (cfg?.mapView === 2) return 4;
+  if (cfg?.mapProjection === 2) return 2;
+  if (cfg?.mapProjection === 1) return 3;
   return 1;
 }
 
@@ -467,9 +474,9 @@ function showSideMap(player, back) {
 }
 
 function activeMapSummary(cfg, player) {
-  if (cfg.mapView === 0) return `Auto · ${zoomName(cfg)}`;
+  if (cfg.mapView === 0) return `Auto · ${engineName(cfg, player)} · ${zoomName(cfg)}`;
   if (cfg.mapView === 2) return "Cave View";
-  return `${resolveSurfaceEngine(cfg, player?.dimension?.id).badge} · ${zoomName(cfg)}`;
+  return `${engineName(cfg, player)} · ${zoomName(cfg)}`;
 }
 
 /** Points of the minimap, across and down. */
@@ -477,23 +484,30 @@ const sizeName = (cfg) => surfaceView(cfg).name.split(" ").at(-1);
 const zoomName = (cfg) => zoomOf(cfg).name;
 /** How many blocks the map shows from one side to the other: the one on the screen now. */
 const zoomSpan = (cfg) => strideOf(cfg) * surfaceView(cfg, cfg.giantMap ? FULL : undefined).cols;
-const engineName = (cfg, player) => (projectionMode(cfg, false, player?.dimension?.id) === "2.5D" ? "2.5D" : "Rei 2D");
+const engineName = (cfg, player) => resolveSurfaceEngine(cfg, player?.dimension?.id).badge;
 const liveMapLine = (cfg, player) =>
   `${inPlan(cfg, player) ? "Dungeon Map" : inCaveView(cfg, player) ? "Cave View" : `${engineName(cfg, player)} · ${zoomName(cfg)}`}`;
 const mapModeLine = (cfg) => (cfg.minimap ? `§f${cfg.mapView === 2 ? "Always on" : VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}` : "§cMap OFF");
 // Corners are stored as TL, TR, BL, BR; this walks them clockwise on the screen.
 const NEXT_CORNER = [1, 3, 0, 2], CORNER_ICON = ["corner_tl", "corner_tr", "corner_bl", "corner_br"];
 
+function fallbackNote(cfg, player) {
+  const reason = surfaceFallbackReason(cfg, player?.dimension?.id);
+  if (!reason) return "";
+  const live = resolveSurfaceEngine(cfg, player?.dimension?.id).short;
+  return reason === "nether" ? `${live} in Nether` : `${live} at ${zoomName(cfg)}`;
+}
+
 function mapStatusText(cfg, player) {
   if (!cfg.minimap) return "§c○ OFF§r";
   const shape = SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round";
   const frame = FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White";
   const sz = sizeName(cfg);
-  const summary = activeMapSummary(cfg, player);
   const chosen = surfaceEngineByIndex(cfg.mapProjection);
-  const fallback = cfg.mapView !== 2 && chosen.id === "relief" && (player?.dimension?.id === "minecraft:nether" || strideOf(cfg) > 2)
-    ? ` (Rei 2D ${player?.dimension?.id === "minecraft:nether" ? "in the Nether" : `at ${zoomName(cfg)}`})`
-    : "";
+  const fb = cfg.mapView !== 2 && !inCaveView(cfg, player) ? fallbackNote(cfg, player) : "";
+  const summary = cfg.mapView === 2 ? `Cave View (saved: ${chosen.short})` :
+    cfg.mapView === 0 ? `Auto · ${chosen.short} · ${zoomName(cfg)}` : `${chosen.short} · ${zoomName(cfg)}`;
+  const fallback = fb ? ` (${fb})` : "";
   return `§a● ON§r §7· ${summary}${fallback} · ${shape} (${frame}) · ${sz}`;
 }
 
@@ -638,8 +652,8 @@ const MAP_PAGE = page(
     choiceCard("Border", "mapFrameStyle", FRAME_SHORT, "White / Brass / Cyan / None", (cfg) => ICON(FRAME_ICON[cfg.mapFrameStyle ?? 0] ?? "frame_white")),
     choiceCard("Corner", "mapCorner", CORNER_NAMES, "Top right clears Hunger & Night Vision", (cfg) => ICON(CORNER_ICON[cfg.mapCorner] ?? CORNER_ICON[1]), (i) => NEXT_CORNER[i] ?? 1),
     switchCard("Compass", "mapCompass", "The needle on the map's corner", ICON("preset_explorer")),
-    form("Map Settings", "Look of the Surface, pointer & readout", ICON("options"), [
-      hdr("The Surface"), F.mapSharp, F.mapProjection,
+    form("Map Settings", "Render style, pointer & readout", ICON("options"), [
+      hdr("The Surface"), F.mapProjection,
       div(),
       hdr("You on the Map"), F.mapPointer, F.mapTap, F.mapDrag, F.deathTrail,
       div(),
@@ -1400,13 +1414,28 @@ export function openQuickWheel(player) {
 
   const mapWheelSpec = (p) => {
     const c = getCfg(p);
-    const inNether = p.dimension?.id === "minecraft:nether", cave = inCaveView(c, p);
-    const engine = engineName(c, p), view = c.minimap ? c.mapView ?? 0 : -1, corner = c.mapCorner ?? 1;
+    const dimId = p.dimension?.id ?? "", cave = inCaveView(c, p), plan = inPlan(c, p);
+    const chosen = surfaceEngineByIndex(c.mapProjection);
+    const live = resolveSurfaceEngine(c, dimId);
+    const nextEng = surfaceEngineByIndex(nextSurfaceEngineIndex(c.mapProjection));
+    const reason = surfaceFallbackReason(c, dimId);
+    const fb = fallbackNote(c, p);
+    const view = c.minimap ? c.mapView ?? 0 : -1, corner = c.mapCorner ?? 1;
     const card = (name, on, line) => `${name}${on ? " §aON" : ""}\n§7${line}`;
-    const now = inPlan(c, p) ? "Dungeon Map" : cave ? "Cave View" : "Surface";
+    const now = plan ? "Dungeon Map" : cave ? "Cave View" : "Surface";
+    const renderSub = !c.minimap ? `§7Next: ${nextEng.short}`
+      : view === 2 || (view === 0 && (cave || plan)) ? "§7For Surface"
+      : reason === "nether" ? `§eNether: ${live.short}`
+      : reason === "zoom" ? `§eZoom: ${live.short}`
+      : `§7Next: ${nextEng.short}`;
+    const center = view === -1 ? `§cMinimap OFF §7· Render: §b${chosen.short}`
+      : view === 2 ? `§7Cave View · Surface render: §b${chosen.short}`
+      : view === 0 && (cave || plan) ? `§7Auto (${now}) · Surface: §b${chosen.short}`
+      : fb ? `§7${view === 0 ? "Auto" : "Surface"} · §b${chosen.short} §e(${fb}) §7· ${zoomName(c)}`
+      : `§7${view === 0 ? "Auto" : "Surface"} · §b${chosen.short} §7· ${zoomName(c)}`;
     return {
       title: "Map Options",
-      center: ["§7Under a roof: Cave View. Outside: Surface", `§7Surface, always  §b${engine} · ${zoomName(c)}`, "§7Cave View, always, at your height"][view] ?? "§cThe minimap is off",
+      center,
       slots: [
         {
           slot: 0,
@@ -1416,17 +1445,10 @@ export function openQuickWheel(player) {
         },
         {
           slot: 1,
-          label: card("Surface", view === 1, inNether ? "Nether: 2D" : view === 1 ? `§bStyle: ${engine}` : "Always"),
+          label: card("Surface", view === 1, view === 1 ? "Always top view" : "Always"),
           icon: ICON("view_surface"),
           run: (pl) => {
             const mc = getCfg(pl);
-            const nether = pl.dimension?.id === "minecraft:nether";
-            if (mc.minimap && mc.mapView === 1) {   // already the surface: the tap changes how it is drawn
-              if (nether) return "stay";
-              const to2D = engineName(mc, pl) === "2.5D";
-              mc.mapProjection = to2D ? 1 : 0;
-              if (!to2D) mc.mapZoom = Math.min(2, mc.mapZoom || 1);
-            }
             mc.minimap = true;
             mc.mapView = 1;
             saveCfg(pl);
@@ -1444,7 +1466,18 @@ export function openQuickWheel(player) {
             return "stay";
           },
         },
-        fullMap(3)(p),
+        {
+          slot: 3,
+          label: `Render: §b${chosen.short}\n${renderSub}`,
+          icon: ICON("map"),
+          run: (pl) => {
+            const mc = getCfg(pl);
+            mc.mapProjection = nextSurfaceEngineIndex(mc.mapProjection);
+            mc.mapSharp = null;
+            saveCfg(pl);
+            return "stay";
+          },
+        },
         { slot: 4, label: "Legend\n§7Colours & signs", icon: ICON("legend"), run: (pl) => { openCaveLegend(pl, () => openQuickWheel(pl)); return "async"; } },
         whole(() => MAP_PAGE),
         mapSwitch(p),

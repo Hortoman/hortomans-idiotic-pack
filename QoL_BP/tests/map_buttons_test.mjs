@@ -26,7 +26,7 @@ const fault = (v, size = 22) => { const d = dials(v); if (d.length !== 1) return
 // ---- the map shows, the compass shows
 const bad = []; let n = 0;
 for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (const mapShape of [0, 1, 2]) for (const [what, cfg, used, os] of [
-  ["surface", {}], ["sharp land", { mapSharp: true }], ["far", { mapZoom: 5 }], ["middle", { mapZoom: 3 }], ["cave view", { mapView: 2 }], ["auto", { mapView: 0 }], ["slot 8 used", {}, [7]], ["slot 9 used", {}, [8]], ["6 to 9 used", {}, [5, 6, 7, 8]],
+  ["surface", {}], ["2.5D HD", { mapProjection: 2 }], ["far", { mapZoom: 5 }], ["middle", { mapZoom: 3 }], ["cave view", { mapView: 2 }], ["auto", { mapView: 0 }], ["slot 8 used", {}, [7]], ["slot 9 used", {}, [8]], ["6 to 9 used", {}, [5, 6, 7, 8]],
   ["buttons off", { hudButton: false }], ["map's own off", { mapQuick: false }], ["keyboard", {}, [], "Win10"], ["no border", { mapFrameStyle: 3 }]]) { const f = fault(see(player({ mapCorner, mapSize, mapShape, ...cfg }, used, os))); n++; if (f) bad.push(`${what} ${mapCorner}${mapSize}${mapShape}: ${f}`); }
 ok(!bad.length, `${n} states of the minimap: one compass in each, whole, with nothing of ours over it (${bad.slice(0, 4)})`);
 { const p = player({ mapSlice: true }); p.isSneaking = true; const a = dials(see(p, 20)).map(name)[0]; p.rot.y += 90; const b = dials(see(p, 3)).map(name)[0]; ok(!fault(see(p, 3)) && a !== b, `in the side view too, and it turns (${a}, ${b})`); }
@@ -76,9 +76,9 @@ ok(Object.values(room).every(([w, h]) => w <= 2.5 && h <= 2.5), `the map with it
 { const WAY = await import("./scripts/waypoints.js"), worst = {}; let seen = 0;
   const met = (q, r) => Math.max(0, Math.min(q.x + q.w - 2, r.x + r.w) - Math.max(q.x + 2, r.x)) * Math.max(0, Math.min(q.y + q.h - 2, r.y + r.h) - Math.max(q.y + 2, r.y)) / ((q.w - 4) * (q.h - 4));
   const dialMet = (q, r) => { let n = 0; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (Math.hypot(q.x + 2.5 + i - r.x - r.w / 2, q.y + 2.5 + j - r.y - r.h / 2) < 9.6) n++; return n / 144; };      // the compass is round
-  for (const mapSharp of [false, true]) for (const far of [900, 26, 20]) for (const mapShape of [0, 1, 2]) for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (let a = 0; a < 16; a++) {
-    const p = player({ mapShape, mapCorner, mapSize, mapSharp }), t = a * Math.PI / 8, way = { x: Math.round(Math.sin(t) * far), z: Math.round(-Math.cos(t) * far), y: 65, dim: "minecraft:overworld", pic: "star", name: "Far" }; WAY.setWaypoint(p, way);
+  for (const mapProjection of [0, 2]) for (const far of [900, 26, 20]) for (const mapShape of [0, 1, 2]) for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (let a = 0; a < 16; a++) {
+    const p = player({ mapShape, mapCorner, mapSize, mapProjection }), t = a * Math.PI / 8, way = { x: Math.round(Math.sin(t) * far), z: Math.round(-Math.cos(t) * far), y: 65, dim: "minecraft:overworld", pic: "star", name: "Far" }; WAY.setWaypoint(p, way);
     const v = see(p), on = v.pictures.filter((q) => /signs\/s(?!100$)\d+$/.test(q.texture)); seen += on.length;
-    for (const q of on) for (const r of [...rim(v), ...dials(v)]) { const m = (/compass/.test(r.texture) ? dialMet : met)(q, r), k = `shape ${mapShape}${mapSharp ? " sharp" : ""}`; if (m > (worst[k]?.[0] ?? 0)) worst[k] = [m, `corner ${mapCorner} size ${mapSize} far ${far} turn ${a} ${name(q)} ${name(r)}`]; } }
+    for (const q of on) for (const r of [...rim(v), ...dials(v)]) { const m = (/compass/.test(r.texture) ? dialMet : met)(q, r), k = `shape ${mapShape}${mapProjection === 2 ? " hd" : ""}`; if (m > (worst[k]?.[0] ?? 0)) worst[k] = [m, `corner ${mapCorner} size ${mapSize} far ${far} turn ${a} ${name(q)} ${name(r)}`]; } }
   ok(seen > 3400 && Object.values(worst).every(([m]) => m <= 0.15), `${seen} stickers at the rim and near it: at most ${(100 * Math.max(0, ...Object.values(worst).map(([m]) => m))).toFixed(0)} % of one under a button (${JSON.stringify(worst)})`); }
 console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);

@@ -267,14 +267,20 @@ function surface(rd, x, z) {
 }
 
 // The game's question for the top block passes through leaves, so from above a wood is a meadow with a leaf over every trunk.
-// The sharp map asks once more, in the height of the crowns: that of the trunk it has met near here, or what is usual for a tree.
+// 2.5D HD asks once more in the canopy band (known trunk top or s.y + TREETOP), and when leaves are hit probes 2 blocks higher
+// so tree crowns get real dome height (rim vs peak) with zero extra reads on open grass/paths/water.
 const SOIL = /^(grass|podzol|mycelium|moss|dirt|mud|snow|path|gravel|stone)$/;
 function crowned(rd, x, z, s) {
   if (!s || s.water || !SOIL.test(s.mat)) return s;
   const known = crowns.get(columnKey(x >> 2, z >> 2)), y = known > s.y + 1 ? known : s.y + TREETOP;
   if (y >= rd.max) return s;
   const k = readKind(rd, x, y, z);
-  return k.leaves ? record(k, y, 1, false) : s;
+  if (!k.leaves) return s;
+  if (y + 2 < rd.max) {
+    const hi = readKind(rd, x, y + 2, z);
+    if (hi.leaves) return record(hi, y + 2, 1, false);
+  }
+  return record(k, y, 1, false);
 }
 function foundCrown(rd, x, y, z) {
   const store = crowns.store;
@@ -751,7 +757,8 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "sq
   const dimId = dim.id;
   const nether = dimId === "minecraft:nether";
   const req = typeof engineArg === "string" ? engineArg : (engineArg ? "relief" : "rei2d");
-  const engineId = req === "relief" && z <= 2 && !nether ? "relief" : "rei2d";
+  const tilted = (req === "relief" || req === "hd") && z <= 2 && !nether;
+  const engineId = sharp ? (tilted ? "hd" : "hd2d") : (tilted ? "relief" : "rei2d");
   const kind = (nether ? "floor:" + py : "surface:" + z) + (sharp ? "#" : "");
   const store = surfaceOf(dimId, !!sharp);
   const far = z > 4 && !nether;            // drawn from the map's memory alone: it asks the world nothing
@@ -796,10 +803,10 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "sq
     return z > 2 && !s.water && recall(dimId, x, wz)?.tree || s;
   }) : job.values;
   if (sharp) {
-    const brush = brushOf(id, cols, rows, shape, sharp.geo), spec = { zoom: z, tilted: engineId === "relief", x0: px - hc * z, z0: pz - hr * z, place: dimId, feet: sharp.feet };
+    const brush = brushOf(id, cols, rows, shape, sharp.geo), spec = { zoom: z, tilted, x0: px - hc * z, z0: pz - hr * z, place: dimId, feet: sharp.feet };
     let made = brush.paint(samples, spec);
     inking = true;
-    if (brush.edges.length && readWalls(id, dim, brush.edges, px, pz, z, cols, rows)) made = brush.paint(samples, spec);
+    if (tilted && brush.edges.length && readWalls(id, dim, brush.edges, px, pz, z, cols, rows)) made = brush.paint(samples, spec);
     return job.base = { engine: engineId, revision, seen: memoryRevision(), lifts: made.lifts ?? [], grid: made.grid, text: made.text };
   }
   const { grid, lifts } = paintSurface(engineId, samples, { zoom: z, cols, dimId });
@@ -898,6 +905,9 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
     if (marker) parts.push(marker);
     lines.push(parts.join("  "));
   }
+  // Full Map readout sits directly under the frame above Minecraft's vanilla bottom actionbar:
+  // keep it on one compact line so it never collides with Zoo build progress or other actionbar text.
+  if (cfg?.giantMap && lines.length === 2 && !lines[1].includes("\n")) return lines.join("  §7·  ");
   return lines.join("\n");
 }
 
@@ -992,7 +1002,7 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
   return { sharp: !!win.sharp, gridText: gridToText(grid), signs: signs?.text ?? "", hostiles, modeLabel: isZoo(dim.id) ? `§e${placeName(at.x, at.y, at.z, dim.id)}` : dimLabel(dim.id), projection: engine.projection, engine: engine.id, detector: null };
 }
 
-const TREETOP = 5;                     // over the ground: in the leaves of every common tree
+const TREETOP = 4;                     // over the ground: in the leaves of oak, birch, spruce, acacia, jungle & cherry trees
 // One note for the map's memory: the ground, and whether a tree stands over it.
 function lookAt(store, rd, x, z) {
   crowns = store.crowns; inking = !!crowns;

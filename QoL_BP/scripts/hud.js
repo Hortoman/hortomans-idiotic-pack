@@ -89,18 +89,21 @@ const withNote = (ctx, cfg, note) => (note && cfg.mapContext !== false ? `${ctx}
 function composeBar(ctxText, player, tick, code, szCode = "0") {
   const parts = [];
   if (ctxText) parts.push(ctxText);
-  try {
-    const m = meterBar(player, tick);
-    if (m) parts.push(m);
-  } catch (e) { warnOnce("meter", e); }
-  try {
-    const m = poopLine(player, tick);
-    if (m) parts.push(m);
-  } catch (e) { warnOnce("poop-meter", e); }
-  try {
-    const t = getCfg(player).eventTimer === false ? -1 : eventTimerLeft(player.id);
-    if (t >= 0) parts.push(`§7Event §e${Math.floor(t / 1200)}:${String(Math.floor((t % 1200) / 20)).padStart(2, "0")}`);
-  } catch (e) { warnOnce("timer-line", e); }
+  // While the centered Full Map (HR) is open, keep its readout compact so it stays clear of the vanilla bottom actionbar.
+  if (code !== "HR") {
+    try {
+      const m = meterBar(player, tick);
+      if (m) parts.push(m);
+    } catch (e) { warnOnce("meter", e); }
+    try {
+      const m = poopLine(player, tick);
+      if (m) parts.push(m);
+    } catch (e) { warnOnce("poop-meter", e); }
+    try {
+      const t = getCfg(player).eventTimer === false ? -1 : eventTimerLeft(player.id);
+      if (t >= 0) parts.push(`§7Event §e${Math.floor(t / 1200)}:${String(Math.floor((t % 1200) / 20)).padStart(2, "0")}`);
+    } catch (e) { warnOnce("timer-line", e); }
+  }
   try {
     const diag = diagHudLine?.(player);
     if (diag) parts.push(diag);
@@ -456,7 +459,8 @@ function drawTick(player, tick, roster) {
   const prevRot = lastRotTick.get(id) ?? -999;
   const activeShapeIdx = isSlice || giant ? 2 : (cfg.mapShape ?? 0);
   const activeStyle = cfg.mapFrameStyle ?? 0;
-  const activeEngine = resolveSurfaceEngine(cfg, dimId).id + (sharpFor(cfg) ? "~" : "");
+  const resolvedEng = resolveSurfaceEngine(cfg, dimId);
+  const activeEngine = `${resolvedEng.id}:${resolvedEng.tilted ? "3" : "2"}${sharpFor(cfg) ? "~" : ""}`;
   const wantBezel = activeStyle >= 3 ? -1 : (giant ? activeStyle : activeShapeIdx * 3 + activeStyle);
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
     (bezelLast.get(id) ?? -1) !== wantBezel ||
