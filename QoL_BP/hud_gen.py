@@ -142,18 +142,8 @@ def arrow_controls():
     return ctrls
 
 
-def animated_compass_controls(corner_code: str):
-    """16-frame animated pixel-art brass pocket compass placed beside corner minimap."""
-    is_right = corner_code in ("TR", "BR")
-    af = "top_left" if is_right else "top_right"
-    at = "top_right" if is_right else "top_left"
-    ox = -4 if is_right else 4
-    # eff 40 + 22 = 62: over every look of its button (58 to 60), so that nothing of ours can lie on it
-    return [{"compass@hud.qol_compass": {"size": [COMPASS, COMPASS], "layer": 22, "anchor_from": af, "anchor_to": at, "offset": [ox, 0]}}]
-
-
 def compass_frames():
-    """The sixteen pictures, written once: each fills whatever size it is given."""
+    """The pixel-art brass pocket compass, sixteen pictures written once: each fills whatever size it is given."""
     return {"type": "panel", "size": [COMPASS, COMPASS], "controls": [
         {f"compass_{i:02d}": {
             "type": "image", "texture": f"textures/ui/qol_compass_{i:02d}", "size": ["100%", "100%"], "keep_ratio": True,
@@ -349,8 +339,6 @@ def unified_map_controls(prefix: str, w: int, h: int, scale: float, dx: float, c
                     }
                 })
     ctrls.extend(compass_labels(is_huge=is_huge))
-    if not is_huge:
-        ctrls.extend(animated_compass_controls(corner_code))
     ctrls.extend(arrow_controls())
     return ctrls
 
@@ -461,6 +449,7 @@ MINI_BTN = [26, 26]  # what a thumb can hit; the sign in its middle is smaller (
 ZOOM_SIGN, HIDE_SIGN = [15.75, 13.5], [12, 9]  # 21 x 18 and 16 x 12 points, three quarters of a unit each
 ZOOM_KEYS = ((7, "\u00a7e\u00a73"), (6, "\u00a7e\u00a74"))
 HIDE_KEYS = ((7, "\u00a7e\u00a75"), (6, "\u00a7e\u00a76"))
+OPEN_KEYS = ((7, "\u00a7b\u00a7f"), (6, "\u00a7b\u00a7g"), (5, "\u00a7b\u00a7h"))  # a tap on the map itself: the Full Map
 SHOW_KEYS = ((8, "\u00a7e\u00a77"), (7, "\u00a7e\u00a78"), (6, "\u00a7e\u00a79"))
 ME_KEYS = ((8, "\u00a7d\u00a72"), (9, "\u00a7d\u00a73"))
 PIN_KEYS = ((7, "\u00a7d\u00a79"), (6, "\u00a7d\u00a7b"))
@@ -468,11 +457,14 @@ PIN_KEYS = ((7, "\u00a7d\u00a79"), (6, "\u00a7d\u00a7b"))
 FULL_BTN, FULL_X, FULL_Y, FULL_PITCH = [24, 24], 124, 28, 26
 ZOOM_STEPS = [f"\u00a7b\u00a7{c}" for c in "abcde"]
 SUB, TITLE = "#hud_subtitle_text_string", "#hud_title_text_string"
-SQUARE = "\u00a7e\u00a72"  # the map is square
 
 
 def has(prop: str, token: str):
     return f"(not (({prop} - '{token}') = {prop}))"
+
+
+# What tells the three shapes of the minimap apart (hud.js, setMapTokens).
+MAP_SHAPES = {"circ": [f"(({SUB} - '\u00a7e\u00a71') = {SUB})", f"(({SUB} - '\u00a7e\u00a72') = {SUB})"], "hex": [has(SUB, "\u00a7e\u00a71")], "sq": [has(SUB, "\u00a7e\u00a72")]}
 
 
 def visible_when(*conditions):
@@ -518,31 +510,49 @@ def bare_states(size, signs=(), rest=None):
 # Android's own three buttons are 18 x 18, 19.4 apart, one unit below the edge: ours are the next to the right and to the left.
 TOP_SIZE, TOP_X, TOP_Y = [18, 18], 39, 1
 MAP_BTN = 30  # what a thumb can hit, round the 22 px compass
-COMPASS, COMPASS_GAP, COMPASS_TUCKED = 22, 4, 16  # tucked: the map is hidden, the compass alone brings it back
+COMPASS, COMPASS_TUCKED = 22, 16  # tucked: the map is hidden, the compass alone brings it back
 
 
-def map_button_place(corner: str, size_px: int):
-    """Centre of the compass that stands beside the map, as anchor and offset of a control centred there."""
-    anchor, ox, oy, _ = CORNERS[corner]
-    beside = size_px + COMPASS_GAP + COMPASS / 2
-    x = ox + beside if "left" in anchor else ox - beside
-    y = oy + COMPASS / 2 if "top" in anchor else oy - size_px + COMPASS / 2
-    return anchor, [x, y]
+# How far the drawn edge of the map lies from its middle towards a corner, in parts of its size (measured on the frame pictures, 128 points wide). A square one: to its sides.
+RIM = {"circ": 0.461, "hex": 0.414, "sq": 0.461}
+COMPASS_SEEN, OVER, SCREEN_LEFT = 9.6, 3, MINI_BTN[0] / 2 + 0.1  # half of what is drawn of the compass; how far a button reaches over the edge; no field begins outside the screen
 
 
-def rim_places(corner: str, size_px: int, square: bool = False):
-    """Where zoom and hide lie, from the middle of the map. At the top: its two lower corners. At the bottom those belong to the hotbar: there its two outer ones, away from the compass.
-    A square map has land in its corners and the pointer of a waypoint: there they stand beside it, under the compass."""
-    if square:
-        beside, top = (size_px + COMPASS) / 2 + COMPASS_GAP, (COMPASS - size_px) / 2
-        first = top + (MAP_BTN + MINI_BTN[1]) / 2
-        return [[beside if corner[1] == "l" else -beside, y] for y in (first, first + MINI_BTN[1])]
-    x, y = size_px / 2 - 3, size_px / 2 - 5
-    left = -(x - 1) if corner[1] == "l" else -x     # a map at the left edge of the screen: the sign stays on it
-    if corner[0] == "t":
-        return [left, y], [x, y]
-    out = left if corner[1] == "l" else x
-    return [out, -y], [out, y]
+def button_places(corner: str, size_px: int, shape: str):
+    """Where the map's buttons lie, from its middle: compass, zoom, hide, one in each corner. The compass has the upper corner towards the middle of the screen; the fourth corner stays free, the one nearest to the edge or to the hotbar.
+    Round a circle or a hexagon they fill what its square leaves empty and reach a little over its edge; on a square map they lie in its corners and reach a little out of them. map_signs.js holds the same sums (buttonPlaces)."""
+    half, rim, left, top = size_px / 2, RIM[shape] * size_px, corner[1] == "l", corner[0] == "t"
+    if shape == "sq":
+        dial, sign = half - COMPASS_SEEN, lambda w, h: (half - w / 2, half - h / 2)
+    else:
+        dial = (rim + COMPASS_SEEN - OVER) / 2 ** 0.5
+        sign = lambda w, h: ((rim - OVER) / 2 ** 0.5 + (w + h) / 4,) * 2
+    (zx, zy), (hx, hy) = sign(*ZOOM_SIGN), sign(*HIDE_SIGN)
+    if top:
+        zoom, hide = [-zx, zy], [hx, hy]
+    else:
+        zoom, hide = [-zx if left else zx, -zy], [-hx if left else hx, hy]
+    if left:
+        for at in (zoom, hide):
+            at[0] = max(at[0], SCREEN_LEFT - CORNERS[corner][1] - half)
+    return [[round(x, 2), round(y, 2)] for x, y in ([dial if left else -dial, -dial], zoom, hide)]
+
+
+def tap_fields(size_px: int, shape: str, corner: str = ""):
+    """Where a tap on the map itself opens the Full Map: x, y from its middle, width, height. A cross between the fields of the three buttons, so that no field lies over another and nothing depends on which the game asks first.
+    The same for all four corners; with a corner, the one corner of a square map that has no button."""
+    places = [button_places(c, size_px, shape) for c in CORNERS]
+    a, b = (min(abs(at[i]) - f / 2 for p in places for at, f in zip(p, (MAP_BTN, *MINI_BTN))) for i in (0, 1))
+    wide = high = RIM[shape] * size_px
+    if corner:
+        down, right = (1 if corner[0] == "b" else -1), (-1 if corner in ("tl", "br") else 1)
+        return [[round(v, 2) for v in (right * (a + wide) / 2, down * (b + high) / 2, wide - a, high - b)]]
+    if shape == "circ":
+        wide, high = (wide ** 2 - b ** 2) ** 0.5, (high ** 2 - a ** 2) ** 0.5
+    elif shape == "hex":                                     # flat at the top, a point at each side
+        wide, high = 0.461 * size_px - b / 3 ** 0.5, 0.398 * size_px
+    y, h = (b + high) / 2, high - b
+    return [[round(v, 2) for v in f] for f in ((0, 0, 2 * wide, 2 * b), (0, -y, 2 * a, h), (0, y, 2 * a, h))]
 
 
 # The ability of the gun in the hand (T52): right edge, a little under the middle, where the right thumb is. hud_buttons.js holds the same letters.
@@ -563,23 +573,16 @@ def add_buttons(d, ctrl):
         "controls": plate_states(TOP_SIZE, "qol_btn_top", [("qol_sign_wheel", TOP_SIZE, None, False)]),
         "bindings": visible_when(has(SUB, "\u00a7d\u00a71"), not_huge),
     })
-    # The three looks are the same for all 24 places, so they are written once.
-    looks = bare_states([MAP_BTN, MAP_BTN], [("qol_sign_map", [26, 26], "\u00a7d\u00a7c", True)], MAP_BTN)
-    for state in looks:
+    # The map button: a soft shadow under the compass (which is drawn above it), or a map sign when the compass is off. Written once, like zoom and hide; the corners are below.
+    for state in bare_states([MAP_BTN, MAP_BTN], [("qol_sign_map", [22, 22], "\u00a7d\u00a7c", True)], MAP_BTN):
         for k, v in state.items():
             d[f"qol_map_btn_{k}"] = v
-    # The map button: a soft shadow under the compass (which is drawn above it), or a map sign when the compass is off.
-    size = [MAP_BTN, MAP_BTN]
-    for c in CORNERS:
-        code_c = CORNERS[c][3]
-        for sz_code, (size_px, _) in SIZES.items():
-            anchor, (x, y) = map_button_place(c, size_px)
-            for slot, code in MAP_KEYS:
-                add(f"qol_map_btn_{c}_{sz_code}_{code}", {
-                    **slot_button(size, [round(x, 2), round(y, 2)], slot, anchor, "center"),
-                    "controls": [{f"{k}@hud.qol_map_btn_{k}": {}} for k in ("def", "hvr", "prs")],
-                    "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), has(TITLE, f"qolmap{code_c}{sz_code}")),
-                })
+    for slot, code in MAP_KEYS:
+        d[f"qol_map_btn_k{slot}"] = {
+            **slot_button([MAP_BTN, MAP_BTN], [0, 0], slot, "center", "center"),
+            "controls": [{f"{k}@hud.qol_map_btn_{k}": {}} for k in ("def", "hvr", "prs")],
+            "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}")),
+        }
     signs = [(f"qol_sign_{n}{tail}", GUN_BTN, f"\u00a7d\u00a7{c}", False) for n, on, off in GUN_SIGNS for tail, c in (("", on), ("_off", off))]
     for state in plate_states(GUN_BTN, "qol_btn_gun", signs):
         for k, v in state.items():
@@ -606,9 +609,9 @@ def add_buttons(d, ctrl):
     full("opt", MAP_KEYS[0][1], MAP_KEYS[0][0], 0, [("menu/options", 18, None)], f"\u00a7d\u00a7{MAP_KEYS[0][1]}")
 
 
-    # Zoom and hide sit on two corners of the square round the map, where a round one leaves room, and beside a square one: no plates. Every corner and size shows the same buttons.
+    # One button in each corner of the map (button_places), no plates. Every corner, size and shape shows the same ones.
     small = [(f"qol_rim_zoom_{i + 1}", ZOOM_SIGN, tok, False) for i, tok in enumerate(ZOOM_STEPS)]
-    for kind, signs, keys, shadow in (("zoom", small, ZOOM_KEYS, None), ("hide", [("qol_rim_hide", HIDE_SIGN, None, False)], HIDE_KEYS, None),
+    for kind, signs, keys, shadow in (("zoom", small, ZOOM_KEYS, None), ("open", [], OPEN_KEYS, None), ("hide", [("qol_rim_hide", HIDE_SIGN, None, False)], HIDE_KEYS, None),
                                       ("show", [("qol_sign_map", MINI_BTN, "\u00a7d\u00a7c", True)], SHOW_KEYS, 22)):
         for state in bare_states(MINI_BTN, signs, shadow):
             for k, v in state.items():
@@ -619,17 +622,31 @@ def add_buttons(d, ctrl):
                 "controls": [{f"{k}@hud.qol_mini_{kind}_{k}": {}} for k in ("def", "hvr", "prs")],
                 "bindings": visible_when(has(SUB, tok)),
             }
+    # A tap on the map itself. It shows nothing but the pale ring under the finger.
+    def taps(name, fields):
+        for slot, _ in OPEN_KEYS:
+            d[f"{name}_k{slot}"] = {"type": "panel", "size": ["100%", "100%"], "controls": [
+                {f"tap{i}@hud.qol_mini_open_k{slot}": {"size": [w, h], "offset": [x, y]}} for i, (x, y, w, h) in enumerate(fields)]}
+    for sz_code, (size_px, _) in SIZES.items():
+        for shape in MAP_SHAPES:
+            taps(f"qol_tap_{sz_code}_{shape}", tap_fields(size_px, shape))
+        for c in CORNERS:
+            if c == "bl":                                  # there the map lies on the game's own stick (hud_buttons.js, STICK)
+                continue
+            taps(f"qol_tap_{sz_code}_{c}", tap_fields(size_px, "sq", c))
     for c in CORNERS:
         anchor, _, _, code_c = CORNERS[c]
         for sz_code, (size_px, _) in SIZES.items():
-            for square in (False, True):
-                shape = has(SUB, SQUARE) if square else f"(({SUB} - '{SQUARE}') = {SUB})"
-                add(f"qol_mini_signs_{c}_{sz_code}{'_sq' if square else ''}", {
+            for shape, when in MAP_SHAPES.items():
+                dial, zoom, hide = button_places(c, size_px, shape)
+                add(f"qol_mini_signs_{c}_{sz_code}_{shape}", {
                     "type": "panel", "size": [size_px, size_px], "layer": 0, "anchor_from": anchor, "anchor_to": anchor,
                     "offset": list(CORNERS[c][1:3]),
-                    "controls": [{f"{kind}_{slot}@hud.qol_mini_{kind}_k{slot}": {"offset": at}}
-                                 for kind, keys, at in zip(("zoom", "hide"), (ZOOM_KEYS, HIDE_KEYS), rim_places(c, size_px, square)) for slot, _ in keys],
-                    "bindings": visible_when(has(TITLE, f"qolmap{code_c}{sz_code}"), shape),
+                    "controls": [*({f"{kind}_{slot}@hud.{base}{slot}": {"offset": at}}
+                                   for kind, base, keys, at in (("map", "qol_map_btn_k", MAP_KEYS, dial), ("zoom", "qol_mini_zoom_k", ZOOM_KEYS, zoom), ("hide", "qol_mini_hide_k", HIDE_KEYS, hide)) for slot, _ in keys),
+                                 *({f"{name}@hud.{name}": {}} for slot, _ in (OPEN_KEYS if c != "bl" else ()) for name in (f"qol_tap_{sz_code}_{shape}_k{slot}", *([f"qol_tap_{sz_code}_{c}_k{slot}"] if shape == "sq" else []))),
+                                 {"compass@hud.qol_compass": {"size": [COMPASS, COMPASS], "layer": 62, "anchor_from": "center", "anchor_to": "center", "offset": dial}}],
+                    "bindings": visible_when(has(TITLE, f"qolmap{code_c}{sz_code}"), *when),
                 })
         # Hidden: the one thing left of the map, in its corner: a small compass.
         side, edge = (1 if "left" in anchor else -1), (1 if "top" in anchor else -1)

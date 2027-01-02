@@ -25,7 +25,7 @@ import { renderSide, heightRange } from "./sidemap.js";
 import { isMenuOpen, mapDue, setMenuOpen } from "./hud.js";
 import { freeName } from "./waypoints.js";
 import { showForm } from "./forms.js";
-import { MENU_ITEM, MENU_SLOT, initMenuItem, readPress, ridden, setGunState, setMountTest, settleMenuItem, wantsItem } from "./hud_buttons.js";
+import { MENU_ITEM, MENU_SLOT, initMenuItem, readPress, ridden, setGunState, setMountTest, settleMenuItem, wantsItem, whenStill } from "./hud_buttons.js";
 import { MOUNTS, tame } from "./mounts.js";
 import { befriend } from "./phoenix_nest.js";
 import { hurry } from "./phoenix_egg.js";
@@ -292,7 +292,8 @@ const F = {
   gunButtonAt: { k: "gunButtonAt", t: "choice", l: "§f§lPlace of the gun button", opts: ["Right, above the hotbar", "Left, above the hotbar", "Top, beside the wheel"] },
   gunButton: { k: "gunButton", t: "toggle", l: "§f§lGun button§r §7(the ability of the gun in your hand; keep slot 8 empty)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(the compass; keep slot 8 empty)" },
-  mapQuick: { k: "mapQuick", t: "toggle", l: "§f§lZoom and hide buttons§r §7(beside the map; keep slots 6 and 7 empty)" },
+  mapTap: { k: "mapTap", t: "toggle", l: "§f§lTap the small map to open the Full Map§r §7(not at the lower left, where the stick is; off if your thumb opens it while you look round; keep slot 5 empty)" },
+  mapQuick: { k: "mapQuick", t: "toggle", l: "§f§lZoom and hide buttons§r §7(on corners of the map; keep slots 6 and 7 empty, and 5 too if a tap opens the map)" },
   menuItem: { k: "menuItem", t: "toggle", l: "§f§lPack Menu item§r §7(in your bag: use it for the wheel)", get: (c, p) => wantsItem(p) },
   rush: { k: "rush", t: "toggle", l: "§f§lBuild land faster while I stand still§r §7(Mars, Zoo)", get: (c) => c.rush === true, tip: "The game stutters while it works; move or turn and it stops at once." },
   jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTarget at the top§r §7(name & health; off: above the hotbar)" },
@@ -635,11 +636,11 @@ const MAP_PAGE = page(
     choiceCard("Shape", "mapShape", SHAPE_SHORT, "Round / Hex / Square", (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round")),
     choiceCard("Border", "mapFrameStyle", FRAME_SHORT, "White / Brass / Cyan / None", (cfg) => ICON(FRAME_ICON[cfg.mapFrameStyle ?? 0] ?? "frame_white")),
     choiceCard("Corner", "mapCorner", CORNER_NAMES, "Top right clears Hunger & Night Vision", (cfg) => ICON(CORNER_ICON[cfg.mapCorner] ?? CORNER_ICON[1]), (i) => NEXT_CORNER[i] ?? 1),
-    switchCard("Compass", "mapCompass", "The needle beside the minimap", ICON("preset_explorer")),
+    switchCard("Compass", "mapCompass", "The needle on the map's corner", ICON("preset_explorer")),
     form("Map Settings", "Look of the Surface, pointer & readout", ICON("options"), [
       hdr("The Surface"), F.mapSharp, F.mapProjection,
       div(),
-      hdr("You on the Map"), F.mapPointer, F.mapDrag, F.deathTrail,
+      hdr("You on the Map"), F.mapPointer, F.mapTap, F.mapDrag, F.deathTrail,
       div(),
       hdr("Under the Map"), F.mapCoords, F.mapContext,
     ]),
@@ -1565,11 +1566,12 @@ export function handleHotbarSlotSelect(ev) {
       if (ev.itemStack && ev.itemStack.typeId !== MENU_ITEM) return false;
     }
     try { player.selectedSlotIndex = Number.isInteger(press.from) && press.from >= 0 && press.from < MENU_SLOT ? press.from : 0; } catch {}
-    if (["me", "zoom", "hide", "show", "pin"].includes(press.button)) {
+    if (["me", "zoom", "hide", "show", "pin", "open"].includes(press.button)) {
       if (now - (lastPress.get(player.id) ?? -20) < 3) return true;
       lastPress.set(player.id, now);
       if (press.button === "me") panHome(player.id);
       else if (press.button === "zoom") cycleMapZoom(player);
+      else if (press.button === "open") whenStill(player, () => { const c = getCfg(player); if (c.minimap && !isMenuOpen(player.id) && !c.giantMap && c.giantLayer == null) toggleGiant(player, c); });
       else if (press.button === "pin") { pinOnMap(player); mapDue(player.id); }
       else toggleMinimap(player, cfg);
       return true;
