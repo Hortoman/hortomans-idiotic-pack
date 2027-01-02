@@ -8,7 +8,7 @@
 - **Zoo Map wheel and Tame One beside you** · Zoo. Direct doors to Pantheon and Archive from the Zoo Map wheel; Tame One spawns beside you per player and keeps your last animal on failure. *Try:* wheel > Zoo Map > Pantheon, and Tame One in the Insect House.
 
 ## Smaller things
-- **Martian exo suit** · Ares & weapons. Muted shark mouth on the helmet, +2 armour toughness per piece, and Tantalum Upgrade now upgrades diamond gear.
+- **Martian exo suit** · Ares & weapons. Muted shark mouth on the helmet, +2 armour toughness per piece, and the Tantalum Upgrade now takes diamond armour, sword and axe, **no longer netherite**.
 - **Pet gun aliens** · Ares & weapons. Shots now hurt the great bosses.
 - **Map readability** · Maps. Mended small marks, cave ore signs, and white/blue player arrow.
 - **Zoo menu split** · Zoo. Repair & Diagnostics moved apart from travel on the Zoo page.
@@ -21,7 +21,7 @@
 
 ## Technical details
 **Tested, and how**
-- Mock tests and local official Bedrock server: verified on the generated candidate build (exact counts in release verification).
+- Mock tests (147 of 147) and the official Bedrock server: all 289 creatures load; map, island travel, zoo light and Tame One probed by script.
 - In the game: nothing yet.
 
 **If you work on the pack, you may run into this**
