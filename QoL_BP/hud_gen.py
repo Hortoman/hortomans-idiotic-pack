@@ -453,6 +453,13 @@ def slot_button(size, offset, slot=9, anchor_from="top_middle", anchor_to="top_m
 
 # The map button: slot 8, or slot 9 (the wheel) while slot 8 holds something. hud_buttons.js holds the same codes.
 MAP_KEYS = ((8, "4"), (9, "5"))
+# The map's own buttons (make_map_buttons.py draws their signs). hud_buttons.js says which shows and holds the same letters: slot -> token.
+MINI_BTN, MINI_PITCH = [26, 26], 26
+ZOOM_KEYS = ((7, "\u00a7e\u00a73"), (6, "\u00a7e\u00a74"))
+HIDE_KEYS = ((7, "\u00a7e\u00a75"), (6, "\u00a7e\u00a76"))
+SHOW_KEYS = ((8, "\u00a7e\u00a77"), (7, "\u00a7e\u00a78"), (6, "\u00a7e\u00a79"))
+ME_KEYS = ((8, "\u00a7d\u00a72"), (9, "\u00a7d\u00a73"))
+ZOOM_STEPS = [f"\u00a7b\u00a7{c}" for c in "abcde"]
 SUB, TITLE = "#hud_subtitle_text_string", "#hud_title_text_string"
 
 
@@ -557,6 +564,59 @@ def add_buttons(d, ctrl):
                 for state, tex in (("def", "qol_dock_btn"), ("hvr", "qol_dock_btn"), ("prs", "qol_tab_active"))
             ],
             "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), has(TITLE, "qolmapHRh")),
+        })
+
+
+    # Beside the minimap, in one column with the compass: the zoom, and hide. Every corner and size shows the same four buttons.
+    far = [(f"qol_sign_far_{i + 1}", MINI_BTN, tok, False) for i, tok in enumerate(ZOOM_STEPS)]
+    for kind, signs, keys in (("zoom", far, ZOOM_KEYS), ("hide", [("qol_sign_hide", MINI_BTN, None, False)], HIDE_KEYS), ("show", [("qol_sign_map", MINI_BTN, None, False)], SHOW_KEYS)):
+        for state in plate_states(MINI_BTN, "qol_btn_mini", signs):
+            for k, v in state.items():
+                d[f"qol_mini_{kind}_{k}"] = v
+        for slot, tok in keys:
+            d[f"qol_mini_{kind}_k{slot}"] = {
+                **slot_button(MINI_BTN, [0, 0], slot),
+                "controls": [{f"{k}@hud.qol_mini_{kind}_{k}": {}} for k in ("def", "hvr", "prs")],
+                "bindings": visible_when(has(SUB, tok)),
+            }
+    for c in CORNERS:
+        anchor, _, _, code_c = CORNERS[c]
+        for sz_code, (size_px, _) in SIZES.items():
+            _, (x, y) = map_button_place(c, size_px)
+            down = MINI_PITCH if "top" in anchor else -MINI_PITCH
+            add(f"qol_mini_col_{c}_{sz_code}", {
+                "type": "panel", "size": MINI_BTN, "layer": 58, "anchor_from": anchor, "anchor_to": "center",
+                "offset": [round(x, 2), round(y + down, 2)],
+                "controls": [{f"{kind}_{slot}@hud.qol_mini_{kind}_k{slot}": {"offset": [0, down * i]}}
+                             for i, (kind, keys) in enumerate((("zoom", ZOOM_KEYS), ("hide", HIDE_KEYS))) for slot, _ in keys],
+                "bindings": contains_binding(TITLE, f"qolmap{code_c}{sz_code}"),
+            })
+        # Hidden: the one thing left of the map, in its corner.
+        side, edge = (1 if "left" in anchor else -1), (1 if "top" in anchor else -1)
+        add(f"qol_mini_back_{c}", {
+            "type": "panel", "size": MINI_BTN, "layer": 58, "anchor_from": anchor, "anchor_to": "center",
+            "offset": [side * (abs(CORNERS[c][1]) + 13), edge * (abs(CORNERS[c][2]) + 13)],
+            "controls": [{f"show_{slot}@hud.qol_mini_show_k{slot}": {}} for slot, _ in SHOW_KEYS],
+            "bindings": contains_binding(TITLE, f"qolmapOFF{code_c}"),
+        })
+    # On the Full Map: the zoom under its options, and a target that brings the map back over the player. The target takes the place of the
+    # options, or of the \u00d7 when slot 8 is in use.
+    for slot, tok in ZOOM_KEYS:
+        add(f"qol_fullmap_zoom_btn_{slot}", {
+            **slot_button(MINI_BTN, [-114, 55], slot),
+            "controls": [{f"{k}@hud.qol_mini_zoom_{k}": {}} for k in ("def", "hvr", "prs")],
+            "bindings": visible_when(has(SUB, tok), has(TITLE, "qolmapHRh")),
+        })
+    for slot, tok in ME_KEYS:
+        add(f"qol_fullmap_me_btn_{slot}", {
+            **slot_button([24, 24], [-114 if slot == 8 else 114, 28], slot),
+            "controls": [
+                {state: {"type": "image", "texture": f"textures/ui/{tex}", "size": [24, 24], "layer": 1, "controls": [
+                    {"sign": {"type": "image", "texture": "textures/ui/qol_sign_me", "size": [18, 18], "layer": 1,
+                              "anchor_from": "center", "anchor_to": "center"}}]}}
+                for state, tex in (("def", "qol_dock_btn"), ("hvr", "qol_dock_btn"), ("prs", "qol_tab_active"))
+            ],
+            "bindings": visible_when(has(SUB, tok), has(TITLE, "qolmapHRh")),
         })
 
 
@@ -722,7 +782,7 @@ def build():
             close_state("hvr", "qol_dock_btn", [1, 0.85, 0.3]),
             close_state("prs", "qol_tab_active", [1, 0.4, 0.4]),
         ],
-        "bindings": contains_binding("#hud_title_text_string", "qolmapHRh"),
+        "bindings": visible_when(has(TITLE, "qolmapHRh"), f"(({SUB} - '{ME_KEYS[1][1]}') = {SUB})"),
     }
     ctrl.append({"qol_fullmap_close_btn@hud.qol_fullmap_close_btn": {}})
 

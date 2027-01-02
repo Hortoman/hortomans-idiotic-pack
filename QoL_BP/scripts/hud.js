@@ -18,7 +18,7 @@ import { splats } from "./stink.js";
 import { gloomSign } from "./gloom.js";
 import { meterBar, idiotDirty, idiotFx, idiotFxLevel, idiotMsgActive } from "./idiot.js";
 import { isZooBuilding } from "./zoo.js";
-import { buttonCodes, buttonsForget } from "./hud_buttons.js";
+import { buttonCodes, buttonsForget, codeToken } from "./hud_buttons.js";
 import { formForget } from "./forms.js";
 
 // Hoisted with var so pack_diag.js can register safely even if zoo.js evaluates it before hud.js finishes.
@@ -125,7 +125,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     `${sh >= 0 ? `\u00a7r\u00a7e\u00a7${sh}` : ""}` +
     `${bz >= 0 ? `\u00a7r\u00a7b\u00a7${bz}` : ""}` +
     `${plate ? `\u00a7r\u00a7h\u00a7${plate}` : ""}` +
-    [...hb].map((c) => `\u00a7r\u00a7d\u00a7${c}`).join("");
+    [...hb].map(codeToken).join("");
   const prev = lastTitle.get(id);
   // Compare the wire payload, not just the grid: all animation tokens live
   // in the subtitle. Short-lived blanks must never suppress a normal title.
@@ -135,7 +135,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   lastTitle.set(id, { text, bar, subtitle, tick, persistent: opts === TITLE_OPTS });
   lastDiag.set(id, {
     prefix: text.slice(0, 9),
-    projection: text === "qolmapOFF" && !menuOpen.has(id) ? "Off" : projection,
+    projection: text.startsWith("qolmapOFF") && !menuOpen.has(id) ? "Off" : projection,
     titleLen: text.length,
     barLen: bar.length,
     arrow: arrowLast.get(id) ?? -1,
@@ -362,6 +362,7 @@ function drawTick(player, tick, roster) {
   try { dun = stepDungeon(player, tick); } catch (e) { warnOnce("dungeon-step", e); }
   const auto = (cfg.mapView ?? 0) === 0, planned = !!dun?.on && auto && !(giant && !isSlice && cfg.giantLayer != null);
   const mode = planned ? (isSlice ? "dungeon-cut" : "dungeon") : isSlice ? "slice" : "flat";
+  const surface = (giant || !!cfg.minimap) && mode === "flat" && (giant && cfg.giantLayer != null ? cfg.giantLayer === "surface" : pickView(player, cfg) !== "sonar");
   const still = isSlice || (planned && giant);   // the player is not in the middle of the picture, or it does not turn with them
   const view = giant ? HUGE : miniView(cfg);
   const out = player.onScreenDisplay;
@@ -402,7 +403,7 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !isSlice && !giant && cfg.mapCompass !== false });
+  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !isSlice && !giant && cfg.mapCompass !== false, zoomable: surface });
   const buttonsChanged = (hudBtnLast.get(id) ?? "") !== wantHudBtn;
   hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;
@@ -413,7 +414,7 @@ function drawTick(player, tick, roster) {
     const bar = composeBar("", player, tick, "TR", "0");
     if (bar || wantHudBtn) {
       shown.add(id);
-      try { send(out, id, tick, "qolmapOFF", TITLE_OPTS, bar); } catch {}
+      try { send(out, id, tick, `qolmapOFF${/[EFG]/.test(wantHudBtn) ? CORNERS[cfg.mapCorner ?? 1] ?? "TR" : ""}`, TITLE_OPTS, bar); } catch {}
     } else if (shown.delete(id)) {
       blank(out, tick, id);
     }

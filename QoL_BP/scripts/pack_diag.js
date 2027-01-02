@@ -54,7 +54,7 @@ export function collectPackDiag(player) {
       compass: cfg.mapCompass !== false,
       hudButton: cfg.hudButton !== false,
       jadeHud: cfg.jadeHud !== false,
-      keys: player ? pressCounts(player.id) : { nine: 0, map: 0 },
+      keys: player ? pressCounts(player.id) : { nine: 0, map: 0, quick: 0 },
       size: cfg.mapSize ?? 0,
       zoom: strideOf(cfg),
       engine: resolveSurfaceEngine(cfg, player?.dimension?.id).id,
@@ -153,7 +153,7 @@ export function formatPackDiagCard(player) {
     `§bPerf: §eavg=${p.avgMs}ms p95=${p.p95Ms}ms max=${p.maxMs}ms §flast=${p.lastMs}ms`,
     `§fframes=${p.frames} over10ms=${p.slow10} over20ms=${p.slow20} pace=${p.pace}t`,
     `§bControls: §fpointer=${h.ptr} hudButton=${onOff(h.hudButton)} §fjade=${onOff(h.jadeHud)} §fcompass=${onOff(h.compass)}`,
-    `§fButton presses: §ewheel (slot 9)=${h.keys.nine} map (slot 8)=${h.keys.map}`,
+    `§fButton presses: §ewheel (slot 9)=${h.keys.nine} map (slot 8)=${h.keys.map} zoom, hide=${h.keys.quick}`,
     `§fIdiot meter=${h.idiotOn ? h.idiotScore : "off"} event timer=${onOff(h.timer)}`,
     `§bUI Caps: §a${names(true)}`,
     `§fMissing: §e${names(false)}`,
@@ -221,7 +221,7 @@ export function packQrPayload(player, page = 0) {
       ["max", p.maxMs],
       ["pace", p.pace],
       ["ui", Object.keys(CAP_LETTERS).filter((k) => d.uiCaps?.[k]).map((k) => CAP_LETTERS[k]).join("") || "none"],
-      ["key", `${h.keys.nine},${h.keys.map}`],
+      ["key", `${h.keys.nine},${h.keys.map},${h.keys.quick}`],
       ["fr", p.frames],
     ]);
   }

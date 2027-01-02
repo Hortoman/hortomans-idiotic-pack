@@ -2,7 +2,7 @@
 description: "How a button drawn on the game screen reaches a script: the slot trick, what is proved on Android, and how to add more"
 type: technique
 status: active
-updated: "2026-12-31"
+updated: "2027-01-02"
 tags: [building, hud, bedrock]
 ---
 
@@ -38,14 +38,31 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 
 **The price is a slot.** A slot counts as a button only while it is empty and its button is on the screen, never on a keyboard.
 - The eighth holds something: the compass presses the ninth and the wheel opens. No button is ever dead, and nobody's item opens a menu.
-- So two is about the limit. A third wish goes into the wheel.
+- Two are always there. A third wish goes into the wheel, unless the player has slots to spare: see the map's own buttons.
 - Riding: "Your Mount" stands in the wheel in place of Diagnostics.
-- `/qol:diag`, first QR: `key=<ninth>,<eighth>`, how many presses of each arrived.
+- `/qol:diag`, first QR: `key=<ninth>,<eighth>,<the map's own>`, how many presses of each arrived.
 - Who had switched the map button off because it was dead gets it back once (`qol:map_button_one_key`).
 
 **Where a button may stand (his test, 2026-12-31).** The gun button stood at the right edge under the middle and lay on the game's own action button. The right 135 units from the jump button down belong to the game's touch buttons, the left 135 to the stick. Free on every phone: between the thumbs above the hotbar, and the top. `GUN_PLACES` in `hud_gen.py` holds three places, a setting chooses; `hud_buttons_test` keeps all three out of those fields. The size of the fields is my estimate from one screen size: he can move his buttons in the game's settings.
 
 A button cannot tell how long it is held: a script hears one key, once.
+
+## The map's own buttons: zoom, hide, bring back, back to me
+Asked for so that zooming and hiding need no menu. **Mock-tested only;** slots 7 and 6 use the same mechanism as the proved ninth.
+
+| Button | Where | Key | Price |
+|---|---|---|---|
+| Zoom, its five steps lit | under the compass; on the Full Map under its options | slot 7, or 6 if 7 is in use | that empty slot cannot be chosen as an empty hand |
+| Hide | under the zoom | slot 6 (7 where there is no zoom) | the same |
+| Bring back | alone in the map's corner, only after he hid it himself | slot 8, 7 or 6, the first empty | nothing while the map is shown |
+| Target, back to me | on the moved Full Map, in place of its options; in place of the × if slot 8 is in use | slot 8 or 9 | the options wait until the map is back |
+
+- **No slot is taken that holds something,** and none his hand has rested on for five ticks: an empty hand is a choice too. Fewer empty slots, fewer buttons; the wheel still has everything. The compass and the gun keep slot 8 as before.
+- Never on a keyboard or pad. Controls & HUD switches them off.
+- A tap on the empty slot 6 or 7 in the hotbar itself is the same key: it zooms or hides.
+- **One definition for twelve places** (`qol_mini_zoom_k7` and its like, in a panel for each corner and size): twelve copies would have cost 250 KB, this costs 50.
+- The letters behind `§d` are nearly used up, so these codes are capitals that `codeToken` turns into `§e§3` to `§e§9` and `§b§a` to `§b§e`. `hud_gen.py` holds the same list and the test compares them.
+- Signs: `make_map_buttons.py`.
 
 ## The wheel: one set of lines
 A title bar on top, a ring of six, a grid of four round the middle, and in the very middle the round hub: one step out.

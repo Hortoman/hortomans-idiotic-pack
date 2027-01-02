@@ -31,6 +31,8 @@ const DEFAULTS = {
   giantLayer: null,   // giant map: null = automatic, a y number = that layer pinned, "surface" = overworld map pinned
   sonarPing: false,   // leaving the crouch view sends a sonar ping (layer-by-layer sweep)
   mapSlice: false,    // crouching switches the map to a side view (sagittal slice)
+  mapTucked: false,   // he hid the map himself: a button stays to bring it back. Not for a screen kept bare by a preset
+  mapQuick: true,     // zoom and hide as buttons beside the map, see hud_buttons.js
   mapCoords: true,    // coordinates line under the map
   mapSpawn: true,     // your current spawn point as a waypoint on the overworld map
   mapEntities: true,

@@ -230,7 +230,7 @@ export function applyProfile(player, id) {
     });
   } else {
     Object.assign(cfg, {
-      minimap: false, giantMap: false, giantLayer: null, nightVision: false, mobHp: 0,
+      minimap: false, mapTucked: false, giantMap: false, giantLayer: null, nightVision: false, mobHp: 0,
       treeCap: false, veinMiner: false, fillMode: false, autoTool: false, autoCrossbow: false,
       autoRefill: false, cropHarvest: false, stalkHarvest: false, chestSneak: false,
       deathCoords: true, deathTrail: false, durabilityWarn: false, idleHands: false, fallFace: false,
@@ -296,6 +296,7 @@ const F = {
   gunButtonAt: { k: "gunButtonAt", t: "choice", l: "§f§lPlace of the gun button", opts: ["Right, above the hotbar", "Left, above the hotbar", "Top, beside the wheel"] },
   gunButton: { k: "gunButton", t: "toggle", l: "§f§lGun button§r §7(the ability of the gun in your hand; keep slot 8 empty)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(the compass; keep slot 8 empty)" },
+  mapQuick: { k: "mapQuick", t: "toggle", l: "§f§lZoom and hide buttons§r §7(beside the map; keep slots 6 and 7 empty)" },
   menuItem: { k: "menuItem", t: "toggle", l: "§f§lPack Menu item§r §7(in your bag: use it for the wheel)", get: (c, p) => wantsItem(p) },
   rush: { k: "rush", t: "toggle", l: "§f§lBuild land faster while I stand still§r §7(Mars, Zoo)", get: (c) => c.rush === true, tip: "The game stutters while it works; move or turn and it stops at once." },
   jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTarget at the top§r §7(name & health; off: above the hotbar)" },
@@ -516,6 +517,7 @@ function zooStatusText(player) {
 
 function toggleMinimap(player, cfg) {
   cfg.minimap = !cfg.minimap;
+  cfg.mapTucked = !cfg.minimap;
   saveCfg(player);
   try { player.onScreenDisplay.setActionBar(cfg.minimap ? "§aMinimap ON" : "§7Minimap OFF"); } catch {}
 }
@@ -871,7 +873,7 @@ const TOOL_DETAILS_FORM = form("Tool Details", "Limits, replant, crops, drops & 
 ]);
 
 const CONTROLS_FORM = form("Controls & HUD", "Buttons, meter, countdown & gestures", ICON("controls"), [
-  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.gunButton, F.gunButtonAt, F.menuItem,
+  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.mapQuick, F.gunButton, F.gunButtonAt, F.menuItem,
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
   div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.poopMeter, F.mobPoop, F.eventTimer,
   div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel, F.thirdView,
@@ -1561,6 +1563,13 @@ export function handleHotbarSlotSelect(ev) {
       if (ev.itemStack && ev.itemStack.typeId !== MENU_ITEM) return false;
     }
     try { player.selectedSlotIndex = Number.isInteger(press.from) && press.from >= 0 && press.from < MENU_SLOT ? press.from : 0; } catch {}
+    if (["zoom", "hide", "show"].includes(press.button)) {
+      if (now - (lastPress.get(player.id) ?? -20) < 3) return true;
+      lastPress.set(player.id, now);
+      if (press.button === "zoom") cycleMapZoom(player);
+      else toggleMinimap(player, cfg);
+      return true;
+    }
     if (giantOpen && press.button !== "map") {
       lastPress.set(player.id, now);
       closeGiant(player);
