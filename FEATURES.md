@@ -529,7 +529,7 @@ Both come from the Black Phoenix, which lets them fall as it leaves. **Needs Min
 |---|---|
 | **Phoenix Down** | brings you back like a totem, held in either hand |
 | **Tantalum Upgrade** | hold it, or the gear you want to change, tap a smithing table and choose. Costs the upgrade and 1 tantalum; enchantments, name and wear stay. Doubled with 7 tantalum and 1 iron block |
-| **Martian exo armour** | from diamond or netherite armour, in the rusted steel of Ares, with raised plates that overlap like scales and a faded mouth painted round the helmet, as on old war planes, in the dull browns of his teeth: the protection of diamond (3, 8, 6, 3: a full bar), and each piece adds 1 damage to whatever you fight with. It is the suit for attack; netherite is the one for defence, with its hold against knockback and against lava |
+| **Martian exo armour** | from diamond or netherite armour, in the rusted steel of Ares, with raised plates that overlap like scales and a faded mouth painted round the helmet, as on old war planes, in the dull browns of his teeth: the protection of diamond (3, 8, 6, 3: a full bar, and +2 armour toughness a piece, which holds against heavy blows), and each piece adds 1 damage to whatever you fight with. It is the suit for attack; netherite is the one for defence, with +3 toughness a piece, its hold against knockback and against lava |
 | **Tantalum sword, axe** | 2 more damage than netherite |
 | **Upgraded guns** | laser guns, Postal guns and the nailgun: the special attack is ready in 0.6 of the time, reaches farther and goes through three more bodies. Normal damage stays |
 

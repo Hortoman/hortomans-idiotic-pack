@@ -23,6 +23,20 @@ let quiet = false;
 export function quietly(f) { quiet = true; try { return f(); } finally { quiet = false; } }
 const BLOWS = new Set(["entityAttack", "projectile", "maceSmash", "ramAttack"]);
 export function onBlow(ev) { const s = ev.damageSource, p = s?.damagingEntity; if (quiet || ev.cancel || !(ev.damage > 0) || !BLOWS.has(s?.cause) || p?.typeId !== "minecraft:player" || p.id === ev.hurtEntity?.id) return; const n = plus(p); if (n) ev.damage += n; }
+// ---- ARMOUR TOUGHNESS (his "absorption", 2027-01-02, 05:44: the second number on diamond and netherite). Diamond has 2 a piece, netherite 3; the suit has diamond's. An item of a pack can only carry the armour points, so the toughness is reckoned here: the blow is made smaller before it lands, until the game's own sum comes out as it would for diamond
+const POINTS = { leather: [1, 3, 2, 1], copper: [2, 4, 3, 1], golden: [2, 5, 3, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3], turtle: [2, 0, 0, 0], martian_exo: [3, 8, 6, 3] }, ROW = ["helmet", "chestplate", "leggings", "boots"];
+export const TOUGH = 2, TOUGH_LINE = "§r§9+2 Armor Toughness";
+const HARD = new Set(["entityAttack", "projectile", "entityExplosion", "blockExplosion", "maceSmash", "ramAttack", "anvil", "fallingBlock", "lightning", "fire", "fireTick", "lava", "contact", "thorns", "stalactite", "fireworks", "campfire", "soulCampfire", "magma"]);
+/** what is left of a blow. A heavy one eats into the points, toughness holds against that */
+export const left = (blow, points, tough) => blow * (1 - Math.min(20, Math.max(points / 5, points - 4 * blow / (tough + 8))) / 25);
+export function soften(blow, points, game, own) { if (!(own > 0) || !(blow > 0)) return blow; const goal = left(blow, points, game + own); let a = 0, b = blow; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (left(m, points, game) > goal) b = m; else a = m; } return b; }
+export function onTaken(ev) {
+  const p = ev.hurtEntity; if (ev.cancel || p?.typeId !== "minecraft:player" || !(ev.damage > 0) || !HARD.has(ev.damageSource?.cause)) return; let points = 0, game = 0, own = 0; const q = p.getComponent("minecraft:equippable");
+  for (const k in PIECES) { const m = /^(?:minecraft|qol):([a-z_]+)_(helmet|chestplate|leggings|boots)$/.exec(q?.getEquipment(k)?.typeId ?? ""); if (!m) continue; points += POINTS[m[1]]?.[ROW.indexOf(m[2])] ?? 0; if (m[1] === "martian_exo") own += TOUGH; else game += m[1] === "netherite" ? 3 : m[1] === "diamond" ? 2 : 0; }
+  if (own) ev.damage = soften(ev.damage, points, game, own);
+}
+/** the line on the piece, as the game writes it on diamond */
+export function labelled(it) { if (!it || !EXO.test(it.typeId)) return false; const l = it.getLore(); if (l.includes(TOUGH_LINE)) return false; it.setLore([TOUGH_LINE, ...l]); return true; }
 // ---- the guns
 export const BOOST = { cool: 0.6, full: 0.6, pierce: 3, reach: 1.35, cone: 1.2, width: 1.4, throw: 1.3, push: 1.2, lasts: 1.6, least: 1.6, slow: 1.5, carry: 1.3 };          // times so much; pierce: so many bodies more
 const made = new Map();
@@ -42,7 +56,7 @@ export function turned(it) {
   const to = becomes(it); if (!to) return undefined; if (to === "gun") { const g = it.clone(); return mark(g); } const n = new ItemStack(to, 1);
   try { const a = it.getComponent("minecraft:durability"), b = n.getComponent("minecraft:durability"); if (a && b) b.damage = Math.min(b.maxDurability - 1, Math.round(a.damage / a.maxDurability * b.maxDurability)); } catch (e) { warnOnce("exo-wear", e); }
   try { const a = it.getComponent("minecraft:enchantable"), b = n.getComponent("minecraft:enchantable"); for (const q of a?.getEnchantments() ?? []) try { b.addEnchantment({ type: new EnchantmentType(q.type.id), level: q.level }); } catch (e) { warnOnce("exo-enchant", e); } } catch (e) { warnOnce("exo-enchants", e); }
-  if (it.nameTag) n.nameTag = it.nameTag; try { const l = it.getLore(); if (l.length) n.setLore(l); } catch {} return n;
+  if (it.nameTag) n.nameTag = it.nameTag; try { const l = it.getLore(); if (l.length) n.setLore(l); labelled(n); } catch {} return n;
 }
 const pretty = (id) => id.replace(/^\w+:/, "").split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 const box = (p) => p.getComponent("minecraft:inventory").container;
@@ -65,7 +79,8 @@ async function open(p) {
 /** a custom axe does not strip wood by itself */
 export function strip(block) { const id = block?.typeId ?? "", m = /^minecraft:(?!stripped_)(\w+_(?:log|wood|stem|hyphae)|bamboo_block)$/.exec(id); if (!m) return false; try { block.setPermutation(BlockPermutation.resolve(`minecraft:stripped_${m[1]}`, { pillar_axis: block.permutation.getState("pillar_axis") })); return true; } catch (e) { warnOnce("exo-strip", e); return false; } }
 export function initExo() {
-  world.beforeEvents.entityHurt?.subscribe((ev) => { try { onBlow(ev); } catch (e) { warnOnce("exo-blow", e); } });
+  world.beforeEvents.entityHurt?.subscribe((ev) => { try { onBlow(ev); onTaken(ev); } catch (e) { warnOnce("exo-blow", e); } });
+  world.afterEvents.playerInventoryItemChange?.subscribe((ev) => { try { if (!EXO.test(ev.itemStack?.typeId ?? "")) return; const c = box(ev.player), it = c.getItem(ev.slot); if (labelled(it)) c.setItem(ev.slot, it); } catch (e) { warnOnce("exo-label", e); } });
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
     const id = e.itemStack?.typeId, b = e.block, p = e.player; if (b?.typeId === "minecraft:smithing_table" && (id === UPGRADE || (e.itemStack && becomes(e.itemStack) && find(box(p), UPGRADE) >= 0))) { e.cancel = true; if (e.isFirstEvent !== false) system.run(() => open(p).catch((x) => warnOnce("exo-form", x))); return; }
     if (id === "qol:tantalum_axe" && e.isFirstEvent !== false && /_(log|wood|stem|hyphae)$|bamboo_block$/.test(b?.typeId ?? "")) system.run(() => { if (strip(b)) try { b.dimension.playSound("use.wood", b.location); } catch {} });
