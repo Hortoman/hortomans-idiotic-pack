@@ -95,7 +95,7 @@
 - **The court** (`zoo_arena.js`): a small star without altars, four bolts by themselves, about 21 s until he fights. The others come when he is off his post. With an enemy team he leaves players alone; alone he goes for you. He leaves no hilt or eye there, and the court is put back. Blows on beasts count 2.5 times: a beast never steps aside.
 - **Guests:** iron golem, Wither, Warden, Elder Guardian, Ravager. **No Ender Dragon:** as far as I know she does not fight outside the End but flies off; say so if he asks. Nothing on the court can be broken while they are there.
 - **Boss kit** (`boss_gear.js`, World & Cheats and the Humbaba page): what he asked for, and as my additions sharpness sword, cursed chainsword, bow, shield, three totems, steak, milk, tantalum.
-- **Boss kit fully enchanted** (his order, 2027-01-02, held with T65): guns and chainsword at their highest; rifles Piercing, other guns Multishot, chainsword Sharpness over Smite (my choice). The old Alien Blaster in it became the iron gun it turns into anyway.
+- **Boss kit fully enchanted** (his order, 2027-01-02, held with T65): guns and chainsword at their highest; rifles Piercing, other guns Multishot, chainsword Sharpness over Smite (my choice). The old Alien Blaster in it became the iron gun it turns into anyway. His word the same day: nailguns and chocolate hoses are in the kit too, with 64 poop; three spare stacks drop at the feet.
 - **Cheat "The whole summoning, here":** all of it on any flat ground, put back by "Take him away".
 - 70 of 70 test files; court 8 of 8 seeds.
 - **Only the game can say:** does the frame look the right way and take the gift (`facing_direction`), do the guests turn on each other (`goad`), does the bar show.

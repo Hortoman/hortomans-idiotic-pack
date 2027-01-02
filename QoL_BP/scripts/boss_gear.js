@@ -1,4 +1,4 @@
-// THE BOSS KIT (his order of 2026-12-30): one tap and you can try a boss. Netherite with every enchantment on the body, every laser gun in every metal (the rifles as the ones with the cat), blades, bow, potions, apples.
+// THE BOSS KIT (his order of 2026-12-30): one tap and you can try a boss. Netherite with every enchantment on the body, every gun in every metal (laser rifles as the ones with the cat; nailguns and chocolate hoses too), blades, bow, potions, apples.
 // What was worn goes into the bag; what finds no room lies at your feet. A cheat, for testing only. NOT TESTED IN GAME.
 import { ItemStack, EnchantmentType } from "@minecraft/server";
 import { warnOnce } from "./util.js";
@@ -15,8 +15,11 @@ export const WORN = {
 /** The first nine are the hotbar: what one reaches for in a fight. */
 export const BAG = [
   ["netherite_sword", 1, { sharpness: 5, fire_aspect: 2, knockback: 2, looting: 3, ...ALL }], gun("postal_rifle_copper"), gun("laser_gun_iron"), ["qol:chainsword_awake", 1, CHAIN], ["bow", 1, { power: 5, punch: 2, flame: 1, infinity: 1, unbreaking: 3 }], ["enchanted_golden_apple", 16], ["golden_apple", 64], ["cooked_beef", 64], ["shield", 1, ALL],
-  ...M.map((m) => gun(`laser_gun_${m}`)), ...M.map((m) => gun(`laser_shotgun_${m}`)), gun("postal_rifle_gold"), gun("postal_rifle_iron"), ["qol:tantalum_nugget", 64], ["qol:tantalum_nugget", 64], ["qol:tantalum_nugget", 64], ["arrow", 1], ["totem_of_undying"], ["totem_of_undying"], ["milk_bucket"],
+  ...M.map((m) => gun(`laser_gun_${m}`)), ...M.map((m) => gun(`laser_shotgun_${m}`)), gun("postal_rifle_gold"), gun("postal_rifle_iron"),
+  ...M.map((m) => gun(`nailgun_${m}`)), ...M.map((m) => gun(`chocolate_hose_${m}`)), ["qol:poop", 64], ["qol:tantalum_nugget", 64], ["qol:tantalum_nugget", 64], ["arrow", 1], ["milk_bucket"],
 ];
+/** Given last, after the bottles: what an empty bag has no room for lies at your feet, and it had better be these. */
+export const SPARE = [["qol:tantalum_nugget", 64], ["totem_of_undying"], ["totem_of_undying"]];
 /** Bottles by the game's own number: strength II, swiftness II, regeneration II, fire resistance (long); healing II to throw. */
 export const BOTTLES = [["potion", 33, 2], ["potion", 16, 1], ["potion", 30, 1], ["potion", 13, 1], ["splash_potion", 22, 4]];
 export function made([id, n = 1, spells]) {
@@ -29,6 +32,7 @@ export function bossGear(p) {
   for (const [slot, what] of Object.entries(WORN)) try { const old = on.getEquipment(slot); on.setEquipment(slot, made(what)); if (old) room(old); } catch (e) { warnOnce("gear-" + slot, e); }
   BAG.forEach((what, i) => { try { const it = made(what); if (i < 9) { const old = bag.getItem(i); bag.setItem(i, it); if (old) room(old); } else room(it); } catch (e) { warnOnce("gear-" + what[0], e); } });
   for (const [id, data, n] of BOTTLES) for (let i = 0; i < n; i++) try { p.runCommand(`give @s ${id} 1 ${data}`); } catch (e) { warnOnce("gear-bottle", e); }
+  for (const what of SPARE) try { room(made(what)); } catch (e) { warnOnce("gear-" + what[0], e); }
   try { p.getComponent("minecraft:health")?.resetToMaxValue(); p.addEffect("saturation", 20, { amplifier: 4, showParticles: false }); } catch {}
   return true;
 }

@@ -967,7 +967,7 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
   ].map((item) => onlyIn("qol:mars", item)),
 ]);
 
-const BOSS_KIT = action("Boss kit", "Armour worn, every laser gun, potions, apples", "textures/items/netherite_chestplate", (player) => { try { bossGear(player); player.sendMessage("§aYou are ready. §7What found no room lies at your feet."); } catch (e) { warnOnce("boss-kit", e); } return "close"; });
+const BOSS_KIT = action("Boss kit", "Armour worn, every gun, potions, apples", "textures/items/netherite_chestplate", (player) => { try { bossGear(player); player.sendMessage("§aYou are ready. §7What found no room lies at your feet."); } catch (e) { warnOnce("boss-kit", e); } return "close"; });
 const HUMBABA_PAGE = page("Humbaba", "The boss on top of Babel", "textures/items/qol_humbaba_eye", [
   action("To his post", "On top of the nearest finished tower", ICON("babel"), (player) => { if (!toSummit(player)) try { player.sendMessage("§cNo finished tower is known yet."); } catch {} return "close"; }),
   BOSS_KIT,
