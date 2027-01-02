@@ -58,7 +58,7 @@ const FORMS = [["Play", "Tool Details"], ["Map", "Map Settings"], ["Settings", "
   }
   ok(save.every(Boolean), `what happens after felling a tree is chosen apart from the switch (${save})`); }
 
-{ const zoo = async (dim) => (await walk(someone(dim), ["World & Cheats", "Zoo & Worlds", "Zoo & Diagnostics"])).page.buttons.map(name), mars = async (dim) => (await walk(someone(dim), ["World & Cheats", "Zoo & Worlds", "Mars"])).page.buttons.map(name);
+{ const zoo = async (dim) => (await walk(someone(dim), ["World & Cheats", "Zoo & Worlds", "Zoo"])).page.buttons.map(name), mars = async (dim) => (await walk(someone(dim), ["World & Cheats", "Zoo & Worlds", "Mars"])).page.buttons.map(name);
   const out = await zoo(), inside = await zoo("qol:zoo"), away = await mars(), there = await mars("qol:mars"), only = ["Zoo Map", "Leave the Zoo"];
   ok(only.every((n) => !out.includes(n) && inside.includes(n)) && out.includes("Go to the Zoo") && !inside.includes("Go to the Zoo"), "the zoo's map and its way out are offered inside the zoo only");
   ok(away.join() === "Go to Mars,Back" && !there.includes("Go to Mars") && there[0] === "Come home" && there.filter((n) => /^(Jump|Town):/.test(n)).length === 26, `Mars: from home only the way there, on Mars the way home first and then the jumps (${away}; ${there.length})`); }

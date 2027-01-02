@@ -45,8 +45,8 @@ import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
 import { marsEnter, marsLeave, marsGo, rebuildTemple, rebuildFactory } from "./mars.js";
 import { reset as hangAgain, arm as armPit } from "./factory.js";
-import { mayTravel, openGuide } from "./zoo_mural.js";
-import { isle, isleOf, isZoo } from "./zoo_isles.js";
+import { doorOf, hereIs, houseDoors, mayTravel, openDoor, openGuide, openSquare, wayBack } from "./zoo_mural.js";
+import { doors, isle, isleOf, isZoo } from "./zoo_isles.js";
 import { allAnew, isBuilt, isGoing, isleEnter, isleRebuild, isReady } from "./zoo_isle.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
@@ -926,16 +926,23 @@ function leaveZoo(player) {
 const zooGo = (title, sub, icon, anew) => action(title, sub, icon, (player) => goZoo(player, anew));
 
 function buildZooPage() {
-  const s = zooStatus();
   const items = [
     { ...zooGo("Go to the Zoo", "To the museum. Zoo Map leads on from there", ICON("zoo")), when: (cfg, player) => !isZoo(player?.dimension?.id) },
-    { ...action("Zoo Map", "The islands, and every animal and place on them", ICON("zoom"), (player, cfg, back) => {
+    { ...action("Zoo Map", "Museum, Pantheon, Nature, Games, Test Hall", ICON("zoo_map"), (player, cfg, back) => {
       system.runTimeout(() => openGuide(player, back), 1);
       return "async";
     }), when: (cfg, player) => mayTravel(player) },
+    { ...action("Leave the Zoo", "Return to your previous spot outside", ICON("back"), leaveZoo), when: (cfg, player) => isZoo(player?.dimension?.id) },
+    buildZooRepairPage(),
+  ];
+  return page("Zoo", "Museum, Pantheon", ICON("zoo"), items, (cfg, player) => `§f§lStatus:§r ${zooStatusText(player)}`);
+}
+/** What changes or examines the islands, away from the ways to them. */
+function buildZooRepairPage() {
+  const s = zooStatus();
+  const items = [
     { ...action("Rebuild This Island", "As new. Blocks you put on it are cleared", ICON("zoo_rebuild"), (player) => { try { if (!isleRebuild(player)) zooEnter(player, "hall", true); } catch (e) { warnOnce("zoo-anew", e); } return "close"; }), when: (cfg, player) => isZoo(player?.dimension?.id) },
     { ...zooGo("Go and Rebuild the Zoo", "The same way in, and every island is built as new", ICON("zoo_rebuild"), true), when: (cfg, player) => !isZoo(player?.dimension?.id) },
-    { ...action("Leave the Zoo", "Return to your previous spot outside", ICON("back"), leaveZoo), when: (cfg, player) => isZoo(player?.dimension?.id) },
     action("Diagnostics & Copy JSON", "View summary, copy JSON or send to chat", ICON("diag"), (player, cfg, back) => {
       showZooDiagnostics(player, () => system.runTimeout(back, 1), (p, done) => runZooProbe(p, done));
       return "async";
@@ -951,7 +958,7 @@ function buildZooPage() {
       return "close";
     }));
   }
-  return page("Zoo & Diagnostics", () => (isReady(isle("museum")) ? "Ready" : "Needs build"), ICON("zoo"), items,
+  return page("Repair & Diagnostics", "Rebuild an island, or see why it does not load", ICON("zoo_rebuild"), items,
     (cfg, player) => `§f§lStatus:§r ${zooStatusText(player)}\n§7If the Zoo fails to load, open Diagnostics to copy JSON.`);
 }
 
@@ -1483,7 +1490,24 @@ export function openQuickWheel(player) {
     };
   };
 
-  const zooMap = (slot) => ({ slot, label: "Zoo Map\n§7Go anywhere", icon: ICON("zoom"), run: (pl) => { system.runTimeout(() => openGuide(pl), 1); return "close"; } });
+  // A page out of the wheel whose Back comes back to this wheel.
+  const outTo = (show) => (pl, again) => { system.runTimeout(() => show(pl, () => { enterMenuMode(pl.id); again(); }), 1); return "close"; };
+  const ZOO_KEYS = { museum: 0, active: 1, archive: 2, zoo: 3, games: 4, hall: 6 };
+  // The doors of Zoo Map (zoo_isles.js), and in the middle the houses of the museum, one page nearer. Every key stays in its place; only the Test Hall gives way to the way back while there is one, and is then on the whole page.
+  const zooWheelSpec = (p) => {
+    const here = doorOf(p), back = wayBack(p);
+    return {
+      title: "Zoo Map",
+      center: `§7You are here: §b${hereIs(p)}`,
+      slots: [
+        ...doors().filter((d) => !(back && d.key === "hall")).map((d) => ({ slot: ZOO_KEYS[d.key], label: d.key === here ? `§a${d.title}\nyou are here` : `${d.title}\n§7${d.short}`, icon: ICON(d.icon), run: outTo((pl, again) => (d.key === "museum" ? openSquare(pl, again) : openDoor(pl, d, again))) })),
+        { slot: 5, label: "More\n§7All places", icon: ICON("zoo_map"), run: outTo(openGuide) },
+        ...(back ? [{ slot: 6, label: "Way Back\n§7Last place", icon: ICON("waypoint"), run: () => { back(); return "close"; } }] : []),
+        ...houseDoors().map((h, i) => ({ slot: 7 + i, label: h.title.includes(" and ") ? h.title.replace(" and ", "\n§7& ") : `${h.title}\n§7${h.scenes} scenes`, icon: h.icon.includes("/") ? h.icon : ICON(h.icon), run: outTo(h.open) })),
+      ],
+    };
+  };
+  const zooMap = (slot) => ({ slot, label: "Zoo Map\n§7Museum, Pantheon", icon: ICON("zoo_map"), subWheel: zooWheelSpec });
   const mapUpFront = (p) => isZoo(p.dimension?.id) && !ridden(p) && !gunInHand(p);      // then the zoo's map is a key of the first wheel, else of World & Cheats
   const worldsWheelSpec = (p) => {
     const inZoo = isZoo(p.dimension?.id), onMars = p.dimension?.id === "qol:mars";
@@ -1606,7 +1630,7 @@ function registerSlashCommands() {
           ["qol:menu", "Open Hortoman Pack Menu", openMenu],
           ["qol:wheel", "Open the Quick Wheel", openQuickWheel],
           ["qol:map", "Open Minimap Quick-Menu", openMapMenu],
-          ["qol:zoo", "Open Zoo & Diagnostics", openZooMenu],
+          ["qol:zoo", "Open the zoo's page", openZooMenu],
           ["qol:diag", "Open Pack Diagnostics JSON", openDiagMenu],
           ["qol:tome", "Open Creaturepedia & King Fichas", openTomeMenu],
         ];

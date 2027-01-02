@@ -133,10 +133,10 @@ ok(w.ents.length === p.boxes.length, "a missing one is replaced, the rest are no
 
 // the button under a sign
 system.afterEvents ??= {};
-const visitor = mkPlayer("v", w, 0, 0), halls = new World(), room = (n) => M.museumPlan().rooms.find((e) => e.shows.includes("qol:" + n)); halls.id = M.MUSEUM_DIM; halls.base = () => "minecraft:air"; visitor.dimension = halls;
-ok(Z.tameAt(visitor, halls, room("look_diprotodon_adult").button), "the button answers"); system.__flush();
+const visitor = mkPlayer("v", w, 0, 0), halls = new World(), room = (n) => M.museumPlan().rooms.find((e) => e.shows.includes("qol:" + n)); halls.id = M.MUSEUM_DIM; halls.base = (x, y) => (y < 64 ? "minecraft:stone" : "minecraft:air"); visitor.dimension = halls;
+ok(Z.tameAt(visitor, halls, room("look_diprotodon_adult").button), "the button answers"); system.__flush(); const tame1 = halls.ents.find((e) => /Diprotodon \(yours\)/.test(e.nameTag));
 Z.tameAt(visitor, halls, room("look_echidna_adult").button); system.__flush();
-ok(halls.ents.filter((e) => e.isValid !== false && /\(yours\)/.test(e.nameTag)).length === 1 && halls.ents.some((e) => e.isValid !== false && /Echidna \(yours\)/.test(e.nameTag)), "one tame at a time, the new press replaces the old");
+ok(halls.ents.filter((e) => e.isValid !== false && /\(yours\)/.test(e.nameTag)).length === 1 && halls.ents.some((e) => e.isValid !== false && /Echidna \(yours\)/.test(e.nameTag)) && tame1 && !halls.ents.includes(tame1), "one tame at a time, the new press replaces the old");
 ok(!Z.tameAt(visitor, halls, { x: 0, y: 0, z: 0 }), "any other button is ignored");
 
 // the whole way in and out

@@ -197,7 +197,7 @@ function stop(why = "") {
 /** kind "auto" (everything) or "one" (more and more of one animal). told: somebody outside is listening (tools/phone_ruler.py), so say aloud what is being measured. */
 export function startTest(player, kind = "auto", id = DIPROTODON, told = false) {
   const dim = hall();
-  if (!dim || !near(player, 12)) { say(player, "§7The performance test runs in the test hall. §7Zoo Map > Tests takes you there."); return false; }
+  if (!dim || !near(player, 12)) { say(player, "§7The performance test runs in the test hall. §7Zoo Map > Test Hall takes you there."); return false; }
   if (!ready()) { say(player, "§7The Tests island is still being built: try again in a moment."); return false; }
   if (!open(dim)) { say(player, "§7The hall is not loaded yet: try again in a moment."); return false; }
   if ((run && run.player.id !== player.id) || playing()) { say(player, "§7Somebody else is running a test."); return false; }

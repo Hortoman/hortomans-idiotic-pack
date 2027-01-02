@@ -4,7 +4,7 @@ import { FLOOR, HALF, PAVILION, PLAZA } from "./zoo_land.js";
 import { PIT, TEMPLE } from "./zoo_gods.js";
 import { PLACES } from "./zoo_museum.js";
 import { plain } from "./zoo_catalog.js";
-import { isle, isleOf } from "./zoo_isles.js";
+import { doors, isle, isleOf } from "./zoo_isles.js";
 import { spotFor, titleOf } from "./pantheon.js";
 
 let planOf = () => null;                       // dimension -> what stands there (planIn in zoo.js)
@@ -66,6 +66,13 @@ const landing = (r) => { const to = { x: r.sign.x + 1.5, y: r.y + 1, z: r.sign.z
 export const placesOf = (i) => (i.ops ? i.places().map((r) => goal(i, r)) : [...(planOf(NATURE)?.safari ?? []).filter((r) => r.members.length).map((r) => near({ isle: i.key, title: "Living Animals", note: `${cleaned(r.title)}, deep under the plaza`, ...landing(r), ids: r.members.map((m) => m.id) })), ...OUTSIDE.map((r) => goal(i, r))]);
 /** The houses of the museum, each with its door and its rooms: [{ title, icon, goals }]. */
 export const houses = () => PLACES.map((h) => ({ title: h.title, icon: h.icon, goals: [{ ...goal(isle("museum"), h), title: "To Its Door" }, ...(planOf(MUSEUM)?.rooms ?? []).filter((e) => e.house === h.key).map((e) => near(of(e)))] }));
+
+/** The square of the museum, where one arrives: from it every house is in sight. */
+export const square = () => { const { arrive, look, icon } = isle("museum"); return near({ isle: "museum", title: "Museum Square", note: "every house in sight", icon, ids: [], ...arrive, to: arrive, look }); };
+/** Where a door of Zoo Map leads at once, if it does (doors in zoo_isles.js). */
+export const doorGoal = (d) => d.place && goal(isle(d.isle), d.place);
+/** The door somebody stands behind, if any: on Tests the hall he is in. */
+export const doorAt = (x, y, z, dimId) => { const i = isleOf(dimId); return i && doors().find((d) => d.isle === i.key && (!d.place || inside(d.place, x, z))); };
 
 // ---- one goal a player
 const goals = new Map();

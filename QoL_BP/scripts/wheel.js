@@ -59,7 +59,7 @@ export function openRadialWheel(player, { title, path = [], center = "", slots =
     }
     if (pick && typeof pick.run === "function") {
       let r;
-      try { r = pick.run(player); } catch (e) { warnOnce("wheel-run", e); }
+      try { r = pick.run(player, onStay); } catch (e) { warnOnce("wheel-run", e); }
       if (r === "async") return;
       if (r === "stay" && typeof onStay === "function") {
         system.runTimeout(() => onStay(), 1);
@@ -78,6 +78,7 @@ export function openRadialWheel(player, { title, path = [], center = "", slots =
 }
 
 // Nested radial wheel stack: any slot may define subWheel(player) => { title, center, slots }.
+// run(player, again): again shows the same wheel once more, for a page that comes back to it.
 // The way back is the hub's work: a wheel never lists it, and has ten places for things to do.
 export function openWheelStack(player, rootSpec, { onOpen, onClose } = {}) {
   const showSpec = (specFn, parents) => {   // parents: [{ specFn, title }], the way back and the path in the title bar

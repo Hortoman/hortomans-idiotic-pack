@@ -27,7 +27,7 @@ What is on it today and why: [tools, maps and menus](../game/tools-maps.md). Thi
 2. **One home for each thing.** The wheel is the shortcut to it, with the same word, picture and colour. Green is ON, red OFF, blue the choice you are on, grey a word of help.
 3. **The right kind of card:** `switchCard` for on or off, `choiceCard` for a few choices that go round, `onlyIn(dimension, card)` for what works in one place. A form only for what has no card. Twelve in a grid at most, an even number; the first six are seen without scrolling.
 4. **What changes everybody's world** carries `[World]`, and a switch that ends something asks first (`confirmActionDialog`).
-5. **The wheel:** six keys in a ring (0 at the top, then clockwise to 5), four round the middle (6 to 9), and in the very middle a round key, the hub: Close in the first wheel, Back in one opened from it. The hub comes by itself, you fill 0 to 9. Place 5 is always the whole page, no place is empty. Never edit its nodes by hand, `make_wheel.py` writes them.
+5. **The wheel:** six keys in a ring (0 at the top, then clockwise to 5), four round the middle (6 to 9), and in the very middle a round key, the hub: Close in the first wheel, Back in one opened from it. The hub comes by itself, you fill 0 to 9. Place 5 is always the whole page, no place is empty. A `run(player, again)` that opens a page hands `again` to its Back, and the same wheel is there once more (`outTo` in `menu.js`). Never edit its nodes by hand, `make_wheel.py` writes them.
 6. **He looks.** One picture of the page is enough; hold it for the next round of tests, not for one errand.
 
 ### How a page is declared, opened and left

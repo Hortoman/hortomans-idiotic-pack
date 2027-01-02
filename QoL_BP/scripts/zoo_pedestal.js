@@ -1,5 +1,5 @@
 // The pedestal before each room of the museum island (zoo_museum.js): one tap on it, button or plaque, opens the page of that animal in the Creaturepedia (tome.js).
-// The page carries what the button did before: See It Move plays the moves of the room's star (seeMove in zoo.js), Tame One brings a tame one to the square before the hall. An animal without a page gets a small plaque with the same two.
+// The page carries what the button did before: See It Move plays the moves of the room's star (seeMove in zoo.js), Tame One brings a tame one beside the visitor. An animal without a page gets a small plaque with the same two.
 // And the other way round: from a page to the room of its animal, or to its figure in the Pantheon if it has none, for everybody inside the zoo and for a creative player anywhere.
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";

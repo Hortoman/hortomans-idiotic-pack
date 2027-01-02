@@ -71,8 +71,11 @@ Every body of the pack once, standing still, facing its walk: to compare and to 
 - Look: `python3 tools/pantheon_view.py OUT.png` (every body from the walk), `python3 tools/isle_map.py` (from above), `python3 tools/isle_view.py OUTDIR KEY` (any island, from the air and from the arrival).
 
 ## The menus
-- **Zoo Map** opens with the islands, the one you are on marked; an island opens its shelves, a shelf its places. From the wall, the wheel and the menu it is the same.
-- **One home for each thing.** `zoo_ways_test` presses every button in every menu from outside, inside and Tests, in survival and creative: none may lead nowhere, two of one menu to one place, or leave a place out. `WAYS=1` prints the list.
+- **Zoo Map opens with its doors:** Museum, Pantheon, Archive, Nature, Games, Test Hall, the one you are behind marked. A door is an island, or a place people look for without knowing on which island it lies: the Pantheon's two halls and the Test Hall are on Tests, and nobody looks for the creatures under that name.
+- **One list, `doors()` in `zoo_isles.js`:** name, line and picture of each, for the wheel, the menu and the wall. The pictures: `make_zoo_icons.py`, one outline each, 64 x 64. A new door is one line there, one picture, and a key in `ZOO_KEYS` (`menu.js`) if the wheel is to have it.
+- **The wheel has a Zoo Map of its own** (the best way in): the doors round it, the three houses of the museum in the middle, one page nearer than in the menu, and `More`, the same page as in the menu. Every key keeps its place; only the Test Hall gives way to `Way Back` while there is one. `Museum` sets you on its square. Back from any page comes back to the wheel. Leave Zoo stays in World & Cheats: nothing is in two wheels.
+- **Going somewhere is not repairing:** the page Zoo has the ways in, round and out; rebuild, diagnostics, probe and the stuck build are behind Repair & Diagnostics.
+- **One home for each thing.** `zoo_ways_test` presses every button in every menu from outside, inside and Tests, in survival and creative: none may lead nowhere, two of one menu to one place, or leave a place out. The keys of the wheel's Zoo Map are shortcuts: each has to end where its `More` also leads. `zoo_doors_test` reads the forms as a stranger does, in every state of the wheel (outside or in, survival or creative, riding, armed, with a way back). `WAYS=1` prints the list.
 - **Going to Tests asks first,** says where the way back is, and Zoo Map then has Back to Where You Were. Leave the Zoo goes home from any island.
 - A page of the Creaturepedia leads to the animal's scene; without one, to its figure in the Pantheon.
 - Who may travel: everybody inside the zoo, creative from anywhere, as before.
