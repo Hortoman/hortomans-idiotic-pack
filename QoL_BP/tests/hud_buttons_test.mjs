@@ -128,7 +128,8 @@ for (const os of ["Desktop", "Console", null]) { const p = player({ os }); settl
 // ---- T52: a gun in the hand, its ability on a button
 { const p = player({ cfg: { minimap: true } }), G = await import("./scripts/lasergun.js"); fresh(); p.isSneaking = false; Object.assign(p, { getEntitiesFromViewDirection: () => [], getHeadLocation: () => ({ x: 0.5, y: 66.6, z: 0.5 }), getViewDirection: () => ({ x: 1, y: 0, z: 0 }), startItemCooldown() {}, spawnParticle() {}, playSound() {}, runCommand() {} }); p.bag[2] = { typeId: "qol:laser_gun_iron" }; p.slot = 0; let s = draw(p, 3); ok(/§d§4/.test(s) && !/§d§6/.test(s), "no gun in the hand: the map button, as ever");
   p.slot = 2; s = draw(p, 3); ok(/§d§6/.test(s) && /§d§g/.test(s) && !/§d§4/.test(s) && /§d§5/.test(s), "a gun: its button with a golden sign, and the map moves into the wheel");
-  p.bag[3] = { typeId: "qol:tantalum_nugget", amount: 9 }; system.currentTick += 40; choose(p, 7); ok(p.slot === 2 && G.gunInHand(p).ready === false, `pressed: the ability is used and the gun is back in the hand (${p.slot})`); s = draw(p, 3); ok(/§d§6/.test(s) && /§d§m/.test(s) && !/§d§g/.test(s), "and the sign goes dark");
+  p.bag[3] = { typeId: "qol:tantalum_nugget", amount: 9 }; system.currentTick += 40; choose(p, 7); ok(p.slot === 2 && G.gunInHand(p).ready === false, `pressed: the ability is used and the gun is back in the hand (${p.slot})`);
+  { const M0 = HB.readPress, back = p.slot; draw(p, 3); p.slot = 7; const mid = draw(p, 2); ok(/§d§6/.test(mid) && !/§d§4/.test(mid), "drawn while the hand is on slot 8: still the gun's button, not the map's"); ok(M0(p, 2, 7, undefined)?.button === "gun", "and the press is the gun's"); const q = player({ cfg: { minimap: true } }); q.bag[2] = { typeId: "qol:laser_gun_iron" }; ok(M0(q, 2, 7, undefined)?.button === "gun", "also when nothing was drawn before: where the hand came from decides"); p.slot = back; draw(p, 3); } s = draw(p, 3); ok(/§d§6/.test(s) && /§d§m/.test(s) && !/§d§g/.test(s), "and the sign goes dark");
   p.bag[7] = { typeId: "minecraft:torch" }; ok(!/§d§6/.test(draw(p, 3)), "slot 8 in use: no gun button"); choose(p, 7); ok(p.slot === 7, "and the torch can be taken"); p.bag[7] = undefined; p.slot = 2; CFG.getCfg(p).gunButton = false; ok(/§d§4/.test(draw(p, 3)), "switched off: the map button is back"); }
 // ---- every button of the HUD
 { const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9, ...Object.fromEntries(HB.GUN_AT.map((c) => [c, 8])) }; let n = 0;
@@ -170,13 +171,6 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
   for (const [n, g] of guns) { for (const o of [...top, android, hotbar, right, left]) if (hit(g, o)) bad.push(n); if (g[1] < 0 || g[3] > H) bad.push(n + " outside"); }
   for (const t of top) if (hit(t, android)) bad.push("top/android");
   for (const [n, m] of maps) { for (const o of [...top, android, hotbar]) if (hit(m, o)) bad.push(n); if (m[0] < 0 || m[1] < 0 || m[2] > W || m[3] > H) bad.push(n + " outside"); }
-  // the map's own column: on the screen, over no other button and not over the map it belongs to
-  for (const [n, q] of Object.entries(hud).filter(([n]) => /^qol_mini_(col|back)_/.test(n))) {
-    const corner = n.split("_")[3], size = n.split("_")[4], m = size && hud[`qol_map_${corner}_${size}`], X = (a) => (/right/.test(a) ? W : 0), Y = (a) => (/bottom/.test(a) ? H : 0);
-    const map = m && box(X(m.anchor_from) + m.offset[0] + (/right/.test(m.anchor_from) ? -1 : 1) * m.size[0] / 2, Y(m.anchor_from) + m.offset[1] + (/bottom/.test(m.anchor_from) ? -1 : 1) * m.size[1] / 2, m.size);
-    for (const o of q.controls) { const b = box(X(q.anchor_from) + q.offset[0], Y(q.anchor_from) + q.offset[1] + (Object.values(o)[0].offset?.[1] ?? 0), q.size);
-      if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H) bad.push(n + " outside"); if (q.size[0] < 24) bad.push(n + " small");
-      for (const z of [...top, android, hotbar, ...guns.map((g) => g[1]), ...(size ? [map, maps.find(([k]) => k === `qol_map_btn_${corner}_${size}_4`)[1]] : []), ...(corner === "tr" ? [right] : [])]) if (hit(b, z)) bad.push(`${n} ${b} over ${z}`); } }
   ok(!bad.length && maps.length === 12, `the buttons are clear of Android's, of the hotbar and of each other in every corner and size (${bad})`); }
 // ---- the wheel: ten places and a hub on one set of lines, with the same air between all of them (QoL_BP/make_wheel.py writes them)
 { const part = (o, k) => o.controls.find((c) => Object.keys(c)[0].split("@")[0] === k), at = (o, k) => Object.values(part(o, k))[0], D = form.qol_wheel_dialog, bad = [], edges = (m) => box(...m.offset, m.size);

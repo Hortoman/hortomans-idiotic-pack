@@ -58,7 +58,8 @@ function still(d) { if (birds.length || memory()) return; for (const e of d.getE
 /** as he was found: chains whole, lid open, line dark, lever up */
 export function reset(d) { const f = fight(); if (f) kit.drop(f); for (const b of [...birds]) drop(b); forget(); work = undefined; was = undefined; for (const [, feed] of LINE) try { block(d, feed)?.setType("qol:waxed_rusted_riveted_iron"); } catch {} apart(d); const l = at(LEVER); cmd(d, `setblock ${l.x} ${l.y} ${l.z} lever ["lever_direction"="south","open_bit"=false]`); turn("hanging"); }
 export function factoryTick(tick) {
-  if (work) { const d = world.getDimension(MARS_ID); current(d); } if (tick % 5) return; const who = there(); if (!who.length) return; const d = who[0].dimension; lever(d); if (tick % 20) return;
+  if (work) { const d = world.getDimension(MARS_ID); current(d); } if (tick % 5) return; const who = there(); if (!who.length) { if (tick % 20 === 0 && state() === "hanging" && !fight()) { const p = world.getAllPlayers().find((q) => near(q, mid, 60) && q.location.y > 28); if (p && /^qol:waxed/.test(block(p.dimension, [PITMID[0], PITMID[1] - 1, PITMID[2]])?.typeId ?? "")) hang(p.dimension); } return; }          // he hangs there before anybody can see him appear
+  const d = who[0].dimension; lever(d); if (tick % 20) return;
   const s = state(), f = fight(); if (f) return; if (s === "fight") { reset(d); return; }          // everybody left or died: by the time somebody comes again he hangs there as before
   if (s === "bird" || s === "final" || s === "open") { still(d); return; }
   if (s === "hanging" && /^qol:waxed/.test(block(d, [PITMID[0], PITMID[1] - 1, PITMID[2]])?.typeId ?? "")) hang(d);

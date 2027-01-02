@@ -27,9 +27,16 @@ export function wind(v, look) {
 export function blow(v, look) { const k = ROCKET * QUICK, f = (a, l) => a + (l * k - a) * PULL + l * 0.03; return { x: f(v.x, look.x), y: f(v.y, look.y), z: f(v.z, look.z) }; }
 export const aloft = (m) => flying.has(m?.id);
 function beat(f) { f.t = 0; show(f, "qol:beat", 1); }          // the clip goes round and round as long as this stays 1: nothing starts anew between two beats
+// On his phone the jump button also got him off (his test, 2027-01-02). The bird says now that it can jump (can_power_jump), as the mantis does; and who falls off within half a second of a press, without crouching, is set back
+const pressed = new Map(), rode = new Map(), BACK = 10;
+export const riding = (p, m) => rode.set(p.id, { m, at: system.currentTick });
+/** the bird he sat on a moment ago */
+export function lately(p) { const r = rode.get(p.id); return r && system.currentTick - r.at <= BACK && valid(r.m) ? r.m : undefined; }
+export function seat(m, p) { try { if (p.isSneaking || riderOf(p) !== undefined) return false; m.getComponent("minecraft:rideable")?.addRider(p); return true; } catch (e) { warnOnce("phoenix-seat", e); return false; } }
+const slipped = (f) => valid(f.p) && valid(f.m) && system.currentTick - (pressed.get(f.p.id) ?? -99) <= BACK && seat(f.m, f.p);
 /** the jump button, pressed or let go */
 export function flapKey(m, p, down) {
-  if (!down) { heldJump.delete(p.id); return; } heldJump.add(p.id); const f = flying.get(m.id);
+  if (!down) { heldJump.delete(p.id); return; } heldJump.add(p.id); pressed.set(p.id, system.currentTick); const f = flying.get(m.id);
   if (f) { if (f.t === undefined) beat(f); else if (f.t > BLOWS[0][1]) f.more = true; return; }
   let d = { x: 0, y: 0, z: 1 }; try { d = p.getViewDirection(); } catch {} const n = Math.hypot(d.x, d.z) || 1, ground = m.isOnGround !== false; try { m.triggerEvent("qol:open"); } catch (e) { warnOnce("phoenix-open", e); return; }
   const g = { m, p, age: 0, v: { x: d.x / n * 0.45, y: ground ? 0.55 : 0.1, z: d.z / n * 0.45 } }; flying.set(m.id, g); beat(g);
@@ -42,7 +49,7 @@ function show(f, k, v) { if (f[k] === v) return; f[k] = v; set(f.m, k, v); }
 /** @returns why the flight is over, or nothing */
 function over(f) { const { m, p } = f; if (!valid(p) || riderOf(p) !== m.id) return "rider"; if (f.age > 12 && m.isOnGround === true && f.v.y < 0.1) return "ground"; if (m.isInWater === true) return "water"; try { if (m.dimension.getBlock(m.location)) return; } catch {} return "unloaded"; }
 function fly(f, drift) {
-  const { m, p } = f, why = over(f); if (why) { shut(f); if (why === "rider") drift?.(p); if (why === "ground") { sound(m, "mob.ravager.step", 0.7); sound(m, "mob.phantom.flap", 0.5); } return; }
+  const { m, p } = f, why = over(f); if (why === "rider" && slipped(f)) return; if (why) { shut(f); if (why === "rider") drift?.(p); if (why === "ground") { sound(m, "mob.ravager.step", 0.7); sound(m, "mob.phantom.flap", 0.5); } return; }
   const look = p.getViewDirection(), at = m.location; f.age++;
   if (f.at) { const went = Math.hypot(at.x - f.at.x, at.y - f.at.y, at.z - f.at.z), due = Math.hypot(f.v.x, f.v.y, f.v.z); f.stuck = went < due * 0.3 && due > 0.3 ? (f.stuck ?? 0) + 1 : 0; if (f.stuck > 3) f.v = { x: f.v.x * 0.5, y: f.v.y * 0.7, z: f.v.z * 0.5 }; } f.at = { ...at };          // against a wall it loses what it had
   f.v = wind(f.v, look); if (f.t !== undefined) {

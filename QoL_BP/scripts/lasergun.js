@@ -319,7 +319,9 @@ export const STAB = 7;
 
 // ---- for the button on the screen (hud_buttons.js) and for the chain
 /** the gun in his hand: { kind, ready } or undefined */
-export function gunInHand(player) { try { const id = inventory(player).getItem(player.selectedSlotIndex)?.typeId, gun = GUNS[id]; return gun && { kind: gun.kind, ready: altReady(player, id), id }; } catch { return undefined; } }   // the wheel and the HUD ask: a bag that cannot be read must not close them
+export function gunInHand(player, slot = player.selectedSlotIndex) { try { const id = inventory(player).getItem(slot)?.typeId, gun = GUNS[id]; return gun && { kind: gun.kind, ready: altReady(player, id), id }; } catch { return undefined; } }   // the wheel and the HUD ask: a bag that cannot be read must not close them
+/** from the button: the hand was on slot 8 for a moment; wait until the gun is in it again, four ticks at most */
+export function pressAbility(player, tries = 4) { if (gunInHand(player)) return useAbility(player); if (tries > 0) system.runTimeout(() => { try { pressAbility(player, tries - 1); } catch { /* he left */ } }, 1); return "no"; }
 export function useAbility(player) { const g = gunInHand(player); if (!g) return "no"; const r = fire(player, g.id, true); if (r === "no") ping(player, "random.click", 1.2, 0.5); return r; }
 /** what a gun deals in a second to one body ten blocks away: from the chain nobody is at arm's length */
 export const strength = (g) => (g.pellets ? g.damage * g.pellets * 0.45 : g.damage) * (g.single ? 1 : 2) / g.wait * 20;

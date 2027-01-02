@@ -20,6 +20,8 @@ The pack uses `@minecraft/server` 2.6.0 (since 2.110.0) and `server-ui` 2.0.0, e
 - `applyKnockback({x, z}, vertical)`: two arguments, not four. **Of the horizontal force only 0.4 becomes speed** (official server, 2027-01-01, a simulated player and a cow): force 1 with 0.4 up throws 2 blocks, 2 throws 4, 3.5 throws 7. `applyImpulse` takes the whole: 1 throws 4.8. A mock that takes the force as speed is wrong by more than three times. A phone is not measured.
 - `world.playSound` no longer exists. `player.playSound` stays where it started; music that follows the player is `playMusic`.
 - Forms (`ModalFormData`) take option objects.
+- **`playerDimensionChange` does not say where he comes out of a portal** (official server, 2027-01-02, a simulated player who walked through). `toLocation` is the place by the numbers alone, `0, 66, 0`, in the open; some ticks later he stood in the portal at `-0.5, 60, -1`. Look at the player for a while, not at the event (`throughPortal` in `places.js`). With the other dimension not loaded a simulated player gets no event at all: give it a ticking area first.
+- **A portal set by command needs its axis:** `fill ... portal ["portal_axis"="x"]`. Without it the game takes it away at once, though the command says it worked.
 - **Nothing may touch `world` while the pack loads**, or the whole pack dies. `tests/load_test.mjs` watches it.
 - Scripts cannot: make a player swing, set a mob's target, or make a mob walk to a place. **Since API 2.6.0 they can act before damage is done:** `world.beforeEvents.entityHurt`, cancel or change `damage` (`relics.js`, `exo.js`; not seen in the game, nor whether the number is before or after armour). The ways round are in `ants.js` and `mounts.js`.
 
@@ -34,6 +36,9 @@ The pack uses `@minecraft/server` 2.6.0 (since 2.110.0) and `server-ui` 2.0.0, e
 - **A cactus breaks when a solid block stands beside it**, also in a scene of the museum: `museum_test` looks.
 - **A full block of ours carries no redstone** unless it says `minecraft:redstone_conductivity` with `redstone_conductor: true` (Microsoft's default is false): a lever on it does not reach the lamp behind. He found it in the factory (2027-01-02).
 - **Two mobs that a script puts nearer than their boxes are wide are pushed apart by the game every tick.** Pulling them back makes them shake. Make them unpushable for that time (`qol:close` and `qol:loose` in `evil_skeleton.json`), and put nobody back who is less than .3 off.
+- **A mob spawned and turned afterwards swings its trunk round about half a second later,** in front of everybody. Give `initialRotation` at the spawn (`born` in `boss_kit.js`). Seen in his film of Ares (2027-01-02); the cure is not yet seen.
+- **On a phone, jump can get the rider off a mount that does not say it can jump** (the Black Phoenix, 2027-01-02). `can_power_jump` and `horse.jump_strength` in the tamed group; `phoenix_ride.js` also sets him back.
+- **A HUD button moves the hand for a moment.** Whatever asks "what is in his hand" in that tick gets the empty slot: judge by the slot the hand came from (`readPress`), and wait until it is back before using the thing (`pressAbility`).
 - Blocks that age: a custom component with random ticks; the waxed twin has no component and costs nothing (`iron.js`).
 
 - To put a costume on a vanilla mob: your own entity copying the vanilla files, plus a second geometry and render controller with the same bone names and pivots, so the vanilla animations move both. Mock only so far.
