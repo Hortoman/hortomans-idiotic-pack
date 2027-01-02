@@ -30,6 +30,8 @@ The pack uses `@minecraft/server` 2.6.0 (since 2.110.0) and `server-ui` 2.0.0, e
 - An add-on cannot add new paintings: use an entity. A totem of our own catches the deadly blow in `beforeEvents.entityHurt` (`relics.js`, since 2.110.0).
 - **The smithing table takes nothing but a netherite ingot as third item** (MCPE-191386). Way round: the thing in the hand, tap the table, a form (`exo.js`).
 - **`unlock` in a recipe of format 1.20 or newer is an object** (`{"context": "AlwaysUnlocked"}`), a list is refused. `creatures_test` sees it, but only with `PACK_ROOT` set.
+- **`minecraft:tags` in a block needs `format_version` 1.26.20.** At 1.21.100 the game drops the whole block, and every recipe that makes it (the 32 iron blocks of 2.110.0, seen on the official server). `iron_test` asks it of all blocks.
+- **A cactus breaks when a solid block stands beside it**, also in a scene of the museum: `museum_test` looks.
 - Blocks that age: a custom component with random ticks; the waxed twin has no component and costs nothing (`iron.js`).
 
 - To put a costume on a vanilla mob: your own entity copying the vanilla files, plus a second geometry and render controller with the same bone names and pivots, so the vanilla animations move both. Mock only so far.
