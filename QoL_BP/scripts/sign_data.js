@@ -1,0 +1,6 @@
+// Written by make_signs.py, never by hand: the number of each sticker in textures/ui/signs. lead: golden edge, the sign that leads. pile: several in one place.
+export const NONE = 10, POINTER = 74;   // POINTER: north, then fifteen more clockwise
+export const ONE = {"pin": 11, "house": 14, "chest": 17, "mine": 20, "sword": 23, "star": 26, "heart": 29, "tree": 32, "farm": 35, "boat": 38, "fire": 41, "flag": 44, "home": 47, "death": 50, "portal": 53, "gate": 55, "tower": 57, "cenote": 59, "nest": 61, "boss": 63, "player": 65, "pet": 67, "goal": 69, "you": 71, "player_far": 72, "boss_far": 73};
+export const LEAD = {"pin": 12, "house": 15, "chest": 18, "mine": 21, "sword": 24, "star": 27, "heart": 30, "tree": 33, "farm": 36, "boat": 39, "fire": 42, "flag": 45, "home": 48, "death": 51, "goal": 70};
+export const PILE = {"pin": 13, "house": 16, "chest": 19, "mine": 22, "sword": 25, "star": 28, "heart": 31, "tree": 34, "farm": 37, "boat": 40, "fire": 43, "flag": 46, "home": 49, "death": 52, "portal": 54, "gate": 56, "tower": 58, "cenote": 60, "nest": 62, "boss": 64, "player": 66, "pet": 68};
+export const PICTURES = ["pin", "house", "chest", "mine", "sword", "star", "heart", "tree", "farm", "boat", "fire", "flag"];   // what a waypoint can look like
