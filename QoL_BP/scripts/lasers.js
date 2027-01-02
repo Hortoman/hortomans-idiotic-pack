@@ -126,7 +126,7 @@ function cast(dim, from, dir, range, shooter, skip) {
     const found = dim.getEntitiesFromRay(from, dir, { maxDistance: Math.max(0.1, dist) }).sort((p, q) => p.distance - q.distance);
     for (const f of found) {
       const e = f.entity;
-      if ([...BODIES_OF_LIMBS].some((b) => b.owns(e))) continue;
+      if ([...BODIES_OF_LIMBS].some((b) => (b.limbs ?? b.owns)(e))) continue;
       if (e.id === shooter?.id || f.distance > dist || !e.getComponent("minecraft:health") || skip?.(e)) continue;
       hit = e; dist = f.distance; face = undefined; break;
     }

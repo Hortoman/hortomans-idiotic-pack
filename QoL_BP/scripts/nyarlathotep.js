@@ -24,11 +24,11 @@ export const LIMB = {
   "4a05": [[4, 5, 0.65]], "4a04": [[4, 5, 0.65]], ...legs(4, 0.8), "4lip1R": [[1, 24, 0.9], [2, 25, 0.9]], "4lip2R": [[1, 2, 1]], "6a05": [[4, 5, 0.65]], "6a04": [[4, 5, 0.65]], ...legs(6, 0.8), "6lip1R": [[1, 24, 0.9], [2, 25, 0.9]], "6lip2R": [[26, 27, 1]],
   "5skull": [[3, 0, 0.6], [0, 1, 0.8]], "5b7": [[9, 10, 0.5]], "5b8": [[10, 12, 0.45]],
 };
-const king = (neck) => [[0, 1, 0.65, "head"], [4, 5, 0.75, "trunk"], ...(neck ? [[4, 2, 0.5, "neck"], [2, 0, 0.5, "neck"]] : []), [6, 7, 0.4, "armR"], [7, 8, 0.4, "armR"], [10, 11, 0.4, "armL"], [11, 12, 0.4, "armL"], [5, 14, 0.5, "legR"], [14, 15, 0.4, "legR"], [5, 16, 0.5, "legL"], [16, 17, 0.4, "legL"], ...[0, 1, 2, 3, 4].map((c) => [18 + 2 * c, 19 + 2 * c, 0.4, "cape" + c])];
-const tower = (own) => [...(own ? [[26, 27, 0.9, "head"]] : []), [0, 1, 1.35, "trunk"], [1, 2, 1.2, "trunk"], ...[0, 1, 2, 3].map((k) => [4 + 2 * k, 5 + 2 * k, 0.55, "arm" + k]), ...[0, 1, 2, 3, 4, 5].flatMap((k) => [[0, 12 + 2 * k, 0.8, "leg" + k], [12 + 2 * k, 13 + 2 * k, 0.6, "leg" + k]])];
+const king = (neck) => [[0, 1, 0.65, "head"], [4, 5, 1.25, "trunk"], ...(neck ? [[4, 2, 0.5, "neck"], [2, 0, 0.5, "neck"]] : []), [6, 7, 0.4, "armR"], [7, 8, 0.4, "armR"], [10, 11, 0.4, "armL"], [11, 12, 0.4, "armL"], [5, 14, 0.5, "legR"], [14, 15, 0.4, "legR"], [5, 16, 0.5, "legL"], [16, 17, 0.4, "legL"], ...[0, 1, 2, 3, 4].map((c) => [18 + 2 * c, 19 + 2 * c, 0.4, "cape" + c])];
+const tower = (own) => [...(own ? [[26, 27, 0.9, "head"]] : []), [0, 1, 1.7, "trunk"], [1, 2, 1.6, "trunk"], ...[0, 1, 2, 3].map((k) => [4 + 2 * k, 5 + 2 * k, 0.55, "arm" + k]), ...[0, 1, 2, 3, 4, 5].flatMap((k) => [[0, 12 + 2 * k, 0.8, "leg" + k], [12 + 2 * k, 13 + 2 * k, 0.6, "leg" + k]])];
 export const FLESH = {
-  1: king(false), 2: king(true), 3: [[0, 1, 0.75, "head"], [2, 0, 0.6, "neck"], [4, 2, 0.7, "neck"], [4, 5, 1.1, "trunk"], [7, 6, 0.4, "armR"], [9, 8, 0.4, "armL"], ...[0, 1, 2, 3, 4, 5].flatMap((k) => [[4, 10 + 3 * k, 0.8, "leg" + k], [10 + 3 * k, 11 + 3 * k, 0.6, "leg" + k], [11 + 3 * k, 12 + 3 * k, 0.45, "leg" + k]])],
-  4: tower(false), 6: tower(true), 5: [[0, 1, 0.8, "head"], ...[3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => [i, i + 1, 0.55, "trunk"])],
+  1: king(false), 2: king(true), 3: [[0, 1, 0.75, "head"], [2, 0, 0.6, "neck"], [4, 2, 0.7, "neck"], [4, 5, 1.6, "trunk"], [7, 6, 0.4, "armR"], [9, 8, 0.4, "armL"], ...[0, 1, 2, 3, 4, 5].flatMap((k) => [[4, 10 + 3 * k, 0.8, "leg" + k], [10 + 3 * k, 11 + 3 * k, 0.6, "leg" + k], [11 + 3 * k, 12 + 3 * k, 0.45, "leg" + k]])],
+  4: tower(false), 6: tower(true), 5: [[0, 1, 0.8, "head"], ...[3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => [i, i + 1, 0.9, "trunk"])],
 };
 const N = (x, z) => [x, z];
 /** at: from the table of reach (REACH=1 nyar_card.mjs), never guessed. cover: keeps you away from a fat worm on its way home. floor, fire, grab: never two of these at once with the other one in phase 4. */

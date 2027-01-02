@@ -131,3 +131,7 @@ Humbaba's health is the game's own, so brace and crowd are worn as Resistance (s
 - [The low-tech AI of Elden Ring](https://bittide.aicompass.dev): first blow, repeat, finisher, and the faster chained version
 - [Bloodborne, the attacks of the dungeon bosses from the files](http://www.bloodborne-wiki.com/2020/01/data-mined-dungeon-boss-attacks.html): one opener, several ends
 - Vereecke and others 2006, how gibbons go: on three limbs one hand stays planted while both legs swing past it
+
+## Where a boss can be hit (2.113.3, mock only)
+
+The game knows one upright box; the script knows the limbs (`FLESH` in each boss's script, along the joints of the drawing). In `boss_kit.js`: `limbUnder` for the hand and for beams, with `AIM` = 0.4 blocks of room; `rays` for every boss (`limbs` says whether a beam passes by the box, `owns` only whether the script counts the health); `arrows` looks a tick ahead for arrows and tridents. Before, `rays` was only there for a boss with `own`, so guns missed Ares' head. **For a new boss:** measure it, points of the drawn skin against `limbUnder`; below nine in ten, widen a limb.
