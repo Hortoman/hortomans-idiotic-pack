@@ -74,6 +74,7 @@ SIZES = {
 #   buttons: §d§1 main by slot 9 · §d§4 map by slot 8 · §d§5 map by slot 9 (opens the wheel)
 #            §d§[678] gun ability by slot 8, one code a place, its sign §d§[ghijktu] ready, §d§[mnopsqv] not yet
 #            §d§c compass drawn on the map button
+#   signs:   §d§0 and then only digits, at the very head of the subtitle, closed by §r (see add_signs)
 ARROW_CODES = "0123456789abcdef"
 SPLATS = [("top_left", "9%", "14%", 26), ("top_left", "24%", "7%", 18), ("top_right", "-12%", "40%", 22), ("top_right", "-27%", "8%", 20), ("left_middle", "5%", "-6%", 20), ("left_middle", "13%", "12%", 28), ("right_middle", "-6%", "4%", 24), ("bottom_left", "22%", "-9%", 24), ("bottom_right", "-22%", "-10%", 20), ("bottom_right", "-7%", "-22%", 28)]
 SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
@@ -620,6 +621,65 @@ def add_buttons(d, ctrl):
         })
 
 
+# The signs on the map: pictures of their own over the land, not points of it. A binding moves each: #anchored_offset_value_x/y are parts of the
+# parent's size, and only from an edge or a corner. hud.js puts SIGN_MARK at the head of the subtitle and then eight digits a sign, each behind
+# a \u00a7 so that no label ever shows them: two for the picture, three across, three down. map_signs.js holds the same boxes.
+# The engine reads a cut that looks like a number as one, and a 0 or 1 as yes or no: so pictures run from 10 to 99 and places from 100 to 999.
+# After "))" it loses the next term: so every cut is a step of its own.
+SIGN_MARK, SIGN_SIZE = "\u00a7d\u00a70", 16
+SIGN_BOX, SIGN_BOX_HUGE = 140, (240, 160)     # the map lies in the part from 0.1 to 1 of its box
+SIGNS_MINI, SIGNS_HUGE = 10, 20
+SIGN_TEXTURE = "textures/ui/signs/s"
+SIGN_LEADS = 2                                # the first two, the followed sign and its pointer, lie over the others
+
+
+def sign_cut(first: int, digits: int, name: str):
+    """The digits from place `first` on, as a number in the property `name`."""
+    head = len(SIGN_MARK.encode())
+    a, b = head + 3 * first, head + 3 * (first + digits)
+    return [
+        {"binding_type": "view", "source_property_name": f"(('%.{b}s' * {SUB}) - ('%.{a}s' * {SUB}))", "target_property_name": f"#{name}_cut"},
+        {"binding_type": "view", "source_property_name": f"((#{name}_cut - '\u00a7') - 0)", "target_property_name": f"#{name}_n"},
+    ]
+
+
+def add_signs(d, ctrl):
+    for k in range(SIGNS_HUGE):
+        at = k * 8
+        d[f"qol_pin_{k}"] = {
+            "type": "panel", "size": [0, 0], "layer": 5 if k < SIGN_LEADS else 3,
+            "anchor_from": "top_left", "anchor_to": "top_left", "use_anchored_offset": True,
+            "property_bag": {"#anchored_offset_value_x": 0.0, "#anchored_offset_value_y": 0.0},
+            "bindings": [
+                {"binding_name": SUB},
+                *sign_cut(at + 2, 3, "x"), {"binding_type": "view", "source_property_name": "(#x_n * .001)", "target_property_name": "#anchored_offset_value_x"},
+                *sign_cut(at + 5, 3, "y"), {"binding_type": "view", "source_property_name": "(#y_n * .001)", "target_property_name": "#anchored_offset_value_y"},
+            ],
+            "controls": [{"pic": {
+                "type": "image", "texture": f"{SIGN_TEXTURE}10", "size": [SIGN_SIZE, SIGN_SIZE], "bilinear": True, "layer": 0,
+                "anchor_from": "center", "anchor_to": "center",
+                "bindings": [
+                    {"binding_name": SUB},
+                    *sign_cut(at, 2, "p"), {"binding_type": "view", "source_property_name": f"('{SIGN_TEXTURE}' + #p_n)", "target_property_name": "#texture"},
+                ],
+            }}],
+        }
+
+    def group(name, size, anchor, offset, title, count):
+        d[name] = {
+            "type": "panel", "size": size, "layer": 50, "anchor_from": anchor, "anchor_to": anchor, "offset": offset,
+            "controls": [{f"p{k}@hud.qol_pin_{k}": {}} for k in range(count)],
+            "bindings": visible_when(has(SUB, SIGN_MARK), has(TITLE, title)),
+        }
+        ctrl.append({f"{name}@hud.{name}": {}})
+
+    lead = SIGN_BOX // 10
+    for c, (anchor, ox, oy, code) in CORNERS.items():
+        group(f"qol_signs_{c}", [SIGN_BOX, SIGN_BOX], anchor, [ox - lead if "left" in anchor else ox, oy - lead if "top" in anchor else oy], f"qolmap{code}", SIGNS_MINI)
+    w, h = SIGN_BOX_HUGE
+    group("qol_signs_huge", [w, h], "top_middle", [-w // 20, 28 - h // 10], "qolmapHRh", SIGNS_HUGE)
+
+
 def close_state(state: str, texture: str, color):
     return {
         state: {
@@ -772,6 +832,7 @@ def build():
         d[f"qol_gloom_{k}"] = {"type": "image", "texture": f"textures/ui/qol_gloom_{k + 1}", "size": ["100%", "100%"], "bilinear": True, "layer": 1, "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7n\u00a7{'fghi'[k]}")}
         ctrl.append({f"qol_gloom_{k}@hud.qol_gloom_{k}": {}})
 
+    add_signs(d, ctrl)
     add_buttons(d, ctrl)
 
     # Huge Map close button: x 102..126 from the center, over the frame's top-right corner and outside the map cells

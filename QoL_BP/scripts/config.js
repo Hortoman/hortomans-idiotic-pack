@@ -19,6 +19,8 @@ const DEFAULTS = {
   mapView: 0,   // 0 auto (sonar underground, overworld map outside), 1 overworld map, 2 sonar
   mapShape: 0,  // 0 circle (Round), 1 hex (Hexagon), 2 square (Square)
   mapFrameStyle: 0, // 0 Clean White HUD, 1 Iron & Brass, 2 Tactical Cyan, 3 Borderless
+  mapStickers: true,  // places, players and bosses as stickers over the land (map_signs.js); false = as points of the map, as before
+  mapSignsOff: {},    // kinds of sign he does not want, kind -> true; home and death have their own settings below
   mapEdgeTrack: true, // clamp off-screen players & nearby threats/bosses onto the rim
   mapCompass: true,   // animated 16-dir pixel-art brass pocket compass beside minimap
   mapSize: 0,   // minimap size: 0 Compact 37x37, 1 Medium 45x45, 2 Large 55x55 (index into MINI in map.js)
@@ -97,12 +99,14 @@ export function getCfg(player) {
       if (saved.mapEntityStyle === undefined && saved.mapEntities === false) saved.mapEntityStyle = 0;
       Object.assign(c, saved);
       if (!saved.allOn) { c.faith = true; c.schizo = true; c.fillMode = true; c.eventOff = {}; }   // 2.20.0 (owner: "make everything on by default"), once; later choices are kept
+      if (!saved.mapSignsOff && c.mapEntityStyle === 0) c.mapSignsOff = { player: true, boss: true, pet: true };   // he wanted no creatures on the map
       if (!saved.gesturesV2) c.gestures = true; // one-time migration from 2.66.0 gestures=false default
     }
   } catch {}
   // 2.0.3: the single `events` switch became one switch per event (`eventOff`); an old `events: false` switches the jockeys off.
   if (c.events === false) c.eventOff = { ...c.eventOff, chicken_jockey: true };
   delete c.events;
+  c.mapSignsOff = { ...c.mapSignsOff };
   c.eventOff = { ...c.eventOff }; // own copy: DEFAULTS.eventOff is shared by the shallow copy above
   for (const k of ["hpHud", "hpOverhead", "hpAnimalInfo", "autoToolReturn", "autoCombat", "autoAim"]) delete c[k]; // merged / removed in 1.8.10
   for (const k of ["climbAssist", "longJump", "dive"]) delete c[k]; // movement system was removed in 1.3.0
@@ -113,6 +117,7 @@ export function getCfg(player) {
   c.mapZoom = zoomLevel(c);
   if (!(c.mapShape >= 0 && c.mapShape <= 2)) c.mapShape = 0;
   if (!(c.mapFrameStyle >= 0 && c.mapFrameStyle <= 3)) c.mapFrameStyle = 0;
+  if (typeof c.mapStickers !== "boolean") c.mapStickers = true;
   if (typeof c.mapEdgeTrack !== "boolean") c.mapEdgeTrack = true;
   if (typeof c.mapCompass !== "boolean") c.mapCompass = true;
   if (typeof c.hudButton !== "boolean") c.hudButton = true;
@@ -142,33 +147,11 @@ export function saveCfg(player) {
 export function forgetCfg(id) { cache.delete(id); }
 
 export function resetCfg(player) {
-  const c = { ...DEFAULTS, eventOff: {} };
+  const c = { ...DEFAULTS, eventOff: {}, mapSignsOff: {} };
   cache.set(player.id, c);
   try { player.setDynamicProperty(KEY, JSON.stringify(c)); } catch {}
   try { player.removeEffect?.("night_vision"); } catch {}
   return c;
 }
 
-const WP_KEY = "qol:wp";
-export function getWaypoint(player) {
-  try {
-    const raw = player.getDynamicProperty(WP_KEY);
-    if (typeof raw !== "string" || !raw) return null;
-    const wp = JSON.parse(raw);
-    return wp && Number.isFinite(wp.x) && Number.isFinite(wp.z) ? wp : null;
-  } catch { return null; }
-}
-export function setWaypoint(player, wp) {
-  try {
-    if (!wp) { player.setDynamicProperty(WP_KEY, undefined); return null; }
-    const clean = {
-      name: String(wp.name ?? "Waypoint").slice(0, 16),
-      dim: String(wp.dim ?? player.dimension?.id ?? "minecraft:overworld"),
-      x: Math.floor(wp.x),
-      y: Math.floor(wp.y ?? 64),
-      z: Math.floor(wp.z),
-    };
-    player.setDynamicProperty(WP_KEY, JSON.stringify(clean));
-    return clean;
-  } catch { return null; }
-}
+export { getWaypoint, setWaypoint } from "./waypoints.js";

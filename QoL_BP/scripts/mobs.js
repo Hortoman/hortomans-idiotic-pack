@@ -140,6 +140,27 @@ export function drawMobs(grid, mobs, place, view = "top", glyph = "█") {
   }
 }
 
+// Who gets a sticker of his own over the map (map_signs.js): players, bosses, and animals tamed by this player. Statues do not.
+const REAL_BOSS = /^minecraft:(warden|ender_dragon|wither|elder_guardian)$/;
+const TAMES = /^minecraft:(wolf|cat|parrot|horse|donkey|mule|llama|trader_llama|camel|skeleton_horse|zombie_horse|nautilus)$/;
+const owners = new Map(), ASK_AGAIN = 200;
+function tamedBy(e, player) {
+  const now = system?.currentTick ?? 0, old = owners.get(e.id);
+  if (old && now >= old.at && now - old.at < ASK_AGAIN) return old.who === true || old.who === player.id;
+  let who = null;
+  try { const t = e.getComponent("minecraft:tameable"); who = t?.tamedToPlayerId ?? (e.getComponent("minecraft:is_tamed") ? true : null); } catch {}
+  if (owners.size > 400) owners.clear();
+  owners.set(e.id, { at: now, who });
+  return who === true || who === player.id;
+}
+/** "player", "boss", "pet" or undefined. */
+export function signKind(e, player) {
+  const id = e.typeId;
+  if (id === "minecraft:player") return "player";
+  if (RADAR_OF.get(id) === "boss" || REAL_BOSS.test(id)) return "boss";
+  if (TAMES.test(id) && tamedBy(e, player)) return "pet";
+}
+
 const passiveClasses = new Map(), hostileClasses = new Map();
 export function radarClassOf(typeId, evil) {
   const classes = evil ? hostileClasses : passiveClasses;
@@ -178,6 +199,7 @@ function dotGlyphFor(cls) {
   return RADAR.passive;
 }
 
+const APART = 4;             // points between two marks of one kind of peaceful animal
 let occupied = new Uint8Array(0);
 
 /**
@@ -202,7 +224,7 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   const offscreen = [];
   for (const e of mobs) {
     // The nearby list is reused for two ticks; whatever died in between must not cost the frame.
-    if (e.isValid === false) continue;
+    if (e.isValid === false || opts.skip?.has(e.id)) continue;
     const p = place(e);
     if (!p) continue;
     const evil = hostile(e);
@@ -231,9 +253,15 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   };
   list.sort((a, b) => b.cls.priority - a.cls.priority || a.d2 - b.d2);
   let count = 0;
+  const herd = [];
   for (const m of list) {
     const c = Math.round(m.cx), r = Math.round(m.cy);
     if (!free(r, c)) continue;
+    // A herd is one mark, not a carpet: a peaceful animal beside another of its kind is left out.
+    if (m.cls.priority < 4) {
+      if (herd.some((h) => h.kind === m.cls.kind && Math.abs(h.c - c) < APART && Math.abs(h.r - r) < APART)) continue;
+      herd.push({ kind: m.cls.kind, c, r });
+    }
     if (++count > (allow2x2 ? 28 : 40)) break;
     const left = Math.round(m.cx - 0.5), top = Math.round(m.cy - 0.5);
     const pfx = allow2x2 && m.cls.emblem;

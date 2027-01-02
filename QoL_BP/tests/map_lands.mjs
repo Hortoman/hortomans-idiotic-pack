@@ -1,11 +1,13 @@
 // Not a test: lands to look at the map with. Draws the same place at every zoom with both engines, as a player who walked there sees it,
 // and writes the map's own signs to a file that tools/map_look.py turns into a picture.
 //   OUT=/somewhere/lands.json sh tests/run_tests.sh map_lands.mjs
+// MARKS=1: with signs on it: home, a pin out of sight, three more waypoints, a death, two players, a boss, a tame horse, a herd and some monsters.
 // LOADED: how many chunks round the player the game keeps (4 is the shortest simulation distance of a phone).
 import { writeFileSync } from "node:fs";
 import { system } from "@minecraft/server";
 import { mkPlayer } from "./world_mock.mjs";
 const M = await import("./scripts/map.js"), HUD = await import("./scripts/hud.js"), CFG = await import("./scripts/config.js"), G = await import("./scripts/marsgeo.js");
+const SIGNS = await import("./sign_reader.mjs");
 const LAND = await import("./scripts/zoo_land.js"), TER = await import("./scripts/zoo_terrain.js"), { ZOO } = await import("./scripts/zoo_data.js");
 const LOADED = Number(process.env.LOADED ?? 4);
 
@@ -73,13 +75,33 @@ const PLACES = [
   { name: "Mars", at: mars, id: "qol:mars", high: () => 500, path: [[-200, -40], [0, 0]], y: 0, height: { min: 0, max: 512 } },
   { name: "Nether", at: nether, id: "minecraft:nether", high: () => 127, path: [[-60, 0], [0, 0]], y: 70, height: { min: 0, max: 128 } },
 ];
+// Signs round the place where the walk ends. What a picture needs of a creature, and no more.
+function marks(w, p, place, roster) {
+  const [x0, z0] = place.path.at(-1), at = (dx, dz) => ({ x: x0 + dx, y: p.location.y, z: z0 + dz });
+  const one = (id, typeId, dx, dz, more = {}) => ({ id, typeId, location: at(dx, dz), dimension: w, isValid: true, nameTag: "", hasComponent: (c) => c === "minecraft:health", hasTag: () => false, getDynamicProperty: () => undefined, ...more,
+    getComponent: (c) => (c === "minecraft:type_family" ? { hasTypeFamily: (f) => f === "monster" && /zombie|creeper/.test(typeId) } : c === "minecraft:is_tamed" && more.tame ? {} : undefined) });
+  const friends = [one("sam", "minecraft:player", 10, -9, { name: "Sam" }), one("kim", "minecraft:player", 58, 60, { name: "Kim" })];
+  const beasts = [one("boss", "minecraft:warden", 48, 34), one("horse", "minecraft:horse", -9, 7, { tame: true }), ...[[4, 11], [6, 12], [5, 14], [8, 13], [3, 13], [7, 15], [9, 11]].map(([a, b], i) => one("cow" + i, "minecraft:cow", a, b)),
+    ...[[-14, -5], [-26, 14], [20, -24]].map(([a, b], i) => one("z" + i, "minecraft:zombie", a, b)), one("creeper", "minecraft:creeper", 13, 3)];
+  const all = [...friends, ...beasts];
+  w.getEntities = (q = {}) => all.filter((e) => !q.location || Math.hypot(e.location.x - q.location.x, e.location.z - q.location.z) <= (q.maxDistance ?? 1e9));
+  roster.push(...friends);
+  p.getSpawnPoint = () => ({ dimension: w, ...at(-11, -8) });
+  for (const [name, pic, dx, dz] of [["Farm", "farm", 30, 18], ["Boat", "boat", -46, 24], ["Mine", "mine", 12, -52]]) CFG.setWaypoint(p, { name, pic, dim: place.id, ...at(dx, dz) });
+  CFG.setWaypoint(p, { name: "Base", pic: "house", dim: place.id, ...at(46, -30) });
+  p.setDynamicProperty("qol:death", JSON.stringify({ dim: place.id, ...at(-4, -13), at: 0 }));
+}
+// Where the HUD file puts each picture, in units from the middle of the map.
+const laid = (r, giant) => (r.signs ? SIGNS.cellsOf(r.signs, giant ? "h" : "c").map((s) => [s.pic, s.x, s.y, s.layer]) : []);
 const only = process.env.PLACE, out = [];
 for (const place of PLACES) {
   if (only && !only.split(",").includes(place.name)) continue;
   const w = land(place.id, place.at, place.high, place.height), p = mkPlayer("look" + place.name, w, ...place.path[0]); w.player = p; p.getRotation = () => ({ x: 20, y: 200 }); p.onScreenDisplay = { setTitle() {}, setActionBar() {} };
   p.getSpawnPoint = () => ({ dimension: w, x: place.path[0][0], y: 64, z: place.path[0][1] });
   const cfg = Object.assign(CFG.getCfg(p), { minimap: true, mapView: 1, mapZoom: 1, mobHp: 0, idiotMeter: false }); p.location.y = place.y || Math.round(G.heightIn(G.LANDING.mx, G.LANDING.mz)) + 1;
-  const tick = () => { system.currentTick++; w.reads = 0; HUD.hudTick(p, system.currentTick, [p]); return w.reads; };
+  const roster = [p];
+  if (process.env.MARKS) marks(w, p, place, roster);
+  const tick = () => { system.currentTick++; w.reads = 0; HUD.hudTick(p, system.currentTick, roster); return w.reads; };
   let sum = 0, peak = 0, t = 0;
   for (let i = 1; i < place.path.length; i++) { const [a, b] = place.path[i - 1], [c, d] = place.path[i], far = Math.hypot(c - a, d - b); for (let s = 0; s <= far; s += 0.28) { p.location.x = a + (c - a) * s / far; p.location.z = b + (d - b) * s / far; const r = tick(); sum += r; peak = Math.max(peak, r); t++; } }
   console.log(`${place.name}: walked ${t} ticks at Close, ${(sum / t).toFixed(1)} reads a tick, ${peak} at most`);
@@ -90,13 +112,13 @@ for (const place of PLACES) {
     for (let i = 0; i < 260; i++) { const r = tick(); sum += r; peak = Math.max(peak, r); }
     const view = giant ? { cols: 81, rows: 61, giant: true } : M.MINI[0], began = performance.now(), r = M.renderMapHud(p, cfg, view, giant ? "square" : "circle"), ms = performance.now() - began;
     const rows = r.gridText.split("\n").map((s) => [...s].map((c) => c.charCodeAt(0))), cells = rows.flat(), dark = cells.filter((c) => c === 0xE2CD).length;
-    out.push({ place: place.name, giant, zoom: z, name: ZOOMS[z - 1].name, stride: ZOOMS[z - 1].stride, engine: r.engine, known: 1 - dark / cells.length, rows, readout: M.contextLines(p, cfg, r.modeLabel, 0) });
+    out.push({ place: place.name, giant, zoom: z, name: ZOOMS[z - 1].name, stride: ZOOMS[z - 1].stride, engine: r.engine, known: 1 - dark / cells.length, rows, signs: laid(r, giant), readout: M.contextLines(p, cfg, r.modeLabel, 0) });
     console.log(`  ${giant ? "full" : "mini"} ${ZOOMS[z - 1].name.padEnd(7)} ${r.engine.padEnd(7)} known ${(100 - 100 * dark / cells.length).toFixed(0).padStart(3)} %  reads/tick ${(sum / 260).toFixed(0)} peak ${peak}  ${ms.toFixed(2)} ms`);
   }
   // the full map, dragged to look elsewhere
   let yaw = 200; p.getRotation = () => ({ x: 20, y: yaw }); Object.assign(cfg, { mapZoom: 3, mapProjection: 1, giantMap: true, giantLayer: "surface" });
   for (let i = 0; i < 40; i++) tick(); for (let i = 0; i < 20; i++) { yaw -= 1.5; tick(); } for (let i = 0; i < 60; i++) tick();
   const r = M.renderMapHud(p, cfg, { cols: 81, rows: 61, giant: true }, "square");
-  out.push({ place: place.name + ", dragged", giant: true, zoom: 3, name: "Middle", stride: 3, engine: r.engine, known: 0, rows: r.gridText.split("\n").map((s) => [...s].map((c) => c.charCodeAt(0))), readout: M.contextLines(p, cfg, r.modeLabel, 0) });
+  out.push({ place: place.name + ", dragged", giant: true, zoom: 3, name: "Middle", stride: 3, engine: r.engine, known: 0, rows: r.gridText.split("\n").map((s) => [...s].map((c) => c.charCodeAt(0))), signs: laid(r, true), readout: M.contextLines(p, cfg, r.modeLabel, 0) });
 }
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(out));

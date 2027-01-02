@@ -1,6 +1,7 @@
 import { world, system } from "@minecraft/server";
 import { getDeath, isPassThrough } from "./util.js";
 import { getWaypoint } from "./config.js";
+import { signsFor, PANELS, checking, checkSpots, leadOf, homeOf, asksCreatures } from "./map_signs.js";
 import { goalIn, placeName } from "./zoo_guide.js";
 import { isZoo } from "./zoo_isles.js";
 import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
@@ -761,42 +762,21 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
     const parts = [modeLabel || dimLabel(player.dimension?.id)];
     if (hostileCount > 0) parts.push(`§c!${hostileCount}`);
     const dimId = player.dimension?.id;
+    // What he goes to has a name and comes first, whatever lies nearer; then what the cave view found, somebody near, and home.
+    const lead = leadOf(player, cfg, dimId), leads = (t) => { const b = bearingText(px, pz, t.x, t.z); return `§e${String(t.name).slice(0, 14)} §f${b.dist}m ${b.dir}§7${dyTag(t.y, py)}`; };
     let marker = "";
-    const goal = goalIn(player.id, dimId);   // asked for just now, so before anything else
-    if (!goal && detector && detector.name) {
+    if (lead?.kind === "goal") marker = leads(lead);
+    else if (detector?.name) {
       marker = `${detector.color}${detector.icon} ${detector.name} ${detector.dist}m ${detector.dir}${detector.vArrow}${detector.dy ? Math.abs(detector.dy) : ""}`;
-    } else {
-      let bestD = Infinity;
-      if (goal) { const b = bearingText(px, pz, goal.x, goal.z); bestD = -1; marker = `§b★ §f${goal.title.slice(0, 14)} §b${b.dist}m ${b.dir}${dyTag(goal.y, py)}`; }
-      const death = getDeath(player);
-      if (cfg?.deathCoords && death && death.dim === dimId && deathFresh(death)) {
-        const b = bearingText(px, pz, death.x, death.z);
-        if (b.dist < bestD) { bestD = b.dist; marker = `§5☠ ${b.dist}m ${b.dir}${dyTag(death.y, py)}`; }
-      }
-      const wp = getWaypoint(player);
-      if (wp && wp.dim === dimId) {
-        const b = bearingText(px, pz, wp.x, wp.z);
-        if (b.dist < bestD) { bestD = b.dist; marker = `§b★ ${b.dist}m ${b.dir}${dyTag(wp.y, py)}`; }
-      }
-      if (!marker) {
-        others ??= otherPlayersInDim(player);
-        let nearP = null, nearPD = Infinity;
-        for (const op of others) {
-          const loc = op.location;
-          const b = bearingText(px, pz, loc.x, loc.z);
-          if (b.dist < nearPD) { nearPD = b.dist; nearP = { name: String(op.name ?? "Player").slice(0, 12), y: loc.y, ...b }; }
-        }
-        if (nearP) marker = `§b☺ ${nearP.name} ${nearP.dist}m ${nearP.dir}${dyTag(nearP.y, py)}`;
-      }
-      if (!marker && cfg?.mapSpawn) {
-        try {
-          const sp = player.getSpawnPoint();
-          if (sp && sp.dimension?.id === dimId) {
-            const b = bearingText(px, pz, sp.x, sp.z);
-            if (b.dist > 8) marker = `§d⌂ ${b.dist}m ${b.dir}`;
-          }
-        } catch {}
-      }
+      if (lead) marker += `\n${leads(lead)}`;
+    } else if (lead) marker = leads(lead);
+    else {
+      others ??= otherPlayersInDim(player);
+      let near = null, best = Infinity;
+      for (const op of others) { const l = op.location, d = Math.hypot(l.x - px, l.z - pz); if (d < best) { best = d; near = { name: String(op.name ?? "Player").slice(0, 12), x: l.x, y: l.y, z: l.z }; } }
+      const home = near ? null : homeOf(player, cfg, dimId);
+      if (near) marker = leads(near);
+      else if (home && Math.hypot(home.x - px, home.z - pz) > 8) marker = leads({ ...home, y: NaN });
     }
     if (marker) parts.push(marker);
     lines.push(parts.join("  "));
@@ -831,6 +811,16 @@ function snap(pos, zoom) {
   return Math.floor((Math.floor(pos) + (zoom - 1) / 2) / zoom) * zoom;
 }
 
+/** The signs as stickers over the map: what hud.js sends to move them. undefined: he has them as points of the map, and they are drawn into it. */
+export function drawSigns(grid, player, cfg, at, reserved, creatures) {
+  const check = checking(player.id, system.currentTick);
+  if (!cfg.mapStickers && !check) { drawWaypoints(grid, player, cfg, at.hc, at.hr, at.shape, at.zoom, at.lifts, reserved, at.px, at.pz); return undefined; }
+  const signs = signsFor(player, cfg, { ...at, check, snap, panel: PANELS[at.giant ? "h" : at.code] ?? PANELS.c, rim: cfg.mapEdgeTrack !== false }, creatures);
+  if (check) for (const [c, r] of checkSpots()) putMarker(grid, at.hc, at.hr, 0, 0, c, r, GLYPH_WP, false, at.shape);
+  for (const i of signs.covered) reserved.cells.push(i);
+  return signs;
+}
+
 const onPicture = (at, px, pz, hc, hr, zoom) => Math.abs(at.x - px) <= hc * zoom && Math.abs(at.z - pz) <= hr * zoom;
 
 /** The cells the arrow in the middle covers, and those a pin has taken. */
@@ -850,13 +840,14 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
   const { grid: picture, text, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, engine.id, player.id, activeShape);
   const grid = overlay(picture, text);
   const reserved = underPointer(moved ? { mapPointer: 1 } : cfg);
-  drawWaypoints(grid, player, cfg, hc, hr, activeShape, zoom, lifts, reserved, px, pz);
-  if (moved) putMarker(grid, hc, hr, px, pz, at.x, at.z, onPicture(at, px, pz, hc, hr, zoom) ? RADAR.player : RADAR.player_edge, true, activeShape, zoom, lifts, reserved);
+  const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
+  const mobs = entityStyle > 0 || needCount || asksCreatures(cfg)
+    ? radarMobs(player, Math.max(Math.max(hc, hr) * zoom * 1.45, 64), others ?? otherPlayersInDim(player)) : null;
+  const signs = drawSigns(grid, player, cfg, { px, pz, py, reach: 24 + zoom * 4, hc, hr, shape: activeShape, zoom, lifts, moved: !!moved, giant: !!view?.giant, code: view?.code }, reserved, mobs);
+  if (signs) { if (!moved) stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape); }
+  else if (moved) putMarker(grid, hc, hr, px, pz, at.x, at.z, onPicture(at, px, pz, hc, hr, zoom) ? RADAR.player : RADAR.player_edge, true, activeShape, zoom, lifts, reserved);
   else stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
 
-  const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
-  const mobs = entityStyle > 0 || needCount
-    ? radarMobs(player, Math.max(Math.max(hc, hr) * zoom * 1.45, 64), others ?? otherPlayersInDim(player)) : null;
   const hostiles = needCount ? countHostiles(mobs) : 0;
   if (entityStyle > 0) {
     drawMobIcons(grid, mobs, (e) => {
@@ -875,12 +866,13 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
       edgeTrack: !moved && cfg.mapEdgeTrack !== false,
       reserved: reserved.cells,
       pointer: moved ? 1 : cfg.mapPointer ?? 2,
+      skip: signs?.met,
     });
   }
 
   maskShape(grid, activeShape);
 
-  return { gridText: gridToText(grid), hostiles, modeLabel: isZoo(dim.id) ? `§e${placeName(at.x, at.y, at.z, dim.id)}` : dimLabel(dim.id) + " " + engine.badge, projection: engine.projection, engine: engine.id, detector: null };
+  return { gridText: gridToText(grid), signs: signs?.text ?? "", hostiles, modeLabel: isZoo(dim.id) ? `§e${placeName(at.x, at.y, at.z, dim.id)}` : dimLabel(dim.id), projection: engine.projection, engine: engine.id, detector: null };
 }
 
 const TREETOP = 5;                     // over the ground: in the leaves of every common tree

@@ -21,6 +21,8 @@ import { isZooBuilding } from "./zoo.js";
 import { buttonCodes, buttonsForget, codeToken } from "./hud_buttons.js";
 import { formForget } from "./forms.js";
 import { panTick, panOf, panForget } from "./map_pan.js";
+import { signsForget } from "./map_signs.js";
+import { waypointsForget } from "./waypoints.js";
 
 // Hoisted with var so pack_diag.js can register safely even if zoo.js evaluates it before hud.js finishes.
 var diagHudLine, diagHudForget;
@@ -32,6 +34,7 @@ export function registerDiagHud(lineFn, forgetFn) {
 // Unified HUD controller (13 fixed-size panels total -> ~65% smaller HUD JSON):
 // - Title channel: "qolmap<CORNER><sizeCode>" + pure grid text (or "qolmapHRh" for centered Huge Map)
 // - Subtitle channel: "qolbar<CORNER><sizeCode>" + coords/context pill (+ optional idiot meter & event timer)
+//   at its head the places of the signs over the map (map_signs.js): §d§0, digits behind a § each, §r
 //   plus zero-width colour-code tokens at the end:
 //     faces:   §[0-9]§[a-e]
 //     banners: §[fghijmnpqstw]§[a-e], Mars and the cenote §[st]§[0-4]
@@ -61,6 +64,7 @@ const compassLast = new Map();
 const shapeLast = new Map();
 const bezelLast = new Map();
 const hudBtnLast = new Map();
+const signsLast = new Map();             // belongs to the land on the screen: both change in the same title
 const perfWin = new Map();
 const engineLast = new Map();
 const lastPos = new Map();
@@ -115,7 +119,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   const hb = hudBtnLast.get(id) ?? "";
   const plate = bar.startsWith("qolbarTR") ? Math.min(8, bar.split("\n").length) : 0;
   const subtitle =
-    `${bar}` +
+    `${text.startsWith("qolmapOFF") ? "" : signsLast.get(id) ?? ""}${bar}` +
     `${bn >= 0 ? `\u00a7r\u00a7${"fghijmnpqstwst"[eventBannerKind(id)] ?? "f"}\u00a7${(eventBannerKind(id) > 11 ? "01234" : "abcde")[bn]}` : ""}` +
     `${bl >= 0 ? `\u00a7r\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
     `${fl >= 0 ? `\u00a7r\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
@@ -141,6 +145,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     projection: text.startsWith("qolmapOFF") && !menuOpen.has(id) ? "Off" : projection,
     titleLen: text.length,
     barLen: bar.length,
+    signLen: (signsLast.get(id) ?? "").length,
     arrow: arrowLast.get(id) ?? -1,
     compass: compassLast.get(id) ?? -1,
     shape: shapeLast.get(id) ?? -1,
@@ -188,6 +193,7 @@ export function getHudDiag(id) {
 export function hudForget(id) {
   handLast.delete(id); faceLast.delete(id); splatLast.delete(id); blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id);
   arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); hudBtnLast.delete(id); engineLast.delete(id);
+  signsLast.delete(id); signsForget(id); waypointsForget(id);
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id); jadeLast.delete(id); costs.delete(id); perfWin.delete(id);
@@ -225,6 +231,7 @@ function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
 
 function blank(out, tick, id) {
   clearMapTokens(id);
+  signsLast.delete(id);
   hudBtnLast.set(id, "");
   jadeLast.delete(id);
   try { send(out, id, tick, "qolmapOFF", { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 }, ""); } catch {}
@@ -289,6 +296,7 @@ function pingTick(player, cfg, tick, view, out, roster) {
       const grid = renderLayer(player, cfg, y, view, "Ping", shape);
       if (grid === null) return true;
       pg.i++;
+      signsLast.delete(player.id);
       const py = Math.floor(player.location.y);
       const curArrow = arrowIndex(player);
       const showPtr = (y === py || y === py + 1) && (cfg.mapPointer ?? 2) >= 1;
@@ -508,6 +516,7 @@ function drawTick(player, tick, roster) {
     }
 
     setMapTokens(id, cfg, giant, still, activeShapeIdx, curArrow);
+    signsLast.set(id, res.signs ?? "");
     engineLast.set(id, activeEngine);
     lastPos.set(id, { x: px, y: py, z: pz, dim: dimId });
     lastGridTick.set(id, tick);

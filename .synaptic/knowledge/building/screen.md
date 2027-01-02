@@ -88,6 +88,8 @@ P
 
 (`§r o` and `§k`: the hands use `§k§3§r§o§1`, two figures.) A second sign still free under a first one that is in use is the safe choice. A first sign nobody uses yet has not been tried on a phone.
 
+**`§d§0` opens the signs over the map**, at the head of the subtitle: then digits follow, each behind its `§` ([signs over the map](map-signs.md)). That way a picture can also be moved and chosen by numbers, which the codes above cannot.
+
 ## Rules that cost us a round each
 
 **Forms (`server_form.json`)**

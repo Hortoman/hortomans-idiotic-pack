@@ -371,7 +371,7 @@ ok(MB.radarClassOf("minecraft:wither_skeleton", true).kind === "skeleton", "with
 const rim = Array.from({length:45}, () => Array.from({length:45}, () => [null, MA.tileFor("grass")]));
 MB.drawMobIcons(rim, mobs.slice(1,3), e => e.id === "m2" ? [44,22] : [22,22], {style:1, use2x2:true, circular:true, pointer:2});
 ok(rim[22].some((cell) => cell[1] === MA.RADAR.boss) && rim[22][22][1] === MA.tileFor("grass"), "rim fallback and arrow exclusion");
-ok(cfg.mapProjection === 0 && resCirc.modeLabel.includes("2.5D"), "default surface badge is 2.5D");
+ok(cfg.mapProjection === 0 && resCirc.projection === "2.5D" && resCirc.modeLabel === "§aSurface", "the surface is drawn in relief, and the line says only Surface");
 ok(SN.pickDetector([{x:0,y:72,z:0,cls:0}],0,64,0)?.dir === "", "vertical detector does not invent a south bearing");
 
 // A raised roof has a real, contiguous south face, not just darker ground.
@@ -390,7 +390,7 @@ ok(top[13][24] === MA.tileFor("roof_red", 0) && top[14][24] === MA.FACES.timber[
    top[16][24] === MA.FACES.timber[1] && top[18][18] === MA.tileFor("grass"),
    "1x projects a six-block roof three rows with sunlit crest rim, fills its facade and locks center");
 CFG.setWaypoint(walker, {x: 6, z: -2});
-ok(drawHill().gridText.split("\n")[13][24] === MA.RADAR.wp, "pin follows projected roof");
+{ const s = (await import("./sign_reader.mjs")).cellsOf(drawHill().signs)[0]; ok(Math.abs(s.c - 6) < 0.1 && Math.abs(s.r + 5) < 0.1, "pin follows projected roof"); }
 CFG.setWaypoint(walker, null);
 hill.ents.push({...makeMob("icon", "minecraft:creeper", 6.8, -1.6, true), dimension: hill, isValid: true});
 ok(drawHill().gridText.split("\n")[13][24] === MA.RADAR.creeper, "mob uses the same block and projected row as its waypoint");
@@ -603,7 +603,7 @@ const still = mkPlayer("quiet", quiet, 0, 0);
 knownLand("quiet", quiet.id);
 const quietCfg = CFG.getCfg(still);
 Object.assign(quietCfg, { minimap: true, mapView: 1, mapSize: 0, mapZoom: 1, mapCoords: true,
-  mapEntityStyle: 0, mapContext: false, mobHp: 0, idiotMeter: false });
+  mapEntityStyle: 0, mapSignsOff: { player: true, boss: true, pet: true }, mapContext: false, mobHp: 0, idiotMeter: false });
 const sends = [];
 still.onScreenDisplay.setTitle = (text, opts) => sends.push({ text, opts, tick: system.currentTick });
 still.getRotation = () => ({ y: 0 });
@@ -731,11 +731,11 @@ quietCfg.mapView = 1;
 quietCfg.mapProjection = 1;
 blocks = 0;
 HUD.hudTick(still, ++system.currentTick, [still]);
-ok(!blocks && sends.at(-1).opts.subtitle.includes("Rei 2D"), "engine swap to Rei 2D is instant and read-free");
+ok(!blocks && M.renderMapHud(still, quietCfg, M.MINI[0], "circle").engine === "rei2d", "engine swap to Rei 2D is instant and read-free");
 quietCfg.mapProjection = 0;
 blocks = 0;
 HUD.hudTick(still, ++system.currentTick, [still]);
-ok(!blocks && sends.at(-1).opts.subtitle.includes("2.5D"), "engine swap back to 2.5D is instant and read-free");
+ok(!blocks && M.renderMapHud(still, quietCfg, M.MINI[0], "circle").engine === "relief", "engine swap back to 2.5D is instant and read-free");
 
 // Zoo 2-step glass-dome descent (even/odd drop parity + 1-block short grass)
 const dome = new World();
@@ -863,6 +863,7 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
 
   const base = { ...CFG.getCfg(mkPlayer("acc_cfg", new World(), 0, 0)), mapView: 1, mapShape: 2, mapPointer: 0, mapSpawn: false, mapEntityStyle: 0, mapContext: false, mapProjection: 1, minimap: true };
   const cellOf = (text, glyph) => text.split("\n").flatMap((row, r) => [...row].flatMap((g, c) => g === glyph ? [`${r},${c}`] : [])).join(" ");
+  const { cellsOf: signCells } = await import("./sign_reader.mjs");
   const aligned = [[2, 1], [2, 5], [3, 1], [4, 2]].every(([zoom, at]) => {
     const world = engineWorld(`t:mark_${zoom}_${at}`, flat);
     const p = mkPlayer(`mark_${zoom}_${at}`, world, 0.5, 0.5);
@@ -870,7 +871,8 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
     const draw = () => M.renderMapHud(p, cfg, M.MINI[0], "square").gridText;
     settle(p.id, draw);
     CFG.setWaypoint(p, { x: at, y: 64, z: at });
-    const mark = cellOf(draw(), MA.RADAR.wp);
+    const pin = signCells(M.renderMapHud(p, cfg, M.MINI[0], "square").signs)[0], half = (M.MINI[0].cols - 1) / 2;
+    const mark = `${Math.round(pin.r) + half},${Math.round(pin.c) + half}`;
     CFG.setWaypoint(p, null);
     world.ents.push({ id: "cow", typeId: "minecraft:cow", isValid: true, dimension: world, location: { x: at + 0.5, y: 65, z: at + 0.5 }, hasComponent: () => true, getComponent: () => undefined });
     cfg.mapEntityStyle = 2;

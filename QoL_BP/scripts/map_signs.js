@@ -1,0 +1,141 @@
+// The signs that lie over the map as pictures of their own (make_signs.py draws them, hud_gen.py lays them, hud.js sends them).
+// Here is decided which signs there are, where each lies, who gives way when two meet, and the text that moves the pictures.
+// Creatures come from the list the map has already asked for, places from what is stored with the player: nothing here reads a block or asks the world.
+import { ONE, LEAD, PILE, POINTER, NONE } from "./sign_data.js";
+import { CELL_ASPECT, insideShape, clampToShape, deathFresh } from "./map.js";
+import { liftAt } from "./map_relief.js";
+import { getDeath } from "./util.js";
+import { goalIn } from "./zoo_guide.js";
+import { getWaypoint, waypoints, finds, same } from "./waypoints.js";
+import { signKind } from "./mobs.js";
+
+// The same numbers as in hud_gen.py (SIZES, SIGN_BOX, SIGN_BOX_HUGE); map_signs_test compares them with the HUD file.
+const LINE = 9.295;                              // height of a row of the map for a letter scale of 1, as measured on a phone
+export const PANELS = { c: { w: 76, h: 76, k: 0.206 }, m: { w: 94, h: 94, k: 0.208 }, l: { w: 110, h: 110, k: 0.198 }, h: { w: 216, h: 140, k: 0.224 } };
+export const BOX = 140, BOX_HUGE = [240, 160], SLOTS = 10, SLOTS_HUGE = 20, MARK = "\u00a7d\u00a70";
+const HALF = 8, MEET = 11, HIDE = 6;             // half a sticker; closer than MEET two signs are one; small marks this close to a sign are left out
+
+/** What can be shown or hidden, in the order of the page: key, name, picture, and the setting when it is an older one. */
+export const KINDS = [
+  { key: "pin", name: "Waypoints", pic: "pin" }, { key: "home", name: "Home", pic: "home", cfg: "mapSpawn" }, { key: "death", name: "Last Death", pic: "death", cfg: "deathCoords" },
+  { key: "portal", name: "Portals", pic: "portal" }, { key: "place", name: "Towers & Cenotes", pic: "tower" }, { key: "nest", name: "Anthills", pic: "nest" },
+  { key: "player", name: "Players", pic: "player" }, { key: "boss", name: "Bosses", pic: "boss" }, { key: "pet", name: "Your Animals", pic: "pet" },
+];
+const OF = { portal: "portal", gate: "portal", tower: "place", cenote: "place", nest: "nest" };
+export const wanted = (cfg, key) => { const k = KINDS.find((q) => q.key === key); return k?.cfg ? !!cfg[k.cfg] : !cfg.mapSignsOff?.[key]; };
+
+/** Whether any sign needs the creatures round the player; if not, nobody asks the game for them. */
+export const asksCreatures = (cfg) => !!cfg.mapStickers && ["player", "boss", "pet"].some((k) => wanted(cfg, k));
+
+let herd = () => [];
+/** f(player) -> [{ dim, x, y, z, id }]: where his named mounts were last seen (whistle.js) */
+export function setHerd(f) { herd = f; }
+
+/** The one sign that leads: what he was just sent to in the zoo, the waypoint he follows, where he died a moment ago, or home. */
+export function leadOf(player, cfg, dimId = player.dimension?.id) {
+  const goal = goalIn(player.id, dimId);
+  if (goal) return { kind: "goal", pic: "goal", name: goal.title, x: goal.x, y: goal.y, z: goal.z, dim: dimId };
+  const pin = getWaypoint(player);
+  if (pin && pin.dim === dimId && wanted(cfg, "pin")) return { kind: "pin", pic: pin.pic ?? "pin", name: pin.name ?? "Pin", x: pin.x, y: pin.y, z: pin.z, dim: dimId };
+  const died = cfg.deathCoords ? getDeath(player) : null;
+  if (died && died.dim === dimId && deathFresh(died)) return { kind: "death", pic: "death", name: "Last death", x: died.x, y: died.y, z: died.z, dim: dimId };
+  return null;
+}
+export function homeOf(player, cfg, dimId = player.dimension?.id) {
+  if (!cfg.mapSpawn) return null;
+  try { const s = player.getSpawnPoint(); return s && s.dimension?.id === dimId ? { kind: "home", pic: "home", name: "Home", x: s.x, y: s.y, z: s.z, dim: dimId } : null; } catch { return null; }
+}
+
+/** Every sign of this map, the weightiest first. creatures: the entities the map has asked for. */
+function gather(player, cfg, dimId, creatures, at) {
+  const out = [], lead = leadOf(player, cfg, dimId) ?? homeOf(player, cfg, dimId);
+  if (lead) out.push({ ...lead, lead: true });
+  const died = cfg.deathCoords && lead?.kind !== "death" ? getDeath(player) : null;
+  if (died && died.dim === dimId && deathFresh(died)) out.push({ kind: "death", pic: "death", x: died.x, z: died.z });
+  const people = [], bosses = [], pets = [], met = new Set();
+  for (const e of creatures ?? []) {
+    if (e.isValid === false) continue;
+    const kind = signKind(e, player);
+    const on = kind && wanted(cfg, kind), l = e.location;
+    if (!kind || kind === "pet" && !on) continue;      // an animal of his without its sign is an animal like the others
+    met.add(e.id);
+    if (on && (kind === "player" || Math.abs(l.y - at.py) <= at.reach)) { (kind === "player" ? people : kind === "boss" ? bosses : pets).push({ kind, pic: kind, x: l.x, y: l.y, z: l.z, id: e.id, live: true }); }
+  }
+  out.push(...people, ...bosses);
+  if (wanted(cfg, "pin")) for (const w of waypoints(player)) if (w.dim === dimId && !(lead?.kind === "pin" && same(w, lead))) out.push({ kind: "pin", pic: w.pic ?? "pin", x: w.x, z: w.z });
+  if (lead?.kind !== "home") { const h = homeOf(player, cfg, dimId); if (h) out.push(h); }
+  if (wanted(cfg, "pet")) { out.push(...pets); for (const m of herd(player)) if (m.dim === dimId && !met.has(m.id)) out.push({ kind: "pet", pic: "pet", x: m.x, z: m.z }); }
+  for (const f of finds(player)) if (f.d === dimId && ONE[f.k] && wanted(cfg, OF[f.k])) out.push({ kind: OF[f.k], pic: f.k, x: f.x, z: f.z });
+  return { signs: out, met };
+}
+
+/** Places for the signs, in units from the middle of the map, and the small marks they cover. at: what the map was drawn with (renderMapHud). */
+export function layOut(signs, at) {
+  const { px, pz, hc, hr, shape, zoom, lifts, panel, giant, moved, rim, snap } = at, ch = LINE * panel.k, cw = ch * CELL_ASPECT;
+  const room = giant ? SLOTS_HUGE : SLOTS, laid = [], edge = (HALF + 1) / ch;
+  const cell = (s) => {
+    const col = (snap(s.x, zoom) - px) / zoom, row = (snap(s.z, zoom) - pz) / zoom;
+    if (Math.abs(col) > hc || Math.abs(row) > hr) return [(Math.floor(s.x) - px) / zoom, (Math.floor(s.z) - pz) / zoom];
+    return [col, row - (liftAt(lifts, row + hr, col + hc, hc * 2 + 1) ?? 0)];
+  };
+  let lead = null, pointer = null;
+  for (const s of signs) {
+    let [dx, dy] = cell(s), pic = ONE[s.pic], far = false;
+    if (!insideShape(dx, dy, hc, hr, shape)) {
+      if (s.lead || s.kind === "you") {
+        const [ex, ey] = clampToShape(dx, dy, hc, hr, shape, 0.3);
+        if (s.lead) { const k = Math.round(Math.atan2(dx * cw, -dy * ch) / (Math.PI / 8)) & 15; pointer = { pic: POINTER + k, x: ex * cw, y: ey * ch }; }
+        [dx, dy] = clampToShape(dx, dy, hc, hr, shape, edge + (s.lead ? 2 : 0));
+      } else if (rim && (s.kind === "player" || s.kind === "boss") && !moved) {
+        [dx, dy] = clampToShape(dx, dy, hc, hr, shape, 1.5); pic = ONE[s.kind + "_far"]; far = true;
+      } else continue;
+    }
+    const x = dx * cw, y = dy * ch;
+    if (s.lead) { lead = { s, pic: LEAD[s.pic] ?? pic, x, y }; laid.push(lead); continue; }
+    const hit = laid.find((o) => Math.hypot(o.x - x, o.y - y) < (far || o.far ? MEET - 3 : MEET));
+    if (hit) { if (!far && !hit.far) hit.more = true; continue; }        // the weightier one stays and says that there is more here
+    if (laid.length - (lead ? 1 : 0) >= room - 2) continue;
+    laid.push({ s, pic, x, y, far });
+  }
+  const rest = laid.filter((o) => o !== lead).map((o) => ({ pic: o.more ? PILE[o.s.pic] ?? o.pic : o.pic, x: o.x, y: o.y })).reverse();   // the weightiest last, on top
+  const covered = [];
+  for (const o of laid) {
+    const c0 = Math.ceil((o.x - HIDE) / cw + hc), c1 = Math.floor((o.x + HIDE) / cw + hc), r0 = Math.ceil((o.y - HIDE) / ch + hr), r1 = Math.floor((o.y + HIDE) / ch + hr);
+    for (let r = Math.max(0, r0); r <= Math.min(hr * 2, r1); r++) for (let c = Math.max(0, c0); c <= Math.min(hc * 2, c1); c++) covered.push(r * (hc * 2 + 1) + c);
+  }
+  return { slots: [lead, pointer, ...rest], covered, laid: laid.length };
+}
+
+const put = (n) => { const s = String(n); let t = ""; for (const c of s) t += "\u00a7" + c; return t; };
+const part = (v, size) => Math.max(100, Math.min(999, Math.round(v / size * 1000)));
+const EMPTY = put(NONE) + put(500) + put(500);
+/** The text that hud.js puts at the head of the subtitle. corner: TL, TR, BL or BR; without signs there is none. */
+export function signText(slots, panel, corner, giant) {
+  if (!slots.some(Boolean)) return "";
+  const n = giant ? SLOTS_HUGE : SLOTS, [bw, bh] = giant ? BOX_HUGE : [BOX, BOX];
+  const x0 = (giant || corner[1] === "L" ? bw / 10 : bw - panel.w) + panel.w / 2, y0 = (giant || corner[0] === "T" ? bh / 10 : bh - panel.h) + panel.h / 2;
+  let out = MARK;
+  for (let i = 0; i < n; i++) { const o = slots[i]; out += o ? put(o.pic) + put(part(x0 + o.x, bw)) + put(part(y0 + o.y, bh)) : EMPTY; }
+  return out + "\u00a7r";
+}
+
+// ---- The check for a phone: five signs on five crosses of the old kind. Where a cross looks out from under its sign, the numbers are off.
+const checks = new Map(), SPOTS = [[0, 0, "pin"], [-28, -20, "house"], [28, -20, "star"], [-28, 20, "heart"], [28, 20, "flag"]];
+export const CHECK_TICKS = 1200;
+export function startCheck(id, tick) { checks.set(id, tick + CHECK_TICKS); }
+export const checking = (id, tick) => { const t = checks.get(id); if (t === undefined) return false; if (tick < t) return true; checks.delete(id); return false; };
+export function signsForget(id) { checks.delete(id); }
+export const checkSpots = () => SPOTS;
+
+/** All of it for one picture. Gives the text, the creatures that now have a sign, and the small marks that lie under one. */
+export function signsFor(player, cfg, at, creatures) {
+  const corner = ["TL", "TR", "BL", "BR"][cfg.mapCorner ?? 1] ?? "TR";
+  if (at.check) {
+    const ch = LINE * at.panel.k, cw = ch * CELL_ASPECT;
+    return { text: signText([null, null, ...SPOTS.map(([c, r, pic]) => ({ pic: ONE[pic], x: c * cw, y: r * ch }))], at.panel, corner, at.giant), met: new Set(), covered: [], laid: SPOTS.length };
+  }
+  const { signs, met } = gather(player, cfg, player.dimension.id, creatures, at);
+  if (at.moved) signs.splice(signs[0]?.lead ? 1 : 0, 0, { kind: "you", pic: "you", x: player.location.x, z: player.location.z });
+  const { slots, covered, laid } = layOut(signs, at);
+  return { text: signText(slots, at.panel, corner, at.giant), met, covered, laid };
+}

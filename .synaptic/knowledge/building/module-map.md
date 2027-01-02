@@ -31,13 +31,16 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | map.js | surface sampling (one typeId read per block, engine search below glass), zoom stride, cache invalidation (20k/600t), shape masks, marker anchors, rim-clamped tracking and detector context |
 | map_zoom.js | the five zoom levels: name and blocks to a point; the saved number is the place in the list |
 | map_pan.js | the Full Map moved with a finger: reads the turn of the camera, gives the view back at the end |
+| map_signs.js | the signs over the map: which ones, who gives way, where each picture goes, and the text the HUD file reads it from ([how](map-signs.md)). Mock only |
+| sign_data.js | written by `make_signs.py`: the number of each sticker in `textures/ui/signs` |
+| waypoints.js | a player's waypoints (`qol:wps`, the followed one in `qol:wp`, where the single pin was) and the places he found (`qol:finds`) |
 | map_memory.js | the land the map has seen, one note for each 4 x 4 blocks, in memory only; the far zoom is drawn from it alone |
 | map_work.js | per-player center-first plane sampler over flat arrays: shared tick and clock budget, shifts instead of re-reading, dirty columns, optional detail pass |
 | map_relief.js | pure height-field painter (`paintRelief`): clamped slopes, SE shadows, 5×5 median anchor, 1-row thin-ridge cap, capped oblique projection and material faces; also used by the preview |
 | map_engines.js | swappable surface engine registry (`2.5D Relief` + perfected `Rei 2D Satellite` with terrace hillshade, drop-off rims, bank water shadows and zero lifts) |
 | map_atlas.js | generated `U+E200..U+E2FF` tile table (`tileFor`, `WATER_TILES`, `FACES`, `RADAR`, `SONAR`) for `QoL_RP/font/glyph_E2.png` (made by `make_rei_atlas.py`) |
 | cave_legend.js | What each sign of the cave view means, drawn with the map's own tiles (Map > Cave View Legend) |
-| sonar.js | The cave view: light floor, dark rock (`wallTile` outlines and diagonal corners, progressive ore sweep, 7 Spelunker ore classes x 3 heights, chest/spawner/portal POIs, Metal Detector). Draws his pin, the zoo's star, spawn and death itself (`drawWaypoints` in map.js); until 2.107.1 it did not, so every pin was gone under a roof and in a cave. The floor plan of a dungeon has only its own signs (`pins_test`) |
+| sonar.js | The cave view: light floor, dark rock (`wallTile` outlines and diagonal corners, progressive ore sweep, 7 Spelunker ore classes x 3 heights, chest/spawner/portal POIs, Metal Detector). Lays his signs itself (`drawSigns` in map.js); until 2.107.1 it did not, so every pin was gone under a roof and in a cave. The floor plan of a dungeon has only its own signs (`pins_test`) |
 | dungeon.js | What a dungeon hands over so that it gets a map (the contract is at its head), storeys, slopes and the known way out. Pure |
 | dungeon_draw.js | Draws a dungeon from its plan: one storey, all storeys on a sheet, the cut from the side. Pure |
 | dungeon_map.js | The dungeon map in the game: which place, what each player walked, changed blocks, when it gives way to the cave view |
