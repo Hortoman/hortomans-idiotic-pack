@@ -27,7 +27,7 @@ const DEFAULTS = {
   mapProjection: 0, // 0 2.5D Diorama (1x-2x outside Nether), 1 always Rei 2D Satellite
   mapSharp: null, // the land in sharp letters (map_ink.js): true, false, or null = as SHARP_DEFAULT in map_engines.js has it for the engine in use
   mapZoom: 1,   // 1 Close .. 5 Far, see map_zoom.js
-  mapPointer: 2,      // player indicator: 0 none, 1 crosshair, 2 red arrow, 3 red arrow + edge aim
+  mapPointer: 2,      // player indicator: 0 none, 1 crosshair, 2 arrow, 3 arrow + edge aim
   mapEntityStyle: 1,  // 0 off, 1 archetype icons (2x2 bosses/megafauna on >=45x45), 2 clean dots
   mapContext: true,   // show mode badge, threat count, and closest marker distance under coords
   giantMap: false,    // the Huge HUD map (81x51) replaces the minimap until switched off

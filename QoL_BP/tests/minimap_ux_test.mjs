@@ -151,22 +151,23 @@ ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_map_arro
 ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_compass_${String(i).padStart(2, "0")}.png`)), "all 16 animated compass dial textures exist");
 
 // Automated arrow & compass orientation check (prevents 180-degree inversion regressions!)
-function redExtent(filePath) {
+const RED = (r, g, b) => r > 200 && g < 130 && b < 130, BLUE = (r, g, b) => r < 100 && g > 120 && b > 200;
+function redExtent(filePath, seen = RED) {
   const im = readPngRgba(filePath);
   let minX = im.w, maxX = -1, minY = im.h, maxY = -1;
   for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) {
     const i = (y * im.w + x) * 4;
-    if (im.data[i + 3] > 200 && im.data[i] > 200 && im.data[i + 1] < 130 && im.data[i + 2] < 130) {
+    if (im.data[i + 3] > 200 && seen(im.data[i], im.data[i + 1], im.data[i + 2])) {
       if (x < minX) minX = x; if (x > maxX) maxX = x;
       if (y < minY) minY = y; if (y > maxY) maxY = y;
     }
   }
   return { minX, maxX, minY, maxY, cx: im.w / 2, cy: im.h / 2 };
 }
-const a0 = redExtent(`${RP}/textures/ui/qol_map_arrow_00.png`);
-const a4 = redExtent(`${RP}/textures/ui/qol_map_arrow_04.png`);
-const a8 = redExtent(`${RP}/textures/ui/qol_map_arrow_08.png`);
-const a12 = redExtent(`${RP}/textures/ui/qol_map_arrow_12.png`);
+const a0 = redExtent(`${RP}/textures/ui/qol_map_arrow_00.png`, BLUE);
+const a4 = redExtent(`${RP}/textures/ui/qol_map_arrow_04.png`, BLUE);
+const a8 = redExtent(`${RP}/textures/ui/qol_map_arrow_08.png`, BLUE);
+const a12 = redExtent(`${RP}/textures/ui/qol_map_arrow_12.png`, BLUE);
 ok((a0.maxY - a0.cy) > (a0.cy - a0.minY) && (a4.cx - a4.minX) > (a4.maxX - a4.cx) &&
    (a8.cy - a8.minY) > (a8.maxY - a8.cy) && (a12.maxX - a12.cx) > (a12.cx - a12.minX),
   `arrow sharp tip matches yaw S/W/N/E (a0.maxY=${a0.maxY}, a4.minX=${a4.minX}, a8.minY=${a8.minY}, a12.maxX=${a12.maxX})`);

@@ -675,7 +675,7 @@ export function footerLine(px, py, pz, cfg) {
   return cfg && cfg.mapCoords === false ? "" : `§f${px}, ${py}, ${pz}`;
 }
 
-export const POINTER_MODES = ["No pointer", "Crosshair", "Red arrow", "Red arrow + edge aim"];
+export const POINTER_MODES = ["No pointer", "Crosshair", "Arrow", "Arrow + edge aim"];
 const LAVA_COLS = new Set(["§4", "§m"]);
 
 export function dot(grid, r, c) {
