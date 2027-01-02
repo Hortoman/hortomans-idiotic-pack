@@ -31,7 +31,7 @@ export const isleOf = (dimId) => ISLES.find((i) => i.dim === dimId);
  *  An island, or a place that deserves a door of its own: the two halls of the Pantheon lie on Tests, and nobody looks for the creatures under that name. place: where the door leads at once; without it the island's own page opens. Pictures: make_zoo_icons.py. */
 export function doors() {
   const own = ({ key, title, short, icon }) => ({ key, isle: key, title, short, icon }), [hall, active, archive] = TESTS.places(), at = (key, title, short, place) => ({ key, isle: "tests", title, short, icon: place.icon, place });
-  return [own(isle("museum")), at("active", "Pantheon", "active creatures", active), at("archive", "Archive", "old designs", archive), own(isle("zoo")), own(isle("games")), at("hall", hall.title, "try, measure", hall)];
+  return [own(isle("museum")), at("active", "Pantheon", "active creatures", active), at("archive", "Archive", "old creatures", archive), own(isle("zoo")), own(isle("games")), at("hall", hall.title, "try, measure", hall)];
 }
 /** Anywhere in the zoo, whichever island: nothing of the wild, of events or of his own book counts there. */
 export const isZoo = (dimId) => ISLES.some((i) => i.dim === dimId);

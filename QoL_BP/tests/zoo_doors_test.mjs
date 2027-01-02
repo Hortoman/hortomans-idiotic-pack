@@ -1,6 +1,6 @@
 // The ways into the zoo as somebody reads them who does not know our words for its islands: is the creature gallery in sight, does a picture mean one thing in every menu, is going somewhere apart from repairing.
 // Where each button comes out is pressed in zoo_ways_test; here only the forms, in every state of the wheel. Only mock-tested.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { world, system } from "@minecraft/server";
 import { World, mkPlayer } from "./world_mock.mjs";
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + t); };
@@ -54,7 +54,9 @@ const MAP = /^Zoo Map/, ACTIVE = /Pantheon.*Active/i, ARCHIVE = /Archive/i, icon
 
 // ---- the wheel of Zoo Map in every state one can open it in
 { const WC = /^World & Cheats/, STATES = [];
-  for (const creative of [false, true]) for (const [hold, extra] of [["", {}], ["mounted", { mounted: true }], ["armed", { armed: true }]]) for (const [where, at] of [["outside", {}], ["museum", { dim: "qol:museum" }], ["Nature", { dim: "qol:zoo" }], ["Games", { dim: "qol:games", at: { x: 82.5, y: 65, z: 75.5 } }], ["Tests", TESTS], ["Tests, from the arena", { ...TESTS, from: ARENA }]]) STATES.push({ name: `${where} ${creative ? "creative" : "survival"} ${hold}`, who: { ...at, ...extra, creative }, hold, where, creative });
+  for (const creative of [false, true]) for (const [hold, extra] of [["", {}], ["mounted", { mounted: true }], ["armed", { armed: true }]]) for (const [where, at] of [["outside", {}], ["museum", { dim: "qol:museum" }], ["Nature", { dim: "qol:zoo" }], ["Games", { dim: "qol:games", at: { x: 82.5, y: 65, z: 75.5 } }], ["Tests", TESTS], ["Tests, from the arena", { ...TESTS, from: ARENA }], ["Test Hall", { dim: "qol:tests", at: I.TESTS.places()[0].to }]]) STATES.push({ name: `${where} ${creative ? "creative" : "survival"} ${hold}`, who: { ...at, ...extra, creative }, hold, where, creative });
+  // the width of the game's own letters against the room each key has, as in hud_buttons_test, here in every state
+  const ui = JSON.parse(readFileSync(`${process.env.QOL_RP}/ui/server_form.json`, "utf8")), W = (t) => [...t.replace(/§./g, "")].reduce((n, c) => n + ("i.,:;|!'".includes(c) ? 2 : c === "l" ? 3 : " tI[]".includes(c) ? 4 : "fk".includes(c) ? 5 : 6), 0), room = (i) => Object.values(ui[`qol_wheel_content_${i}`].controls.find((c) => c.slot_label))[0];
   const wrong = [], PLACE = ["Museum", "Pantheon", "Archive", "Nature", "Games", "More"], third = { mounted: /^Your Mount/, armed: /^Bayonet/ }; let forms = 0;
   for (const s of STATES) {
     const root = (await walk(someone(s.who), wheel))[0], first = s.where !== "outside" && !s.hold, may = s.where !== "outside" || s.creative, no = (t) => wrong.push(`${s.name}: ${t}`);
@@ -64,15 +66,16 @@ const MAP = /^Zoo Map/, ACTIVE = /Pantheon.*Active/i, ARCHIVE = /Archive/i, icon
     if (f.raw.map((b) => b[2]).join("") !== "0123456789h" || !/^Back$/.test(f.words[10])) no(`places ${f.raw.length}`);
     if (!PLACE.every((t, i) => f.words[i].startsWith(t)) || !/^Museum Hall,Insect House,Gods & Monsters$/.test(f.words.slice(7, 10).map((w) => w.replace(/ \d+ scenes/, "")).join()) || !f.words[6].startsWith(from ? "Way Back" : "Test Hall")) no(f.words.join());
     if (new Set(f.icons).size !== 11) no("a picture twice");
-    const marked = f.raw.filter((b) => /you are here/.test(b)).map(plain).join(); if (marked !== ({ museum: "Museum you are here", Nature: "Nature you are here", Games: "Games you are here" }[s.where] ?? "") || !f.body.startsWith("You are here: ")) no(`where he is: ${marked} / ${f.body}`);
+    for (const b of f.raw.slice(0, 10)) { const L = room(b[2]); for (const l of b.slice(5).split("\n")) if (W(l) * L.font_scale_factor > L.size[0]) no(`"${l}" is cut: ${W(l) * L.font_scale_factor} of ${L.size[0]}`); } if (W(f.title) > 262 || W(f.body) * 0.75 > 262) no(`the title bar is cut: ${f.title} / ${f.body}`);
+    const marked = f.raw.filter((b) => /you are here/.test(b)).map(plain).join(); if (marked !== ({ museum: "Museum you are here", Nature: "Nature you are here", Games: "Games you are here", "Test Hall": "Test Hall you are here" }[s.where] ?? "") || !f.body.startsWith("You are here: ")) no(`where he is: ${marked} / ${f.body}`);
     await walk(someone(s.who), wheel, [...path, /^Back$/]); if (walk.after.length || (await walk(someone(s.who), wheel, [...path, /^Back$/])).at(-1).title !== (first ? "Quick Wheel" : "Quick Wheel > World & Cheats")) no("Back");
     for (const re of [/^Games/, /^Nature/, /^More/, /^Insect House/]) { const back = (await walk(someone(s.who), wheel, [...path, re, /^Back$/])).at(-1); if (back.title !== f.title) no(`Back from ${re} leads to ${back.title}`); }
-    const p = someone(s.who), ask = (await walk(p, wheel, [...path, /^Pantheon/, /^Back$/])); if (!/^Tests/.test(s.where) && (!/^Go to Tests\?/.test(ask.at(-2).title) || ask.at(-1).title !== f.title || p.moves)) no(`thinking better of it: ${ask.map((x) => x.title)}`);
+    const p = someone(s.who), ask = (await walk(p, wheel, [...path, /^Pantheon/, /^Back$/])); if (!/^Test/.test(s.where) && (!/^Go to Tests\?/.test(ask.at(-2).title) || ask.at(-1).title !== f.title || p.moves)) no(`thinking better of it: ${ask.map((x) => x.title)}`);
     const q = someone(s.who); await walk(q, wheel, [...path]); if (HUD.isMenuOpen(q.id)) no("closed, and the menu still counts as open");
     const g = someone(s.who); await walk(g, wheel, [...path, /^Museum (?!Hall)/]); if (HUD.isMenuOpen(g.id)) no("on his way, and the menu still counts as open");
     const r = someone(s.who); await walk(r, wheel, [...path, /^Nature/]); if (!walk.after.length || HUD.isMenuOpen(r.id)) no("closing the page comes back to the wheel, and closing that one ends it");
   }
-  ok(!wrong.length && forms === 33, `${forms} of ${STATES.length} states: same keys in the same places, where he is, what he holds, Back and cancel (${wrong.slice(0, 4).join("; ")})`); }
+  ok(!wrong.length && forms === 39, `${forms} of ${STATES.length} states: same keys in the same places, where he is, what he holds, Back and cancel (${wrong.slice(0, 4).join("; ")})`); }
 { const L = { ...TESTS, from: ARENA }, page = (await walk(someone(L), wheel, [MAP, /^More/])).at(-1); ok(has(page, /^Test Hall/) && has(page, /^Back to Where You Were/), `with a way back the Test Hall is on the whole page: ${page.words.join(", ")}`);
   const { halls } = (await import("./scripts/pantheon.js")).pantheon(), said = []; for (const h of halls) said.push((await walk(someone({ dim: "qol:tests", at: h.to }), wall)).at(-1).words.find((w) => /you are here/.test(w))); ok(said.join() === "● Pantheon you are here,● Archive you are here", `in each hall its own door is marked: ${said}`); }
 process.exit(bad ? 1 : 0);

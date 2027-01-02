@@ -653,7 +653,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 | **Games** | race track, arena with waves and bosses, ruins to jump |
 | **Tests** | the test hall, and the Pantheon with every body of the pack |
 
-**Zoo Map** takes you to any island and any place on it, and back to where you were. **All the creatures of the pack standing still are behind its `Pantheon`** (the ones in use) **and `Archive`** (the old designs). Each island is built the first time somebody goes there, while you wait where you stand: the museum lets you in first. "Leave the zoo" puts you where you were outside. When the pack gains content an island rebuilds on the next visit. A world you already had must be **closed and opened once** after the update; the old zoo then turns into Nature by itself. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
+**Zoo Map** takes you to any island and any place on it, and back to where you were. **All the creatures of the pack standing still are behind its `Pantheon`** (the ones in use) **and `Archive`** (the old ones). Each island is built the first time somebody goes there, while you wait where you stand: the museum lets you in first. "Leave the zoo" puts you where you were outside. When the pack gains content an island rebuilds on the next visit. A world you already had must be **closed and opened once** after the update; the old zoo then turns into Nature by itself. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
 
 ![the museum, Nature with its lands, a cut from west to east, sewer and safari, from above](images/zoo_map.png)
 
