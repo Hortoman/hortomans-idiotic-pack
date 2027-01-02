@@ -200,19 +200,14 @@ CRESTS = {
 
 
 def make_mark(rows, ground=None):
-    """A 10 x 9 drawing as a tile. Without a ground what is under it shows through, and both edge columns get a point in the last row, out of sight: they give the letter its width."""
+    """A 10 x 9 drawing as a tile. It stands on a dark plate: the letter of the line above reaches only to row 6, so a clear point in rows 7 and 8 would show the bare ground of the map, a black streak under the mark.
+    A ground of its own (floor of a cave) goes on below the nine rows, for the legend."""
     im = Image.new("RGBA", (16, 16), TRANS)
     px = im.load()
-    for y in range(GH):
+    for y in range(GH if ground else SEEN):
         for x in range(GW):
             c = rows[y][x] if y < SEEN else "."
-            if c != ".":
-                px[x, y] = (*INK[c], 255)
-            elif ground:
-                px[x, y] = (*ground, 255)
-    for x in (0, GW - 1):
-        if px[x, GH - 1][3] == 0:
-            px[x, GH - 1] = OUTLINE
+            px[x, y] = (*(INK[c] if c != "." else ground or INK["k"]), 255)
     return im
 
 

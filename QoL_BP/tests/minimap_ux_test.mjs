@@ -87,11 +87,11 @@ for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
 }
 ok(leaks === 0, `glyph_E2.png cols 10..15 strictly alpha=0 (leaks=${leaks})`);
 ok(colored >= 168, `glyph_E2.png contains >=168 non-white true-color tiles (${colored})`);
-// The map shows the top 9 rows of a letter only: a mark must end there, and the three signs of a find must differ there.
+// The map shows the top 9 rows of a letter only, and the letter above covers 7 of them: a mark must end there and fill them (a clear point below is a black streak), and the three signs of a find must differ there.
 const inkRows = (ch) => { const i = ch.charCodeAt(0) - 0xE200, out = [];
   for (let y = 0; y < 16; y++) { let row = ""; for (let x = 0; x < 10; x++) { const at = (((i >> 4) * 16 + y) * png.w + (i % 16) * 16 + x) * 4; row += png.data[at + 3] ? [...png.data.subarray(at, at + 3)].join() + ";" : "."; } out.push(row); } return out; };
-const cut = Object.entries(MA.RADAR).filter(([, ch]) => inkRows(ch).slice(9, 15).some((row) => row !== "..........")).map(([k]) => k);
-ok(!cut.length, `every mark fits in the rows the map shows${cut.length ? `; cut: ${cut}` : ""}`);
+const cut = Object.entries(MA.RADAR).filter(([, ch]) => inkRows(ch).some((row, y) => (y < 9 ? row.includes(".") : row !== ".........."))).map(([k]) => k);
+ok(!cut.length, `every mark fills the rows the map shows and no more${cut.length ? `; not so: ${cut}` : ""}`);
 ok(MA.SONAR.ore.every((three) => new Set(three.map((ch) => inkRows(ch).slice(0, 9).join("|"))).size === 3 && inkRows(three[2]).slice(0, 9).join("").includes("255,255,255")), "a find above, level and below are three signs in the rows the map shows");
 const idiotSrc = readFileSync(`${BP}/scripts/idiot.js`, "utf8");
 ok(!idiotSrc.includes("\\uE100") && !idiotSrc.includes("\\uE2") && idiotSrc.includes("█"), "idiot.js meterBar stays on █ (zero PUA glyphs)");

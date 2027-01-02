@@ -39,7 +39,7 @@ A walk over four lands (village, mountain, Mars, sea) through the real `map.js`,
 
 | ms a tick, mean | older | sharp |
 |---|---|---|
-| minimap, 2.5D | .17 to .30 | .24 to .33 |
+| minimap, 2.5D | .17 to .19 | .24 to .33 |
 | minimap, Rei 2D | .10 to .18 | .17 to .21 |
 | Full Map, 2.5D | .64 to .89 | .79 to .95 |
 | Full Map, Rei 2D | .40 to .59 | .38 to .46 |

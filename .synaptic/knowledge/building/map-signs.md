@@ -24,7 +24,7 @@ A sign used to be made of the same points as the land: six across, no edge, no s
 A HUD file can move a control by a number: `use_anchored_offset: true` and the properties `#anchored_offset_value_x` and `_y`, a part of the parent's size. The game's own phone HUD does it with the height. So the script sends digits, and the file cuts them out of the subtitle.
 
 - **Where:** at the head of the subtitle, before `qolbar`. First the mark `§d§0`, then for each sign nine digits, each behind its `§`, then `§r`. A digit behind `§` is a colour: no label shows it.
-- **The nine:** three for the picture, three for east, three for south. Ten signs on the minimap, 20 on the Full Map: 186 and 366 letters. (Two digits for the picture left ten numbers free; three leave over 700.)
+- **The nine:** three for the picture, three for east, three for south. Ten signs on the minimap, 20 on the Full Map: 186 and 366 letters. (Two digits for the picture left ten numbers free; three leave about 800.)
 - **The box** of the layer is larger than the map, which fills its part from .1 to 1. So a place is always 100 to 999, never a number that begins with 0. One step is 0.14 units, 0.4 of a screen point. Pictures are 100 to 999, so every number has three digits and none is read as no or yes.
 - **The first place** is the sign that leads, the second its golden pointer. An empty place is picture 100, which is clear.
 
