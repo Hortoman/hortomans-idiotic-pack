@@ -12,7 +12,6 @@ import { tileCell, liftAt, lookOf, overlay, setCell } from "./map_relief.js";
 import { resolveSurfaceEngine, paintSurface, sharpFor } from "./map_engines.js";
 import { Brush } from "./map_ink.js";
 import { learn, tintedInk, traceOf } from "./map_colors.js";
-import { MARKS } from "./map_ink_data.js";
 import { strideOf, zoomOf, zoomLevel } from "./map_zoom.js";
 import { panOf } from "./map_pan.js";
 import { recall, recallFar, surveyLand, memoryRevision, memoryForget, touchLand, forgetLand } from "./map_memory.js";
