@@ -962,9 +962,8 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   ok(!hud.qol_jade_pill &&
      hud["qol_jade_pill@hud.hud_actionbar_text"]?.visible?.includes("§q§j§r") &&
      JSON.stringify(hud.qol_jade_area?.bindings).includes("qolmapHRh") &&
-     hud.hud_actionbar_text?.$ahead === "('%.6s' * $atext)" && !hud.hud_actionbar_text.visible.includes("%") &&
-     hud.hud_actionbar_text.visible.includes("(not ($ahead = '§q§j'))") && hud.hud_actionbar_text.visible.includes("(not ($atext = '§q§j§j'))"),
-    "UI Lab: qol_jade_area factory host & hud_actionbar_text §q§j§r / §q§j§j guard wired cleanly");
+     hud.hud_actionbar_text?.visible === "(($atext - '§q§j') = $atext)" && hud.hud_actionbar_text.$atext === "$actionbar_text" && !("$ahead" in hud.hud_actionbar_text),
+    "UI Lab: qol_jade_area factory host & hud_actionbar_text §q§j guard: no format and no 'not' in the line above the hotbar, which failed on a phone");
 
   // server_form.json multi-zone tabs, dock, semantic overlays, anims, wheel & codex
   const hasVarInArray = (node) => {

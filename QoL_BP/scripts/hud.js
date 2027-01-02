@@ -388,7 +388,7 @@ function drawTick(player, tick, roster) {
         out.setActionBar(payload);
         jadeLast.set(id, { text: payload, tick });
       }
-    } else if (prev?.text?.startsWith(JADE_MARK)) {
+    } else if (prev) {
       out.setActionBar(JADE_CLEAR);
       jadeLast.delete(id);
     }

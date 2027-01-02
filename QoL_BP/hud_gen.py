@@ -84,6 +84,7 @@ FRAME_STYLES = ((0, "white"), (1, "brass"), (2, "cyan"))
 JADE_MARK = "\u00a7q\u00a7j\u00a7r"
 JADE_CLEAR = "\u00a7q\u00a7j\u00a7j"
 JADE_HEAD = "\u00a7q\u00a7j"  # what both begin with: the line above the hotbar hides both with one question
+JADE_Y = 44  # under the bar the game draws for a boss (its name and bar end at 42 on a phone)
 IS_JADE = f"(('%.{len(JADE_MARK.encode())}s' * $atext) = '{JADE_MARK}')"
 
 
@@ -746,7 +747,7 @@ def build():
         "layer": 47,
         "anchor_from": "top_middle",
         "anchor_to": "top_middle",
-        "offset": [0, 29],
+        "offset": [0, JADE_Y],
         "$atext": "$actionbar_text",
         "visible": IS_JADE,
         "controls": [
@@ -789,12 +790,12 @@ def build():
         ]
     }
     # The vanilla bottom actionbar shows everything except Jade lines and the invisible Jade clear marker. Seen on a phone (2.107.1): with the
-    # format inside the 'not' of a longer condition both plates showed, though the same format works alone in the pill, and 'not' works on a
-    # variable compared with a text. So the format goes into a variable of its own, and only such comparisons stand in the condition.
+    # format inside the 'not' of a longer condition both plates showed, though the same format works alone in the pill. A variable that holds the
+    # format may be put in only when it is asked for, and then it is the same condition again. So: no format and no 'not', but the question
+    # every other control here is shown by on a phone, "is the text the same without these signs?".
     d["hud_actionbar_text"] = {
         "$atext": "$actionbar_text",
-        "$ahead": f"('%.{len(JADE_HEAD.encode())}s' * $atext)",
-        "visible": f"((not ($atext = '{JADE_CLEAR}')) and (not ($ahead = '{JADE_HEAD}')))",
+        "visible": f"(($atext - '{JADE_HEAD}') = $atext)",
     }
     d["root_panel"] = {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": ctrl}]}
     return d
