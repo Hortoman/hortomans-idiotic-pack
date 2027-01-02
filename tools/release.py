@@ -20,7 +20,7 @@ def notes(v):
 def files():
     """what git knows of the two packs and the game opens, and the structures, which are too big for git"""
     made = sorted((ROOT / "QoL_BP" / "structures").rglob("*.mcstructure"))
-    if sum(f.name.startswith("babel_") for f in made) != 9 or not all(any(f.name.startswith(k) for f in made) for k in ("tomb_", "hell_")): sys.exit(f"{len(made)} structures, not all of Babel, the temple and what is below it: run babel_gen.py first")
+    if sum(f.name.startswith("babel_") for f in made) != 9 or not all(any(f.name.startswith(k) for f in made) for k in ("tomb_", "hell_", "factory_")): sys.exit(f"{len(made)} structures, not all of Babel, the temple, what is below it and the factory: run babel_gen.py first")
     known = subprocess.run(["git", "ls-files", "-z", "QoL_BP", "QoL_RP"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0"); return [n for n in known if n and played(n)] + [str(p.relative_to(ROOT)) for p in made]
 def shared(names):
     """One copy of what is twice in the download: the statues of the zoo wear the same skins and models as the real mobs (13.6 MB of 98 in 2.103.0). The repository keeps both, so no make_*.py has to know. Gives back what goes in: {name: bytes}.
