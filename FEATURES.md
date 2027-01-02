@@ -977,8 +977,8 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 
 | Tab (this order untested in game) | What is in it |
 |---|---|
-| **Play** | what you switch while playing, each with its state on the card: night vision, health bars, auto tool, refill, trees, veins, area tools, crossbow swap, low gear warning; also waypoint, Creaturepedia and `Tool Details` (limits, replant, crops, drops, chests) |
-| **Map** | minimap on/off, view (automatic, surface, cave), zoom, size, shape, border, corner, compass, map settings (look of the surface, markers, readout), cave view settings, cave view legend, full side map |
+| **Play** | what you switch while playing, each with its state on the card: night vision, health bars, auto tool, refill, trees, veins, area tools, crossbow swap, low gear warning; also waypoints, Creaturepedia and `Tool Details` (limits, replant, crops, drops, chests) |
+| **Map** | minimap on/off, view (automatic, surface, cave), zoom, size, shape, border, corner, compass, **map signs** (what the map shows, a picture for each kind), map settings (look of the surface, pointer, readout), cave view (its legend and its four switches), full side map |
 | **Settings** | only yours: presets, events and chaos, religion, controls and HUD, guide of shortcuts, reset |
 | **World & Cheats** | zoo and worlds, animals of the wild, spawn mobs by family, give items, boss kit, trigger events, the daily events of everybody, change religion, pack diagnostics, coming soon |
 
@@ -1005,8 +1005,19 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 ![surface in 2.5D and 2D, cave view, and the cut from the side; a made-up place, the pack's own map tiles](images/f_minimap.webp)
 
 * **Surface, two engines, swapped with one tap:** 2.5D Diorama (heights, shadows, waterfalls; at the zooms Close and Near) and Rei 2D (from straight above). Farther out and in the Nether it is always Rei 2D.
-* **Cave view (scanner):** a cut through the ground at your height: light is floor, dark is rock, red hatching is a drop; ores, hazards, a metal detector. The signs are in Map > Cave View Legend; crouch for a cut seen from the side (off since 2.66.0, in Cave View Settings). Auto mode ignores the narrow quartz cross-ribs over the zoo hub.
-* Round, hexagonal or square; white, brass, cyan or no border; compass; five zooms: Close, Near, Middle, Wide and Far (1, 2, 3, 4 and 8 blocks to a point; Far shows 296 blocks on the small minimap and 648 on the full map); open-center crosshair reticle (`§a§g`). The map remembers the land you have been near until the world is closed, so the wide zooms show the way you came; land nobody has seen stays blank. The full-screen map can be dragged with a finger to look elsewhere while you stand still: a cross marks the middle, the line below says how far that is from you, and the target button brings it back to you. It shows 81 x 61 blocks at Close, clears the top menu button, and closes in 1 action (top-right `×` button, Full Map dock button, Compass, look up + sneak, or taking damage).
+* **Cave view (scanner):** a cut through the ground at your height: light is floor, dark is rock, red hatching is a drop; ores, hazards, a metal detector. The signs are in Map > Cave View > Cave View Legend; crouch for a cut seen from the side (off since 2.66.0, `Side Slice` on the same page). Auto mode ignores the narrow quartz cross-ribs over the zoo hub.
+* Round, hexagonal or square; white, brass, cyan or no border; compass; five zooms: Close, Near, Middle, Wide and Far (1, 2, 3, 4 and 8 blocks to a point; Far shows 296 blocks on the small minimap and 648 on the full map); open-center crosshair reticle (`§a§g`). The map remembers the land you have been near until the world is closed, so the wide zooms show the way you came; land nobody has seen stays blank. The full-screen map can be dragged with a finger to look elsewhere while you stand still: a cross marks the middle, the line below says how far that is from you, and the target button brings it back to you. Its buttons stand beside the land in one line: options (or the target), zoom and pin at the left, × at the right. It shows 81 x 61 blocks at Close, clears the top menu button, and closes in 1 action (top-right `×` button, Full Map dock button, Compass, look up + sneak, or taking damage).
+
+### Signs on the map and waypoints (untested in game)
+![the full map and the minimap with their signs, and sixteen of the stickers; drawn from the pack's own files](images/f_signs.webp)
+
+* **Stickers:** every sign is a small picture of its own over the land, with a pale edge and a light shadow, upright and the same size at every zoom: home a bed, where you died a skull, players, bosses, your own tamed animals, portals, towers, cenotes, anthills, and your waypoints.
+* **Only what you know:** a portal shows once you went through it, a tower, a cenote or an anthill once you were there. Each player has his own; nothing on the map gives away what is still to be found.
+* **Waypoints, 30 at most,** each with one of twelve pictures, a name and its distance: Play > Waypoints. `Set One Here`, choose the picture, and it has a name already. One is followed at a time: it has a golden edge, the line under the map says how far and which way, and out of sight it waits at the rim with a golden pointer. Nobody followed: where you died a moment ago, else home.
+* **The pin button of the Full Map** sets one under the cross of a moved map, or where you stand. On one you have it follows that; once more and it lets go (a pin without a name is taken away). It needs slot 6 or 7 empty. The key `Waypoint` of the wheel sets and clears one where you stand, as before.
+* **Map > Map Signs:** one page, a picture for each kind, grey while it is off; one tap each. Also the small marks of animals and monsters (icons, dots, off), who waits at the rim, and the way back to signs made of map points.
+* **When two meet** the weightier stays and carries a blue plus: the one you follow, then death, players, bosses, waypoints, home, animals, places. Of a herd one mark is drawn, not seven.
+* The death sign and the chat line with the place of your death are one switch, `Last Death`.
 
 ### Quality of life
 ![what it does for you](images/f_life.webp)

@@ -47,13 +47,14 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 
 A button cannot tell how long it is held: a script hears one key, once.
 
-## The map's own buttons: zoom, hide, bring back, back to me
+## The map's own buttons: zoom, hide, pin, bring back, back to me
 Asked for so that zooming and hiding need no menu. **Mock-tested only** (the press itself); slots 7 and 6 use the same mechanism as the proved ninth.
 
 | Button | Where | Key | Price |
 |---|---|---|---|
 | Zoom, its five steps lit | under the compass; on the Full Map under its options | slot 7, or 6 if 7 is in use | that empty slot cannot be chosen as an empty hand |
 | Hide | under the zoom | slot 6 (7 where there is no zoom) | the same |
+| Pin | on the Full Map under its zoom: a waypoint under the cross, or where he stands | slot 6, or 7 where there is no zoom | the same; `§d§9`, `§d§b` |
 | Bring back | alone in the map's corner, only after he hid it himself | slot 8, 7 or 6, the first empty | nothing while the map is shown |
 | Target, back to me | on the moved Full Map, in place of its options; in place of the × if slot 8 is in use | slot 8 or 9 | the options wait until the map is back |
 
@@ -62,7 +63,8 @@ Asked for so that zooming and hiding need no menu. **Mock-tested only** (the pre
 - A tap on the empty slot 6 or 7 in the hotbar itself is the same key: it zooms or hides.
 - **One definition for twelve places** (`qol_mini_zoom_k7` and its like, in a panel for each corner and size): twelve copies would have cost 250 KB, this costs 50.
 - The letters behind `§d` are nearly used up, so these codes are capitals that `codeToken` turns into `§e§3` to `§e§9` and `§b§a` to `§b§e`. `hud_gen.py` holds the same list and the test compares them.
-- Signs: `make_map_buttons.py`.
+- Signs: `make_map_buttons.py`; the pin is a sticker of the map (`make_signs.py`).
+- **The Full Map has one column at its left and the × at its right, all beside the land and with one plate** (`FULL_X`, `full()` in `hud_gen.py`). Before, the zoom lay on the land and had a plate of its own. The looks are written once for both slots of a button: 15 KB less.
 
 ## The wheel: one set of lines
 A title bar on top, a ring of six, a grid of four round the middle, and in the very middle the round hub: one step out.

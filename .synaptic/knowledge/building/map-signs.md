@@ -8,13 +8,14 @@ tags: [building, hud, maps, bedrock]
 
 # Signs over the map
 
-A sign used to be made of the same points as the land: six across, no edge, no shadow. Since this layer it is a picture of its own over the land, 24 x 24 points in 12 units, upright and the same size at every zoom. **Mock only: nobody has seen it on a phone.** The switch back to the old points is `mapStickers: false`.
+A sign used to be made of the same points as the land: six across, no edge, no shadow. Since this layer it is a picture of its own over the land, 24 x 24 points in 12 units, upright and the same size at every zoom. **Mock only: nobody has seen it on a phone.** The switch back to the old points is `mapStickers: false` (Map > Map Signs > `Drawn as`).
 
 | I want | File | Run | Test |
 |---|---|---|---|
 | a new picture, or another drawing | `QoL_BP/make_signs.py`: a drawing of 16 x 16 letters; edge, outline and shadow come by themselves | `uv run --with pillow python make_signs.py` | `map_signs_test` |
 | another kind of sign, its weight, who gives way | `scripts/map_signs.js`: `KINDS`, `gather`, `layOut` | nothing | `map_signs_test` |
 | more signs at once, their size, the boxes | `SIGN_*` in `hud_gen.py` and the same numbers in `map_signs.js` | `python3 hud_gen.py` | `map_signs_test` holds the two together |
+| the two pages, or the pin button | `scripts/map_pages.js`; the small pictures that are off come from `make_signs.py` too | nothing | `map_pages_test` |
 | a place the map should know | `found(player, kind, dim, at)` in `waypoints.js`, once he was there | nothing | `map_signs_test` |
 
 ## How a picture is moved
@@ -42,7 +43,7 @@ Each line cost somebody a round; `tests/sign_reader.mjs` refuses what breaks the
 - **One leads:** the goal set on the zoo's map, else the waypoint he follows, else a fresh death, else home. It has a golden edge, and out of sight it waits inside the rim with a pointer outside it.
 - **Weight:** the lead, death, players, bosses, waypoints, home, pets, finds. Closer than 11 units the weightier one stays and carries a blue plus.
 - Players and bosses out of sight are a dot at the rim. Animals keep the small marks; beside one of its kind, closer than four points, a peaceful animal is left out.
-- A small mark under a sign is not drawn.
+- A small mark under a sign is not drawn, and no sign but the lead lies under his arrow. The arrow is above all of them (layer 56, the signs 53 and 55).
 
 ## What it costs
 
@@ -50,6 +51,14 @@ One query for creatures is shared with the small marks, and nobody asks when nei
 
 ## What only a phone can show
 
-Whether Android moves a picture by these numbers at all: it was measured by others on Windows, and the game itself uses only the height on phones. **Pack Diagnostics > Map Signs Check** lays five signs on five white crosses of the old kind for a minute. A cross that looks out means the numbers are off; no sign at all, that the cut or the move fails; then `Signs: points` on the page Map Signs brings back the old marks.
+Whether Android moves a picture by these numbers at all: it was measured by others on Windows, and the game itself uses only the height on phones. **Pack Diagnostics > Map Signs Check** lays five signs on five white crosses of the old kind for a minute. A cross that looks out means the numbers are off; no sign at all, that the cut or the move fails; then `Drawn as` on the page Map Signs brings back the old marks.
+
+Under the × three fields each try one step alone, so that one photo says which fails. In each a sticker should stand in the middle:
+
+| Field | What it tries | If it is empty, or stands in the corner |
+|---|---|---|
+| 1, a pin | the picture chosen by digits, in a fixed place | empty: the cut, or the `#texture` put together |
+| 2, a house | a fixed picture moved by digits | corner: the cut of a place, or the sum with `.001` |
+| 3, a star | a fixed picture moved by a fixed number | corner: Android does not move by these numbers, and the way is dead |
 
 Related: [the screen](screen.md) · [HUD buttons](hud-buttons.md) · [tools and maps](../game/tools-maps.md)

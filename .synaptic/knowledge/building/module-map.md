@@ -32,6 +32,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | map_zoom.js | the five zoom levels: name and blocks to a point; the saved number is the place in the list |
 | map_pan.js | the Full Map moved with a finger: reads the turn of the camera, gives the view back at the end |
 | map_signs.js | the signs over the map: which ones, who gives way, where each picture goes, and the text the HUD file reads it from ([how](map-signs.md)). Mock only |
+| map_pages.js | the pages `Waypoints` and `Map Signs`, and what the pin button of the Full Map does |
 | sign_data.js | written by `make_signs.py`: the number of each sticker in `textures/ui/signs` |
 | waypoints.js | a player's waypoints (`qol:wps`, the followed one in `qol:wp`, where the single pin was) and the places he found (`qol:finds`) |
 | map_memory.js | the land the map has seen, one note for each 4 x 4 blocks, in memory only; the far zoom is drawn from it alone |
