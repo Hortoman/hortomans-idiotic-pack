@@ -1,5 +1,5 @@
 // TANTALUM GEAR (his order, 2027-01-01, 20:20 and 21:41). The Black Phoenix lets a Tantalum Upgrade fall. With it in the hand he taps a smithing table, picks what it goes into, and it costs the upgrade and one tantalum ingot. Enchantments, name and wear stay.
-//   Martian exo armour   from diamond or netherite: protects like netherite, and every piece gives +1 to whatever he fights with (Terran exo armour may come later)
+//   Martian exo armour   from diamond alone: netherite is its counterpart, for defence (his word, 2027-01-02, 05:53). Protects like diamond, and every piece gives +1 to whatever he fights with (Terran exo armour may come later)
 //   sword and axe        2 more than netherite. None of it is safe from lava: that is what netherite is for
 //   the tantalum guns    the same gun, marked (a property of the item, and a line under its name): its ABILITY is ready sooner, reaches farther and throws harder; its damage stays. More damage only from the armour
 // Why not the game's own smithing recipe: Bedrock takes nothing but a netherite ingot as its third item, whatever tags another one has (MCPE-191386). Items, pictures: make_exo.py. NOT TESTED IN GAME.
@@ -8,7 +8,7 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 export const UPGRADE = "qol:tantalum_upgrade", INGOT = "qol:tantalum", MARK = "qol:tantalum", PIECES = { Head: "helmet", Chest: "chestplate", Legs: "leggings", Feet: "boots" };
-const EXO = /^qol:martian_exo_/, TAKES = /^minecraft:(diamond|netherite)_(helmet|chestplate|leggings|boots|sword|axe)$/, GUN = /^qol:(laser_(gun|shotgun|rifle)|postal_(shotgun|rifle)|nailgun)_/;
+const EXO = /^qol:martian_exo_/, TAKES = /^minecraft:(diamond)_(helmet|chestplate|leggings|boots|sword|axe)$/, GUN = /^qol:(laser_(gun|shotgun|rifle)|postal_(shotgun|rifle)|nailgun)_/;
 /** how many pieces he wears: +1 each. Looked up once a tick */
 const seen = new Map();
 export function plus(p) {
@@ -71,7 +71,7 @@ export function forge(p, w) {
   const n = turned(now); if (!n) return "moved"; if (!free) { take(c, UPGRADE); take(c, INGOT); } if (w.worn) q.setEquipment(w.worn, n); else c.setItem(w.slot, n); try { p.playSound("smithing_table.use"); } catch {} return "done";
 }
 async function open(p) {
-  const L = choices(p), c = box(p), say = (t) => { try { p.sendMessage(t); } catch {} }; if (!L.length) { say("§7The Tantalum Upgrade goes into §fdiamond or netherite armour, sword or axe§7, or into a §fgun that eats tantalum§7. You carry none."); return; }
+  const L = choices(p), c = box(p), say = (t) => { try { p.sendMessage(t); } catch {} }; if (!L.length) { say("§7The Tantalum Upgrade goes into §fdiamond armour, a diamond sword or axe§7, or into a §fgun that eats tantalum§7. You carry none."); return; }
   const f = new ActionFormData().title("Tantalum Upgrade").body(find(c, INGOT) < 0 ? "§cIt also takes one tantalum ingot." : "§7Costs the upgrade and one tantalum ingot. Enchantments stay. It burns in lava.");
   for (const { it, worn } of L) { const to = becomes(it); f.button(`${it.nameTag ?? pretty(it.typeId)}${worn ? " §8(worn)§r" : ""}\n§3${to === "gun" ? "better ability" : "→ " + pretty(to)}`); } f.button("Leave it");
   const r = await askForm(p, f, "exo"); if (!r || r.canceled || r.selection === undefined || r.selection >= L.length) return; const s = forge(p, L[r.selection]); if (s === "poor") say("§cYou need the upgrade and one tantalum ingot."); else if (s === "moved") say("§7It is not where it was."); else { const t = becomes(L[r.selection].it); say(t === "gun" ? "§bIt hums differently." : `§b${pretty(t)}.`); }

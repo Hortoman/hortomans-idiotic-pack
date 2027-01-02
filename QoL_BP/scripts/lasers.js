@@ -133,7 +133,7 @@ function cast(dim, from, dir, range, shooter, skip) {
       hit = e; dist = f.distance; face = undefined; break;
     }
   } catch (e) { warnOnce("laser-ray-entity", e); }
-  if (shooter?.typeId !== GUN) for (const b of BODIES_OF_LIMBS) { try { const m = b.meet(dim, from, dir, dist); if (m && m.dist < dist) { dist = m.dist; hit = m.e; face = undefined; } } catch (e) { warnOnce("laser-limb", e); } }
+  if (shooter?.typeId !== GUN || isTamed(shooter)) for (const b of BODIES_OF_LIMBS) { try { const m = b.meet(dim, from, dir, dist); if (m && m.dist < dist) { dist = m.dist; hit = m.e; face = undefined; } } catch (e) { warnOnce("laser-limb", e); } }
   return { dist, hit, face };
 }
 /** Did the ray meet the head? Only on what stands tall enough to have one apart from its back. */

@@ -114,7 +114,7 @@ Flying chests, 20 health. Tame with cod, salmon or tropical fish (50 % per fish)
 #### Alien pets (2.14.0, taming works in the owner's test, 2026-12-30)
 ![tamed: glasses, Kippa and blood](images/f_alien_pets.webp)
 
-Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**, and it wears it from then on. They follow you; tap one to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Give him a gun** (2.114.0, untested): hold any gun of the pack and tap him; he carries it, and you see it in his hand. He shoots it with its own damage and pace, without ammunition and without its special attack. Another gun in exchange gives the first one back; crouch and tap with an empty hand to take it; if he dies he drops it.
+Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**, and it wears it from then on. They follow you; tap one to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Give him a gun** (2.114.0, untested): hold any gun of the pack and tap him; he carries it, and you see it in his hand. He shoots it with its own damage and pace, without ammunition and without its special attack. Another gun in exchange gives the first one back; crouch and tap with an empty hand to take it; if he dies he drops it. His shots hurt the great bosses too.
 
 ![a pet gun alien with a laser rifle, a laser shotgun, a Postal shotgun and a nailgun](images/f_pet_guns.webp)
 
@@ -529,8 +529,8 @@ Both come from the Black Phoenix, which lets them fall as it leaves. **Needs Min
 |---|---|
 | **Phoenix Down** | brings you back like a totem, held in either hand |
 | **Tantalum Upgrade** | hold it, or the gear you want to change, tap a smithing table and choose. Costs the upgrade and 1 tantalum; enchantments, name and wear stay. Doubled with 7 tantalum and 1 iron block |
-| **Martian exo armour** | from diamond or netherite armour, in the rusted steel of Ares, with raised plates that overlap like scales and a faded mouth painted round the helmet, as on old war planes, in the dull browns of his teeth: the protection of diamond (3, 8, 6, 3: a full bar, and +2 armour toughness a piece, which holds against heavy blows), and each piece adds 1 damage to whatever you fight with. It is the suit for attack; netherite is the one for defence, with +3 toughness a piece, its hold against knockback and against lava |
-| **Tantalum sword, axe** | 2 more damage than netherite |
+| **Martian exo armour** | from diamond armour (not from netherite: that is its counterpart), in the rusted steel of Ares, with raised plates that overlap like scales and a faded mouth painted round the helmet, as on old war planes, in the dull browns of his teeth: the protection of diamond (3, 8, 6, 3: a full bar, and +2 armour toughness a piece, which holds against heavy blows), and each piece adds 1 damage to whatever you fight with. It is the suit for attack; netherite is the one for defence, with +3 toughness a piece, its hold against knockback and against lava |
+| **Tantalum sword, axe** | from a diamond sword or axe; 2 more damage than netherite |
 | **Upgraded guns** | laser guns, Postal guns and the nailgun: the special attack is ready in 0.6 of the time, reaches farther and goes through three more bodies. Normal damage stays |
 
 None of it survives lava. Creative: search for "tantalum"; or Pack Menu, Cheats, Mars & Lasers, Tantalum Upgrades.

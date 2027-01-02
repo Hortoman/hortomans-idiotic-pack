@@ -48,4 +48,4 @@ Files: `scripts/lasergun.js`, `nailgun.js`, `poop.js`, `hose_song.js`, `gun_dama
 Original: [LASER_GUNS](../../references/raw/2026-12-26/docs/LASER_GUNS.md)
 - **Aim (2.114.0):** his test, 2027-01-02: most guns hit a small constant space under the crosshair. Guess, not proved: `getHeadLocation()` of a player lies about 0.1 under the camera. All guns take `eyeOf(player)` (`util.js`), which adds `LIFT`; setting `aimLift`. Never use `getHeadLocation()` of a player for a shot.
 - **A hit on a block** is `chip` in `gun_feel.js` (particle `qol:gun_chip`), called by `scorch`, and alone for nails and the hose.
-- **Pet guns:** the number in `qol:gun` is the place in the sorted list of gun names, in `pet_guns.js` and `make_pet_guns.py` alike. His shots pass through the bosses made of limbs, as all shots of a gun alien.
+- **Pet guns:** the number in `qol:gun` is the place in the sorted list of gun names, in `pet_guns.js` and `make_pet_guns.py` alike. The shots of wild gun aliens pass through the bosses made of limbs; those of pets do not (his word, 2027-01-02, 05:53).
