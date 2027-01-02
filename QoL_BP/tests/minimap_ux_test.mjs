@@ -87,6 +87,12 @@ for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
 }
 ok(leaks === 0, `glyph_E2.png cols 10..15 strictly alpha=0 (leaks=${leaks})`);
 ok(colored >= 168, `glyph_E2.png contains >=168 non-white true-color tiles (${colored})`);
+// The map shows the top 9 rows of a letter only: a mark must end there, and the three signs of a find must differ there.
+const inkRows = (ch) => { const i = ch.charCodeAt(0) - 0xE200, out = [];
+  for (let y = 0; y < 16; y++) { let row = ""; for (let x = 0; x < 10; x++) { const at = (((i >> 4) * 16 + y) * png.w + (i % 16) * 16 + x) * 4; row += png.data[at + 3] ? [...png.data.subarray(at, at + 3)].join() + ";" : "."; } out.push(row); } return out; };
+const cut = Object.entries(MA.RADAR).filter(([, ch]) => inkRows(ch).slice(9, 15).some((row) => row !== "..........")).map(([k]) => k);
+ok(!cut.length, `every mark fits in the rows the map shows${cut.length ? `; cut: ${cut}` : ""}`);
+ok(MA.SONAR.ore.every((three) => new Set(three.map((ch) => inkRows(ch).slice(0, 9).join("|"))).size === 3 && inkRows(three[2]).slice(0, 9).join("").includes("255,255,255")), "a find above, level and below are three signs in the rows the map shows");
 const idiotSrc = readFileSync(`${BP}/scripts/idiot.js`, "utf8");
 ok(!idiotSrc.includes("\\uE100") && !idiotSrc.includes("\\uE2") && idiotSrc.includes("█"), "idiot.js meterBar stays on █ (zero PUA glyphs)");
 
@@ -422,11 +428,12 @@ for (let i = 0; i < 10 && !ping; i++) {
 }
 ok(ping && !ping.includes(MA.SONAR.unknown) && ping.split("\n").length === 55, "ping advances only with complete layers");
 let bounds = 0;
-for (let i = 0; i < 253; i++) for (const [x,y] of [[0,0],[9,15]]) {
-  if (png.data[4 * (((i >> 4) * 16 + y) * 256 + (i % 16) * 16 + x) + 3] !== 255) bounds++;
+for (let i = 0; i < 256; i++) for (const x of [0, 9]) {   // the width of a letter comes from its columns alone: a point anywhere in the first and the last one keeps it at ten
+  let full = false; for (let y = 0; y < 16; y++) if (png.data[4 * (((i >> 4) * 16 + y) * 256 + (i % 16) * 16 + x) + 3] === 255) full = true;
+  if (!full) bounds++;
 }
 ok(!bounds && MA.SONAR.wall_corner.charCodeAt(0) === 0xE2FA && MA.RADAR.player_edge.charCodeAt(0) === 0xE2FB && MA.RADAR.threat_edge.charCodeAt(0) === 0xE2FC,
-  "all 253 assigned tiles have opaque 10x16 bounds including edge-tracking beacons");
+  "all 256 tiles are ten points wide, the marks at the rim too");
 
 // A diagonal refinement probe discovers a one-block stream between stride samples.
 const stream = new World();

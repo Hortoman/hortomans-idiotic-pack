@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Generates the true-color Rei + Terraria Scanner glyph atlas (QoL_RP/font/glyph_E2.png),
-QoL_BP/scripts/map_atlas.js, clean metallic bezels, bolder outlined arrows, and a
+QoL_BP/scripts/map_atlas.js, clean metallic bezels, and a
 4-panel preview contact sheet (honors QOL_PREVIEW_OUT to write outside the repo).
 
 Every glyph in glyph_E2.png is drawn strictly in columns x=0..9 (10x16) with columns
-10..15 strictly alpha=0 and (0,0)/(9,15) alpha=255 so Bedrock auto-crops the glyph
+10..15 strictly alpha=0 and a point in columns 0 and 9 so Bedrock auto-crops the glyph
 width consistently. Verify the resulting pitch on device.
 
 Usage:
@@ -98,15 +98,12 @@ def tint_rgb(rgb, factor, shift=(0, 0, 0)):
 
 
 def ensure_10x16_bounds(tile: Image.Image) -> Image.Image:
-    """Ensure cols 10..15 stay strictly alpha=0 and (0,0)/(9,15) have alpha=255."""
+    """Cols 10..15 stay strictly empty; cols 0 and 9 hold a point each."""
     px = tile.load()
     for y in range(16):
         for x in range(GW, 16):
             px[x, y] = TRANS
-    for cx, cy in ((0, 0), (GW - 1, GH - 1)):
-        r, g, b, a = px[cx, cy]
-        if a < 255:
-            px[cx, cy] = OUTLINE
+    assert all(any(px[x, y][3] for y in range(GH)) for x in (0, GW - 1)), "an edge column without a point would make the letter narrower"
     return tile
 
 
@@ -161,198 +158,71 @@ def new_cell():
     return im, ImageDraw.Draw(im)
 
 
-def make_2x2_from_big(draw_fn):
-    """Draw on a 20x32 canvas and split into TL, TR, BL, BR 10x16 tiles."""
-    big = Image.new("RGBA", (GW * 2, GH * 2), TRANS)
-    draw_fn(ImageDraw.Draw(big))
-    parts = []
-    for ox, oy in ((0, 0), (GW, 0), (0, GH), (GW, GH)):
-        cell = Image.new("RGBA", (16, 16), TRANS)
-        cell.paste(big.crop((ox, oy, ox + GW, oy + GH)), (0, 0))
-        parts.append(cell)
-    return parts
+# A letter shows only its top 9 rows on the map: the next line of the page covers the rest. So a mark is drawn whole in 10 x 9.
+# (In the legend and in chat the whole letter shows: what has a ground of its own goes on with it below.)
+SEEN = 9
+FLOOR_RGB = (178, 154, 118)
+INK = {
+    "k": OUTLINE[:3], "w": (255, 255, 255), "b": (232, 232, 224), "r": (236, 38, 46), "o": (150, 16, 28), "y": (252, 212, 60), "g": (64, 200, 92), "e": (88, 208, 70),
+    "s": (214, 160, 120), "n": (168, 110, 78), "c": (56, 212, 224), "p": (40, 220, 250), "v": (194, 82, 242), "l": (232, 196, 252), "u": (64, 24, 88), "i": (150, 66, 232),
+    "a": (112, 82, 70), "m": (226, 74, 236), "d": (30, 16, 40), "h": (255, 234, 120), "t": (150, 92, 54), "x": (44, 122, 244), "z": (24, 72, 168), "q": (214, 222, 234), "f": (255, 190, 255), "j": (26, 84, 46),
+}
+MARKS = {
+    "hostile": "....kk....|...krrk...|..krrrrk..|.krwrrwrk.|krrwrrwrrk|.krrrrrrk.|..krrrrk..|...krrk...|....kk....",
+    "creeper": "kkkkkkkkkk|keeeeeeeek|kekkeekkek|kekkeekkek|keeekkeeek|keekkkkeek|keekeekeek|keeeeeeeek|kkkkkkkkkk",
+    "skeleton": ".kkkkkkkk.|kbbbbbbbbk|kbbbbbbbbk|kbkkbbkkbk|kbkkbbkkbk|kbbbkkbbbk|.kbbbbbbk.|.kbkbbkbk.|..kkkkkk..",
+    "arthropod": "k.kkkkkk.k|.kaaaaaak.|kkaaaaaakk|karraarrak|karraarrak|kkaaaaaakk|.kaaaaaak.|k.kkkkkk.k|..........",
+    "boss": "....yy....|...yooy...|..yorroy..|.yorrrroy.|yorrhhrroy|.yorrrroy.|..yorroy..|...yooy...|....yy....",
+    "pack_fauna": "....kk....|..kkvvkk..|.kvvvvvvk.|kvvyyyyvvk|kvvyyyyvvk|kvvyyyyvvk|.kvvvvvvk.|..kkkkkk..|..........",
+    "passive": "..........|...kkkk...|..kyyyyk..|.kywyyyyk.|.kyyyyyyk.|.kyyyyyyk.|..kyyyyk..|...kkkk...|..........",
+    "neutral": "..........|...kkkk...|..kqqqqk..|.kqwqqqqk.|.kqqqqqqk.|.kqqqqqqk.|..kqqqqk..|...kkkk...|..........",
+    "villager": "..kkkkkk..|.kggggggk.|.kssssssk.|.kskssksk.|.kssnnssk.|.kssnnssk.|.kggnnggk.|.kggggggk.|..kkkkkk..",
+    "aquatic": "..........|....kkkk..|kk.kcccck.|kckccccwck|kcccccccck|kckcccccck|kk.kcccck.|....kkkk..|..........",
+    "player": "....kk....|...kppk...|..kppppk..|.kppwwppk.|kpppwwpppk|.kppwwppk.|..kppppk..|...kppk...|....kk....",
+    "player_edge": "....kk....|...kwwk...|..kwppwk..|.kwppppwk.|kwppwwppwk|.kwppppwk.|..kwppwk..|...kwwk...|....kk....",
+    "threat_edge": "....kk....|...kyyk...|..kywwyk..|.kyrwwryk.|kyrrwwrryk|.kyrrrryk.|..kywwyk..|...kyyk...|....kk....",
+    "wp": "....kk....|...kppk...|..kppppk..|.kppyyppk.|kppyyyyppk|.kppyyppk.|..kppppk..|...kppk...|....kk....",
+    "spawn": "..........|kkkkkkkkkk|kwwwmmmmmk|kwwwmmmmmk|kmmmmmmmmk|kttttttttk|ktkkkkkktk|kkk....kkk|..........",
+    "death": ".kkkkkkkk.|kllllllllk|kllllllllk|kluulluulk|kluulluulk|klllkklllk|.kllllllk.|.klkllklk.|..kkkkkk..",
+    "cross": "....kk....|...kwwk...|...kwwk...|.kkkwwkkk.|kwwwwwwwwk|.kkkwwkkk.|...kwwk...|...kwwk...|....kk....",
+    "aim": "..........|...kkkk...|..kwwwwk..|.kwwwwwwk.|.kwwwwwwk.|.kwwwwwwk.|..kwwwwk..|...kkkk...|..........",
+    "poi_chest": "..........|kkkkkkkkkk|khhhhhhhhk|kyyyyyyyyk|ktttwwtttk|kyyywwyyyk|kyyyyyyyyk|kkkkkkkkkk|..........",
+    "poi_spawner": "mmmmmmmmmm|mddmddmddm|mddffffddm|mmfwwwwfmm|mdfwwwwfdm|mmfwwwwfmm|mddffffddm|mddmddmddm|mmmmmmmmmm",
+    "poi_portal": "kvvvvvvvvk|kvuuuuuuvk|kvuiiiiuvk|kvuiffiuvk|kvuiffiuvk|kvuiffiuvk|kvuiiiiuvk|kvuuuuuuvk|kvvvvvvvvk",
+    "player_head": "..kkkkkk..|.kxxxxxxk.|.kxxxxxxk.|.kssssssk.|.kskssksk.|.kssssssk.|.kssnnssk.|..kkkkkk..|.kxxxxxxk.",
+    "player_body": "kxxxxxxxxk|kxxxxxxxxk|kxkxxxxkxk|kskxxxxksk|.kkzzzzkk.|..kzzzzk..|..kzkkzk..|..kzkkzk..|..kkkkkk..",
+}
+# The two big crests, 2 x 2 cells: the left half, mirrored.
+CRESTS = {
+    "boss2": "k........k|yk......ky|yyk....kyy|yyyk..kyyy|yhyykkyyhy|kyyyyyyyyy|kooooooooo|krrrrrrrrr|krrkkrrrrr|krkhhkrrrr|krkhhhkrrr|krrkkkrrrr|korrrrrrrk|korrrrrrrr|.korkkkkkk|.korwkwkwk|..kookkkkk|...kkkkkkk",
+    "mega2": "...kkkkkkk|..kyyyyyyy|.kyggggggg|kygggggggg|kygggggggg|kygghhkggg|kygghkkggg|kygggggggg|kyggggjjjj|kyggggjjjj|kygbbgjjjj|kybbggjjjj|kybbgggjjj|.kybbgggjj|.kyybbbggj|..kyybbggg|...kkyyyyy|.....kkkkk",
+}
+
+
+def make_mark(rows, ground=None):
+    """A 10 x 9 drawing as a tile. Without a ground what is under it shows through, and both edge columns get a point in the last row, out of sight: they give the letter its width."""
+    im = Image.new("RGBA", (16, 16), TRANS)
+    px = im.load()
+    for y in range(GH):
+        for x in range(GW):
+            c = rows[y][x] if y < SEEN else "."
+            if c != ".":
+                px[x, y] = (*INK[c], 255)
+            elif ground:
+                px[x, y] = (*ground, 255)
+    for x in (0, GW - 1):
+        if px[x, GH - 1][3] == 0:
+            px[x, GH - 1] = OUTLINE
+    return im
 
 
 def make_radar_tiles():
-    tiles = {}
-
-    # hostile: crimson diamond/skull with glaring eyes
-    im, d = new_cell()
-    d.polygon([(4, 1), (9, 7), (4, 14), (0, 7)], fill=OUTLINE)
-    d.polygon([(4, 3), (8, 7), (4, 12), (1, 7)], fill=(236, 38, 46, 255))
-    d.point((3, 6), fill=(255, 240, 220, 255))
-    d.point((6, 6), fill=(255, 240, 220, 255))
-    tiles["hostile"] = im
-
-    # creeper: iconic lime-green face
-    im, d = new_cell()
-    d.rectangle([0, 2, 9, 13], fill=OUTLINE)
-    d.rectangle([1, 3, 8, 12], fill=(78, 198, 62, 255))
-    d.rectangle([2, 5, 3, 7], fill=(16, 22, 16, 255))
-    d.rectangle([6, 5, 7, 7], fill=(16, 22, 16, 255))
-    d.rectangle([4, 7, 5, 10], fill=(16, 22, 16, 255))
-    d.rectangle([3, 9, 3, 11], fill=(16, 22, 16, 255))
-    d.rectangle([6, 9, 6, 11], fill=(16, 22, 16, 255))
-    tiles["creeper"] = im
-
-    # skeleton: bone-white skull
-    im, d = new_cell()
-    d.rectangle([0, 2, 9, 13], fill=OUTLINE)
-    d.rectangle([1, 3, 8, 11], fill=(232, 232, 224, 255))
-    d.rectangle([2, 6, 3, 8], fill=(28, 28, 34, 255))
-    d.rectangle([6, 6, 7, 8], fill=(28, 28, 34, 255))
-    d.rectangle([3, 10, 6, 11], fill=(64, 64, 72, 255))
-    tiles["skeleton"] = im
-
-    # arthropod: dark chitin body + vivid red eyes
-    im, d = new_cell()
-    d.rectangle([0, 3, 9, 12], fill=OUTLINE)
-    d.rectangle([1, 4, 8, 11], fill=(54, 40, 38, 255))
-    d.rectangle([2, 6, 3, 8], fill=(246, 36, 36, 255))
-    d.rectangle([6, 6, 7, 8], fill=(246, 36, 36, 255))
-    d.point((1, 8), fill=(198, 26, 26, 255))
-    d.point((8, 8), fill=(198, 26, 26, 255))
-    d.rectangle([3, 10, 6, 11], fill=(122, 96, 82, 255))
-    tiles["arthropod"] = im
-
-    # boss (1x1): gold-rimmed crimson diamond
-    im, d = new_cell()
-    d.polygon([(4, 0), (9, 7), (4, 15), (0, 7)], fill=(252, 206, 52, 255))
-    d.polygon([(4, 3), (7, 7), (4, 12), (2, 7)], fill=(214, 28, 38, 255))
-    d.point((4, 6), fill=(255, 248, 192, 255))
-    tiles["boss"] = im
-
-    # pack_fauna (1x1): vivid violet/amber crest for custom pack wildlife
-    im, d = new_cell()
-    d.polygon([(4, 1), (9, 6), (8, 13), (1, 13), (0, 6)], fill=OUTLINE)
-    d.polygon([(4, 3), (8, 6), (7, 12), (2, 12), (1, 6)], fill=(194, 82, 242, 255))
-    d.rectangle([3, 7, 6, 10], fill=(252, 204, 64, 255))
-    tiles["pack_fauna"] = im
-
-    # passive: warm yellow dot with crisp outline
-    im, d = new_cell()
-    d.ellipse([0, 3, 9, 12], fill=OUTLINE)
-    d.ellipse([1, 4, 8, 11], fill=(248, 222, 68, 255))
-    d.rectangle([2, 5, 3, 6], fill=WHITE)
-    tiles["passive"] = im
-
-    # villager: emerald NPC badge
-    im, d = new_cell()
-    d.rectangle([1, 2, 8, 13], fill=OUTLINE)
-    d.rectangle([2, 3, 7, 12], fill=(64, 212, 98, 255))
-    d.rectangle([3, 4, 6, 7], fill=(208, 152, 112, 255))
-    d.point((4, 6), fill=(36, 98, 42, 255))
-    tiles["villager"] = im
-
-    # aquatic: teal fin/fish dot
-    im, d = new_cell()
-    d.ellipse([1, 4, 9, 11], fill=OUTLINE)
-    d.ellipse([2, 5, 8, 10], fill=(56, 212, 224, 255))
-    d.polygon([(0, 4), (2, 7), (0, 11)], fill=(36, 168, 192, 255))
-    d.point((6, 6), fill=WHITE)
-    tiles["aquatic"] = im
-
-    # player: bright cyan-white diamond
-    im, d = new_cell()
-    d.polygon([(4, 1), (9, 7), (4, 14), (0, 7)], fill=OUTLINE)
-    d.polygon([(4, 3), (8, 7), (4, 12), (1, 7)], fill=(58, 232, 252, 255))
-    d.point((4, 7), fill=WHITE)
-    tiles["player"] = im
-
-    # neutral: clean silver dot
-    im, d = new_cell()
-    d.ellipse([0, 3, 9, 12], fill=OUTLINE)
-    d.ellipse([1, 4, 8, 11], fill=(218, 224, 234, 255))
-    d.point((3, 5), fill=WHITE)
-    tiles["neutral"] = im
-
-    # player_edge: vivid electric-cyan rim chevron/diamond with white core (off-screen players)
-    im, d = new_cell()
-    d.polygon([(4, 0), (9, 7), (4, 15), (0, 7)], fill=OUTLINE)
-    d.polygon([(4, 2), (8, 7), (4, 13), (1, 7)], fill=WHITE)
-    d.polygon([(4, 4), (7, 7), (4, 11), (2, 7)], fill=(28, 224, 255, 255))
-    d.point((4, 7), fill=WHITE)
-    tiles["player_edge"] = im
-
-    # threat_edge: vivid crimson-orange warning beacon with white core (off-screen bosses / threats)
-    im, d = new_cell()
-    d.polygon([(4, 0), (9, 7), (4, 15), (0, 7)], fill=OUTLINE)
-    d.polygon([(4, 2), (8, 7), (4, 13), (1, 7)], fill=(255, 198, 56, 255))
-    d.polygon([(4, 4), (7, 7), (4, 11), (2, 7)], fill=(238, 34, 42, 255))
-    d.rectangle([4, 5, 4, 8], fill=WHITE)
-    d.point((4, 10), fill=WHITE)
-    tiles["threat_edge"] = im
-
-    # 2x2 boss crest (crowned crimson/gold)
-    def draw_boss2(d):
-        d.polygon([(2, 8), (5, 2), (10, 7), (14, 2), (17, 8)], fill=(252, 206, 52, 255))
-        d.rounded_rectangle([1, 7, 18, 29], radius=5, fill=(24, 8, 12, 255), outline=(252, 204, 56, 255), width=2)
-        d.rounded_rectangle([4, 10, 15, 26], radius=3, fill=(218, 32, 42, 255))
-        d.rectangle([5, 14, 8, 18], fill=(255, 240, 104, 255))
-        d.rectangle([11, 14, 14, 18], fill=(255, 240, 104, 255))
-        d.rectangle([7, 21, 12, 24], fill=(28, 8, 12, 255))
-        d.rectangle([8, 21, 9, 23], fill=WHITE)
-        d.rectangle([10, 21, 11, 23], fill=WHITE)
-
-    # 2x2 megafauna crest (amber/emerald tusked shield)
-    def draw_mega2(d):
-        d.rounded_rectangle([1, 4, 18, 28], radius=6, fill=(20, 28, 20, 255), outline=(244, 188, 62, 255), width=2)
-        d.rounded_rectangle([4, 7, 15, 25], radius=4, fill=(48, 146, 78, 255))
-        d.polygon([(3, 22), (6, 15), (7, 22)], fill=(248, 238, 204, 255))
-        d.polygon([(16, 22), (13, 15), (12, 22)], fill=(248, 238, 204, 255))
-        d.rectangle([6, 12, 8, 15], fill=(255, 238, 144, 255))
-        d.rectangle([11, 12, 13, 15], fill=(255, 238, 144, 255))
-        d.rectangle([8, 16, 11, 19], fill=(28, 52, 34, 255))
-
-    boss_parts = make_2x2_from_big(draw_boss2)
-    mega_parts = make_2x2_from_big(draw_mega2)
-    for k, img in zip(("boss2_tl", "boss2_tr", "boss2_bl", "boss2_br"), boss_parts):
-        tiles[k] = img
-    for k, img in zip(("mega2_tl", "mega2_tr", "mega2_bl", "mega2_br"), mega_parts):
-        tiles[k] = img
+    tiles = {k: make_mark(v.split("|")) for k, v in MARKS.items() if not k.startswith(("poi_", "player_head", "player_body"))}
+    for name, half in CRESTS.items():
+        rows = [r + r[::-1] for r in half.split("|")]
+        for part, top, left in (("tl", 0, 0), ("tr", 0, GW), ("bl", SEEN, 0), ("br", SEEN, GW)):
+            tiles[f"{name}_{part}"] = make_mark([r[left:left + GW] for r in rows[top:top + SEEN]])
     return tiles
-
-
-def make_marker_tiles():
-    out = {}
-    im, d = new_cell()
-    d.polygon([(4, 1), (9, 7), (4, 14), (0, 7)], fill=OUTLINE)
-    d.polygon([(4, 3), (8, 7), (4, 12), (1, 7)], fill=(46, 226, 250, 255))
-    d.polygon([(4, 5), (6, 7), (4, 10), (3, 7)], fill=(255, 228, 68, 255))
-    out["wp"] = im
-
-    im, d = new_cell()
-    d.rectangle([0, 4, 9, 12], fill=OUTLINE)
-    d.rectangle([1, 5, 8, 10], fill=(218, 70, 232, 255))
-    d.rectangle([1, 5, 3, 8], fill=WHITE)
-    d.rectangle([1, 10, 8, 11], fill=(138, 86, 52, 255))
-    out["spawn"] = im
-
-    im, d = new_cell()
-    d.ellipse([0, 2, 9, 11], fill=OUTLINE)
-    d.rectangle([2, 9, 7, 13], fill=OUTLINE)
-    d.ellipse([1, 3, 8, 10], fill=(232, 190, 252, 255))
-    d.rectangle([3, 9, 6, 12], fill=(232, 190, 252, 255))
-    d.rectangle([2, 6, 3, 8], fill=(42, 18, 56, 255))
-    d.rectangle([6, 6, 7, 8], fill=(42, 18, 56, 255))
-    d.point((4, 10), fill=(42, 18, 56, 255))
-    out["death"] = im
-
-    im, d = new_cell()
-    d.rectangle([4, 1, 5, 14], fill=OUTLINE)
-    d.rectangle([0, 7, 9, 8], fill=OUTLINE)
-    d.rectangle([4, 2, 5, 13], fill=WHITE)
-    d.rectangle([1, 7, 8, 8], fill=WHITE)
-    out["cross"] = im
-
-    im, d = new_cell()
-    d.ellipse([1, 4, 8, 11], fill=OUTLINE)
-    d.ellipse([2, 5, 7, 10], fill=WHITE)
-    out["aim"] = im
-    return out
-
-
-FLOOR_RGB = (178, 154, 118)
 
 
 def make_sonar_tiles():
@@ -380,73 +250,38 @@ def make_sonar_tiles():
     # lava: volcanic glow with molten yellow core
     im = make_material_tile((248, 88, 20), 22, "wave", 706)
     d = ImageDraw.Draw(im)
-    d.rectangle([2, 5, 7, 10], fill=(255, 204, 52, 255))
-    d.point((4, 7), fill=(255, 246, 178, 255))
+    d.rectangle([2, 2, 7, 6], fill=(255, 204, 52, 255))
+    d.point((4, 4), fill=(255, 246, 178, 255))
     base["lava"] = im
 
     base["unknown"] = make_material_tile((16, 17, 22), 2, "smooth", 707)
 
-    # poi_chest: gleaming golden Terraria treasure chest
-    im, d = new_cell()
-    d.rectangle([0, 0, GW - 1, GH - 1], fill=(*FLOOR_RGB, 255))
-    d.rectangle([0, 2, 9, 13], fill=(56, 32, 12, 255))
-    d.rectangle([1, 3, 8, 12], fill=(242, 184, 36, 255))
-    d.rectangle([1, 3, 8, 5], fill=(255, 232, 112, 255))
-    d.rectangle([1, 7, 8, 8], fill=(92, 54, 18, 255))
-    d.rectangle([4, 6, 5, 9], fill=WHITE)
-    base["poi_chest"] = im
-
-    # poi_spawner: vivid magenta/purple dungeon cage
-    im, d = new_cell()
-    d.rectangle([0, 0, GW - 1, GH - 1], fill=(28, 14, 36, 255))
-    d.rectangle([0, 2, 9, 13], outline=(232, 74, 252, 255), width=2)
-    d.line([(4, 2), (4, 13)], fill=(192, 52, 212, 255))
-    d.line([(0, 7), (9, 7)], fill=(192, 52, 212, 255))
-    d.rectangle([3, 6, 6, 9], fill=(255, 168, 255, 255))
-    base["poi_spawner"] = im
-
-    # poi_portal: glowing violet/obsidian portal frame
-    im, d = new_cell()
-    d.rectangle([0, 0, GW - 1, GH - 1], fill=(16, 10, 24, 255))
-    d.rectangle([1, 1, 8, 14], outline=(182, 92, 255, 255), width=2)
-    d.rectangle([3, 3, 6, 12], fill=(124, 42, 214, 255))
-    d.rectangle([4, 5, 5, 10], fill=(238, 194, 255, 255))
-    base["poi_portal"] = im
-
-    # side-slice player & sky tiles
-    im, d = new_cell()
-    d.rectangle([0, 0, GW - 1, GH - 1], fill=(*FLOOR_RGB, 255))
-    d.rectangle([1, 2, 8, 13], fill=OUTLINE)
-    d.rectangle([2, 3, 7, 12], fill=(238, 44, 52, 255))
-    d.rectangle([2, 6, 7, 8], fill=WHITE)
-    d.rectangle([3, 6, 4, 8], fill=(32, 16, 18, 255))
-    base["player_head"] = im
-
-    im, d = new_cell()
-    d.rectangle([0, 0, GW - 1, GH - 1], fill=(*FLOOR_RGB, 255))
-    d.rectangle([1, 1, 8, 14], fill=OUTLINE)
-    d.rectangle([2, 2, 7, 13], fill=(212, 32, 42, 255))
-    d.rectangle([3, 4, 6, 9], fill=(255, 104, 96, 255))
-    base["player_body"] = im
+    # Signs with a ground of their own, so they also read in the legend.
+    for k, ground in (("poi_chest", FLOOR_RGB), ("poi_spawner", INK["d"]), ("poi_portal", INK["d"]), ("player_head", FLOOR_RGB), ("player_body", FLOOR_RGB)):
+        base[k] = make_mark(MARKS[k].split("|"), ground)
 
     base["sky"] = make_material_tile((58, 108, 158), 4, "smooth", 709)
     return base
 
 
 def make_ore_tile(rgb, shape_idx):
-    """shape_idx: 0=level full gem, 1=upper half (above), 2=lower half (below)."""
+    """A find in the rock: 0 level with you (fills the cell), 1 above you (the upper half, with a point up), 2 below you (the lower half, with a point down)."""
     im, d = new_cell()
-    y0, y1 = (0, 15) if shape_idx == 0 else (0, 7) if shape_idx == 1 else (8, 15)
-    # Subtle dark rock backing behind off-level half so shape reads clearly
+    dark, light = (*tint_rgb(rgb, 0.55), 255), (*tint_rgb(rgb, 1.3), 255)
     d.rectangle([0, 0, GW - 1, GH - 1], fill=(24, 28, 38, 255))
-    d.rectangle([0, y0, GW - 1, y1], fill=(*tint_rgb(rgb, 0.55), 255))
-    d.rectangle([1, y0 + 1, GW - 2, y1 - 1], fill=(*rgb, 255))
-    # Bright crystalline gleam
-    d.point((2, y0 + 2), fill=WHITE)
-    d.point((3, y0 + 2), fill=(*tint_rgb(rgb, 1.3), 255))
-    d.point((GW - 3, max(y0 + 1, y1 - 2)), fill=(*tint_rgb(rgb, 1.2), 255))
     if shape_idx == 0:
-        d.rectangle([4, 6, 5, 8], fill=WHITE)
+        d.rectangle([0, 0, GW - 1, GH - 1], fill=dark)
+        d.rectangle([1, 1, GW - 2, GH - 2], fill=(*rgb, 255))
+        d.line([(1, 1), (GW - 2, 1)], fill=light)
+        d.rectangle([4, 3, 5, 5], fill=WHITE)
+        return im
+    widths = (1, 2, 3, 4, 4) if shape_idx == 1 else (4, 4, 3, 2, 1)   # half of each row of the arrowhead
+    top = 0 if shape_idx == 1 else SEEN - len(widths)
+    for i, w in enumerate(widths):
+        d.line([(5 - w, top + i), (4 + w, top + i)], fill=(*rgb, 255))
+    back = top + (len(widths) - 1 if shape_idx == 1 else 0)
+    d.line([(1, back), (GW - 2, back)], fill=dark)
+    d.rectangle([4, top + 2, 5, top + 2], fill=WHITE)
     return im
 
 
@@ -500,9 +335,8 @@ def build_atlas_and_js():
     assert cur == 0xE2C2
 
     # 4. 5 Navigation Markers (0xE2C2..0xE2C6)
-    m_tiles = make_marker_tiles()
     for k in ("wp", "spawn", "death", "cross", "aim"):
-        put_tile(atlas, cur, m_tiles[k])
+        put_tile(atlas, cur, r_tiles[k])
         radar[k] = cur
         cur += 1
     assert cur == 0xE2C7
@@ -746,7 +580,7 @@ def _in_hex(x, y, cx, cy, r):
 def build_frames_and_arrows():
     """Generate exact-geometry frames aligned to inner opening ratio 68/76=0.895
     across 3 shapes (circ, hex, sq) + huge (256x166) and 3 styles (white, brass, cyan),
-    matching translucent dark backdrops, and crisp 16-direction white-outlined crimson arrows.
+    matching translucent dark backdrops, and the compass. (The player's arrows have a maker of their own: make_map_arrow.py.)
     """
     ui = RP / "textures" / "ui"
     ui.mkdir(parents=True, exist_ok=True)
@@ -931,25 +765,6 @@ def build_frames_and_arrows():
     save_white()
     save_brass()
     save_cyan()
-
-    # --- 5. Razor-sharp high-contrast crimson + pure-white inner outline + dark shadow 16-dir arrows
-    # Convention: index 0 = South (down, yaw=0), 4 = West (left, yaw=90), 8 = North (up, yaw=180), 12 = East (right, yaw=270).
-    base = Image.new("RGBA", (128, 128), TRANS)
-    bd = ImageDraw.Draw(base)
-    bd.polygon([(64, 114), (20, 20), (64, 46), (108, 20)], fill=(12, 14, 18, 255))
-    bd.polygon([(64, 106), (28, 28), (64, 52), (100, 28)], fill=(255, 255, 255, 255))
-    bd.polygon([(64, 96), (38, 38), (64, 58), (90, 38)], fill=(239, 38, 56, 255))
-    bd.polygon([(64, 96), (38, 38), (64, 58)], fill=(255, 107, 116, 255))
-
-    for i in range(16):
-        rot = base.rotate(-(i * 22.5), resample=Image.BICUBIC, expand=False)
-        out = rot.resize((32, 32), Image.LANCZOS)
-        px = out.load()
-        for y in range(32):
-            for x in range(32):
-                r, g, b, a = px[x, y]
-                px[x, y] = (r, g, b, 255 if a >= 96 else 0)
-        out.save(ui / f"qol_map_arrow_{i:02d}.png")
 
     # --- 6. 16-frame animated pixel-art brass pocket compass (48x48 RGBA, 2x supersampled)
     # Convention matches arrowIndex: 0=South (red tip down), 4=West (left), 8=North (up -> red N), 12=East (right).
@@ -1395,7 +1210,7 @@ def main():
         build_frames_and_arrows()
     build_preview(*out[:1], *out[1:])
     build_zoom_fullmap_preview(out[0], out[3])
-    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2 edge + 2x2 boss/mega + Terraria scanner + 7x3 ores + 12 faces + corner + 3 diorama; 256/256 slots), frames (white/brass/cyan x circ/hex/sq/huge), arrows, 16 compass frames, map_atlas.js & previews.")
+    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2 edge + 2x2 boss/mega + Terraria scanner + 7x3 ores + 12 faces + corner + 3 diorama; 256/256 slots), frames (white/brass/cyan x circ/hex/sq/huge), 16 compass frames, map_atlas.js & previews.")
 
 
 if __name__ == "__main__":
