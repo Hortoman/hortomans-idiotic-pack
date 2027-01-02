@@ -34,6 +34,8 @@ import { habits } from "./boss_habit.js";
 import { weights, draw, note, near as nearest, mix, turn, angle } from "./boss_brain.js";
 import { BODIES_OF_LIMBS } from "./lasers.js";
 import { bayonet } from "./gun_melee.js";
+/** A body that looks the right way from its first moment. Spawned first and turned afterwards, the game leaves the trunk where it was and swings it round half a second later: Ares turned on his chains (his film, 2027-01-02) */
+export const born = (dim, id, loc, yaw) => { try { return dim.spawnEntity(id, loc, { initialRotation: ((yaw + 540) % 360) - 180 }); } catch { return dim.spawnEntity(id, loc); } };
 
 export const rnd = (a, b) => a + Math.random() * (b - a), alive = (e) => { try { return !!e && e.isValid; } catch { return false; } };
 export const xyz = (v) => ({ x: v[0], y: v[1], z: v[2] });
@@ -153,12 +155,12 @@ export function bossKit(S) {
   }
   function body(f, ph, name, loc = f.loc) {
     const old = f.e; f.ph = ph; f.loc = { ...loc };
-    f.e = f.dim.spawnEntity(BODIES[ph].id, loc); try { f.e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); } catch {}
+    f.e = born(f.dim, BODIES[ph].id, loc, f.yaw); try { f.e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); } catch {}
     for (const t of f.tags ?? []) try { f.e.addTag(t); } catch {}
     if (old && alive(old)) { try { old.remove(); } catch {} }
     f.carried = f.carried ?? false; f.coat = f.paced = f.leaned = f.heaved_ = f.lookd = undefined; f.rate = 1; f.stuck = 0; f.want = 0; f.from = undefined; setAct(f, name); return f.e;
   }
-  const extra = (f, kind, name, loc, ticks) => { try { const e = f.dim.spawnEntity(BODIES[kind].id, loc); e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); set(e, "qol:act", BODIES[kind].acts[name].i); f.more.push({ e, until: f.clock + ticks }); return e; } catch (x) { warnOnce("boss-extra", x); } };
+  const extra = (f, kind, name, loc, ticks) => { try { const e = born(f.dim, BODIES[kind].id, loc, f.yaw); e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); set(e, "qol:act", BODIES[kind].acts[name].i); f.more.push({ e, until: f.clock + ticks }); return e; } catch (x) { warnOnce("boss-extra", x); } };
   // ---- learning, and what a blow of yours is worth just now
   const LASTS = {}, blowsOf = (f, m = MOVES[f.ph]?.[f.move], n = f.move) => LASTS[f.ph + n] ??= ((q, h) => { const B = q?.danger ? [q.danger] : q?.strikes?.length ? q.strikes : h ?? []; return B.length ? [Math.min(...B.map((b) => b[0])), Math.max(...B.map((b) => b[1]))] : [0, -1]; })(m, BODIES[f.ph].acts[n]?.hit), habit = (f) => f.habit ??= habits();
   const winding = (f) => f.mode === "act" && !!f.move && f.act === f.move && f.t <= blowsOf(f)[1], company = (f) => f.crowded ??= (f.foes ? prey(f, 40) : around(f, 40)).filter(isPlayer).length;

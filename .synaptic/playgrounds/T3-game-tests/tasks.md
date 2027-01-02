@@ -12,6 +12,7 @@
 
 ## Confirmed so far
 
+- 2027-01-02, 03:54, he, with two films (2.112.0 or 2.113.0): **the lever of the factory works**, the iron is there, and the phoenix flies under him. **Broken:** the ability button of a gun opens the map; jump gets him off the phoenix; Ares still turns while he hangs. All mended in 2.113.1, mock only (T3.164).
 - 2027-01-02, 01:46, he, with a picture (Mars 3.0; the version was not said, it fits 2.110.0): **the factory stands** on its cliff. **Broken:** the rusting iron was nowhere in the game (mended in 2.111.0); the lever does nothing, not even its lamp; Ares looks about while he hangs; the phoenix has no spawn egg; the skeletons shake in scenes they play together; the bayonet never comes up. All mended in 2.112.0, mock only (T3.163).
 - 2026-12-31, he: **broken** in the guns of 2.95 to 2.98: "gun models on hand not appearing", "special button interfering with alfaros ui buttons, loading on top of action button". Both mended in 2.99.0 (T3.135).
 - 2026-12-30, 21:09: the idle hands (drink and smoke) "worked great". **Broken in 2.91.0 and before:** the face came with any fall; mended in 2.91.1.
@@ -175,3 +176,4 @@
 - [ ] T3.161 **Tantalum gear and relics (2.110.0).** Phoenix Down and necklace: do they save you, also in good armour? Tantalum Upgrade on a smithing table: does the menu come, is the suit worn, does it add damage, is the gun's special attack better?
 - [ ] T3.162 **Roads on Mars and iron that rusts (2.110.0).** New ground only: roads, lamps, camps, huts, signs in gibberish. Iron blocks: do they look right, rust, take honeycomb and axe?
 - [ ] T3.163 **What 2.112.0 mends.** Lever in the factory: lamp on, gate shut, chain cut, he falls? Is the old factory laid again with its iron, and how long does it take? Does Ares hang like a stone? Two skeletons in a scene: quiet, and do their hands meet? Phoenix egg in creative: is it yours? Bayonet: does the list come, does the blade show on the gun, does the attack deal its damage, is the off hand free again without a gun?
+- [ ] T3.164 **What 2.113.1 mends.** Gun button: ability, never the map? Phoenix: does jump beat the wings, on the ground and in the air, and can he still get off? Ares: still from the first look?
