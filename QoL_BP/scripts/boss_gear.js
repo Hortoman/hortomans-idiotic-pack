@@ -16,10 +16,10 @@ export const WORN = {
 export const BAG = [
   ["netherite_sword", 1, { sharpness: 5, fire_aspect: 2, knockback: 2, looting: 3, ...ALL }], gun("postal_rifle_copper"), gun("laser_gun_iron"), ["qol:chainsword_awake", 1, CHAIN], ["bow", 1, { power: 5, punch: 2, flame: 1, infinity: 1, unbreaking: 3 }], ["enchanted_golden_apple", 16], ["golden_apple", 64], ["cooked_beef", 64], ["shield", 1, ALL],
   ...M.map((m) => gun(`laser_gun_${m}`)), ...M.map((m) => gun(`laser_shotgun_${m}`)), gun("postal_rifle_gold"), gun("postal_rifle_iron"),
-  ...M.map((m) => gun(`nailgun_${m}`)), ...M.map((m) => gun(`chocolate_hose_${m}`)), ["qol:poop", 64], ["qol:tantalum_nugget", 64], ["qol:tantalum_nugget", 64], ["arrow", 1], ["milk_bucket"],
+  ...M.map((m) => gun(`nailgun_${m}`)), ...M.map((m) => gun(`chocolate_hose_${m}`)), ["qol:poop", 64], ["qol:tantalum_nugget", 64], ["arrow", 1], ["milk_bucket"],
 ];
 /** Given last, after the bottles: what an empty bag has no room for lies at your feet, and it had better be these. */
-export const SPARE = [["qol:tantalum_nugget", 64], ["totem_of_undying"], ["totem_of_undying"]];
+export const SPARE = [["qol:tantalum_nugget", 64], ["qol:tantalum_nugget", 64], ["totem_of_undying"], ["totem_of_undying"]];
 /** Bottles by the game's own number: strength II, swiftness II, regeneration II, fire resistance (long); healing II to throw. */
 export const BOTTLES = [["potion", 33, 2], ["potion", 16, 1], ["potion", 30, 1], ["potion", 13, 1], ["splash_potion", 22, 4]];
 export function made([id, n = 1, spells]) {
