@@ -2,16 +2,20 @@
 // What was worn goes into the bag; what finds no room lies at your feet. A cheat, for testing only. NOT TESTED IN GAME.
 import { ItemStack, EnchantmentType } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { ON_GUN, ON_CHAIN } from "./spells.js";
 
 const M = ["copper", "gold", "iron"], ALL = { unbreaking: 3, mending: 1 };
+// Everything it can carry at its highest (his word, 2027-01-02). Where the game allows only one of two, my choice: rifles pierce, hand guns and shotguns fire three rays; the chainsword takes Sharpness, not Smite.
+const { multishot, ...PIERCING } = ON_GUN, { piercing, ...RAYS } = ON_GUN, { smite, ...CHAIN } = ON_CHAIN;
+const gun = (id) => [`qol:${id}`, 1, /rifle/.test(id) ? PIERCING : RAYS];
 export const WORN = {
   Head: ["netherite_helmet", 1, { protection: 4, respiration: 3, aqua_affinity: 1, thorns: 3, ...ALL }], Chest: ["netherite_chestplate", 1, { protection: 4, thorns: 3, ...ALL }],
   Legs: ["netherite_leggings", 1, { protection: 4, swift_sneak: 3, thorns: 3, ...ALL }], Feet: ["netherite_boots", 1, { protection: 4, feather_falling: 4, depth_strider: 3, soul_speed: 3, thorns: 3, ...ALL }], Offhand: ["totem_of_undying"],
 };
 /** The first nine are the hotbar: what one reaches for in a fight. */
 export const BAG = [
-  ["netherite_sword", 1, { sharpness: 5, fire_aspect: 2, knockback: 1, looting: 3, ...ALL }], ["qol:postal_rifle_copper"], ["qol:laser_blaster"], ["qol:chainsword_awake"], ["bow", 1, { power: 5, punch: 2, flame: 1, infinity: 1, unbreaking: 3 }], ["enchanted_golden_apple", 16], ["golden_apple", 64], ["cooked_beef", 64], ["shield", 1, ALL],
-  ...M.map((m) => [`qol:laser_gun_${m}`]), ...M.map((m) => [`qol:laser_shotgun_${m}`]), ["qol:postal_rifle_gold"], ["qol:postal_rifle_iron"], ["qol:tantalum_nugget", 64], ["qol:tantalum_nugget", 64], ["qol:tantalum_nugget", 64], ["arrow", 1], ["totem_of_undying"], ["totem_of_undying"], ["milk_bucket"],
+  ["netherite_sword", 1, { sharpness: 5, fire_aspect: 2, knockback: 2, looting: 3, ...ALL }], gun("postal_rifle_copper"), gun("laser_gun_iron"), ["qol:chainsword_awake", 1, CHAIN], ["bow", 1, { power: 5, punch: 2, flame: 1, infinity: 1, unbreaking: 3 }], ["enchanted_golden_apple", 16], ["golden_apple", 64], ["cooked_beef", 64], ["shield", 1, ALL],
+  ...M.map((m) => gun(`laser_gun_${m}`)), ...M.map((m) => gun(`laser_shotgun_${m}`)), gun("postal_rifle_gold"), gun("postal_rifle_iron"), ["qol:tantalum_nugget", 64], ["qol:tantalum_nugget", 64], ["qol:tantalum_nugget", 64], ["arrow", 1], ["totem_of_undying"], ["totem_of_undying"], ["milk_bucket"],
 ];
 /** Bottles by the game's own number: strength II, swiftness II, regeneration II, fire resistance (long); healing II to throw. */
 export const BOTTLES = [["potion", 33, 2], ["potion", 16, 1], ["potion", 30, 1], ["potion", 13, 1], ["splash_potion", 22, 4]];
