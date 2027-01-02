@@ -104,10 +104,11 @@ ok(JSON.stringify(hud.qol_map_huge?.size) === "[216,140]", "huge map fixed size 
 
 const rootLayer = hud.qol_map_tr_c.layer;
 const byChild = (arr, name) => arr.find((o) => o[name])?.[name];
+const older = (panel) => byChild(panel.controls, "map_older").controls;
 const bgC = byChild(hud.qol_map_tr_c.controls, "map_bg_circ");
 const bgH = byChild(hud.qol_map_tr_c.controls, "map_bg_hex");
 const bgS = byChild(hud.qol_map_tr_c.controls, "map_bg_sq");
-const clip = byChild(hud.qol_map_tr_c.controls, "map_clip");
+const clip = byChild(older(hud.qol_map_tr_c), "map_clip");
 const grid0 = byChild(clip.controls, "map_grid");
 const grid1 = byChild(clip.controls, "map_grid_x");
 const bezelW = byChild(hud.qol_map_tr_c.controls, "map_bezel_circ_white");
@@ -188,7 +189,7 @@ ok(cy0 > 26 && cx4 < 24 && cy8 < 25 && cx12 > 24,
 
 for (const size of ["c", "m", "l"]) {
   const panel = hud["qol_map_tr_" + size];
-  const mask = byChild(panel.controls, "map_clip");
+  const mask = byChild(older(panel), "map_clip");
   const normal = byChild(mask.controls, "map_grid"), seam = byChild(mask.controls, "map_grid_x");
   ok(mask.clips_children && mask.size[0] === panel.size[0] - 8 &&
     normal.line_padding === -1 && seam.line_padding === -1 && seam.offset[0] === 0.19 &&
@@ -1475,15 +1476,15 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
   globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
-  // Matches: hdr, mapProjection, div, hdr, mapPointer, mapTap, mapDrag, deathTrail, div, hdr, mapCoords, mapContext
+  // Matches: hdr, mapSharp, mapProjection, div, hdr, mapPointer, mapTap, mapDrag, deathTrail, div, hdr, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, 1, undefined, undefined, 1, false, true, true, undefined, undefined, false, true],
+    formValues: [undefined, true, 1, undefined, undefined, 1, false, true, true, undefined, undefined, false, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const scfg = CFG.getCfg(shiftP);
-  ok(scfg.mapProjection === 1 && scfg.mapTap === false && scfg.mapDrag === true && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
+  ok(scfg.mapSharp === true && scfg.mapProjection === 1 && scfg.mapTap === false && scfg.mapDrag === true && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
     `Round 3: ModalFormData undefined slots do not shift Map Settings fields (proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
 
   // 2. Crosshair texture, §a§g token, menu/zoom.png & Fullmap top clearance
@@ -1814,7 +1815,7 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
     tabIcons.every((ic) => ic && existsSync(`${RP}/${ic}.png`));
   const h5 = JSON.parse(readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
   const clipOff = (panel, clipKey) => {
-    const entry = h5[panel]?.controls?.find((c) => c[clipKey])?.[clipKey];
+    const entry = byChild(older(h5[panel]), clipKey);
     return entry?.controls?.[0]?.map_grid?.offset?.[1];
   };
   const centerOk = clipOff("qol_map_tr_c", "map_clip") === -1.081 &&

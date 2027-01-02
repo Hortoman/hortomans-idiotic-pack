@@ -145,6 +145,8 @@ def main():
             if c in INKS: hints[h][INKS.index(c)] = len(letters); letters += [land(c, s, 0, 0, h) for s in range(-3, 4)]
     hints["x"] = [-1] * 64
     for c in RAILS: hints["x"][INKS.index(c)] = len(letters); letters += [land(c, s, 0, 0, "x") for s in (-1, 0, 1)]
+    near = lambda c: INKS.index(min(RAILS, key=lambda r: sum((int(c[i:i + 2], 16) - int(r[i:i + 2], 16)) ** 2 for i in (0, 2, 4))))
+    hints["x"] = [hints["x"][near(c)] for c in INKS]                       # a railway must be seen on any ground: where it has no letters of its own, those of the ground most like it
     hints["l"] = [-1] * 64
     for c in LEAVES: hints["l"][INKS.index(c)] = len(letters); letters += [land(c, s, e, v, "l") for s, e, v in LEAF]
     lay("front", [front(c, p) for c in INKS for p in (1, 2, 3, 4)])

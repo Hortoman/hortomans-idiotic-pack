@@ -124,7 +124,7 @@ export function resolveSurfaceEngine(cfg, dimId = "") {
 
 // The two ways of drawing the same land: today's letters, or the sharp ones of map_ink.js, which are smaller, square and have the colours of the blocks.
 // Whoever has not chosen gets what his engine has here. What the sharp ones cost is in the pack's notes (building/map-letters.md).
-export const SHARP_DEFAULT = Object.freeze({ relief: false, rei2d: true });
+export const SHARP_DEFAULT = Object.freeze({ relief: false, rei2d: false });
 /** cfg.mapSharp: true or false as he chose, null as the engine he chose has it (not the one that stands in for it farther out, or the map would change its looks with the zoom). */
 export const sharpFor = (cfg) => (cfg?.mapSharp === null ? SHARP_DEFAULT[surfaceEngineByIndex(cfg?.mapProjection ?? 0).id] : cfg?.mapSharp === true);
 

@@ -90,7 +90,7 @@ hp.getSpawnPoint = () => ({ dimension: hell, x: 204, y: 64, z: 5 }); hc.mapSpawn
 const rows = nether(1).split("\n"), r0 = rows.findIndex((r) => r.includes(MA.RADAR.spawn)), c0 = rows[r0]?.indexOf(MA.RADAR.spawn);
 ok(r0 > 0 && rows[r0][c0 - 1] === SNOW && rows[r0][c0 + 1] === SNOW && rows[r0 - 1][c0] === SNOW && rows[r0 + 1][c0] === SNOW, "drawn as points, a pin stands in a white cross");
 pl.getSpawnPoint = () => undefined;
-ok(M.contextLines(pl, { ...cfg, giantMap: true, mapZoom: 5 }, "Overworld", 0).includes("Far \u00a77648 blocks wide"), "the full map says how much land it shows");
+for (const [mapSharp, wide] of [[false, 648], [true, 712]]) ok(M.contextLines(pl, { ...cfg, mapSharp, giantMap: true, mapZoom: 5 }, "Overworld", 0).includes(`Far \u00a77${wide} blocks wide`), `the full map says how much land it shows, ${mapSharp ? "sharp" : "older"} points`);
 
 console.log(fails ? `${fails} FAILED` : "ALL PASS");
 if (fails) process.exit(1);
