@@ -579,13 +579,13 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "ci
   if (reserved && Math.hypot(c - half, r - halfRows) < reserved.radius) return;
   setCell(grid, r, c, tileCell(ch));
   reserved?.cells.push(r * grid[0].length + c);
-  // One point is lost among the others: a pin stands in a white cross.
+  // One point is lost among the others: a pin stands in a white cross, and the player, on a map that was moved, is a cross of his own sign.
   for (const [a, b] of CROSS) {
     const rr = r + b, cc = c + a;
     if (rr < 0 || cc < 0 || rr > maxR || cc > maxC || !insideShape(cc - half, rr - halfRows, half, halfRows, shape)) continue;
     const at = rr * grid[0].length + cc;
     if (reserved?.cells.includes(at)) continue;
-    setCell(grid, rr, cc, PIN_ARM);
+    setCell(grid, rr, cc, ch === RADAR.player ? tileCell(ch) : PIN_ARM);
   }
 }
 

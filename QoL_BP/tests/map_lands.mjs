@@ -93,5 +93,10 @@ for (const place of PLACES) {
     out.push({ place: place.name, giant, zoom: z, name: ZOOMS[z - 1].name, stride: ZOOMS[z - 1].stride, engine: r.engine, known: 1 - dark / cells.length, rows, readout: M.contextLines(p, cfg, r.modeLabel, 0) });
     console.log(`  ${giant ? "full" : "mini"} ${ZOOMS[z - 1].name.padEnd(7)} ${r.engine.padEnd(7)} known ${(100 - 100 * dark / cells.length).toFixed(0).padStart(3)} %  reads/tick ${(sum / 260).toFixed(0)} peak ${peak}  ${ms.toFixed(2)} ms`);
   }
+  // the full map, dragged to look elsewhere
+  let yaw = 200; p.getRotation = () => ({ x: 20, y: yaw }); Object.assign(cfg, { mapZoom: 3, mapProjection: 1, giantMap: true, giantLayer: "surface" });
+  for (let i = 0; i < 40; i++) tick(); for (let i = 0; i < 20; i++) { yaw -= 1.5; tick(); } for (let i = 0; i < 60; i++) tick();
+  const r = M.renderMapHud(p, cfg, { cols: 81, rows: 61, giant: true }, "square");
+  out.push({ place: place.name + ", dragged", giant: true, zoom: 3, name: "Middle", stride: 3, engine: r.engine, known: 0, rows: r.gridText.split("\n").map((s) => [...s].map((c) => c.charCodeAt(0))), readout: M.contextLines(p, cfg, r.modeLabel, 0) });
 }
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(out));
