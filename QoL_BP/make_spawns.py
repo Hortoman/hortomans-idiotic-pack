@@ -30,10 +30,11 @@ def megafauna_and_beetles():
     for name, biomes, weight, herd, surface in rows:
         rule(name, "animal", MEGA_BLOCKS, [tag(b) for b in biomes], weight, herd, (7, 15),
              {"minecraft:density_limit": {"surface": surface}})
+FISHING = [{"all_of": [tag("river"), tag("frozen", "!=")]}, tag("swamp"), tag("mangrove_swamp")]  # the two Baryonyx; their river banks are in scripts/spawns.js, a rule file cannot see the land beside it
 def kings_latest():
     rule("look_therizinosaurus_canon", "animal", MEGA_BLOCKS, [tag(b) for b in ["forest", "taiga", "birch", "roofed"]], 2, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
-    rule("look_baryonyx_concept", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp", "jungle"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
-    rule("look_baryonyx_fossil_mix", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp"]], 4, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
+    rule("look_baryonyx_concept", "animal", MEGA_BLOCKS, FISHING, 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
+    rule("look_baryonyx_fossil_mix", "animal", MEGA_BLOCKS, FISHING, 4, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
 DUNES = ["minecraft:sand", "minecraft:red_sand", "minecraft:sandstone"]
 def narrow(name, weight, caves, land=None, herd=(1, 1), most=1, more=()):
     """The big arachnids (owner, 2026-12-31): their own biome, caves, dungeons (scripts/guards.js) and events, never the open land of everywhere.
