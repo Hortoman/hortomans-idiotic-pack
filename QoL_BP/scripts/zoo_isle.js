@@ -1,9 +1,11 @@
 // Builds, tends and enters the islands of zoo_isles.js that have a dimension of their own (the main island: zoo.js). An island is built on the first visit, piece by piece, the piece somebody waits for first; he stays where he is until he can stand there.
-// Built anew when its list of blocks has changed. What a player put on it himself is cleared then, as on the main island. Nobody there: nothing of it is held in memory. Only mock-tested.
+// Built anew when its list of blocks has changed. What a player put on it himself is cleared then, as on the main island. Nobody there: nothing of it is held in memory.
+// Its light (zoo_lamps.js) is a list apart, laid over what stands, on Nature too: when that list changes nothing is cleared, a world that exists gets the lamps piece by piece while somebody is there.
 import { world, system } from "@minecraft/server";
 import { ISLES, TESTS, isle, isleOf, isZoo } from "./zoo_isles.js";
 import { FLOOR } from "./zoo_land.js";
-import { addArea, BUILT_KEY, clip, commands, dropArea, forgetStones, HOME_KEY, misplaced, stock, tend, tiles, tripHold, whenLoaded, ZOO_ID, isEntering, zooEnter, zooVisit } from "./zoo.js";
+import { addArea, BUILT_KEY, clip, commands, dropArea, forgetStones, HOME_KEY, misplaced, stock, tend, tiles, tripHold, whenLoaded, zooStands, ZOO_ID, isEntering, zooEnter, zooVisit } from "./zoo.js";
+import { lampsOf } from "./zoo_lamps.js";
 import { timed } from "./ruler.js";
 import { showShelf } from "./forms.js";
 import { warnOnce } from "./util.js";
@@ -13,8 +15,9 @@ const key = (i, what) => `qol:isle_${i.key}_${what}`, say = (p, t) => { try { p.
 const get = (k) => { try { return JSON.parse(world.getDynamicProperty(k)); } catch { return undefined; } }, put = (k, v) => world.setDynamicProperty(k, v === undefined ? undefined : JSON.stringify(v));
 export const dimensionOf = (i) => { try { return world.getDimension(i.dim); } catch { return undefined; } };
 const made = new Map();                                       // worked out once: { ops, sign, land }
+const hashed = (ops) => { const text = JSON.stringify(ops); let h = 0; for (let n = 0; n < text.length; n++) h = (Math.imul(h, 31) + text.charCodeAt(n)) | 0; return String(h); };
 function plan(i) {
-  if (!made.has(i.key)) { const ops = i.ops(), text = JSON.stringify(ops); let h = 0; for (let n = 0; n < text.length; n++) h = (Math.imul(h, 31) + text.charCodeAt(n)) | 0; made.set(i.key, { ops, land: i.land(), sign: String(h) }); }
+  if (!made.has(i.key)) { const ops = i.ops(); made.set(i.key, { ops, land: i.land(), sign: hashed(ops) }); }
   return made.get(i.key);
 }
 /** What an island of today is known by: kept in the world once it is built. */
@@ -26,34 +29,48 @@ export const isReady = (i) => isBuilt(i) && !pending(i).length;
 const has = ([x, z], at) => at.x >= x && at.x < x + TILE && at.z >= z && at.z < z + TILE;
 const stands = (i, at) => isBuilt(i) && !pending(i).some((t) => has(t, at));
 
+// its lamps: { ops, sign, all: the pieces that have any }
+const lit = new Map(), same = (a) => (b) => `${a}` === `${b}`;
+function lamps(i) { if (!lit.has(i.key)) { const ops = lampsOf(i.key); lit.set(i.key, { ops, sign: hashed(ops), all: tiles(ops.map(([x0, , z0, x1, , z1]) => ({ x0, x1, z0, z1 }))) }); } return lit.get(i.key); }
+/** The pieces that wait for their lamps. */
+export const unlit = (i) => { const has = get(key(i, "light")), l = lamps(i); return has?.sign === l.sign ? has.left : l.all; };
+const nowLit = (i, tile) => put(key(i, "light"), { sign: lamps(i).sign, left: unlit(i).filter((t) => !same(tile)(t)) });
+const ground = (i, tile) => (i.ops ? isBuilt(i) && !pending(i).some(same(tile)) : zooStands(tile));
+const layer = (dim, tile) => (op) => { const part = clip(op, tile); if (!part) return false; for (const c of commands(part)) try { dim.runCommand(c); } catch (e) { warnOnce("isle-fill", e); } return true; };
+/** One piece of an island gets its lamps. Nothing is cleared, nobody is moved. */
+function light(i, near) {
+  if (work) return; const tile = unlit(i).filter((t) => ground(i, t)).sort(nearer(near))[0], dim = tile && dimensionOf(i); if (!dim) return;
+  onPiece(i, dim, tile, function* () { const run = layer(dim, tile); for (const op of lamps(i).ops) if (run(op)) yield; if (ground(i, tile)) nowLit(i, tile); });
+}
+
 /** Sets every piece to be built: the land of today and whatever an older one covered. */
 function start(i) {
   forgetStones(i.dim); const p = plan(i), old = get(key(i, "land")) ?? [], all = tiles([...p.land, ...old]);
   put(key(i, "clear"), old);                                          // the first time there is nothing to clear
-  put(key(i, "land"), [...p.land, ...old]); put(key(i, "pending"), all); put(key(i, "built"), p.sign);
+  put(key(i, "land"), [...p.land, ...old]); put(key(i, "pending"), all); put(key(i, "built"), p.sign); put(key(i, "light"), undefined);
 }
 let work = null;                                              // { i, tile }: one piece at a time, over all islands
+const far = ([x, z], near) => Math.hypot(Math.max(x - near.x, 0, near.x - x - TILE), Math.max(z - near.z, 0, near.z - z - TILE)), nearer = (near) => (a, b) => far(a, near) - far(b, near);
+/** Loads a piece, does the job there and lets go of it. */
+function onPiece(i, dim, tile, doing) {
+  const [x, z] = tile, job = (work = { i, tile }), end = () => { dropArea(dim, AREA); if (work === job) work = null; };
+  addArea(dim, x, z, x + TILE - 1, z + TILE - 1, AREA, "isle-ta");
+  whenLoaded(dim, [[x, z], [x + TILE - 1, z], [x, z + TILE - 1], [x + TILE - 1, z + TILE - 1]], () => { system.runJob((function* () { try { yield* doing(); } catch (e) { warnOnce("isle-build", e); } end(); })()); },
+    () => { warnOnce("isle-load", `${i.key} ${tile} did not load`); end(); }, { maxTries: 60 });
+}
 function build(i, near) {
   const dim = dimensionOf(i), left = pending(i); if (!dim || !left.length || work) return;
-  const far = ([x, z]) => Math.hypot(Math.max(x - near.x, 0, near.x - x - TILE), Math.max(z - near.z, 0, near.z - z - TILE)), tile = left.sort((a, b) => far(a) - far(b))[0], [x, z] = tile, p = plan(i), job = (work = { i, tile });
-  addArea(dim, x, z, x + TILE - 1, z + TILE - 1, AREA, "isle-ta");
-  const end = () => { dropArea(dim, AREA); if (work === job) work = null; };
-  whenLoaded(dim, [[x, z], [x + TILE - 1, z], [x, z + TILE - 1], [x + TILE - 1, z + TILE - 1]], () => {
-    system.runJob((function* () {
-      try {
-        for (const e of dim.getEntities({})) if (has(tile, e.location) && e.getTags().some((t) => t.startsWith("qolzoo_"))) e.remove();
-        const run = (op) => { const part = clip(op, tile); if (!part) return false; for (const c of part ? commands(part) : []) try { dim.runCommand(c); } catch (e) { warnOnce("isle-fill", e); } return true; };
-        const [floor, ...rest] = p.ops, old = get(key(i, "clear")) ?? [];
-        for (const r of old) run([r.x0, FLOOR, r.z0, r.x1, FLOOR, r.z1, "air"]);
-        run(floor); yield;                                    // whoever stands there falls no deeper than a step
-        for (const r of old) { if (run([r.x0, 0, r.z0, r.x1, FLOOR - 1, r.z1, "air"])) yield; if (run([r.x0, FLOOR + 1, r.z0, r.x1, HIGH, r.z1, "air"])) yield; }
-        for (const op of rest) if (run(op)) yield;
-        put(key(i, "pending"), pending(i).filter((t) => `${t}` !== `${tile}`));
-        if (!pending(i).length) { put(key(i, "land"), p.land); put(key(i, "clear"), undefined); }
-      } catch (e) { warnOnce("isle-build", e); }
-      end();
-    })());
-  }, () => { warnOnce("isle-load", `${i.key} ${tile} did not load`); end(); }, { maxTries: 60 });
+  const tile = left.sort(nearer(near))[0], p = plan(i);
+  onPiece(i, dim, tile, function* () {
+    for (const e of dim.getEntities({})) if (has(tile, e.location) && e.getTags().some((t) => t.startsWith("qolzoo_"))) e.remove();
+    const run = layer(dim, tile), [floor, ...rest] = p.ops, old = get(key(i, "clear")) ?? [];
+    for (const r of old) run([r.x0, FLOOR, r.z0, r.x1, FLOOR, r.z1, "air"]);
+    run(floor); yield;                                    // whoever stands there falls no deeper than a step
+    for (const r of old) { if (run([r.x0, 0, r.z0, r.x1, FLOOR - 1, r.z1, "air"])) yield; if (run([r.x0, FLOOR + 1, r.z0, r.x1, HIGH, r.z1, "air"])) yield; }
+    for (const op of [...rest, ...lamps(i).ops]) if (run(op)) yield;
+    nowLit(i, tile); put(key(i, "pending"), pending(i).filter((t) => !same(tile)(t)));
+    if (!pending(i).length) { put(key(i, "land"), p.land); put(key(i, "clear"), undefined); }
+  });
 }
 
 // ---- going there, and back
@@ -157,6 +174,7 @@ export function isleTick() {
     for (const p of [...inside, ...waits.map((g) => g.player)]) bar(p, `§b${i.title} §7building ${Math.max(0, all - left.length) + 1}/${all}`);
     build(i, near);
   }
+  if (!work) for (const i of ISLES) { const at = world.getAllPlayers().find((p) => p.dimension.id === i.dim)?.location; if (at && unlit(i).length) light(i, at); }
   arrive();
 }
 export function initIsles() { system.runInterval(timed("zoo_isle", () => { try { isleTick(); } catch (e) { warnOnce("isle", e); } }), 10); }

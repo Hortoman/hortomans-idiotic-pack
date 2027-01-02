@@ -80,7 +80,7 @@ The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: 
 | events | `events2`, `leap_events`, `days`, and its own (`arack`, `ufo`, `banner`) |
 | religion | `faith`, and its own (`communion`, `kippa`, `mecca`, `satanist`, `diet`, `daybuff`, `shear`) |
 | ants | `nest`, `nests`, `colony`, `queen`, `larder` |
-| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `zoo_upgrade`, `visit`; the museum `museum`, `living_museum`, `mural`, and `tools/museum_check.py` for who faces whom; Games `games`, `race`; its Tests island `zoo_isle`, `pantheon`, `lab`, `lab_photo`, `lab_scene`; every way into it `zoo_ways` |
+| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `zoo_upgrade`, `visit`; the museum `museum`, `living_museum`, `mural`, and `tools/museum_check.py` for who faces whom; Games `games`, `race`; its Tests island `zoo_isle`, `pantheon`, `lab`, `lab_photo`, `lab_scene`; every way into it `zoo_ways`; how light it is where one walks and where a figure stands, on all four `light` |
 | Mars, the tower, the cenote | `mars`, `marsgeo`, `aliens`; `babel`; `cenote` |
 | the floor of the woods | `floor`, `floor_grave`, `floor_fire`, `floor_together` |
 | speed | `cost`, `fewer_searches`, `ruler`, `rush` |

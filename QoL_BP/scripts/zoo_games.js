@@ -9,7 +9,7 @@ export const COURT = { x0: 44, x1: 120, z0: 43, z1: 77 };           // all the g
 export const POSTS = { race: [54, 35], arena: [57, 35] };            // race clock and bell side by side, at the start line: one place for both
 export const RUINS = { x: 14, z: 33 };
 export const LAND = { x0: 10, x1: 148, z0: 2, z1: 166 };
-const PLAZA = { x0: 42, x1: 66, z0: 10, z1: 26 }, WEST = 21, EAST = 138, SOUTH = 101;       // the walk goes right round the track, clear of the stands
+export const PLAZA = { x0: 42, x1: 66, z0: 10, z1: 26 }, WEST = 21, EAST = 138, SOUTH = 101;       // the walk goes right round the track, clear of the stands
 
 function ground(box) {
   const l = LAND; box(l.x0, F, l.z0, l.x1, F, l.z1, "grass_block");
@@ -54,6 +54,6 @@ const at = (x, y, z) => ({ x: x + 0.5, y, z: z + 0.5 });
 export const PLACES = [
   { title: "Arena", note: "fights, bosses, endless waves", icon: "quick", x0: COURT.x0, x1: COURT.x1, z0: COURT.z0, z1: COURT.z1, to: at(82, F + 1, 75), look: at(82, F + 2, 60) },
   { title: "Race Track", note: "choose racers, or run a lap", icon: "quick", x0: TRACK.x0, x1: TRACK.x1, z0: TRACK.z0 - 8, z1: TRACK.z1 + 7, to: at(47, F + 1, 40), look: at(72, F + 1, 40) },
-  { title: "Ruins to Jump", note: "gaps, steps, a tower to glide from", icon: "zoo_grounds", x0: 38 + RUINS.x, x1: 96 + RUINS.x, z0: 88 + RUINS.z, z1: 124 + RUINS.z, to: at(40 + RUINS.x, F + 1, 103 + RUINS.z), look: at(66 + RUINS.x, F + 5, 103 + RUINS.z) },
+  { key: "ruins", title: "Ruins to Jump", note: "gaps, steps, a tower to glide from", icon: "zoo_grounds", x0: 38 + RUINS.x, x1: 96 + RUINS.x, z0: 88 + RUINS.z, z1: 124 + RUINS.z, to: at(40 + RUINS.x, F + 1, 103 + RUINS.z), look: at(66 + RUINS.x, F + 5, 103 + RUINS.z) },
 ].map((p) => ({ ...p, y: F + 1 }));
 export const ARRIVE = at(54, F + 1, 18), LOOK = at(54, F + 7, 40);

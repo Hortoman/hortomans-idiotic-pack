@@ -1,7 +1,7 @@
 // The Tests island (zoo_isle.js, zoo_isles.js) is built by itself on the first visit, piece by piece, and again when its list of blocks changes; who waits is not moved before he can stand there, and everybody gets back.
 import { World, mkPlayer } from "./world_mock.mjs";
 import { world, system } from "@minecraft/server";
-const I = await import("./scripts/zoo_isles.js"), E = await import("./scripts/zoo_isle.js"), Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), P = await import("./scripts/pantheon.js"), G = await import("./scripts/zoo_guide.js");
+const I = await import("./scripts/zoo_isles.js"), E = await import("./scripts/zoo_isle.js"), Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), P = await import("./scripts/pantheon.js"), G = await import("./scripts/zoo_guide.js"), { lampsOf } = await import("./scripts/zoo_lamps.js");
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + t); };
 const F = L.FLOOR, T = I.TESTS, [land] = T.land(), ops = T.ops();
 
@@ -14,12 +14,13 @@ ok(!L.grounds().some((o) => /^qol:lab_/.test(o[6])) && !Z.design(Z.plan()).some(
 // ---- a world that keeps what is filled, a clock, and land that comes late
 const W = 192, LOW = 0, H = 128, X0 = -32, Z0 = -96, names = ["air", "his"], no = new Map([["air", 0], ["his", 1]]), code = (t) => { if (!no.has(t)) { no.set(t, names.length); names.push(t); } return no.get(t); };
 const idx = (x, y, z) => ((y - LOW) * 256 + (z - Z0)) * W + (x - X0), lay = (g, [x0, y0, z0, x1, y1, z1], n) => { for (let y = Math.max(y0, LOW); y <= Math.min(y1, LOW + H - 1); y++) for (let z = z0; z <= z1; z++) g.fill(n, idx(x0, y, z), idx(x1, y, z) + 1); };
-const want = new Uint16Array(W * 256 * H); for (const o of ops) lay(want, o, code(o[6]));
+const want = new Uint16Array(W * 256 * H); const put = (g, o) => { const [, t, keep, was] = /^(.+?)( keep| replace (\S+))?$/.exec(o[6]), n = code(t); if (!keep) return lay(g, o, n); for (let y = o[1]; y <= o[4]; y++) for (let z = o[2]; z <= o[5]; z++) for (let x = o[0]; x <= o[3]; x++) { const i = idx(x, y, z); if (was ? names[g[i]].split(" ")[0] === was : !g[i]) g[i] = n; } };
+const bare = new Uint16Array(W * 256 * H); for (const o of ops) put(bare, o); want.set(bare); for (const o of lampsOf("tests")) put(want, o);
 let now = 0, queue = [], jobs = [], commands = 0; system.runTimeout = (f, n = 1) => { queue.push([now + Math.max(1, n), f]); }; system.run = (f) => system.runTimeout(f, 1); system.runJob = (g) => { jobs.push(g); };
 const STEPS = 4;                                              // parts of a job in one tick: the game gives it what is left of the tick
 const areas = new Map(), LATE = 30; let most = 0;
 function make(id, g) { const w = new World(); w.id = id; w.ents = []; w.g = g;
-  w.runCommand = (c) => { const q = c.split(" "); commands++; if (q[0] === "fill") { const m = /^fill (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) (.+)$/.exec(c), b = m.slice(1, 7).map(Number); if (g) { if (!w.up(b[0], b[2]) || !w.up(b[3], b[5])) throw new Error(`not loaded: ${c}`); lay(g, b, code(m[7])); } } else if (q[1] === "add") { if (areas.has(q[8])) throw new Error("that name is taken"); areas.set(q[8], { w, x0: +q[2], z0: +q[4], x1: +q[5], z1: +q[7], from: now }); most = Math.max(most, areas.size); } else if (q[1] === "remove") { if (!areas.delete(q[2])) throw new Error("no such area"); } return { successCount: 1 }; };
+  w.runCommand = (c) => { const q = c.split(" "); commands++; if (q[0] === "fill") { const m = /^fill (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) (.+)$/.exec(c), b = m.slice(1, 7).map(Number); if (g) { if (!w.up(b[0], b[2]) || !w.up(b[3], b[5])) throw new Error(`not loaded: ${c}`); put(g, [...b, m[7]]); } } else if (q[1] === "add") { if (areas.has(q[8])) throw new Error("that name is taken"); areas.set(q[8], { w, x0: +q[2], z0: +q[4], x1: +q[5], z1: +q[7], from: now }); most = Math.max(most, areas.size); } else if (q[1] === "remove") { if (!areas.delete(q[2])) throw new Error("no such area"); } return { successCount: 1 }; };
   w.up = (x, z) => world.getAllPlayers().some((p) => p.dimension === w && Math.hypot(p.location.x - x, p.location.z - z) < 48) || [...areas.values()].some((a) => a.w === w && now - a.from >= LATE && x >> 4 >= a.x0 >> 4 && x >> 4 <= a.x1 >> 4 && z >> 4 >= a.z0 >> 4 && z >> 4 <= a.z1 >> 4);
   w.getBlock = ({ x, y, z }) => { x = Math.floor(x); z = Math.floor(z); if (!w.up(x, z)) return undefined; const t = g ? names[g[idx(x, Math.floor(y), z)]].split(" ")[0] : y <= F ? "stone" : "air"; return { typeId: "minecraft:" + t, isAir: t === "air", isLiquid: false, getComponent: () => undefined, setType() {}, setPermutation() {} }; };
   w.getEntities = ({ tags } = {}) => w.ents.filter((e) => e.isValid && (!tags || tags.every((t) => e.tags.has(t)))); return w; }
@@ -48,6 +49,15 @@ const old = isle.spawnEntity("qol:lab_board", { x: 110, y: F + 1, z: 88 }); old.
 props["qol:isle_tests_built"] = '"older"'; fell = 0; pass(20); pass(6000, () => E.isReady(T)); ok(E.isReady(T) && !wrong(), `built anew with somebody inside: every block is the one of the plan, what he had built himself is cleared ${wrong()}`);
 ok(!old.isValid && pet.isValid && !fell, `the old figures are gone, his wolf is not, and the floor was never away under his feet (${fell})`); ok(p.props["qol:lab_marks"] === '{"blow":{"m":"good"}}', "his marks of the test hall are still there");
 { const now2 = commands; E.isleRebuild(p); pass(20); pass(6000, () => E.isReady(T)); ok(commands > now2 && !wrong(), "Rebuild This Island does the same by hand"); }
+
+// ---- the lamps are a list of their own: a world whose island already stands gets them, and nothing else in it changes
+{ const mine = lampsOf("tests"), his = [[110, F + 2, 90], [110, F + 3, 90]]; ok(mine.length && !wrong(), `${mine.length} rows of lamps, laid with the first build`);
+  grid.set(bare); delete props["qol:isle_tests_light"]; for (const [x, y, z] of his) lay(grid, [x, y, z, x, y, z], code("his")); const [lx, ly, lz] = mine[0]; lay(grid, [lx, ly, lz, lx, ly, lz], code("his")); his.push([lx, ly, lz]);
+  const sent = [], run = isle.runCommand; isle.runCommand = (c) => { sent.push(c); return run(c); }; const before = now; pass(3000, () => !E.unlit(T).length); const took = now - before; pass(100);
+  const left = his.filter(([x, y, z]) => names[grid[idx(x, y, z)]] === "his"); for (const [x, y, z] of his) grid[idx(x, y, z)] = want[idx(x, y, z)];
+  ok(!E.unlit(T).length && !wrong() && left.length === his.length, `an island built by an older version gets its lamps (${(took / 20).toFixed(0)} s on this clock), what he put there stays, a block of his in a lamp's own place too ${wrong()}`);
+  const fills = sent.filter((c) => c.startsWith("fill")); ok(fills.length <= mine.length * 2 && fills.every((c) => / (keep|replace \S+)$/.test(c)), `only the lamps are laid, nothing is cleared: ${fills.length} fills`);
+  sent.length = 0; pass(400); ok(!sent.length && !areas.size, "after that it costs nothing any more, and no land stays loaded"); isle.runCommand = run; }
 
 // ---- whoever comes back to ground that is another one now, or falls beside it
 { const home2 = T.arrive, back = (l, o = {}) => { const q = who(isle, l); Object.assign(q, o); folk = [q]; pass(200); return q; }, at2 = (q) => Math.hypot(q.location.x - home2.x, q.location.y - home2.y, q.location.z - home2.z) < 0.1, k = P.pantheon().spots[3].to;
