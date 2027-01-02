@@ -140,8 +140,10 @@ export function drawMobs(grid, mobs, place, view = "top", glyph = "█") {
   }
 }
 
-// Who gets a sticker of his own over the map (map_signs.js): players, bosses, and animals tamed by this player. Statues do not.
+// Who gets a sticker of his own over the map (map_signs.js): players, bosses (including pack bosses & kings), and animals tamed by this player. Statues and inanimate props do not.
 const REAL_BOSS = /^minecraft:(warden|ender_dragon|wither|elder_guardian)$/;
+const PACK_BOSS = /^qol:(ant_queen|ares_[13]|humbaba_(?:[123]|4a?b?c?d?)|hydra_[1-4]|nyarlathotep_[1-6])$/;
+const PACK_KING = /^qol:(?:therizinosaurus|baryonyx|look_(?:therizinosaurus_(?:canon|cassowary|condor|crane)|baryonyx_(?:concept|fossil_mix)))$/;
 const TAMES = /^minecraft:(wolf|cat|parrot|horse|donkey|mule|llama|trader_llama|camel|skeleton_horse|zombie_horse|nautilus)$/;
 const owners = new Map(), ASK_AGAIN = 200, ASK_WILD = 40;   // a wild one may be tamed any moment: its sign must not wait ten seconds
 function tamedBy(e, player) {
@@ -154,11 +156,13 @@ function tamedBy(e, player) {
   owners.set(e.id, { at: now, who });
   return who === true || who === player.id;
 }
+/** True for active boss-bar / world-boss entities (outranks wild kings under overlap). */
+export const isMajorBoss = (id) => REAL_BOSS.test(id) || PACK_BOSS.test(id);
 /** "player", "boss", "pet" or undefined. */
 export function signKind(e, player) {
   const id = e.typeId;
   if (id === "minecraft:player") return "player";
-  if (RADAR_OF.get(id) === "boss" || REAL_BOSS.test(id)) return "boss";
+  if (RADAR_OF.get(id) === "boss" || REAL_BOSS.test(id) || PACK_BOSS.test(id) || PACK_KING.test(id)) return "boss";
   if (TAMES.test(id) && tamedBy(e, player)) return "pet";
 }
 
@@ -178,8 +182,9 @@ function classify(typeId, evil) {
   const isPack = raw.startsWith("qol:");
   const s = raw.replace(/^(minecraft|qol):/, "");
   if (s === "player") return { kind: "player", glyph: RADAR.player, priority: 4, emblem: null };
-  const own = RADAR_OF.get(raw.replace(/^qol:still_/, "qol:"));   // a statue shows as its animal
-  if (own === "boss" || KINGS_BOSSES.test(s)) return { kind: "boss", glyph: RADAR.boss, priority: 5, emblem: "boss2" };
+  const bare = raw.replace(/^qol:still_/, "qol:");   // a statue shows as its animal
+  const own = RADAR_OF.get(bare);
+  if (own === "boss" || PACK_BOSS.test(bare) || PACK_KING.test(bare) || KINGS_BOSSES.test(s)) return { kind: "boss", glyph: RADAR.boss, priority: 5, emblem: "boss2" };
   if (own === "mega") return { kind: "mega", glyph: RADAR.pack_fauna, priority: 3, emblem: "mega2" };
   if (s.includes("creeper")) return { kind: "creeper", glyph: RADAR.creeper, priority: 4, emblem: null };
   if (SKELETON.test(s)) return { kind: "skeleton", glyph: RADAR.skeleton, priority: 4, emblem: null };

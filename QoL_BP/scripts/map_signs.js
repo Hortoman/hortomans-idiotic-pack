@@ -6,14 +6,15 @@ import { CELL_ASPECT, insideShape, clampToShape, deathFresh } from "./map.js";
 import { liftAt } from "./map_relief.js";
 import { getDeath } from "./util.js";
 import { goalIn } from "./zoo_guide.js";
-import { getWaypoint, waypoints, finds, same } from "./waypoints.js";
-import { signKind } from "./mobs.js";
+import { getWaypoint, waypoints, finds, same, readJson } from "./waypoints.js";
+import { signKind, isMajorBoss } from "./mobs.js";
 
 // The same numbers as in hud_gen.py (SIZES, SIGN_BOX, SIGN_BOX_HUGE); map_signs_test compares them with the HUD file.
 const LINE = 9.295;                              // height of a row of the map for a letter scale of 1, as measured on a phone
 export const PANELS = { c: { w: 76, h: 76, k: 0.206 }, m: { w: 94, h: 94, k: 0.208 }, l: { w: 110, h: 110, k: 0.198 }, h: { w: 216, h: 140, k: 0.224 } };
 export const BOX = 140, BOX_HUGE = [240, 160], SLOTS = 10, SLOTS_HUGE = 20, MARK = "\u00a7d\u00a70";
 const HALF = 8, SEEN = 5, MEET = 11, HIDE = 6, MIDDLE = 9, BESIDE = 11, UNDER = 7;   // half a sticker, and half of what one sees of it, a little under; closer than MEET two signs are one; small marks this close to a sign are left out; the arrow's own room; how far the sign he follows stays behind its pointer; a sign closer than UNDER to the pointer would be hidden by it
+const BED_KEY = "qol:bed";
 
 /** What can be shown or hidden, in the order of the page: key, name, picture, and the setting when it is an older one. */
 export const KINDS = [
@@ -41,9 +42,25 @@ export function leadOf(player, cfg, dimId = player.dimension?.id) {
   if (died && died.dim === dimId && deathFresh(died)) return { kind: "death", pic: "death", name: "Last death", x: died.x, y: died.y, z: died.z, dim: dimId };
   return null;
 }
+
+function confirmedBedAt(player, s, dimId) {
+  if (dimId !== "minecraft:overworld" || !ONE.bed) return false;
+  const b = readJson(player, BED_KEY, null);
+  return !!b && b.d === dimId &&
+    Math.abs(b.x - Math.floor(s.x)) <= 2 &&
+    Math.abs(b.z - Math.floor(s.z)) <= 2 &&
+    Math.abs((b.y ?? Math.floor(s.y)) - Math.floor(s.y)) <= 2;
+}
+
+/** Personal respawn point: labeled Bed only when an Overworld bed was confirmed there; generic/Nether spawns stay Home. */
 export function homeOf(player, cfg, dimId = player.dimension?.id) {
   if (!cfg.mapSpawn) return null;
-  try { const s = player.getSpawnPoint(); return s && s.dimension?.id === dimId ? { kind: "home", pic: "home", name: "Home", x: s.x, y: s.y, z: s.z, dim: dimId } : null; } catch { return null; }
+  try {
+    const s = player.getSpawnPoint();
+    if (!s || s.dimension?.id !== dimId) return null;
+    const isBed = confirmedBedAt(player, s, dimId);
+    return { kind: "home", pic: isBed ? "bed" : "home", name: isBed ? "Bed" : "Home", x: s.x, y: s.y, z: s.z, dim: dimId };
+  } catch { return null; }
 }
 
 /** Every sign of this map, the weightiest first. creatures: the entities the map has asked for. */
@@ -52,20 +69,29 @@ function gather(player, cfg, dimId, creatures, at) {
   if (lead) out.push({ ...lead, lead: true });
   const died = cfg.deathCoords && lead?.kind !== "death" ? getDeath(player) : null;
   if (died && died.dim === dimId && deathFresh(died)) out.push({ kind: "death", pic: "death", x: died.x, z: died.z });
-  const people = [], bosses = [], pets = [], met = new Set();
+  const people = [], majorBosses = [], kings = [], pets = [], met = new Set();
   for (const e of creatures ?? []) {
     if (e.isValid === false) continue;
     const kind = signKind(e, player);
     const on = kind && wanted(cfg, kind), l = e.location;
     if (!kind || kind === "pet" && !on) continue;      // an animal of his without its sign is an animal like the others
     met.add(e.id);
-    if (on && (kind === "player" || Math.abs(l.y - at.py) <= at.reach)) { (kind === "player" ? people : kind === "boss" ? bosses : pets).push({ kind, pic: CREATURES[e.typeId] ?? kind, x: l.x, y: l.y, z: l.z, id: e.id, live: true }); }
+    if (on && (kind === "player" || Math.abs(l.y - at.py) <= at.reach)) {
+      const sign = { kind, pic: CREATURES[e.typeId] ?? kind, x: l.x, y: l.y, z: l.z, id: e.id, live: true };
+      if (kind === "player") people.push(sign);
+      else if (kind === "boss") (isMajorBoss(e.typeId) ? majorBosses : kings).push(sign);
+      else pets.push(sign);
+    }
   }
-  out.push(...people, ...bosses);
-  if (wanted(cfg, "pin")) for (const w of waypoints(player)) if (w.dim === dimId && !(lead?.kind === "pin" && same(w, lead))) out.push({ kind: "pin", pic: w.pic ?? "pin", x: w.x, z: w.z });
+  out.push(...people, ...majorBosses, ...kings);
   if (lead?.kind !== "home") { const h = homeOf(player, cfg, dimId); if (h) out.push(h); }
+  if (wanted(cfg, "pin")) for (const w of waypoints(player)) if (w.dim === dimId && !(lead?.kind === "pin" && same(w, lead))) out.push({ kind: "pin", pic: w.pic ?? "pin", x: w.x, z: w.z });
   if (wanted(cfg, "pet")) { out.push(...pets); for (const m of herd(player)) if (m.dim === dimId && !met.has(m.id)) out.push({ kind: "pet", pic: CREATURES[m.type] ?? "pet", x: m.x, z: m.z }); }
-  for (const f of finds(player)) if (f.d === dimId && ONE[f.k] && wanted(cfg, OF[f.k])) out.push({ kind: OF[f.k], pic: f.k, x: f.x, z: f.z });
+  const portals = [], landmarks = [];
+  for (const f of finds(player)) if (f.d === dimId && ONE[f.k] && wanted(cfg, OF[f.k])) {
+    (OF[f.k] === "portal" ? portals : landmarks).push({ kind: OF[f.k], pic: f.k, x: f.x, z: f.z });
+  }
+  out.push(...portals, ...landmarks);
   return { signs: out, met };
 }
 
