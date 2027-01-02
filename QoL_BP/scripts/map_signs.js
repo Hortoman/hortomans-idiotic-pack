@@ -1,7 +1,7 @@
 // The signs that lie over the map as pictures of their own (make_signs.py draws them, hud_gen.py lays them, hud.js sends them).
 // Here is decided which signs there are, where each lies, who gives way when two meet, and the text that moves the pictures.
 // Creatures come from the list the map has already asked for, places from what is stored with the player: nothing here reads a block or asks the world.
-import { ONE, LEAD, PILE, POINTER, NONE } from "./sign_data.js";
+import { ONE, LEAD, PILE, POINTER, NONE, CREATURES } from "./sign_data.js";
 import { CELL_ASPECT, insideShape, clampToShape, deathFresh } from "./map.js";
 import { liftAt } from "./map_relief.js";
 import { getDeath } from "./util.js";
@@ -28,7 +28,7 @@ export const wanted = (cfg, key) => { const k = KINDS.find((q) => q.key === key)
 export const asksCreatures = (cfg) => !!cfg.mapStickers && ["player", "boss", "pet"].some((k) => wanted(cfg, k));
 
 let herd = () => [];
-/** f(player) -> [{ dim, x, y, z, id }]: where his named mounts were last seen (whistle.js) */
+/** f(player) -> [{ dim, x, y, z, id, type }]: where his named mounts were last seen (whistle.js) */
 export function setHerd(f) { herd = f; }
 
 /** The one sign that leads: what he was just sent to in the zoo, the waypoint he follows, where he died a moment ago, or home. */
@@ -59,12 +59,12 @@ function gather(player, cfg, dimId, creatures, at) {
     const on = kind && wanted(cfg, kind), l = e.location;
     if (!kind || kind === "pet" && !on) continue;      // an animal of his without its sign is an animal like the others
     met.add(e.id);
-    if (on && (kind === "player" || Math.abs(l.y - at.py) <= at.reach)) { (kind === "player" ? people : kind === "boss" ? bosses : pets).push({ kind, pic: kind, x: l.x, y: l.y, z: l.z, id: e.id, live: true }); }
+    if (on && (kind === "player" || Math.abs(l.y - at.py) <= at.reach)) { (kind === "player" ? people : kind === "boss" ? bosses : pets).push({ kind, pic: CREATURES[e.typeId] ?? kind, x: l.x, y: l.y, z: l.z, id: e.id, live: true }); }
   }
   out.push(...people, ...bosses);
   if (wanted(cfg, "pin")) for (const w of waypoints(player)) if (w.dim === dimId && !(lead?.kind === "pin" && same(w, lead))) out.push({ kind: "pin", pic: w.pic ?? "pin", x: w.x, z: w.z });
   if (lead?.kind !== "home") { const h = homeOf(player, cfg, dimId); if (h) out.push(h); }
-  if (wanted(cfg, "pet")) { out.push(...pets); for (const m of herd(player)) if (m.dim === dimId && !met.has(m.id)) out.push({ kind: "pet", pic: "pet", x: m.x, z: m.z }); }
+  if (wanted(cfg, "pet")) { out.push(...pets); for (const m of herd(player)) if (m.dim === dimId && !met.has(m.id)) out.push({ kind: "pet", pic: CREATURES[m.type] ?? "pet", x: m.x, z: m.z }); }
   for (const f of finds(player)) if (f.d === dimId && ONE[f.k] && wanted(cfg, OF[f.k])) out.push({ kind: OF[f.k], pic: f.k, x: f.x, z: f.z });
   return { signs: out, met };
 }

@@ -399,7 +399,7 @@ export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
     .button("§f§lWrite JSON to the Content Log§r\n§7Writes one [QOL_DIAG_JSON] line", "textures/ui/menu/json")
     .button("§f§lCopy JSON (PC Keyboard Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")
     .button("§f§lPerformance§r\n§7Scripts, device, and the performance test", "textures/ui/menu/probe")
-    .button("§f§lMap Signs Check§r\n§7Do the stickers lie where they should? One minute, then one screenshot", "textures/ui/signs/s26")
+    .button("§f§lMap Signs Check§r\n§7Do the stickers lie where they should? One minute, then one screenshot", "textures/ui/signs/s116")
     .button("§f§lBack", "textures/ui/menu/back");
 
   showWithRetry(player, f, (res) => {

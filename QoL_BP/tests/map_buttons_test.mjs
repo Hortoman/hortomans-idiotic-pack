@@ -78,7 +78,7 @@ ok(Object.values(room).every(([w, h]) => w <= 2.5 && h <= 2.5), `the map with it
   const dialMet = (q, r) => { let n = 0; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (Math.hypot(q.x + 2.5 + i - r.x - r.w / 2, q.y + 2.5 + j - r.y - r.h / 2) < 9.6) n++; return n / 144; };      // the compass is round
   for (const mapSharp of [false, true]) for (const far of [900, 26, 20]) for (const mapShape of [0, 1, 2]) for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (let a = 0; a < 16; a++) {
     const p = player({ mapShape, mapCorner, mapSize, mapSharp }), t = a * Math.PI / 8, way = { x: Math.round(Math.sin(t) * far), z: Math.round(-Math.cos(t) * far), y: 65, dim: "minecraft:overworld", pic: "star", name: "Far" }; WAY.setWaypoint(p, way);
-    const v = see(p), on = v.pictures.filter((q) => /signs\/s(?!10$)\d+$/.test(q.texture)); seen += on.length;
+    const v = see(p), on = v.pictures.filter((q) => /signs\/s(?!100$)\d+$/.test(q.texture)); seen += on.length;
     for (const q of on) for (const r of [...rim(v), ...dials(v)]) { const m = (/compass/.test(r.texture) ? dialMet : met)(q, r), k = `shape ${mapShape}${mapSharp ? " sharp" : ""}`; if (m > (worst[k]?.[0] ?? 0)) worst[k] = [m, `corner ${mapCorner} size ${mapSize} far ${far} turn ${a} ${name(q)} ${name(r)}`]; } }
   ok(seen > 3400 && Object.values(worst).every(([m]) => m <= 0.15), `${seen} stickers at the rim and near it: at most ${(100 * Math.max(0, ...Object.values(worst).map(([m]) => m))).toFixed(0)} % of one under a button (${JSON.stringify(worst)})`); }
 console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);

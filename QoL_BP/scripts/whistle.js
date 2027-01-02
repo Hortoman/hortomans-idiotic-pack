@@ -19,7 +19,7 @@ const tamed = (e) => { try { return !!e.getComponent("minecraft:is_tamed"); } ca
 const nameOf = (e) => { try { return (e.hasTag("qol_bar") ? e.getDynamicProperty("qol:orig") : e.nameTag) || ""; } catch { return ""; } };
 const read = (p) => { try { return JSON.parse(p.getDynamicProperty(LIST) ?? "[]"); } catch { return []; } };
 const write = (p, l) => { try { p.setDynamicProperty(LIST, JSON.stringify(l.slice(-MAX))); } catch (e) { warnOnce("whistle-save", e); } };
-setHerd((p) => readJson(p, LIST, []).map((r) => ({ id: r.id, dim: r.d, x: r.x, y: r.y, z: r.z })));   // where they were last seen: signs on the map
+setHerd((p) => readJson(p, LIST, []).map((r) => ({ id: r.id, type: r.t, dim: r.d, x: r.x, y: r.y, z: r.z })));   // where they were last seen: signs on the map
 const placeOf = (e) => ({ d: e.dimension.id, x: Math.floor(e.location.x), y: Math.floor(e.location.y), z: Math.floor(e.location.z) });
 
 /** Writes a mount down for this player, when it is tamed, named and his. Riding an unclaimed one claims it. */

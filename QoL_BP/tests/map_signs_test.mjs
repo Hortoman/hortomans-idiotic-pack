@@ -21,20 +21,20 @@ const draw = (p, view = M.MINI[0], shape = "circle") => { system.currentTick += 
     if (m.size[0] !== q.w || m.size[1] !== q.h || Number(label[1]) !== q.k) wrong.push(c);
   }
   ok(!wrong.length && hud.qol_signs_tr.size[0] === S.BOX && hud.qol_signs_huge.size.join() === S.BOX_HUGE.join() && hud.qol_signs_tr.controls.length === S.SLOTS && hud.qol_signs_huge.controls.length === S.SLOTS_HUGE, `map, letters and boxes measure the same in the HUD file and in the script (${wrong})`);
-  const all = [D.NONE, ...NAME.keys()], lost = all.filter((n) => !existsSync(`${process.env.QOL_RP}/textures/ui/signs/s${n}.png`) || n < 10 || n > 99);
-  ok(!lost.length && all.length > 70, `${all.length} pictures, each with its file and two digits (${lost})`); }
+  const all = [D.NONE, ...NAME.keys()], lost = all.filter((n) => !existsSync(`${process.env.QOL_RP}/textures/ui/signs/s${n}.png`) || n < 100 || n > 999);
+  ok(!lost.length && all.length > 70, `${all.length} pictures, each with its file and three digits (${lost})`); }
 
 // ---- every picture lies on its land
 { const off = []; let n = 0, worst = 0;
   for (const corner of [0, 1, 2, 3]) for (const size of [0, 1, 2, 3]) for (const [x, y] of [[0, 0], [-30, 12], [33, -33], [-33, -33], [33, 33], [21.4, -7.7]]) {
     const giant = size === 3, code = "cmlh"[size], panel = S.PANELS[code], name = ["TL", "TR", "BL", "BR"][corner], far = giant ? 3 : 1;
-    const out = signsOn(giant ? "qolmapHRhxx" : `qolmap${name}${code}xx`, S.signText([null, { pic: 11, x: x * far, y }], panel, name, giant) + `qolbar${name}${code}§f1, 2, 3`); n++;
-    const e = out.length === 1 ? Math.hypot(out[0].x - x * far, out[0].y - y) : 99; worst = Math.max(worst, e); if (e > 0.2 || out[0]?.pic !== 11) off.push(`${name}${code} ${x},${y}: ${out[0]?.x},${out[0]?.y}`);
+    const out = signsOn(giant ? "qolmapHRhxx" : `qolmap${name}${code}xx`, S.signText([null, { pic: 101, x: x * far, y }], panel, name, giant) + `qolbar${name}${code}§f1, 2, 3`); n++;
+    const e = out.length === 1 ? Math.hypot(out[0].x - x * far, out[0].y - y) : 99; worst = Math.max(worst, e); if (e > 0.2 || out[0]?.pic !== 101) off.push(`${name}${code} ${x},${y}: ${out[0]?.x},${out[0]?.y}`);
   }
   ok(!off.length, `${n} places in four corners, three sizes and on the Full Map: at most ${worst.toFixed(2)} units (${(worst * 2.8).toFixed(1)} px) off (${off.slice(0, 2)})`);
-  const t = S.signText([{ pic: 11, x: 0, y: 0 }], S.PANELS.c, "TR", false);
+  const t = S.signText([{ pic: 101, x: 0, y: 0 }], S.PANELS.c, "TR", false);
   ok(!signsOn("qolmapTRc", "qolbarTRc§f1, 2, 3").length && !signsOn("qolmapOFF", t + "qolbarTR0").length && !signsOn("qolmapOFFTR", t).length, "no signs sent, or no map: no picture");
-  const seen = JSON.stringify(hud).match(/'((?:§.)+)'/g).map((q) => q.slice(1, -1)).filter((q) => q !== S.MARK), many = S.signText(Array.from({ length: 20 }, (_, i) => ({ pic: 10 + (i * 37) % 90, x: (i * 53) % 190 - 95, y: (i * 29) % 120 - 60 })), S.PANELS.h, "TR", true);
+  const seen = JSON.stringify(hud).match(/'((?:§.)+)'/g).map((q) => q.slice(1, -1)).filter((q) => q !== S.MARK), many = S.signText(Array.from({ length: 20 }, (_, i) => ({ pic: 100 + (i * 37) % 900, x: (i * 53) % 190 - 95, y: (i * 29) % 120 - 60 })), S.PANELS.h, "TR", true);
   ok(!seen.some((q) => many.includes(q)), `none of the ${new Set(seen).size} other signs of the HUD can be read out of the places`);
   ok(!/[^§d0-9r]/.test(many) && many.split("§").slice(1).every((q) => q.length === 1), "and no label can show them: every letter stands behind its §"); }
 
@@ -64,11 +64,15 @@ const draw = (p, view = M.MINI[0], shape = "circle") => { system.currentTick += 
   const cows = Array.from({ length: 7 }, (_, i) => beast("cow" + i, "minecraft:cow", 8 + i % 3, 6 + (i / 3 | 0))); w.ents.push(...cows.map((e) => Object.assign(e, { dimension: w }))); const A = await import("./scripts/map_atlas.js");
   const marks = [...draw(p).gridText].filter((c) => c === A.RADAR.passive).length; ok(marks === 1, `seven cows in one place: ${marks} mark`);
   w.ents.length = 0; w.ents.push(beast("sam", "minecraft:player", 5, -5, { name: "Sam" }), beast("w", "minecraft:warden", -6, -9), beast("h", "minecraft:horse", 10, 4, { getComponent: (c) => (c === "minecraft:tameable" ? { tamedToPlayerId: p.id } : undefined) }), beast("h2", "minecraft:horse", -10, 8, { getComponent: (c) => (c === "minecraft:tameable" ? { tamedToPlayerId: "another" } : undefined) }), beast("h3", "minecraft:horse", -12, -3, { getComponent: (c) => (c === "minecraft:tamemount" ? { tamedToPlayerId: "another" } : c === "minecraft:is_tamed" ? {} : undefined) }), beast("still", "qol:still_babel_guard", 3, 11), beast("far", "minecraft:warden", 60, 0)); w.ents.forEach((e) => (e.dimension = w));
-  l = say(list()); ok(/player 5\.0,-5\.0/.test(l) && /boss -6\.0,-9\.0/.test(l) && /pet 10\.0,4\.0/.test(l) && !/-10\.0,8\.0|-12\.0,-3\.0/.test(l) && /boss_far/.test(l), `a friend, a boss, his own horse and not another's, and a boss out of sight as a dot (${l})`);
+  l = say(list()); ok(/player 5\.0,-5\.0/.test(l) && /warden -6\.0,-9\.0/.test(l) && /horse 10\.0,4\.0/.test(l) && !/-10\.0,8\.0|-12\.0,-3\.0/.test(l) && /boss_far/.test(l), `a friend, a boss, his own horse and not another's, and a boss out of sight as a dot (${l})`);
   // Seen on the official server: the map had asked about the wild horse before it was tamed, and kept that answer for ten seconds.
   let tame = false; const others = w.ents.splice(0); w.ents.push(Object.assign(beast("colt", "minecraft:horse", 9, 5, { getComponent: (k) => (k === "minecraft:is_tamed" && tame ? {} : k === "minecraft:tamemount" && !tame ? {} : undefined) }), { dimension: w }));
-  const wild = say(list()); tame = true; const t0 = system.currentTick; while (!/pet/.test(say(list())) && system.currentTick - t0 < 400) system.currentTick += 5; const after = system.currentTick - t0; w.ents.splice(0, 9, ...others);
-  ok(!/pet/.test(wild) && after <= 60, `a wild horse has no sign, and once tamed it gets one soon (${after} ticks)`);
+  const wild = say(list()); tame = true; const t0 = system.currentTick; while (!/horse/.test(say(list())) && system.currentTick - t0 < 400) system.currentTick += 5; const after = system.currentTick - t0; w.ents.splice(0, 9, ...others);
+  ok(!/horse/.test(wild) && after <= 60, `a wild horse has no sign, and once tamed it gets one soon (${after} ticks)`);
+  // A creature with a drawing of its own shows it; whoever has none shows the picture of its kind.
+  { const was = w.ents.splice(0), mine = { getComponent: (k) => (k === "minecraft:tameable" ? { tamedToPlayerId: p.id } : undefined) }; w.ents.push(...[beast("dog", "minecraft:wolf", 12, 4, mine), beast("llama", "minecraft:llama", -13, 5, mine), beast("drake", "minecraft:ender_dragon", 2, -13), beast("old", "minecraft:elder_guardian", -5, -12)].map((e) => Object.assign(e, { dimension: w })));
+    const l = say(list()); w.ents.splice(0, 9, ...was); ok(/dog 12/.test(l) && /pet -13/.test(l) && /dragon 2/.test(l) && /boss -5/.test(l), `a dog is a dog, a dragon a dragon; a llama has the paw of all tame ones, a guardian the mask of all bosses (${l})`);
+    ok(Object.values(D.CREATURES).every((k) => D.ONE[k] && D.PILE[k]), `${Object.keys(D.CREATURES).length} creatures with a picture of their own, each also for several in one place`); }
   const c = C.getCfg(p); for (const k of S.KINDS) { if (k.cfg) c[k.cfg] = false; else c.mapSignsOff[k.key] = true; } ok(!list().length, `all kinds off: nothing (${say(list())})`);
   c.mapStickers = false; c.mapSpawn = true; c.mapSignsOff = {}; const r = draw(p); ok(!r.signs && r.gridText.includes(A.RADAR.spawn) && r.gridText.includes(A.RADAR.player), "stickers off: points of the map, as before"); }
 

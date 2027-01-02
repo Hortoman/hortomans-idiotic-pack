@@ -17,7 +17,7 @@ export function signsOn(title, subtitle) {
     for (const e of UI[name].controls) {
       const pin = UI[Object.keys(e)[0].split("@hud.")[1]], b = bound(pin, title, subtitle), pic = pin.controls[0].pic;
       const n = Number(/textures\/ui\/signs\/s(\d+)$/.exec(bound(pic, title, subtitle)["#texture"])[1]);
-      if (n !== 10) out.push({ pic: n, x: g.x + b["#anchored_offset_value_x"] * g.w - m.x - m.w / 2, y: g.y + b["#anchored_offset_value_y"] * g.h - m.y - m.h / 2, layer: pin.layer });
+      if (n !== 100) out.push({ pic: n, x: g.x + b["#anchored_offset_value_x"] * g.w - m.x - m.w / 2, y: g.y + b["#anchored_offset_value_y"] * g.h - m.y - m.h / 2, layer: pin.layer });
     }
   }
   return out;

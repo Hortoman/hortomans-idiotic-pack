@@ -26996,7 +26996,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.21s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.24s' * #hud_subtitle_text_string) - ('%.15s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27011,7 +27011,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.30s' * #hud_subtitle_text_string) - ('%.21s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.33s' * #hud_subtitle_text_string) - ('%.24s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27029,7 +27029,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27044,7 +27044,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.12s' * #hud_subtitle_text_string) - ('%.6s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.15s' * #hud_subtitle_text_string) - ('%.6s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27082,7 +27082,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.45s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.51s' * #hud_subtitle_text_string) - ('%.42s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27097,7 +27097,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.54s' * #hud_subtitle_text_string) - ('%.45s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.60s' * #hud_subtitle_text_string) - ('%.51s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27115,7 +27115,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27130,7 +27130,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.36s' * #hud_subtitle_text_string) - ('%.30s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.42s' * #hud_subtitle_text_string) - ('%.33s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27168,7 +27168,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.69s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.78s' * #hud_subtitle_text_string) - ('%.69s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27183,7 +27183,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.78s' * #hud_subtitle_text_string) - ('%.69s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.87s' * #hud_subtitle_text_string) - ('%.78s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27201,7 +27201,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27216,7 +27216,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.60s' * #hud_subtitle_text_string) - ('%.54s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.69s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27254,7 +27254,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.93s' * #hud_subtitle_text_string) - ('%.84s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.105s' * #hud_subtitle_text_string) - ('%.96s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27269,7 +27269,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.102s' * #hud_subtitle_text_string) - ('%.93s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.114s' * #hud_subtitle_text_string) - ('%.105s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27287,7 +27287,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27302,7 +27302,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.84s' * #hud_subtitle_text_string) - ('%.78s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.96s' * #hud_subtitle_text_string) - ('%.87s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27340,7 +27340,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.117s' * #hud_subtitle_text_string) - ('%.108s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.132s' * #hud_subtitle_text_string) - ('%.123s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27355,7 +27355,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.126s' * #hud_subtitle_text_string) - ('%.117s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.141s' * #hud_subtitle_text_string) - ('%.132s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27373,7 +27373,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27388,7 +27388,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.108s' * #hud_subtitle_text_string) - ('%.102s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.123s' * #hud_subtitle_text_string) - ('%.114s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27426,7 +27426,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.141s' * #hud_subtitle_text_string) - ('%.132s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.159s' * #hud_subtitle_text_string) - ('%.150s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27441,7 +27441,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.150s' * #hud_subtitle_text_string) - ('%.141s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.168s' * #hud_subtitle_text_string) - ('%.159s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27459,7 +27459,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27474,7 +27474,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.132s' * #hud_subtitle_text_string) - ('%.126s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.150s' * #hud_subtitle_text_string) - ('%.141s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27512,7 +27512,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.165s' * #hud_subtitle_text_string) - ('%.156s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.186s' * #hud_subtitle_text_string) - ('%.177s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27527,7 +27527,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.174s' * #hud_subtitle_text_string) - ('%.165s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.195s' * #hud_subtitle_text_string) - ('%.186s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27545,7 +27545,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27560,7 +27560,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.156s' * #hud_subtitle_text_string) - ('%.150s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.177s' * #hud_subtitle_text_string) - ('%.168s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27579,92 +27579,6 @@
     ]
   },
   "qol_pin_7": {
-    "type": "panel",
-    "size": [
-      0,
-      0
-    ],
-    "layer": 3,
-    "anchor_from": "top_left",
-    "anchor_to": "top_left",
-    "use_anchored_offset": true,
-    "property_bag": {
-      "#anchored_offset_value_x": 0.0,
-      "#anchored_offset_value_y": 0.0
-    },
-    "bindings": [
-      {
-        "binding_name": "#hud_subtitle_text_string"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(('%.189s' * #hud_subtitle_text_string) - ('%.180s' * #hud_subtitle_text_string))",
-        "target_property_name": "#x_cut"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((#x_cut - '\u00a7') - 0)",
-        "target_property_name": "#x_n"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(#x_n * .001)",
-        "target_property_name": "#anchored_offset_value_x"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(('%.198s' * #hud_subtitle_text_string) - ('%.189s' * #hud_subtitle_text_string))",
-        "target_property_name": "#y_cut"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((#y_cut - '\u00a7') - 0)",
-        "target_property_name": "#y_n"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(#y_n * .001)",
-        "target_property_name": "#anchored_offset_value_y"
-      }
-    ],
-    "controls": [
-      {
-        "pic": {
-          "type": "image",
-          "texture": "textures/ui/signs/s10",
-          "size": [
-            16,
-            16
-          ],
-          "bilinear": true,
-          "layer": 0,
-          "anchor_from": "center",
-          "anchor_to": "center",
-          "bindings": [
-            {
-              "binding_name": "#hud_subtitle_text_string"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(('%.180s' * #hud_subtitle_text_string) - ('%.174s' * #hud_subtitle_text_string))",
-              "target_property_name": "#p_cut"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((#p_cut - '\u00a7') - 0)",
-              "target_property_name": "#p_n"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "('textures/ui/signs/s' + #p_n)",
-              "target_property_name": "#texture"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "qol_pin_8": {
     "type": "panel",
     "size": [
       0,
@@ -27717,7 +27631,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27732,7 +27646,93 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.204s' * #hud_subtitle_text_string) - ('%.198s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.204s' * #hud_subtitle_text_string) - ('%.195s' * #hud_subtitle_text_string))",
+              "target_property_name": "#p_cut"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#p_cut - '\u00a7') - 0)",
+              "target_property_name": "#p_n"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "('textures/ui/signs/s' + #p_n)",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "qol_pin_8": {
+    "type": "panel",
+    "size": [
+      0,
+      0
+    ],
+    "layer": 3,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "use_anchored_offset": true,
+    "property_bag": {
+      "#anchored_offset_value_x": 0.0,
+      "#anchored_offset_value_y": 0.0
+    },
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.240s' * #hud_subtitle_text_string) - ('%.231s' * #hud_subtitle_text_string))",
+        "target_property_name": "#x_cut"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#x_cut - '\u00a7') - 0)",
+        "target_property_name": "#x_n"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#x_n * .001)",
+        "target_property_name": "#anchored_offset_value_x"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.249s' * #hud_subtitle_text_string) - ('%.240s' * #hud_subtitle_text_string))",
+        "target_property_name": "#y_cut"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#y_cut - '\u00a7') - 0)",
+        "target_property_name": "#y_n"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#y_n * .001)",
+        "target_property_name": "#anchored_offset_value_y"
+      }
+    ],
+    "controls": [
+      {
+        "pic": {
+          "type": "image",
+          "texture": "textures/ui/signs/s100",
+          "size": [
+            16,
+            16
+          ],
+          "bilinear": true,
+          "layer": 0,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(('%.231s' * #hud_subtitle_text_string) - ('%.222s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27770,7 +27770,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.237s' * #hud_subtitle_text_string) - ('%.228s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.267s' * #hud_subtitle_text_string) - ('%.258s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27785,7 +27785,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.246s' * #hud_subtitle_text_string) - ('%.237s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.276s' * #hud_subtitle_text_string) - ('%.267s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27803,7 +27803,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27818,7 +27818,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.228s' * #hud_subtitle_text_string) - ('%.222s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.258s' * #hud_subtitle_text_string) - ('%.249s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27856,7 +27856,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.261s' * #hud_subtitle_text_string) - ('%.252s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.294s' * #hud_subtitle_text_string) - ('%.285s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27871,7 +27871,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.270s' * #hud_subtitle_text_string) - ('%.261s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.303s' * #hud_subtitle_text_string) - ('%.294s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27889,7 +27889,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27904,7 +27904,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.252s' * #hud_subtitle_text_string) - ('%.246s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.285s' * #hud_subtitle_text_string) - ('%.276s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -27942,7 +27942,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.285s' * #hud_subtitle_text_string) - ('%.276s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.321s' * #hud_subtitle_text_string) - ('%.312s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -27957,7 +27957,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.294s' * #hud_subtitle_text_string) - ('%.285s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.330s' * #hud_subtitle_text_string) - ('%.321s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -27975,7 +27975,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -27990,7 +27990,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.276s' * #hud_subtitle_text_string) - ('%.270s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.312s' * #hud_subtitle_text_string) - ('%.303s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -28028,7 +28028,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.309s' * #hud_subtitle_text_string) - ('%.300s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.348s' * #hud_subtitle_text_string) - ('%.339s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -28043,7 +28043,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.318s' * #hud_subtitle_text_string) - ('%.309s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.357s' * #hud_subtitle_text_string) - ('%.348s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -28061,7 +28061,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -28076,7 +28076,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.300s' * #hud_subtitle_text_string) - ('%.294s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.339s' * #hud_subtitle_text_string) - ('%.330s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -28114,7 +28114,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.333s' * #hud_subtitle_text_string) - ('%.324s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.375s' * #hud_subtitle_text_string) - ('%.366s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -28129,7 +28129,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.342s' * #hud_subtitle_text_string) - ('%.333s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.384s' * #hud_subtitle_text_string) - ('%.375s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -28147,7 +28147,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -28162,7 +28162,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.324s' * #hud_subtitle_text_string) - ('%.318s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.366s' * #hud_subtitle_text_string) - ('%.357s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -28200,7 +28200,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.357s' * #hud_subtitle_text_string) - ('%.348s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.402s' * #hud_subtitle_text_string) - ('%.393s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -28215,7 +28215,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.366s' * #hud_subtitle_text_string) - ('%.357s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.411s' * #hud_subtitle_text_string) - ('%.402s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -28233,7 +28233,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -28248,7 +28248,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.348s' * #hud_subtitle_text_string) - ('%.342s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.393s' * #hud_subtitle_text_string) - ('%.384s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -28267,178 +28267,6 @@
     ]
   },
   "qol_pin_15": {
-    "type": "panel",
-    "size": [
-      0,
-      0
-    ],
-    "layer": 3,
-    "anchor_from": "top_left",
-    "anchor_to": "top_left",
-    "use_anchored_offset": true,
-    "property_bag": {
-      "#anchored_offset_value_x": 0.0,
-      "#anchored_offset_value_y": 0.0
-    },
-    "bindings": [
-      {
-        "binding_name": "#hud_subtitle_text_string"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(('%.381s' * #hud_subtitle_text_string) - ('%.372s' * #hud_subtitle_text_string))",
-        "target_property_name": "#x_cut"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((#x_cut - '\u00a7') - 0)",
-        "target_property_name": "#x_n"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(#x_n * .001)",
-        "target_property_name": "#anchored_offset_value_x"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(('%.390s' * #hud_subtitle_text_string) - ('%.381s' * #hud_subtitle_text_string))",
-        "target_property_name": "#y_cut"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((#y_cut - '\u00a7') - 0)",
-        "target_property_name": "#y_n"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(#y_n * .001)",
-        "target_property_name": "#anchored_offset_value_y"
-      }
-    ],
-    "controls": [
-      {
-        "pic": {
-          "type": "image",
-          "texture": "textures/ui/signs/s10",
-          "size": [
-            16,
-            16
-          ],
-          "bilinear": true,
-          "layer": 0,
-          "anchor_from": "center",
-          "anchor_to": "center",
-          "bindings": [
-            {
-              "binding_name": "#hud_subtitle_text_string"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(('%.372s' * #hud_subtitle_text_string) - ('%.366s' * #hud_subtitle_text_string))",
-              "target_property_name": "#p_cut"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((#p_cut - '\u00a7') - 0)",
-              "target_property_name": "#p_n"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "('textures/ui/signs/s' + #p_n)",
-              "target_property_name": "#texture"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "qol_pin_16": {
-    "type": "panel",
-    "size": [
-      0,
-      0
-    ],
-    "layer": 3,
-    "anchor_from": "top_left",
-    "anchor_to": "top_left",
-    "use_anchored_offset": true,
-    "property_bag": {
-      "#anchored_offset_value_x": 0.0,
-      "#anchored_offset_value_y": 0.0
-    },
-    "bindings": [
-      {
-        "binding_name": "#hud_subtitle_text_string"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(('%.405s' * #hud_subtitle_text_string) - ('%.396s' * #hud_subtitle_text_string))",
-        "target_property_name": "#x_cut"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((#x_cut - '\u00a7') - 0)",
-        "target_property_name": "#x_n"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(#x_n * .001)",
-        "target_property_name": "#anchored_offset_value_x"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(('%.414s' * #hud_subtitle_text_string) - ('%.405s' * #hud_subtitle_text_string))",
-        "target_property_name": "#y_cut"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((#y_cut - '\u00a7') - 0)",
-        "target_property_name": "#y_n"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(#y_n * .001)",
-        "target_property_name": "#anchored_offset_value_y"
-      }
-    ],
-    "controls": [
-      {
-        "pic": {
-          "type": "image",
-          "texture": "textures/ui/signs/s10",
-          "size": [
-            16,
-            16
-          ],
-          "bilinear": true,
-          "layer": 0,
-          "anchor_from": "center",
-          "anchor_to": "center",
-          "bindings": [
-            {
-              "binding_name": "#hud_subtitle_text_string"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(('%.396s' * #hud_subtitle_text_string) - ('%.390s' * #hud_subtitle_text_string))",
-              "target_property_name": "#p_cut"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((#p_cut - '\u00a7') - 0)",
-              "target_property_name": "#p_n"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "('textures/ui/signs/s' + #p_n)",
-              "target_property_name": "#texture"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "qol_pin_17": {
     "type": "panel",
     "size": [
       0,
@@ -28491,7 +28319,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -28506,7 +28334,179 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.420s' * #hud_subtitle_text_string) - ('%.414s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.420s' * #hud_subtitle_text_string) - ('%.411s' * #hud_subtitle_text_string))",
+              "target_property_name": "#p_cut"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#p_cut - '\u00a7') - 0)",
+              "target_property_name": "#p_n"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "('textures/ui/signs/s' + #p_n)",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "qol_pin_16": {
+    "type": "panel",
+    "size": [
+      0,
+      0
+    ],
+    "layer": 3,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "use_anchored_offset": true,
+    "property_bag": {
+      "#anchored_offset_value_x": 0.0,
+      "#anchored_offset_value_y": 0.0
+    },
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.456s' * #hud_subtitle_text_string) - ('%.447s' * #hud_subtitle_text_string))",
+        "target_property_name": "#x_cut"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#x_cut - '\u00a7') - 0)",
+        "target_property_name": "#x_n"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#x_n * .001)",
+        "target_property_name": "#anchored_offset_value_x"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.465s' * #hud_subtitle_text_string) - ('%.456s' * #hud_subtitle_text_string))",
+        "target_property_name": "#y_cut"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#y_cut - '\u00a7') - 0)",
+        "target_property_name": "#y_n"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#y_n * .001)",
+        "target_property_name": "#anchored_offset_value_y"
+      }
+    ],
+    "controls": [
+      {
+        "pic": {
+          "type": "image",
+          "texture": "textures/ui/signs/s100",
+          "size": [
+            16,
+            16
+          ],
+          "bilinear": true,
+          "layer": 0,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(('%.447s' * #hud_subtitle_text_string) - ('%.438s' * #hud_subtitle_text_string))",
+              "target_property_name": "#p_cut"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#p_cut - '\u00a7') - 0)",
+              "target_property_name": "#p_n"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "('textures/ui/signs/s' + #p_n)",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "qol_pin_17": {
+    "type": "panel",
+    "size": [
+      0,
+      0
+    ],
+    "layer": 3,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "use_anchored_offset": true,
+    "property_bag": {
+      "#anchored_offset_value_x": 0.0,
+      "#anchored_offset_value_y": 0.0
+    },
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.483s' * #hud_subtitle_text_string) - ('%.474s' * #hud_subtitle_text_string))",
+        "target_property_name": "#x_cut"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#x_cut - '\u00a7') - 0)",
+        "target_property_name": "#x_n"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#x_n * .001)",
+        "target_property_name": "#anchored_offset_value_x"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.492s' * #hud_subtitle_text_string) - ('%.483s' * #hud_subtitle_text_string))",
+        "target_property_name": "#y_cut"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#y_cut - '\u00a7') - 0)",
+        "target_property_name": "#y_n"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#y_n * .001)",
+        "target_property_name": "#anchored_offset_value_y"
+      }
+    ],
+    "controls": [
+      {
+        "pic": {
+          "type": "image",
+          "texture": "textures/ui/signs/s100",
+          "size": [
+            16,
+            16
+          ],
+          "bilinear": true,
+          "layer": 0,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(('%.474s' * #hud_subtitle_text_string) - ('%.465s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -28544,7 +28544,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.453s' * #hud_subtitle_text_string) - ('%.444s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.510s' * #hud_subtitle_text_string) - ('%.501s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -28559,7 +28559,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.462s' * #hud_subtitle_text_string) - ('%.453s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.519s' * #hud_subtitle_text_string) - ('%.510s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -28577,7 +28577,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -28592,7 +28592,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.444s' * #hud_subtitle_text_string) - ('%.438s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.501s' * #hud_subtitle_text_string) - ('%.492s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -28630,7 +28630,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.477s' * #hud_subtitle_text_string) - ('%.468s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.537s' * #hud_subtitle_text_string) - ('%.528s' * #hud_subtitle_text_string))",
         "target_property_name": "#x_cut"
       },
       {
@@ -28645,7 +28645,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(('%.486s' * #hud_subtitle_text_string) - ('%.477s' * #hud_subtitle_text_string))",
+        "source_property_name": "(('%.546s' * #hud_subtitle_text_string) - ('%.537s' * #hud_subtitle_text_string))",
         "target_property_name": "#y_cut"
       },
       {
@@ -28663,7 +28663,7 @@
       {
         "pic": {
           "type": "image",
-          "texture": "textures/ui/signs/s10",
+          "texture": "textures/ui/signs/s100",
           "size": [
             16,
             16
@@ -28678,7 +28678,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(('%.468s' * #hud_subtitle_text_string) - ('%.462s' * #hud_subtitle_text_string))",
+              "source_property_name": "(('%.528s' * #hud_subtitle_text_string) - ('%.519s' * #hud_subtitle_text_string))",
               "target_property_name": "#p_cut"
             },
             {
@@ -28964,7 +28964,7 @@
             {
               "it": {
                 "type": "image",
-                "texture": "textures/ui/signs/s10",
+                "texture": "textures/ui/signs/s100",
                 "size": [
                   16,
                   16
@@ -28976,7 +28976,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(('%.60s' * #hud_subtitle_text_string) - ('%.54s' * #hud_subtitle_text_string))",
+                    "source_property_name": "(('%.69s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string))",
                     "target_property_name": "#p_cut"
                   },
                   {
@@ -29031,7 +29031,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(('%.69s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string))",
+                    "source_property_name": "(('%.78s' * #hud_subtitle_text_string) - ('%.69s' * #hud_subtitle_text_string))",
                     "target_property_name": "#x_cut"
                   },
                   {
@@ -29046,7 +29046,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(('%.69s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string))",
+                    "source_property_name": "(('%.78s' * #hud_subtitle_text_string) - ('%.69s' * #hud_subtitle_text_string))",
                     "target_property_name": "#y_cut"
                   },
                   {
@@ -29064,7 +29064,7 @@
                   {
                     "pic": {
                       "type": "image",
-                      "texture": "textures/ui/signs/s14",
+                      "texture": "textures/ui/signs/s104",
                       "size": [
                         16,
                         16
@@ -29115,7 +29115,7 @@
                   {
                     "pic": {
                       "type": "image",
-                      "texture": "textures/ui/signs/s26",
+                      "texture": "textures/ui/signs/s116",
                       "size": [
                         16,
                         16
@@ -38883,7 +38883,7 @@
       {
         "sign0": {
           "type": "image",
-          "texture": "textures/ui/signs/s13",
+          "texture": "textures/ui/signs/s103",
           "size": [
             22,
             22
@@ -38907,7 +38907,7 @@
       {
         "sign0": {
           "type": "image",
-          "texture": "textures/ui/signs/s13",
+          "texture": "textures/ui/signs/s103",
           "size": [
             22,
             22
@@ -38931,7 +38931,7 @@
       {
         "sign0": {
           "type": "image",
-          "texture": "textures/ui/signs/s13",
+          "texture": "textures/ui/signs/s103",
           "size": [
             22,
             22

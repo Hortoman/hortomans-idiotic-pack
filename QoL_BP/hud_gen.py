@@ -668,15 +668,15 @@ def add_buttons(d, ctrl):
 
 
 # The signs on the map: pictures of their own over the land, not points of it. A binding moves each: #anchored_offset_value_x/y are parts of the
-# parent's size, and only from an edge or a corner. hud.js puts SIGN_MARK at the head of the subtitle and then eight digits a sign, each behind
-# a \u00a7 so that no label ever shows them: two for the picture, three across, three down. map_signs.js holds the same boxes.
-# The engine reads a cut that looks like a number as one, and a 0 or 1 as yes or no: so pictures run from 10 to 99 and places from 100 to 999.
+# parent's size, and only from an edge or a corner. hud.js puts SIGN_MARK at the head of the subtitle and then nine digits a sign, each behind
+# a \u00a7 so that no label ever shows them: three for the picture, three across, three down. map_signs.js holds the same boxes.
+# The engine reads a cut that looks like a number as one, and a 0 or 1 as yes or no: so pictures and places run from 100 to 999.
 # After "))" it loses the next term: so every cut is a step of its own.
 SIGN_MARK, SIGN_CHECK, SIGN_SIZE = "\u00a7d\u00a70", "\u00a7d\u00a7a", 16
 SIGN_BOX, SIGN_BOX_HUGE = 140, (240, 160)     # the map lies in the part from 0.1 to 1 of its box
 SIGNS_MINI, SIGNS_HUGE = 10, 20
 SIGN_TEXTURE = "textures/ui/signs/s"
-PIN_PLUS = 13                                 # the pin with a plus: PILE.pin in sign_data.js
+PIN_PLUS = 103                                # the pin with a plus: PILE.pin in sign_data.js
 SIGN_LEADS = 2                                # the first two, the followed sign and its pointer, lie over the others
 
 
@@ -692,22 +692,22 @@ def sign_cut(first: int, digits: int, name: str):
 
 def add_signs(d, ctrl):
     for k in range(SIGNS_HUGE):
-        at = k * 8
+        at = k * 9
         d[f"qol_pin_{k}"] = {
             "type": "panel", "size": [0, 0], "layer": 5 if k < SIGN_LEADS else 3,
             "anchor_from": "top_left", "anchor_to": "top_left", "use_anchored_offset": True,
             "property_bag": {"#anchored_offset_value_x": 0.0, "#anchored_offset_value_y": 0.0},
             "bindings": [
                 {"binding_name": SUB},
-                *sign_cut(at + 2, 3, "x"), {"binding_type": "view", "source_property_name": "(#x_n * .001)", "target_property_name": "#anchored_offset_value_x"},
-                *sign_cut(at + 5, 3, "y"), {"binding_type": "view", "source_property_name": "(#y_n * .001)", "target_property_name": "#anchored_offset_value_y"},
+                *sign_cut(at + 3, 3, "x"), {"binding_type": "view", "source_property_name": "(#x_n * .001)", "target_property_name": "#anchored_offset_value_x"},
+                *sign_cut(at + 6, 3, "y"), {"binding_type": "view", "source_property_name": "(#y_n * .001)", "target_property_name": "#anchored_offset_value_y"},
             ],
             "controls": [{"pic": {
-                "type": "image", "texture": f"{SIGN_TEXTURE}10", "size": [SIGN_SIZE, SIGN_SIZE], "bilinear": True, "layer": 0,
+                "type": "image", "texture": f"{SIGN_TEXTURE}100", "size": [SIGN_SIZE, SIGN_SIZE], "bilinear": True, "layer": 0,
                 "anchor_from": "center", "anchor_to": "center",
                 "bindings": [
                     {"binding_name": SUB},
-                    *sign_cut(at, 2, "p"), {"binding_type": "view", "source_property_name": f"('{SIGN_TEXTURE}' + #p_n)", "target_property_name": "#texture"},
+                    *sign_cut(at, 3, "p"), {"binding_type": "view", "source_property_name": f"('{SIGN_TEXTURE}' + #p_n)", "target_property_name": "#texture"},
                 ],
             }}],
         }
@@ -726,17 +726,17 @@ def add_signs(d, ctrl):
     # Only while the signs are being checked (map_signs.js, startCheck), under the \u00d7: each tries one step of the way alone, so that one photo
     # says which fails. 1: the picture read from the digits, in a fixed place. 2: a fixed picture moved by the digits. 3: one moved by a fixed number.
     # Read or moved as they should be, all three stand in the middle of their dark field.
-    chosen = {"type": "image", "texture": f"{SIGN_TEXTURE}10", "size": [SIGN_SIZE, SIGN_SIZE], "layer": 1, "bindings": d["qol_pin_2"]["controls"][0]["pic"]["bindings"]}
+    chosen = {"type": "image", "texture": f"{SIGN_TEXTURE}100", "size": [SIGN_SIZE, SIGN_SIZE], "layer": 1, "bindings": d["qol_pin_2"]["controls"][0]["pic"]["bindings"]}
     def moved(bag, bindings, picture):
         return {"type": "panel", "size": [0, 0], "layer": 1, "anchor_from": "top_left", "anchor_to": "top_left", "use_anchored_offset": True,
                 "property_bag": {"#anchored_offset_value_x": bag, "#anchored_offset_value_y": bag}, "bindings": bindings,
                 "controls": [{"pic": {"type": "image", "texture": f"{SIGN_TEXTURE}{picture}", "size": [SIGN_SIZE, SIGN_SIZE], "layer": 0, "anchor_from": "center", "anchor_to": "center"}}]}
-    by_digits = [{"binding_name": SUB}, *(b for axis, at in (("x", 18), ("y", 18)) for b in
+    by_digits = [{"binding_name": SUB}, *(b for axis, at in (("x", 21), ("y", 21)) for b in
                  (*sign_cut(at, 3, axis), {"binding_type": "view", "source_property_name": f"(#{axis}_n * .001)", "target_property_name": f"#anchored_offset_value_{axis}"}))]
     d["qol_sign_probes"] = {
         "type": "panel", "size": [40, 110], "layer": 50, "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [FULL_X + 8, FULL_Y + 30],
         "controls": [{f"probe{i}": {"type": "image", "texture": "textures/ui/qol_pill_bg", "size": [40, 34], "offset": [0, 37 * i], "anchor_from": "top_left", "anchor_to": "top_left", "controls": [{"it": it}]}}
-                     for i, it in enumerate((chosen, moved(0.0, by_digits, 14), moved(0.5, [], 26)))],
+                     for i, it in enumerate((chosen, moved(0.0, by_digits, 104), moved(0.5, [], 116)))],
         "bindings": visible_when(has(SUB, SIGN_CHECK), has(TITLE, "qolmapHRh")),
     }
     ctrl.append({"qol_sign_probes@hud.qol_sign_probes": {}})

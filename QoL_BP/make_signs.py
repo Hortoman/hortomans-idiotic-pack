@@ -358,21 +358,20 @@ yYY..........yYY
 .bbbbbbbbbbbbBB.
 .bbBbbbbbbbbBBB.""",
 "pet": """
-......n..n......
-.....nn.nnN.....
-....MnnnnnN.....
-...MMnnnnnnN....
-...Mnnwknnnnn...
-..MMnnkknnnnnn..
-..MMnnnnnnnnnnN.
-..MnnnnnnnnnkNN.
-.MMnnnnnNNnnnNN.
-.MMnnnnnN.NNNN..
-.Mnnnnnnn.......
-.Mnnnnnnnn......
-MMnnnnnnnnn.....
-MrrrrrrrrrrR....
-MRRRRRyyRRRRR...""",
+....nn....nn....
+...nnnN..nnnN...
+...nnnN..nnnN...
+nn.nnNN..nnNN.nn
+nnN.NN....NN.nnN
+nnnN........nnnN
+nnNN..nnnn..nnNN
+.NN..nnnnnn..NN.
+....nnnnnnnN....
+...nnnnnnnnnN...
+..nnnnnnnnnnnN..
+..nnnnnnnnnnnN..
+..nnnnNNNNnnNN..
+...NNN....NNN...""",
 "goal": """
 ......nN........
 .yyyyyyyyyyyy...
@@ -404,6 +403,119 @@ MRRRRRyyRRRRR...""",
 .rRR........RRR.
 .R............R.""",
 }
+
+# Creatures with a picture of their own, shown wherever a boss or a tame animal has a sign. To add one: its name, the identifiers it stands for (without
+# "minecraft:", a pack's own with its prefix), and a drawing; then run this file. Whoever has none shows the picture of its kind: "boss" or "pet" above.
+CREATURES = {
+"horse": ("horse donkey mule skeleton_horse zombie_horse", """
+......n..n......
+.....nn.nnN.....
+....MnnnnnN.....
+...MMnnnnnnN....
+...Mnnwknnnnn...
+..MMnnkknnnnnn..
+..MMnnnnnnnnnnN.
+..MnnnnnnnnnkNN.
+.MMnnnnnNNnnnNN.
+.MMnnnnnN.NNNN..
+.Mnnnnnnn.......
+.Mnnnnnnnn......
+MMnnnnnnnnn.....
+MrrrrrrrrrrR....
+MRRRRRyyRRRRR..."""),
+"dog": ("wolf", """
+.gg..........gG.
+.gWg........gWG.
+.gKWg......gWKG.
+.gKWggggggggWKG.
+.gWggggggggggWG.
+..ggkkggggkkgG..
+..ggkwggggwkgG..
+..gggWwwwwWggG..
+...gwwwkkwwwG...
+...gwwkkkkwwG...
+....wwwkkwwW....
+....WwwwwwwW....
+.....WWWWWW.....
+...rrrrrrrrrR...
+...RRRRyyRRRR..."""),
+"cat": ("cat ocelot", """
+.oo..........oO.
+.oKo........oKO.
+.oKKo......oKKO.
+.oKooooOOooooKO.
+.oooooOooOoooOO.
+.oooooooooooooO.
+.olkloooooolklO.
+.olkloooooolklO.
+.ooooowwwwooooO.
+.wWoowwKKwwooWw.
+..oowwwkkwwwoO..
+..OoowwwwwwoOO..
+...OOooooooOO..."""),
+"parrot": ("parrot", """
+.....rrrrr......
+...rrKrrrrr.....
+..rrKrrrrrrR....
+..rrwwwwrrrrR...
+.YYwwkkwrrrrR...
+YyyYwkkwrrrrrR..
+YyyYwwwwrrrrrR..
+YY.YrrrrrrrrrR..
+.Y.rrrrrrrryyR..
+...rrrrrrryybbB.
+...rrrrrrybbbbB.
+....rrrryybbbBB.
+....RrrrybbbBBD.
+.....RRrbbbBBD..
+......RRbbBBD..."""),
+"warden": ("warden", """
+.cB..........Bc.
+ccbB........Bbcc
+cbcB........Bcbc
+.cbBDDDDDDDDBbc.
+..cBDDDDDDDDBc..
+...DDDDDDDDDD...
+...DXXXXXXXXD...
+...DXXXXXXXXD...
+...DDDDDDDDDD...
+...DwWwWwWwWD...
+...DkkkkkkkkD...
+...DWwWwWwWwD...
+...DDDDDDDDDD...
+....DDDDDDDD...."""),
+"wither": ("wither", """
+....XXXXXXXX....
+....XGGGGGGX....
+XXX.XGGGGGGX.XXX
+XGX.XwwGGwwX.XGX
+wXw.XwwGGwwX.wXw
+XXX.XGGGGGGX.XXX
+.X..XGGXXGGX..X.
+.XXXXwXwwXwXXXX.
+...XXXXXXXXXX...
+.......XX.......
+....WXXXXXXW....
+.......XX.......
+.....WXXXXW.....
+.......XX......."""),
+"dragon": ("ender_dragon", """
+.gg..........gg.
+..gG........Gg..
+..XGXXXXXXXXGX..
+..XXXXXXXXXXXX..
+..XXGXXXXXXGXX..
+..XppXXXXXXppX..
+..XPpXXXXXXpPX..
+..XXXXXXXXXXXX..
+...XXGGGGGGXX...
+...XGkGGGGkGX...
+...XGGGGGGGGX...
+...XwkwkwkwkX...
+....kkkkkkkk....
+....XXXXXXXX...."""),
+}
+
 # Only for the page Map Signs: the small marks of animals and monsters, what waits at the rim, and the old signs made of map points.
 PAGE = {
 "marks": """
@@ -548,9 +660,9 @@ def main():
 
     def add(im):
         made.append(im)
-        return 9 + len(made)
+        return 99 + len(made)
 
-    art = {k: read(a) for k, a in {**WAYPOINTS, **OWN}.items()}
+    art = {k: read(a) for k, a in {**WAYPOINTS, **OWN, **{k: a for k, (_, a) in CREATURES.items()}}.items()}
     for k, a in art.items():
         codes["one"][k] = add(shaded(sticker(a)))
         if k in LEAD:
@@ -562,11 +674,11 @@ def main():
     codes["pointer"] = add(shaded(pointer(0)))
     for i in range(1, 16):
         add(shaded(pointer(i)))
-    assert len(made) <= 90, len(made)
+    assert len(made) <= 900, len(made)
     for old in os.listdir(OUT):
         os.remove(os.path.join(OUT, old))
     for i, im in enumerate(made):
-        im.resize((SIZE * SCALE,) * 2, Image.NEAREST).save(os.path.join(OUT, f"s{10 + i}.png"), optimize=True)
+        im.resize((SIZE * SCALE,) * 2, Image.NEAREST).save(os.path.join(OUT, f"s{100 + i}.png"), optimize=True)
     for k, a in {**art, **{k: read(a) for k, a in PAGE.items()}}.items():
         im = shaded(sticker(a))
         for name, one in ((k, im if k in PAGE else None), (f"{k}_off", faded(im) if k in PAGE or k in OFF else None)):
@@ -574,9 +686,10 @@ def main():
                 one.resize((SIZE * SCALE,) * 2, Image.NEAREST).save(os.path.join(OUT, f"{name}.png"), optimize=True)
     with open(os.path.join(ROOT, "QoL_BP", "scripts", "sign_data.js"), "w", encoding="utf-8") as f:
         f.write("// Written by make_signs.py, never by hand: the number of each sticker in textures/ui/signs. lead: golden edge, the sign that leads. pile: several in one place.\n")
-        f.write(f"export const NONE = 10, POINTER = {codes.pop('pointer')};   // POINTER: north, then fifteen more clockwise\n")
+        f.write(f"export const NONE = 100, POINTER = {codes.pop('pointer')};   // POINTER: north, then fifteen more clockwise\n")
         for name, table in (("ONE", codes["one"]), ("LEAD", codes["lead"]), ("PILE", codes["pile"])):
             f.write(f"export const {name} = {json.dumps(table)};\n")
+        f.write(f"export const CREATURES = {json.dumps({i if ':' in i else 'minecraft:' + i: k for k, (ids, _) in CREATURES.items() for i in ids.split()})};   // identifier -> the picture in ONE and PILE\n")
         f.write(f"export const PICTURES = {json.dumps(list(WAYPOINTS))};   // what a waypoint can look like\n")
     print(len(made), "pictures")
 
