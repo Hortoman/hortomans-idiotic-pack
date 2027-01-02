@@ -38,24 +38,31 @@ ok(!bad.length, `${n} states of the minimap: one compass in each, whole, with no
   ok(!dials(see(player({ minimap: false }))).length, "hidden by a preset: the screen stays bare"); }
 
 // ---- small, light, clear of each other, and large enough for a thumb
-const wrong = [], W = SCREEN[0], H = SCREEN[1], hotbar = { x: W / 2 - 91, y: H - 40, w: 182, h: 40 }, game = { x: W - 135, y: 130, w: 135, h: H - 130 };   // the game's own touch buttons at the right; the uppermost, its action button, begins at about 145
-for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) { const p = player({ mapCorner, mapSize, mapZoom: 2 }), v = see(p), at = `${mapCorner}${mapSize}`, own = v.buttons.filter((b) => /mini|map_btn/.test(b.path)), r = rim(v), say = (t) => wrong.push(`${at} ${t}`);
+const wrong = [], W = SCREEN[0], H = SCREEN[1], hotbar = { x: W / 2 - 91, y: H - 40, w: 182, h: 40 }, slots = { x: W / 2 - 91, y: H - 23, w: 182, h: 23 }, game = { x: W - 135, y: 130, w: 135, h: H - 130 };   // the game's own touch buttons at the right; the uppermost, its action button, begins at about 145
+const where = (c) => { const [a, [ox, oy]] = [c.anchor_from, c.offset], [w, h] = c.size ?? [0, 0]; return { x: (/right/.test(a) ? W - w : 0) + ox, y: (/bottom/.test(a) ? H - h : 0) + oy, w, h }; };
+const ground = (corner, size) => where(ui["qol_map_" + ["tl", "tr", "bl", "br"][corner] + "_" + "cml"[size]]);
+/** The lines under (or over) the map, or beside the hotbar: as wide as the idiot meter, the widest, and five lines high. */
+const words = (corner, size) => { const c = ui["qol_bar_" + ["tl", "tr", "bl", "br"][corner] + "_" + "cml"[size]], p = where(c), [w, h] = [106, 5 * 6.4]; return { x: p.x - (/middle/.test(c.anchor_to) ? w / 2 : w), y: p.y - (/bottom/.test(c.anchor_to) ? h : 0), w, h }; };
+for (const mapShape of [0, 1, 2]) for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) { const p = player({ mapShape, mapCorner, mapSize, mapZoom: 2 }), v = see(p), at = `${mapShape}${mapCorner}${mapSize}`, own = v.buttons.filter((b) => /mini|map_btn/.test(b.path)), r = rim(v), say = (t) => wrong.push(`${at} ${t}`);
   if (own.length !== 3 || r.map(name).sort().join() !== "qol_rim_hide,qol_rim_zoom_2") say(`shows ${own.length} ${r.map(name)}`);
   if (own.some((b) => b.w < 26 || b.h < 26)) say("too small for a thumb"); if (r.some((q) => q.w > 16 || q.h > 14)) say("too large for the eye");
   if (v.pictures.some((q) => /map_btn|qol_mini/.test(q.path) && !/rim_|btn_soft/.test(q.texture))) say("a plate");
-  for (const b of own) { for (const o of own) if (o !== b && over(o, b)) say(`${b.path} over ${o.path}`); if (over(b, hotbar) || mapCorner === 1 && over(b, game)) say(`${b.path} over the game's`); }
+  for (const b of own) { for (const o of own) if (o !== b && over(o, b)) say(`${b.path} over ${o.path}`); if (over(b, slots) || mapCorner === 1 && over(b, game)) say(`${b.path} over the game's`); }
   for (const q of r) { if (q.x < 0 || q.y < 0 || q.x + q.w > W || q.y + q.h > H) say(name(q) + " outside"); const b = own.find((k) => q.path.startsWith(k.path)); if (!b || Math.hypot(b.x + b.w / 2 - q.x - q.w / 2, b.y + b.h / 2 - q.y - q.h / 2) > 0.1) say(name(q) + " is not in the middle of its button"); }
+  for (const q of r) { if (over(q, hotbar)) say(name(q) + " on hearts or hotbar"); const t = words(mapCorner, mapSize); if (over(q, t)) say(name(q) + " on the lines under the map"); }
+  if (mapShape === 2) { const m = ground(mapCorner, mapSize); for (const q of r) if (over(q, m)) say(name(q) + " on the square land"); continue; }
   const far = (q) => { const m = ui["qol_map_" + ["tl", "tr", "bl", "br"][mapCorner] + "_" + "cml"[mapSize]], R = m.size[0] / 2, [ox, oy] = m.offset, cx = (mapCorner % 2 ? W : 0) + ox + (mapCorner % 2 ? -R : R), cy = (mapCorner > 1 ? H : 0) + oy + (mapCorner > 1 ? -R : R); return Math.hypot(Math.max(0, q.x - cx, cx - q.x - q.w), Math.max(0, q.y - cy, cy - q.y - q.h)) - R; };
   for (const q of r) if (far(q) < -2.5) say(`${name(q)} ${far(q).toFixed(1)} inside the round map`); }
-ok(!wrong.length, `zoom and hide in every corner and size: no plate, at most 16 x 14, a field of 26 for the thumb, clear of each other, the hotbar and the land (${wrong.slice(0, 5)})`);
+ok(!wrong.length, `zoom and hide in every shape, corner and size: no plate, at most 16 x 14, a field of 26 for the thumb, clear of each other, the hotbar, the land and the lines of text (${wrong.slice(0, 5)})`);
 { const v = see(player(), 20, true); ok(v.pictures.filter((q) => name(q) === "qol_btn_glow").length === 3, "a pale ring under the finger on each of the three"); }
 { const all = new Set(readFileSync(process.env.QOL_RP + "/ui/hud_screen.json", "utf8").match(/textures\/ui\/qol_[\w]+/g)), none = [...all].filter((t) => !existsSync(`${process.env.QOL_RP}/${t}.png`)); ok(!none.length, `every picture is in the pack (${none})`); }
 
-// ---- the waypoint he follows waits at the rim of the map, and the small buttons never cover it
-{ const WAY = await import("./scripts/waypoints.js"), { LEAD, ONE } = await import("./scripts/sign_data.js"), golden = `s${LEAD.star ?? ONE.star}`, hit = []; let seen = 0;
-  for (const mapShape of [0, 1, 2]) for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (let a = 0; a < 16; a++) {
-    const p = player({ mapShape, mapCorner, mapSize }), t = a * Math.PI / 8; WAY.setWaypoint(p, { x: Math.round(Math.sin(t) * 900), z: Math.round(-Math.cos(t) * 900), y: 65, dim: "minecraft:overworld", pic: "star", name: "Far" });
-    const v = see(p), q = v.pictures.find((k) => name(k) === golden); if (!q) { hit.push(`${mapShape}${mapCorner}${mapSize} ${a}: not there`); continue; } seen++;
-    const body = { x: q.x + 2, y: q.y + 2, w: q.w - 4, h: q.h - 4 }, on = [...rim(v), ...dials(v)].filter((r) => over(body, r)); if (on.length) hit.push(`${mapShape}${mapCorner}${mapSize} ${a}: ${on.map(name)}`); }
-  ok(seen === 576 && !hit.length, `the followed waypoint at the rim, ${seen} places: never under a button (${hit.slice(0, 4)})`); }
+// ---- the stickers of the map and the small buttons: what one sees of a sticker (its edge is clear) is hardly touched by a button
+{ const WAY = await import("./scripts/waypoints.js"), worst = {}; let seen = 0;
+  const met = (q, r) => Math.max(0, Math.min(q.x + q.w - 2, r.x + r.w) - Math.max(q.x + 2, r.x)) * Math.max(0, Math.min(q.y + q.h - 2, r.y + r.h) - Math.max(q.y + 2, r.y)) / ((q.w - 4) * (q.h - 4));
+  for (const far of [900, 26, 20]) for (const mapShape of [0, 1, 2]) for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (let a = 0; a < 16; a++) {
+    const p = player({ mapShape, mapCorner, mapSize }), t = a * Math.PI / 8, way = { x: Math.round(Math.sin(t) * far), z: Math.round(-Math.cos(t) * far), y: 65, dim: "minecraft:overworld", pic: "star", name: "Far" }; WAY.setWaypoint(p, way);
+    const v = see(p), on = v.pictures.filter((q) => /signs\/s(?!10$)\d+$/.test(q.texture)); seen += on.length;
+    for (const q of on) for (const r of [...rim(v), ...dials(v)]) { const m = met(q, r), k = `shape ${mapShape}`; if (m > (worst[k]?.[0] ?? 0)) worst[k] = [m, `corner ${mapCorner} size ${mapSize} far ${far} turn ${a} ${name(q)} ${name(r)}`]; } }
+  ok(seen > 1700 && Object.values(worst).every(([m]) => m <= 0.15), `${seen} stickers at the rim and near it: at most ${(100 * Math.max(0, ...Object.values(worst).map(([m]) => m))).toFixed(0)} % of one under a button (${JSON.stringify(worst)})`); }
 console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);

@@ -78,10 +78,12 @@ export function layOut(signs, at) {
     if (Math.abs(col) > hc || Math.abs(row) > hr) return [(Math.floor(s.x) - px) / zoom, (Math.floor(s.z) - pz) / zoom];
     return [col, row - (liftAt(lifts, row + hr, col + hc, hc * 2 + 1) ?? 0)];
   };
+  // The small square map draws more columns than its frame lets through: land that is there but not seen.
+  const onShow = (dx, dy) => insideShape(dx, dy, hc, hr, shape) && (giant || shape !== "square" || Math.abs(dx) * CELL_ASPECT <= hc);
   let lead = null, pointer = null;
   for (const s of signs) {
     let [dx, dy] = cell(s), pic = ONE[s.pic], far = false;
-    if (!insideShape(dx, dy, hc, hr, shape)) {
+    if (!onShow(dx, dy)) {
       if (s.lead || s.kind === "you") {
         const [ex, ey] = clampToShape(dx, dy, hc, hr, shape, 0.3);
         if (s.lead) { const k = Math.round(Math.atan2(dx * cw, -dy * ch) / (Math.PI / 8)) & 15; pointer = { pic: POINTER + k, x: ex * cw, y: ey * ch }; }

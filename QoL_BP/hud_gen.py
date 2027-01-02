@@ -460,6 +460,7 @@ PIN_KEYS = ((7, "\u00a7d\u00a79"), (6, "\u00a7d\u00a7b"))
 FULL_BTN, FULL_X, FULL_Y, FULL_PITCH = [24, 24], 124, 28, 26
 ZOOM_STEPS = [f"\u00a7b\u00a7{c}" for c in "abcde"]
 SUB, TITLE = "#hud_subtitle_text_string", "#hud_title_text_string"
+SQUARE = "\u00a7e\u00a72"  # the map is square
 
 
 def has(prop: str, token: str):
@@ -521,8 +522,13 @@ def map_button_place(corner: str, size_px: int):
     return anchor, [x, y]
 
 
-def rim_places(corner: str, size_px: int):
-    """Where zoom and hide lie, from the middle of the map. At the top: its two lower corners. At the bottom those belong to the hotbar: there its two outer ones, away from the compass."""
+def rim_places(corner: str, size_px: int, square: bool = False):
+    """Where zoom and hide lie, from the middle of the map. At the top: its two lower corners. At the bottom those belong to the hotbar: there its two outer ones, away from the compass.
+    A square map has land in its corners and the pointer of a waypoint: there they stand beside it, under the compass."""
+    if square:
+        beside, top = (size_px + COMPASS) / 2 + COMPASS_GAP, (COMPASS - size_px) / 2
+        first = top + (MAP_BTN + MINI_BTN[1]) / 2
+        return [[beside if corner[1] == "l" else -beside, y] for y in (first, first + MINI_BTN[1])]
     x, y = size_px / 2 - 3, size_px / 2 - 5
     left = -(x - 1) if corner[1] == "l" else -x     # a map at the left edge of the screen: the sign stays on it
     if corner[0] == "t":
@@ -592,7 +598,7 @@ def add_buttons(d, ctrl):
     full("opt", MAP_KEYS[0][1], MAP_KEYS[0][0], 0, [("menu/options", 18, None)], f"\u00a7d\u00a7{MAP_KEYS[0][1]}")
 
 
-    # Zoom and hide sit on two corners of the square round the map, where a round one leaves room: no plates, no column. Every corner and size shows the same buttons.
+    # Zoom and hide sit on two corners of the square round the map, where a round one leaves room, and beside a square one: no plates. Every corner and size shows the same buttons.
     small = [(f"qol_rim_zoom_{i + 1}", ZOOM_SIGN, tok, False) for i, tok in enumerate(ZOOM_STEPS)]
     for kind, signs, keys, shadow in (("zoom", small, ZOOM_KEYS, None), ("hide", [("qol_rim_hide", HIDE_SIGN, None, False)], HIDE_KEYS, None),
                                       ("show", [("qol_sign_map", MINI_BTN, "\u00a7d\u00a7c", True)], SHOW_KEYS, 22)):
@@ -608,13 +614,15 @@ def add_buttons(d, ctrl):
     for c in CORNERS:
         anchor, _, _, code_c = CORNERS[c]
         for sz_code, (size_px, _) in SIZES.items():
-            add(f"qol_mini_signs_{c}_{sz_code}", {
-                "type": "panel", "size": [size_px, size_px], "layer": 0, "anchor_from": anchor, "anchor_to": anchor,
-                "offset": list(CORNERS[c][1:3]),
-                "controls": [{f"{kind}_{slot}@hud.qol_mini_{kind}_k{slot}": {"offset": at}}
-                             for kind, keys, at in zip(("zoom", "hide"), (ZOOM_KEYS, HIDE_KEYS), rim_places(c, size_px)) for slot, _ in keys],
-                "bindings": contains_binding(TITLE, f"qolmap{code_c}{sz_code}"),
-            })
+            for square in (False, True):
+                shape = has(SUB, SQUARE) if square else f"(({SUB} - '{SQUARE}') = {SUB})"
+                add(f"qol_mini_signs_{c}_{sz_code}{'_sq' if square else ''}", {
+                    "type": "panel", "size": [size_px, size_px], "layer": 0, "anchor_from": anchor, "anchor_to": anchor,
+                    "offset": list(CORNERS[c][1:3]),
+                    "controls": [{f"{kind}_{slot}@hud.qol_mini_{kind}_k{slot}": {"offset": at}}
+                                 for kind, keys, at in zip(("zoom", "hide"), (ZOOM_KEYS, HIDE_KEYS), rim_places(c, size_px, square)) for slot, _ in keys],
+                    "bindings": visible_when(has(TITLE, f"qolmap{code_c}{sz_code}"), shape),
+                })
         # Hidden: the one thing left of the map, in its corner: a small compass.
         side, edge = (1 if "left" in anchor else -1), (1 if "top" in anchor else -1)
         add(f"qol_mini_back_{c}", {
