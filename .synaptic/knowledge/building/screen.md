@@ -131,7 +131,7 @@ P
 - A mark held at the rim sits .72 in and one cell further inwards: rounded without that, it fell outside the round map, because the cells are not square.
 - **Round/hex minimap vertical blank-row shift:** Bedrock omits trailing blank rows when centering label text, shifting round maps ~2.5 px (1.1 UI px) down inside the ring while square and Huge maps stay centered. Shift round/hex `map_clip` grids up (`-1.081` on `c`, `-1.092` `m`, `-1.040` `l`) and keep square (`map_clip_sq`) and Huge at `0`.
 - **Single-copy readout + `§h§1..8` plates:** removing the 4-copy faux-bold overlap (`BAR_SCALE = 0.58`, `line_padding = 1`) keeps coordinates crisp over terrain; `hud.js` emits `§h§1..8` for the bottom-right line count to pick one of 8 fixed `qol_pill_bg` translucent plates.
-- A cell of our map is not square on the phone: 1.195 to 1, measured on Android with `line_padding: -1` in the grid (as of 2.68). The scales in `hud_gen.py` allow for it, and so must whatever has to come out round or square.
+- A cell of our map is not square on the phone: 11 wide to 9 high, 1.222 to 1 with `line_padding: -1`, counted on captures of a phone in 2027-01 ([how the letters lie](map-letters.md)). The 1.195 of 2.68, still in `hud_gen.py` and `map.js`, is a little short: at the edge of the Full Map a sign lies up to 2 units off. The scales in `hud_gen.py` allow for it, and so must whatever has to come out round or square.
 
 **The phone**
 - It copies no text out of a form or the chat, and hides the log files. What he must send me goes into a QR picture: `diag_qr.js`.
