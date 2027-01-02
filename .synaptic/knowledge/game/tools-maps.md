@@ -8,7 +8,7 @@ tags: [game, maps, menu]
 
 # Tools, maps and menus
 
-The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four tabs**, 2.66.0: Play, Map, Settings, World & Cheats): **Pack Menu** item (`qol:mod_menu`, paper + stick, given once on first spawn, in the ninth slot when free): use = quick wheel, sneak + use = whole menu; or `/qol:menu`, `/qol:wheel`. Look down or up + sneak is off by default. Compass: shows or hides the minimap. The clock does nothing of ours. Zoo & Diagnostics: World & Cheats, `/qol:zoo`, or `/qol:diag`. Old notes that say "Beta > ..." now mean Settings or World & Cheats.
+The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four tabs**, 2.66.0: Play, Map, Settings, World & Cheats): **Pack Menu** item (`qol:mod_menu`, paper + stick, given once on first spawn, in the ninth slot when free): use = quick wheel, sneak + use = whole menu; or `/qol:menu`, `/qol:wheel`. Look down or up + sneak is off by default. Compass: shows or hides the minimap. The clock does nothing of ours. The zoo's page: World & Cheats, `/qol:zoo`; its diagnostics behind Repair & Diagnostics, or `/qol:diag`. Old notes that say "Beta > ..." now mean Settings or World & Cheats.
 
 ## True-color Rei + Terraria Scanner minimap & menus (2.58.0)
 

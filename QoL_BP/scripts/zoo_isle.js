@@ -83,7 +83,7 @@ export function isleEnter(player, i, goal = {}, done = () => {}) {
 export function askFirst(p, i, goal, go, back) {
   if (!i.ask || p.dimension.id === i.dim) return go();
   const first = isBuilt(i) ? "" : "\n§eThis is the first visit: it is built first, which takes a minute or two. You stay here until you can stand there.";
-  showShelf(p, `Go to ${i.title}?`, `§f${goal.title ?? i.title}§r\n§7${i.ask}\nYour way back: §f${isZoo(p.dimension.id) ? "Zoo Map > Back to Where You Were" : "Leave Zoo, in the wheel or the menu"}§7.${first}`, [[`§a§lGo There`, i.icon, go]], back, (e) => warnOnce("isle-ask", e));
+  showShelf(p, `Go to ${i.title}?`, `§f${goal.title ?? i.title}§r\n§7${i.ask}\nYour way back: §f${isZoo(p.dimension.id) ? "Zoo Map > Back to Where You Were" : "Leave Zoo, in the wheel or the menu"}§7.${first}`, [[`§a§lGo There`, goal.icon ?? i.icon, go]], back, (e) => warnOnce("isle-ask", e));
   return true;
 }
 export const askTests = (p, goal, go, back) => askFirst(p, TESTS, goal, go, back);

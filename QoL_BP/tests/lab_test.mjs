@@ -83,7 +83,7 @@ X.initLab();
 const tend = globalThis.__intervals.at(-1)[0];
 const boards = () => w.getEntities({ type: X.BOARD }), samples = () => w.getEntities({ type: X.SAMPLE }), herd = () => w.getEntities({ tags: ["qolzoo_lab"] }).filter((e) => e.typeId !== X.BOARD && e.typeId !== X.SAMPLE), bushes = () => beds.filter((s) => w.getBlock(s).typeId === X.BUSH).length;
 tend(); ok(!boards().length, "nobody in the hall, nothing hung");
-ok(!X.startTest(p) && /Zoo Map > Tests/.test(p.msgs.at(-1)), "it does not start from elsewhere");
+ok(!X.startTest(p) && /Zoo Map > Test Hall/.test(p.msgs.at(-1)), "it does not start from elsewhere");
 p.location = { ...B.stand }; tend(); tend();
 ok(boards().length === SLOTS && boards().every((e) => e.rot.y === 180 && e.tags.has("qolzoo_lab")) && boards().filter((e) => e.location.y > F).length === 16, "somebody in: seventeen things hang once, facing the spot, and the live one waits below");
 ok(!/qolzoo_lab/.test(readFileSync("./scripts/zoo.js", "utf8")), "the tag is not among those the main island keeps: an old board there goes");

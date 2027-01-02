@@ -4,9 +4,9 @@ import { world, system } from "@minecraft/server";
 import { DESK, HANG, MUSEUM_DIM, WALL } from "./zoo_museum.js";
 import { ZOO } from "./zoo_data.js";
 import { planIn } from "./zoo.js";
-import { ISLES, isle, isZoo } from "./zoo_isles.js";
+import { doors, isle, isZoo } from "./zoo_isles.js";
 import { askFirst, backOf, goBack, travel } from "./zoo_isle.js";
-import { goalIn, goalOf, houses, placeName, placesOf, setGoal, there, usePlan } from "./zoo_guide.js";
+import { doorAt, doorGoal, goalIn, goalOf, houses, placeName, placesOf, setGoal, square, there, usePlan } from "./zoo_guide.js";
 import { showShelf } from "./forms.js";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
@@ -63,21 +63,30 @@ function goalsPage(p, title, goals, back) {
   const again = () => goalsPage(p, title, goals, back);
   shelf(p, title, "§7Choose, and you are there.", goals.map((g) => [`§f${fit(g.title)}`, iconOf(g.ids) ?? g.icon, () => visit(p, g, again)]), back);
 }
-/** One island: its places. The museum: its three houses, and in each the rooms. */
+/** The houses of the museum for a menu: name, picture, and the page of its rooms. */
+export const houseDoors = () => houses().map((h) => ({ title: h.title, scenes: h.goals.length - 1, icon: iconOf(h.goals[1]?.ids ?? []) ?? h.icon, open: (p, back) => goalsPage(p, h.title, h.goals, back) }));
+/** One island: its places. The museum: its square (from outside Go to the Zoo leads there) and its three houses, and in each the rooms. */
 function openIsle(p, i, back) {
   const again = () => openIsle(p, i, back);
-  if (i.plan) return shelf(p, i.title, "§7Which house?", houses().map((h) => [`§f${fit(h.title)}\n${many(h.goals.length - 1, "scenes")}`, iconOf(h.goals[1].ids) ?? h.icon, () => goalsPage(p, h.title, h.goals, again)]), back);
+  if (i.plan) return shelf(p, i.title, "§7Which house?", [...(isZoo(p.dimension.id) ? [["§fMuseum\nSquare", i.icon, () => visit(p, square(), again)]] : []), ...houseDoors().map((h) => [`§f${fit(h.title)}\n${many(h.scenes, "scenes")}`, h.icon, () => h.open(p, again)])], back);
   return goalsPage(p, i.title, placesOf(i), back);
 }
 const DIMS = { "minecraft:overworld": "the Overworld", "minecraft:nether": "the Nether", "minecraft:the_end": "the End", "qol:mars": "Mars" };
 const whereIs = (at) => (isZoo(at.d) ? placeName(at.x, at.y, at.z, at.d) : DIMS[at.d] ?? "outside");
-/** Zoo Map: the islands first, then what the chosen one holds. The same from the wall, the wheel and the menu. */
+/** Through a door of Zoo Map: to the place behind it, or to the page of its island. */
+export function openDoor(p, d, back) { const g = doorGoal(d); if (g) visit(p, g, back); else openIsle(p, isle(d.isle), back); }
+export const openSquare = (p, back) => visit(p, square(), back);
+export const hereIs = (p) => whereIs({ d: p.dimension.id, ...p.location });
+export const doorOf = (p) => doorAt(p.location.x, p.location.y, p.location.z, p.dimension.id)?.key;
+/** The way back to the island he came from, if there is one. */
+export const wayBack = (p) => { const from = backOf(p); return from && (() => goBack(p, (why) => { if (!why) say(p, `§aBack again: §f${whereIs(from)}`); })); };
+/** Zoo Map: the doors first (zoo_isles.js), then what the chosen one holds. The same from the wall, the wheel and the menu. */
 export function openGuide(p, back) {
-  const l = p.location, now = goalOf(p.id), from = backOf(p), again = () => openGuide(p, back);
-  const body = `§fYou are here: §e${isZoo(p.dimension.id) ? placeName(l.x, l.y, l.z, p.dimension.id) : whereIs({ d: p.dimension.id })}${from ? `\n§fYou came from: §e${whereIs(from)}` : ""}${now ? `\n§fOn your way to: §e${now.title}` : ""}`;
+  const now = goalOf(p.id), from = backOf(p), here = doorOf(p), again = () => openGuide(p, back);
+  const body = `§fYou are here: §e${hereIs(p)}${from ? `\n§fYou came from: §e${whereIs(from)}` : ""}${now ? `\n§fOn your way to: §e${now.title}` : ""}`;
   shelf(p, "Zoo Map", body, [
-    ...ISLES.map((i) => (i.dim === p.dimension.id ? [`§a● ${i.title}\nyou are here`, i.icon, () => openIsle(p, i, again)] : [`§f${i.title}\n§7${i.short}`, i.icon, () => openIsle(p, i, again)])),
-    ...(from ? [["§bBack to Where\nYou Were", "waypoint", () => goBack(p, (why) => { if (!why) say(p, `§aBack again: §f${whereIs(from)}`); })]] : []),
+    ...doors().map((d) => [d.key === here ? `§a● ${d.title}\nyou are here` : `§f${d.title}\n§7${d.short}`, d.icon, () => openDoor(p, d, again)]),
+    ...(from ? [["§bBack to Where\nYou Were", "waypoint", wayBack(p)]] : []),
     ...(now ? [["§fStop\nLeading Me", "reset", () => { setGoal(p.id); say(p, "§7No goal any more."); }]] : []),
   ], back);
 }

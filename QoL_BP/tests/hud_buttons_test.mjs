@@ -197,9 +197,10 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
   ok(!bad.length, `the wheel: edges in line, equal gaps, the hub in the very middle, every key with its lit and pressed look (${bad})`); }
 
 // ---- every wheel in every state: no empty place, nothing twice, a way out in the same place, and words that fit with the game's own letters
-{ const W = (t) => [...t.replace(/§./g, "")].reduce((n, c) => n + ("i.,:;|!'".includes(c) ? 2 : c === "l" ? 3 : " tI[]".includes(c) ? 4 : "fk".includes(c) ? 5 : 6), 0), bad = [], word = (b) => b.replace(/^§w.§r/, "").split("\n")[0].replace(/ ?§aON/, "");
+{ (await import("./scripts/zoo_guide.js")).usePlan((await import("./scripts/zoo.js")).planIn);
+  const W = (t) => [...t.replace(/§./g, "")].reduce((n, c) => n + ("i.,:;|!'".includes(c) ? 2 : c === "l" ? 3 : " tI[]".includes(c) ? 4 : "fk".includes(c) ? 5 : 6), 0), bad = [], word = (b) => b.replace(/^§w.§r/, "").split("\n")[0].replace(/ ?§aON/, "");
   const room = (i) => Object.values(form[`qol_wheel_content_${i}`].controls.find((c) => c.slot_label))[0], seen = {}; let n = 0;
-  for (const cfg of [{ mapView: 0 }, { mapView: 1, mapProjection: 1, mapCorner: 3, menuItem: true }, { mapView: 2, mapCorner: 2, mapSize: 1, mobHp: 0 }, { minimap: false, giantMap: true, treeCap: false, mobHp: 1, profile: "clean" }]) for (const dim of [undefined, "qol:zoo", "qol:mars", "minecraft:nether"]) for (const door of ["", "World & Cheats", "Map Options", "Gear & Tools"]) {
+  for (const cfg of [{ mapView: 0 }, { mapView: 1, mapProjection: 1, mapCorner: 3, menuItem: true }, { mapView: 2, mapCorner: 2, mapSize: 1, mobHp: 0 }, { minimap: false, giantMap: true, treeCap: false, mobHp: 1, profile: "clean" }]) for (const dim of [undefined, "qol:zoo", "qol:mars", "minecraft:nether"]) for (const door of ["", "World & Cheats", "Map Options", "Gear & Tools", ...(dim === "qol:zoo" ? ["Zoo Map"] : [])]) {
     const p = player({ cfg: { minimap: true, ...cfg } }), shut = () => ({ canceled: true, cancelationReason: "UserClosed" }); if (dim) p.dimension = Object.assign(Object.create(p.dimension), { id: dim });
     fresh(); globalThis.__answers = [...(door ? [(f) => ({ canceled: false, selection: f.buttons.findIndex((b) => b.includes(door)) })] : []), shut]; MENU.openQuickWheel(p); await tick(8);
     const f = globalThis.__shown.at(-1), name = `${door || "root"} ${dim ?? ""} ${JSON.stringify(cfg)}`; n++;
@@ -209,7 +210,7 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
     if (f.body.includes("\n") || W(f.body) * 0.75 > 262 || W(f.title) > 262) bad.push(f.body);
     for (const b of f.buttons.slice(0, 10)) { const L = room(b[2]), lines = b.slice(5).split("\n"); if (lines.length > 2 || lines.some((l) => W(l) * L.font_scale_factor > L.size[0])) bad.push(b); if (/^§w\d§r\d/.test(b)) bad.push(`digit first ${b}`); (seen[word(b)] ??= new Set()).add(door || "root"); } }
   const twice = Object.entries(seen).filter(([k, v]) => v.size > 1 && !["Minimap", "Full Map", "Close Map", "More"].includes(k)).map(([k]) => k);
-  ok(!bad.length && n === 64, `${n} wheels: ten things to do in each and none empty or cut (${bad.slice(0, 4)})`);
+  ok(!bad.length && n === 68, `${n} wheels: ten things to do in each and none empty or cut (${bad.slice(0, 4)})`);
   ok(!twice.length, `no thing is in two wheels, but the map's two (${twice})`); }
 
 // ---- the keys in the middle of the wheel stay in it
