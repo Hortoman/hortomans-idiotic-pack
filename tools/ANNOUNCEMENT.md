@@ -1,32 +1,27 @@
-# 2.111.0
-**The zoo is four islands now, and the museum is new.** You start with less to load and less to walk past. Nobody has seen it in the game yet.
+# 2.113.0
+**The map is something you can use now, with one thumb.** Nobody has seen it in the game yet.
 
 ## The big things
-- **Museum**. 24 scenes in three houses, each with the best bodies of one animal, larger and facing you. *Try:* Zoo Map > Museum.
-- **Pantheon**. 106 bodies of the pack side by side, still, each with a button to say where you would keep it. *Try:* Zoo Map > Tests.
-- **Games**. Race track, arena and jumping ruins have their own island. *Try:* Zoo Map > Games.
+- **Move the Full Map**. Stand still and drag a finger over it. The cross is where you look, your own sign is where you stand. The target button, or one step, brings you back. *Try:* open the Full Map and drag.
+- **Two buttons at the minimap**, on a phone. The magnifier changes the zoom, the other hides the map. Hidden, a map button stays in the corner to bring it back. *Try:* tap them under the compass.
+- **A map that remembers**. Land you have been near stays on the map until the world is closed. Before, it forgot it after half a minute and the wide zooms were mostly black.
+- **Far, a fifth zoom**. 648 blocks wide on the Full Map. The five are Close, Near, Middle, Wide and Far; the zoom you had stays as it was.
 
 ## Smaller things
-- **Nature**. The old island keeps the land, the living animals and the gates.
-- **Rusting iron**. Its 32 blocks came with 2.110.0, but the game refused them. Now they are there.
-- **Zoo Map**. It starts with the four islands and brings you back to where you were.
-- **Three old bodies left**. The first Therizinosaurus, Baryonyx and solifuge. The newer ones take their place.
-- **Alien settlers**. They stay near their houses (Mars and its towns in the zoo) and go home at night. They strayed before and none came back to bed.
+- **One life bar**. No mob, boss or mount shows its life in two places. The plate at the top stands a little lower, below a boss's own bar.
+- **Woods look like woods** on the wide zooms, slopes no longer look steeper the farther out you are, and pins are white crosses you can find.
+- **The Full Map says how wide it is**, in blocks.
 
 ## Good to know
-- **Close your world and open it once** after the update, or the new islands are not there.
-- The zoo rebuilds itself once. Blocks you placed on it are cleared. Records, marks and your way home stay.
-- An old Therizinosaurus, Baryonyx or solifuge in your world becomes the new one, with its name and its share of health. A tamed solifuge stays yours. The new Therizinosaurus and Baryonyx have no young.
-- Spawn eggs of the first Therizinosaurus and the first Baryonyx disappear from chests. So do eggs of the redrawn solifuge.
-- Settlers already living in your world stay as they were. Only new ones keep to their houses.
+- The two buttons use hotbar slots 7 and 6, only while those are empty. With something in both, the minimap looks as before. An empty slot 6 or 7 cannot be chosen as an empty hand meanwhile. Settings > Controls & HUD turns the buttons off.
+- With a mouse the map moves the same way: stand still and look round.
+- While you drag, your character turns on the spot; closing the map turns you back. Settings has a switch for that too.
+- Black on the map means you have not been there. Nothing is guessed.
+- In the Nether nothing is remembered: only the land round you is drawn.
 
 ## Technical details
 **Tested, and how**
-- Mock tests: all pass but `nyar_test` and `ares_test`, which fail the same way without these changes on the Mac they ran on.
-- Official server: the settlers, the four islands on a world that had the old zoo, and an old solifuge that changed. A saved Therizinosaurus or Baryonyx changing was only tried in the mock tests.
-- In the game: nothing.
+- Mock tests. The map also on the official server: a turn of the view moves it, closing gives the view back, and 289 of 289 remembered points were the real land. Not in the game.
 
 **If you work on the pack, you may run into this**
-- New dimensions `qol:museum`, `qol:games` and `qol:tests`. Nature is still `qol:zoo`.
-- A body that leaves the pack goes through `heirs.js`: see `.synaptic/knowledge/building/kept-designs.md`.
-- `QoL_BP/make_pantheon.py` runs last, after any change to a model or a sheet.
+- New: `map_zoom.js`, `map_memory.js`, `map_pan.js`, `make_map_buttons.py`. The HUD file is made by `hud_gen.py`.
