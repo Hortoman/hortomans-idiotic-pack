@@ -215,7 +215,7 @@ function pointerTokenIdx(cfg, isSlice, curArrow) {
 }
 
 function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
-  const showCompass = !isSlice && !giant && cfg.mapCompass !== false;
+  const showCompass = !giant && cfg.mapCompass !== false;
   const style = cfg.mapFrameStyle ?? 0;
   arrowLast.set(id, pointerTokenIdx(cfg, isSlice, curArrow));
   compassLast.set(id, showCompass ? curArrow : -1);
@@ -410,7 +410,7 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !isSlice && !giant && cfg.mapCompass !== false, zoomable: surface, away });
+  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !giant && cfg.mapCompass !== false, zoomable: surface, away });
   const buttonsChanged = (hudBtnLast.get(id) ?? "") !== wantHudBtn;
   hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;
@@ -418,6 +418,9 @@ function drawTick(player, tick, roster) {
   if (!(cfg.minimap || giant)) {
     lastMode.set(id, mode);
     if (shapeLast.get(id) !== -1 || arrowLast.get(id) !== -1 || bezelLast.get(id) !== -1) clearMapTokens(id);
+    // Hidden by himself: the compass stays, small, and brings the map back (hud_buttons.js sends its code with the button's).
+    if (!/[EFG]/.test(wantHudBtn) || !/c/.test(wantHudBtn)) compassLast.set(id, -1);
+    else if (tick % 2 === 0 || (compassLast.get(id) ?? -1) < 0) compassLast.set(id, arrowIndex(player));
     const bar = composeBar("", player, tick, "TR", "0");
     if (bar || wantHudBtn) {
       shown.add(id);
@@ -446,15 +449,15 @@ function drawTick(player, tick, roster) {
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
     (bezelLast.get(id) ?? -1) !== wantBezel ||
     (engineLast.get(id) ?? "") !== activeEngine ||
-    ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
+    ((compassLast.get(id) ?? -1) >= 0) !== (!giant && cfg.mapCompass !== false);
   const wantArrow = pointerTokenIdx(cfg, still, curArrow);
-  const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;
+  const wantCompass = !giant && cfg.mapCompass !== false ? curArrow : -1;
   const turned = wantArrow !== (arrowLast.get(id) ?? -1) || wantCompass !== (compassLast.get(id) ?? -1);
 
   if (panned) panDue.add(id);
   const modeChanged = lastMode.get(id) !== mode;
   const dirtyIdiot = idiotDirty(id);
-  const rotationDue = !still && turned && tick - prevRot >= 2;
+  const rotationDue = turned && tick - prevRot >= 2;
   const needFull = modeChanged || visualChanged || awayLast.get(id) !== away ||
     ((moved || panned || panDue.has(id) || (planned && dungeonStale(player, giant && !isSlice))) && tick - prevGrid >= pace(id)) ||
     (!rotationDue && ((planeBusy(id) && tick - prevGrid >= 4) ||
@@ -465,12 +468,12 @@ function drawTick(player, tick, roster) {
     if ((dirtyIdiot || rotationDue || buttonsChanged) && lt) {
       const info = mapPrefixAndShape(cfg, giant);
       const ctxBase = lastCtxBase.get(id) ?? { modeLabel: "", hostiles: 0, detector: null };
-      if (!still) setMapTokens(id, cfg, giant, false, info.shapeIdx, curArrow);
+      setMapTokens(id, cfg, giant, still, activeShapeIdx, curArrow);
       const ctx = withNote(contextLines(player, cfg, ctxBase.modeLabel, ctxBase.hostiles, ctxBase.detector, roster && otherPlayersInDim(player, roster)), cfg, ctxBase.note);
       const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
       try {
         send(out, id, tick, lt.text, TITLE_OPTS, bar);
-        if (!still && turned) lastRotTick.set(id, tick);
+        if (turned) lastRotTick.set(id, tick);
       } catch (e) { warnOnce("map-rot", e); }
     } else {
       advancePlane(id);

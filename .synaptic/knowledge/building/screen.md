@@ -18,7 +18,7 @@ What is on it today and why: [tools, maps and menus](../game/tools-maps.md). Thi
 | a page of pictures with a line under each, from a script of its own | `showShelf` in `scripts/forms.js`: up to 32 cards, four in a row, Back small in its fixed place (the frame of the mob pages) | nothing | `zoo_ways_test` |
 | a key of the quick wheel | `scripts/wheel.js` for what it does, `make_wheel.py` for how it looks | `uv run --with pillow python QoL_BP/make_wheel.py` | `hud_buttons_test` |
 | a value or a picture on the game screen | `scripts/hud.js` sends, `hud_gen.py` draws | `python3 QoL_BP/hud_gen.py` | `hud_buttons_test`, `minimap_ux_test` |
-| a button on the game screen | the same two: [how a button reaches a script](hud-buttons.md) | the same | the same |
+| a button on the game screen | the same two: [how a button reaches a script](hud-buttons.md); its sign `make_map_buttons.py` | the same | the same, and `map_buttons_test` |
 | the frame of a form | `QoL_RP/ui/server_form.json`, by hand except the wheel | nothing | `client_lint`; then the phone |
 
 ## A page or a card of the menu
