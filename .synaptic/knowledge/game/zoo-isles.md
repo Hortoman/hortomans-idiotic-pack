@@ -2,7 +2,7 @@
 description: "The zoo in islands: what an island is, how to add one, the Tests island with its hall and the Pantheon, how one travels and how the menus follow"
 type: note
 status: active
-updated: "2027-01-01"
+updated: "2027-01-02"
 tags: [zoo, island, pantheon, menu]
 ---
 
@@ -23,6 +23,17 @@ First read [the spirit of the zoo](zoo-spirit.md). In the pack since 2.111.0, mo
 - **Built on the first visit,** floor first, the piece somebody waits for before the others; he stays where he is until he can stand there. Built anew when its list of blocks is another one. With nobody on it nothing is held in memory, so never two islands at once for one player.
 - **Each trip loads the land at its own end** (`tripHold` in `zoo.js`, three slots over all islands, let go five seconds after that trip). One name for all of them failed on the official server: the next trip within five seconds never arrived. Every new way to travel takes its land there.
 - **What a player built on an island is cleared when it is built anew,** on the main island too (it always was). Nobody is told beforehand, only the button Rebuild This Island says so.
+
+## The light
+Seen on a phone (2.113.0): in the museum and parts of Nature one saw nothing. **Every lamp planned was there** (official server, 2012 of 2012). They hung in one row under high ceilings, and light loses one level a block: 7 to 9 of 15 arrived at the animals, a fifth of the light, while their visitor stood at 12 to 15. The stair from Nature's plaza down to the living animals had no lamp at all: 0, day and night.
+- **The lamps are a list of their own** (`zoo_lamps.js`), laid over an island once it stands. They are not in its list of fills, so a new lamp never makes an island be built anew: a world that exists gets it on the next visit, piece by piece, and nothing is cleared.
+- **Every row leaves alone what is not its own:** ` keep` (air only) or ` replace <block>`. Something somebody built there stays. A lamp taken out of the list stays in the worlds that have it, unless a row ` replace`s it.
+- **First the lamp of the house** (sea lantern in the hall, froglight among the insects, shroomlight with the gods) in the posts and the low edge of each scene; **then unseen light** (`light_block`) just over head height and over each animal. No light is drawn on the figures themselves, no night vision.
+- **The limits are in `tests/light_test.mjs`:** animals 12, walks 10, cavern and sewer 8 (dark on purpose), ways by night 7. They count lamps only, so they hold at any hour. It works the light out from the blocks and is held against answers of the official server. `SHOW=1` prints the darkest places. A new house, scene or way that is too dark fails there: give it its lamps in `zoo_lamps.js`.
+- **A figure whose own point lies in a block gets no light from that place** (level 0). Fourteen bodies of the Pantheon and the fallen Idiot did; a half block lies there now (`hollowed`). Whether the game samples the light at that point is not proved.
+- **Look:** `uv run --with numpy --with pillow --with scipy python tools/light_view.py OUT.png`: before and after by night, and the plan of each house with its levels. Drawn with the brightness curve known for the game; how a phone shows it only the game can say.
+- **On the official server** (1.26.71.1, a museum and a Nature built by 2.113.0, opened with the lamps): nothing was built anew; the museum had all its lamps 6 seconds after one stood there, Nature after 11. All 6,170 lamps in place but five spots where wool had been put: wool, chest and what was in it stayed. Of 3,444 places asked by day and by night, 24 by day and 23 by night were one to three levels darker than worked out, none lighter. Games and Tests, built new: every lamp, and the levels as worked out.
+- **Left as it was:** the test hall, so that tests can be compared with older ones.
 
 ## Why Tests is a dimension of its own (`qol:tests`)
 Round the zoo four endless lands are laid as people walk; a far place in `qol:zoo` would be buried by them and they hold people back while they work. In a dimension of its own nothing steps aside, and the hall keeps its coordinates. A world that exists must be closed and opened once after the update: until then the menu says so and nobody is moved.

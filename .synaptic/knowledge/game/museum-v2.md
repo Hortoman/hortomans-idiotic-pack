@@ -2,7 +2,7 @@
 description: "The zoo's museum as an island of its own: three houses, 24 scenes of the best bodies. Who hangs there, how a scene is made, measured and added"
 type: note
 status: active
-updated: "2027-01-01"
+updated: "2027-01-02"
 tags: [zoo, museum, island]
 ---
 
@@ -34,6 +34,7 @@ The island `qol:museum` (`zoo_museum.js`): three houses on one lawn, all doors o
 | The star looks at the visitor | within 45 degrees, from the way he comes and from the middle of the scene, the worse counts |
 | Nobody in the room turns his back | 90 degrees at most |
 | Feet on the ground, in the pose and in the moves | 0.1 block |
+| Light on each animal and its sign, by day and by night | 12 of 15, signs 10 (`tests/light_test.mjs`; [how it is lit](zoo-isles.md#the-light)) |
 | Air round each animal in all its moves | no wall, lid or neighbour touched; 2 blocks on every side for the largest |
 
 - **The room is made for the animal, not the animal for the room.** What does not fit gets a longer room or a calmer pose.
