@@ -12,7 +12,7 @@ import { attack as grabAttack, sting as scorpionSting, SCORPION, AMBLY, URO } fr
 import { spray, sprayStep, wildSprayStep } from "./whips.js";
 import { timed } from "./ruler.js";
 import { GIGA, openWings, glideStep, gliding, callOut, mend, drift } from "./gigatitan.js";
-import { PHOENIX, PHOENIX_REINS, flapKey, gape, snap, bite, aloft, phoenixStep, mendPhoenix } from "./phoenix_ride.js";
+import { PHOENIX, PHOENIX_REINS, lately, riding, seat, flapKey, gape, snap, bite, aloft, phoenixStep, mendPhoenix } from "./phoenix_ride.js";
 
 export const MEATS = new Set(["beef", "porkchop", "chicken", "mutton", "rabbit"].map((n) => `minecraft:${n}`));
 export const FEEDS = 3, STILL = 0.3, FEED_GAP = 60, FOCUS = 100;
@@ -251,7 +251,7 @@ export function boost(m, p) {
 const jumped = new Set();
 export function onJump(e) {
   if (String(e.button) !== "Jump") return;
-  const m = mountOf(e.player), down = String(e.newButtonState) === "Pressed";
+  const down = String(e.newButtonState) === "Pressed"; let m = mountOf(e.player); if (down && !m) { const b = lately(e.player); if (b && seat(b, e.player)) m = b; }
   if (!down || MOUNTS[m?.typeId]?.flaps) { if (!down) flapKey(m, e.player, false); else if (tamed(m)) flapKey(m, e.player, true); return; }
   if (MOUNTS[m?.typeId]?.wings) { if (tamed(m) && m.isOnGround === false && !m.isInWater) openWings(m, e.player); return; }
   if (!MOUNTS[m?.typeId]?.jumps || !tamed(m) || m.isOnGround !== false || jumped.has(m.id)) return;
@@ -260,7 +260,7 @@ export function onJump(e) {
   try { m.addEffect("speed", 20, { amplifier: 3, showParticles: false }); } catch { /* */ }
 }
 export function landStep() {
-  for (const p of world.getAllPlayers()) { const m = mountOf(p); if (m && jumped.has(m.id) && m.isOnGround !== false) jumped.delete(m.id); }
+  for (const p of world.getAllPlayers()) { const m = mountOf(p); if (m?.typeId === PHOENIX) riding(p, m); if (m && jumped.has(m.id) && m.isOnGround !== false) jumped.delete(m.id); }
 }
 export function lunge(m, dir) {
   const now = system.currentTick;

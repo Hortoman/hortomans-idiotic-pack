@@ -36,6 +36,9 @@ The pack uses `@minecraft/server` 2.6.0 (since 2.110.0) and `server-ui` 2.0.0, e
 - **A cactus breaks when a solid block stands beside it**, also in a scene of the museum: `museum_test` looks.
 - **A full block of ours carries no redstone** unless it says `minecraft:redstone_conductivity` with `redstone_conductor: true` (Microsoft's default is false): a lever on it does not reach the lamp behind. He found it in the factory (2027-01-02).
 - **Two mobs that a script puts nearer than their boxes are wide are pushed apart by the game every tick.** Pulling them back makes them shake. Make them unpushable for that time (`qol:close` and `qol:loose` in `evil_skeleton.json`), and put nobody back who is less than .3 off.
+- **A mob spawned and turned afterwards swings its trunk round about half a second later,** in front of everybody. Give `initialRotation` at the spawn (`born` in `boss_kit.js`). Seen in his film of Ares (2027-01-02); the cure is not yet seen.
+- **On a phone, jump can get the rider off a mount that does not say it can jump** (the Black Phoenix, 2027-01-02). `can_power_jump` and `horse.jump_strength` in the tamed group; `phoenix_ride.js` also sets him back.
+- **A HUD button moves the hand for a moment.** Whatever asks "what is in his hand" in that tick gets the empty slot: judge by the slot the hand came from (`readPress`), and wait until it is back before using the thing (`pressAbility`).
 - Blocks that age: a custom component with random ticks; the waxed twin has no component and costs nothing (`iron.js`).
 
 - To put a costume on a vanilla mob: your own entity copying the vanilla files, plus a second geometry and render controller with the same bone names and pivots, so the vanilla animations move both. Mock only so far.
