@@ -18,7 +18,7 @@ He asked for this page (2026-12-30): "Condense and clean up the 'spirit of the z
 3. **Amenities**: do something with them. Swim, fly and climb on Nature; race, fight and jump on [Games](zoo-isles.md). Every other body of the pack stands in the Pantheon on Tests, to compare.
 
 **Sacred**
-- **The layout of Nature.** Its plaza at 0 0, avenues on the axes, the road round it. (Until layout 26 the hub with its four museum wings stood there, and was sacred. It moved because one building for everything made the zoo slow to build and its rooms small: **his yes is still wanted.**)
+- **The layout of Nature.** Its plaza at 0 0, avenues on the axes, the road round it. (Until layout 26 the hub with its four museum wings stood there, and was sacred. It moved because one building for everything made the zoo slow to build and its rooms small: it went out in 2.111.0 before he had seen it, so **his yes is still wanted.**)
 - **Growth.** Everything grows in its own direction and never into another's. Museum: a house at its far end. Safari: 32 rooms on four levels under the plaza. New amenities of Nature: the eight numbered plots, all free. **A slot, a plot is a number with a fixed place: never renumber, never move.**
 - **One purpose an island.** What is to be admired goes to the museum, what lives to Nature, what one plays to Games, what one measures or compares to Tests. Nothing stands in two of them.
 - **The amenities.** Each keeps its place and its level ground. Changing one never costs another.

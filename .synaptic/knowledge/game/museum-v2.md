@@ -8,7 +8,7 @@ tags: [zoo, museum, island]
 
 # The museum
 
-First read [the spirit of the zoo](zoo-spirit.md), then [the islands](zoo-isles.md). On a branch since 2027-01-01, mock-tested, not tried on the official server, **waits for his yes**.
+First read [the spirit of the zoo](zoo-spirit.md), then [the islands](zoo-isles.md). In the pack since 2.111.0, mock-tested and [tried on the official server](zoo-isles.md#an-old-zoo-becomes-the-new-one), not seen in the game. **He has not judged it yet.**
 
 It was one large building with 51 rooms, one for each species, on the same ground as everything else. Seen in the game: too many old bodies, rooms too small, animals with their backs to the visitor or sunk in the ground, and every ant under one name. So it is small now, and every scene is worth stopping for. Two floors, four wings, the basement and the sea rooms last stood in commit `1804cfa9`.
 

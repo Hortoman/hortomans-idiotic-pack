@@ -2,7 +2,7 @@
 description: "The world that remembers: a small record for each region, traces on arrival, and a budget of animals near a player"
 type: technique
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, mobs, performance]
 ---
 
@@ -20,6 +20,8 @@ tags: [building, mobs, performance]
 - an animal: its class, `crowd` in its row of `tools/roster.json` (star, herd or swarm), what it lives on in `NEEDS`
 
 **With travelling herds on** (`herds.js`) the days of a region no longer depend on who looks when, and a herd that crosses is felt: [large scale](large-scale.md).
+
+**The plain game underneath:** an absent animal is either gone or frozen, never living on: [who stays and who leaves](spawns.md#who-stays-and-who-leaves). **To compare with:** without our pack, 20 minutes of walking over land met 738 heads of 32 kinds within 40 blocks, caves included, most of them monsters; 28 of the kinds came in the first ten minutes (official server 1.26.71, one seed, 2027-01-01).
 
 **Not covered:** animals that the game adds by its own spawn rules do not ask the budget. Scenes with a cast near the player are not built: the megafauna have no behaviour yet.
 

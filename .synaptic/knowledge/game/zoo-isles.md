@@ -8,7 +8,7 @@ tags: [zoo, island, pantheon, menu]
 
 # The zoo in islands
 
-First read [the spirit of the zoo](zoo-spirit.md). On a branch since 2027-01-01, mock-tested, not tried on the official server, **waits for his yes**. Four of them:
+First read [the spirit of the zoo](zoo-spirit.md). In the pack since 2.111.0, mock-tested and tried on the official server in a world that had the old zoo (figures below), not seen in the game. **He has not judged it yet.** Four of them:
 
 | Island | Dimension | What it holds |
 |---|---|---|
@@ -36,6 +36,8 @@ Safari and sewer belong to Nature: living animals, and water that hangs on its l
 
 ## An old zoo becomes the new one
 `zoo_upgrade_test` takes zoos of layouts 22 to 25 through the real rebuild: every block is the one of a fresh Nature; no figure, map, wave or fighter is left, not even one that wakes up later; whoever stood upstairs, in the basement, a cellar or the cavern stands on firm ground afterwards (`lift` and `settle` in `zoo.js`), and so does one who comes back later. Records, marks, home and way back are kept by person and survive. **When the ground changes again:** raise `LAYOUT`, add the layout before to `tests/old_zoos.json`.
+
+**On the official server** (2027-01-02, a world saved with 2.109.0, opened with the new pack, two players made of script): museum reached after 1 second, Games after 11 to 23; both whole in 34. All 71 figures of the museum and 106 bodies of the Pantheon in place, turned and posed as planned. Nature laid anew in 3 to 4 minutes with nothing of the old museum left. Five quick trips in a row arrived. What it cannot say: how any of it looks, and how long a phone takes. How it was asked: [an old world under a new pack](../building/testing.md#an-old-world-under-a-new-pack).
 
 ## The Games island (`qol:games`, `zoo_games.js`)
 Race track, court and stands kept their coordinates, so lanes, gaps and everything measured on them are the same; only the ruins moved off (`RUINS`). A walk goes right round, outside the stands. Records, marks and borrowed things are kept by person and by world, never by place, so nothing was lost by the move. `tests/games_test.mjs` holds the free lanes, the free sky over the court, the gaps and the way on foot.

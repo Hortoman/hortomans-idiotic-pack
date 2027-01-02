@@ -2,7 +2,7 @@
 description: "More detail for fewer faces: the recipe for a new body of single plates, the tool that lightens a finished one, what each step saves and what did not work"
 type: playbook
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, mobs, performance, looks]
 ---
 
@@ -81,6 +81,15 @@ Example to copy: [`solifuge.py`](../../../tools/remodel/mobs/solifuge.py). Expor
 - **Hold the mouth and the eyes.** Without it a sliver of sky opened in the throat at 1,000 faces. Go down in steps and look at the open mouth each time.
 - **`--density` is only for plain paint** (see above), never where there are holes: the edge is the outline. The tool gives the contrast back after shrinking, but not the drawing.
 - A face seen from behind is a little more common (1.9 to about 2.5 % of the pixels). How the game lights it is not known: look for dark or pale patches the first time.
+
+## Several forms of one being: one sheet, a body a form
+
+Counted texel by texel on our animals and on nine invented forms (2027-01-01); **not seen on a phone.**
+- **How** (`tools/light/one_sheet.py` does it for the coats of seven animals at every release: [packed tighter](performance.md#packed-tighter-on-its-way-out-2027-01-01)): cut every sheet into the pieces its faces show, keep each different piece once (all four channels equal) in one common sheet, and give each form a body file that only differs in `uv`. The render controller picks the body: `"arrays": {"geometries": {"Array.forms": [...]}}`, as the test bodies of the hall already do on a phone.
+- **What it gives:** memory falls to about (shared + forms x changed) / forms. Nine forms that each change 15 % of the skin: 6.49 to 1.74 MB, file 3.27 to 1.04; 50 %: 3.78 and 2.56. Coats of five over a whole animal: 19 to 41 % of memory. Coats of three: 1 to 27 % beyond plain packing, and sometimes a bigger file.
+- **Nothing more is drawn.** A body file a form is small in the zip (five of 84 KB: 66 KB).
+- **One texel off makes the whole face another piece:** paint forms from the same base, without new noise where nothing should change. Do it when the forms are final.
+- **See-through layers over a base save download, not memory:** a layer of full size weighs as much as a skin. Two sheets in one drawing is what the game does for horse and villager; a further render controller draws the whole body again (the warden: six times). A coarse layer (16 x 16 over 128 x 128, as the horse's empty one) is cheap: stains, dirt, glow.
 
 ## Tried, and not worth it
 

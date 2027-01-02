@@ -27,14 +27,30 @@ Nothing from here sees the game. There are four levels, never mixed up:
 - `handoff_check.py` only sees the first name of `export const A = 1, B = 2`: one export per line.
 - Mojang's sample files: `git clone` of `Mojang/bedrock-samples` works; so did single files from `raw.githubusercontent.com` (2026-12-31).
 - **Read on the official server without being fooled (2026-12-31):** a saved animal is not gone if its ground is not loaded: put a `tickingarea` there first, and restart once with the old pack to compare. A property that a script sets reads back only on a later tick.
-- **A player on the official server, without a phone:** a small pack of its own beside ours that depends on `@minecraft/server-gametest` and calls `spawnSimulatedPlayer`; the world needs the Beta APIs experiment. Turn fall damage off and give it resistance and regeneration first, or it dies of its own arrival and answers nothing. It walks, stands, enters the zoo and plays the Automatic Test; it draws nothing. Copy the packs into the server's folders, no `.mcaddon` needed.
+- **A player on the official server, without a phone:** a small pack of its own beside ours that depends on `@minecraft/server-gametest` and calls `spawnSimulatedPlayer`; the world needs the Beta APIs experiment. Turn fall damage off and give it resistance and regeneration first, or it dies of its own arrival and answers nothing. **It wakes hardly any land by itself** (1 or 2 chunks where it appears, none after it moves): give it a ticking area that goes with it, or its animals and blocks stand still and the test lies (2027-01-01). It walks, stands, enters the zoo and plays the Automatic Test; it draws nothing. Copy the packs into the server's folders, no `.mcaddon` needed.
+- **The official server sometimes dies while starting,** `free(): invalid next size`, before any script runs: about one start in ten on a Mac with ARM, where it runs translated (2027-01-01). It is not the pack: look for the line in the log, start again, and count it apart.
 - Tests with a time budget (`rush_test`; `minimap_ux_test` in its line of the scanner, about one run in ten on a busy computer, counted 2026-12-31) may fail when all run at once on a busy computer: run them alone before believing it.
 - He sends a narrated recording: [how to read it](video-feedback-playbook.md). A build or land, seen from here: [the tools that draw it](generation-handoff.md).
 - What he has to try: [game tests](../../playgrounds/T3-game-tests/tasks.md). What he already confirmed is at the top of that page.
 
+## An old world under a new pack
+
+Worth it whenever ground, an id or a saved shape changes: the mocks know only the worlds we wrote ourselves. Done for the islands of 2.111.0 (official server, 2027-01-02).
+
+1. **Save the old world first.** Start the server with the last published `.mcaddon`, let a player made of script use what will change (build the zoo, put animals down, name one), `stop`, wait until it has ended, and keep the folder. Each try then starts from a copy.
+2. **Open the copy with the new pack,** both packs in place and the two `world_*_packs.json` with the new version.
+3. **Ask through the pack's own code** (`planIn`, `travel`), from a script of the laboratory that prints one JSON line an answer. What should stand there comes from the plan, never from a list written by hand.
+4. **Stop, and open it a third time.** Some faults only show then: what was there twice, what wakes up late.
+
+**Before you believe a fault, suspect the question.** Two of the things that looked wrong were: cacti that broke, and a trip that began before the last one had let its land go. The others were not:
+- "Nobody there": the land was not loaded. Go there with `travel`, hold it with a ticking area, wait 50 ticks, then count.
+- "A stranger": a place rounded to a grid, with the figure exactly on a half (51.1 x 5 = 255.5). Compare by distance, never by rounded numbers.
+- "Animals gone": spawn rates and fights thin them out. One kind a run, each in its own pen.
+- Land that did not load for minutes, twice, on a computer with all its cores busy; ten openings in a row were fine afterwards. Repeat before looking for a cause, and count it.
+
 ## A scene for the test hall
 
-The hall on the zoo's [Tests island](../game/zoo-isles.md) has two kinds of tests on one list. **Performance** counts what a device can carry. **Mechanics** saves whoever tests the walk, the commands and the waiting: a scene sets itself up before him in 10 to 20 seconds, he looks, and presses Good, Odd or Skip. On a branch since 2027-01-01, mock-tested, not seen in the game yet.
+The hall on the zoo's [Tests island](../game/zoo-isles.md) has two kinds of tests on one list. **Performance** counts what a device can carry. **Mechanics** saves whoever tests the walk, the commands and the waiting: a scene sets itself up before him in 10 to 20 seconds, he looks, and presses Good, Odd or Skip. In the pack since 2.109.0, mock-tested and tried on the official server.
 
 1. Add a row to `SCENES` in `lab_scenes.js`. Its head says what each field is; the menu, the marks, the board and the QR come by themselves.
 2. **Run the code of the game, never a copy.** If it has no way in, give it a narrow one that takes an animal, a player or a place (`kingLab` in `claws.js`, `logStage` in `floor_log.js`, `graveStep` in `floor_grave.js`). Look for one that is there already: the Evil Fucking Skeletons needed no line of their own file changed, `notice(m, player)` and `mindOf(m)` were exported.

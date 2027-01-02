@@ -31,7 +31,7 @@ Condor, Cassowary and Crane are whole animals of the pack (body, coat, eight mov
 | first Baryonyx, `qol:baryonyx` | `qol:look_baryonyx_concept` | becomes the new one |
 | first body of the giant solifuge | its new body, **under the same id `qol:solifuge`** | owner, name, age, health and wild places untouched: it only looks new |
 
-**They last stood in commit `1ca9b91c`; the last release with them is 2.109.0.** One file back: `git show 1ca9b91c:QoL_RP/models/entity/baryonyx_a.geo.json`.
+**They last stood in commit `1ca9b91c`; the last release with them is 2.110.0.** One file back: `git show 1ca9b91c:QoL_RP/models/entity/baryonyx_a.geo.json`.
 
 - **Saved:** 0.61 MB of download and 1.8 MB of pictures in memory (Therizinosaurus 0.22 and 0.7, Baryonyx 0.17 and 0.6, solifuge 0.22 and 0.5). Their figures in the Pantheon went with them.
 - **The new solifuge in the game:** 585 faces for 2,550 and 17 bones for 43, but 1.67 MB of coats for 0.44, and its bristles have holes, so it wears the dearer material ([why](performance.md)). Each leg is one stiff bone: it has no fitted dance any more, it hops.

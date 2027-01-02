@@ -2,7 +2,7 @@
 description: "A world that looks full at the price of a few animals: what an animal really costs, herds that travel as a record, groups drawn as one thing, a director. Prototypes, all off by default"
 type: technique
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, mobs, performance]
 ---
 
@@ -37,7 +37,31 @@ So sleep, leaders and slow searches save nothing that shows there. A cow costs w
 
 **An animal kept whole.** `structureManager.createFromWorld` with entities and `saveMode` World keeps name, health, property, tamed, size, tags, own data, effects; also after a restart (four kinds tried). Only the `id` changes. Three traps: placed while the first still lives, there are two; it takes every animal inside the box; anything that remembers an animal by its `id` loses it. Copying fields by script loses tamed, size and effects.
 
-**Saving.** One text holds 32,767 bytes, one more throws: some 850 records of the land as they are written now. 600 cost 1.4 ms to write; seven letters a region instead of 38 would hold 4,600. Scripts: a search within 64 blocks among 400 animals .07 ms, reading 400 places .55 ms.
+**Saving.** One text holds 32,767 bytes, one more throws: some 850 records of the land as they are written now. 600 cost 1.4 ms to write; seven letters a region instead of 38 would hold 4,600. It is bytes and not letters: 10,922 of those that take three. 64 MB in all were kept whole, and writing 1, 16 or 64 MB took 6, 52 and 167 ms (official server on a fast computer, 2027-01-01; a phone will be slower). Scripts: a search within 64 blocks among 400 animals .07 ms, reading 400 places .55 ms.
+
+**When the game is killed** (official server, nine kills, 2027-01-01). After a clean stop text and animals come back the same. After a kill they come back from **different moments**: the texts of the world are saved every 30 seconds, and the animals and blocks may be older or newer than them. So whoever keeps an animal both as a record and as a body:
+- writes a number that goes up, in the record and on the body; the higher one is right
+- never deletes the record while the body lives
+- on loading mends both ways: a record without a body, a body without a record, two bodies of one record (keep the higher number)
+
+Only the first half is measured; of the rules, the number was tried afterwards (below); the other two follow from it.
+
+**Animals that must still be there: no record (raced 2027-01-01).** 200 animals of ours, the player away, ten rounds with three clean stops and seven kills, on the official server at simulation distances 4 and 6, no phone:
+
+| | Asleep with their land | A record, and a body near the player |
+|---|---|---|
+| Lost or twice | 0 | 0 |
+| No body after he walked through, at 4 | 0 | 14 to 56 |
+| The same at 6 | 0; untied, up to 4 had strolled out of reach | 0 to 5 |
+| Script at each pass, 99th of 100 | 1 to 2 ms | 5 to 10 ms |
+
+- **How:** no `minecraft:despawn` in the file ([who stays and who leaves](spawns.md#who-stays-and-who-leaves)). Each awake animal gets the time written on it once a second, a tenth of the herd at a time. Time older than 30 seconds: it slept. Then it is put somewhere else round its home, only if the old and the new place are both out of sight; else it stays.
+- **Tie them to a home,** `minecraft:home` with a `restriction_radius`, **in the base of the file** ([why there](bedrock-traps.md)). Without it, at 6, some strolled to the edge of the awake land and fell asleep where the player does not come. With a rope of 24 none of 200 was missing in nine rounds with eight kills, and the cost stayed the same. Put them back inside the rope after an absence: whoever is beyond it comes back slowly or not at all.
+- **Store moments, not counters:** when it was born, when it ate. Age and hunger are then a subtraction and never have to be mended.
+- **Why the record leaves holes at 4:** awake land ends 64 to 80 blocks away and nothing may appear in front nearer than 64, so there is a second or two to place a body.
+- **If there is a record, the number is needed:** without it the 200 had 302 bodies after four rounds.
+- A record is for what must **happen** while nobody looks: a herd that travels, a hunt.
+- Nobody takes these animals away, so their number needs a ceiling of ours. Not tried: whether the owner of a tamed one is kept (the player made of script is somebody new at each start).
 
 **Slopes for wide bodies (2026-12-31).** Level from side to side, never a step over a corner, and they leave a road on the level before they drop; otherwise they cut the road in two. The digger of nests needs the whole box loaded, so the width in chunks is the risk, not the number of blocks: dig storey by storey, the lowest last, and open the mouths at the end (planned for the [super nests](../game/hortoark-nests.md), never dug).
 
