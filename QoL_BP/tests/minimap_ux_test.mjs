@@ -114,7 +114,7 @@ const bezelW = byChild(hud.qol_map_tr_c.controls, "map_bezel_circ_white");
 const bezelB = byChild(hud.qol_map_tr_c.controls, "map_bezel_hex_brass");
 const bezelC = byChild(hud.qol_map_tr_c.controls, "map_bezel_sq_cyan");
 const nLab = byChild(hud.qol_map_tr_c.controls, "compass_n_std");
-const dial0 = byChild(hud.qol_map_tr_c.controls, "compass_00");
+const dial0 = byChild(hud.qol_map_tr_c.controls, "compass@hud.qol_compass");
 const arrow0 = byChild(hud.qol_map_tr_c.controls, "arrow_00");
 const effGrid = rootLayer + clip.layer + grid0.layer;
 const effBezel = rootLayer + bezelW.layer;
@@ -132,8 +132,8 @@ ok(bezelW && bezelB && bezelC &&
   JSON.stringify(bezelB.bindings).includes("§b§4") &&
   JSON.stringify(bezelC.bindings).includes("§b§8"),
   "9 shape x style frame overlays bound to §b§0..§b§8 (style 3 = Borderless)");
-ok(effArrow > effDial && effDial > effCompass && effCompass > effBezel && effBezel > effGrid && effGrid > rootLayer + bgC.layer,
-  `additive layers ordered: arrow(${effArrow}) > dial(${effDial}) > compass(${effCompass}) > bezel(${effBezel}) > grid(${effGrid})`);
+ok(effDial > effArrow && effArrow > effCompass && effCompass > effBezel && effBezel > effGrid && effGrid > rootLayer + bgC.layer,
+  `additive layers ordered: dial(${effDial}) > arrow(${effArrow}) > compass(${effCompass}) > bezel(${effBezel}) > grid(${effGrid})`);
 ok(nLab.color[0] === 1.0 && nLab.color[1] < 0.4 && nLab.color[2] < 0.4, "Rei-style compass N is red");
 ok(hud.qol_bar_tr_c && hud.qol_bar_tr_c.shadow === true && hud.qol_bar_tr_c.text_alignment === "right" &&
   hud.qol_bar_tr_c.anchor_from === "bottom_right" && hud.qol_bar_tr_c.anchor_to === "bottom_right" &&
@@ -194,7 +194,7 @@ for (const size of ["c", "m", "l"]) {
     normal.line_padding === -1 && seam.line_padding === -1 && seam.offset[0] === 0.19 &&
     normal.font_scale_factor === seam.font_scale_factor &&
     [...Array(16).keys()].every(i => byChild(panel.controls, "arrow_" + String(i).padStart(2, "0")).layer > nLab.layer) &&
-    [...Array(16).keys()].every(i => byChild(panel.controls, "compass_" + String(i).padStart(2, "0")).bindings.some(b => String(b.source_property_name).includes("§c§"))),
+    byChild(panel.controls, "compass@hud.qol_compass") && [...Array(16).keys()].every(i => byChild(hud.qol_compass.controls, "compass_" + String(i).padStart(2, "0")).bindings.some(b => String(b.source_property_name).includes("§c§"))),
     size + " ring clip, seam, padding, 16 arrows & 16 compass frames");
 }
 

@@ -170,13 +170,6 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
   for (const [n, g] of guns) { for (const o of [...top, android, hotbar, right, left]) if (hit(g, o)) bad.push(n); if (g[1] < 0 || g[3] > H) bad.push(n + " outside"); }
   for (const t of top) if (hit(t, android)) bad.push("top/android");
   for (const [n, m] of maps) { for (const o of [...top, android, hotbar]) if (hit(m, o)) bad.push(n); if (m[0] < 0 || m[1] < 0 || m[2] > W || m[3] > H) bad.push(n + " outside"); }
-  // the map's own column: on the screen, over no other button and not over the map it belongs to
-  for (const [n, q] of Object.entries(hud).filter(([n]) => /^qol_mini_(col|back)_/.test(n))) {
-    const corner = n.split("_")[3], size = n.split("_")[4], m = size && hud[`qol_map_${corner}_${size}`], X = (a) => (/right/.test(a) ? W : 0), Y = (a) => (/bottom/.test(a) ? H : 0);
-    const map = m && box(X(m.anchor_from) + m.offset[0] + (/right/.test(m.anchor_from) ? -1 : 1) * m.size[0] / 2, Y(m.anchor_from) + m.offset[1] + (/bottom/.test(m.anchor_from) ? -1 : 1) * m.size[1] / 2, m.size);
-    for (const o of q.controls) { const b = box(X(q.anchor_from) + q.offset[0], Y(q.anchor_from) + q.offset[1] + (Object.values(o)[0].offset?.[1] ?? 0), q.size);
-      if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H) bad.push(n + " outside"); if (q.size[0] < 24) bad.push(n + " small");
-      for (const z of [...top, android, hotbar, ...guns.map((g) => g[1]), ...(size ? [map, maps.find(([k]) => k === `qol_map_btn_${corner}_${size}_4`)[1]] : []), ...(corner === "tr" ? [right] : [])]) if (hit(b, z)) bad.push(`${n} ${b} over ${z}`); } }
   ok(!bad.length && maps.length === 12, `the buttons are clear of Android's, of the hotbar and of each other in every corner and size (${bad})`); }
 // ---- the wheel: ten places and a hub on one set of lines, with the same air between all of them (QoL_BP/make_wheel.py writes them)
 { const part = (o, k) => o.controls.find((c) => Object.keys(c)[0].split("@")[0] === k), at = (o, k) => Object.values(part(o, k))[0], D = form.qol_wheel_dialog, bad = [], edges = (m) => box(...m.offset, m.size);

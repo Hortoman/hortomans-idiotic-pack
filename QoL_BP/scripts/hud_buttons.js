@@ -14,7 +14,7 @@ import { zoomLevel } from "./map_zoom.js";
 export const MENU_ITEM = "qol:mod_menu";
 export const MENU_SLOT = 8;
 export const MAP_SLOT = 7;
-const GOT = "qol:got_menu", TAKEN = "qol:menu_item_taken", REVIVED = "qol:map_button_one_key";
+const GOT = "qol:got_menu", TAKEN = "qol:menu_item_taken", REVIVED = "qol:map_button_one_key", COMPASS_BACK = "qol:compass_back";
 // hud_gen.py draws the button of each code. compass: the map button stands round the compass, so its own map sign is not drawn.
 export const CODES = { main: "1", map: "4", mapByNine: "5", compass: "c", gun: "6" };
 // Codes in capitals stand for a token of another family: the letters behind \u00a7d are nearly used up. hud_gen.py holds the same tokens.
@@ -81,10 +81,19 @@ function reviveMapButton(player, cfg) {
   try { player.setDynamicProperty(REVIVED, true); cfg.mapButton = true; saveCfg(player); } catch (e) { warnOnce("map-button", e); }
 }
 
+/** The compass is the map's button and its best picture: whoever had it switched off when it lost its plate gets it back, once. After that the switch is his again. */
+function reviveCompass(player, cfg, s) {
+  if (s.compassSeen) return;
+  s.compassSeen = true;
+  if (flag(player, COMPASS_BACK)) return;
+  try { player.setDynamicProperty(COMPASS_BACK, true); if (cfg.mapCompass === false) { cfg.mapCompass = true; saveCfg(player); } } catch (e) { warnOnce("compass-back", e); }
+}
+
 /** One call for each drawn tick: the button codes the HUD must show, as text of single letters. Also keeps the buttons alive (see the lines that move the hand and speak). */
 export function buttonCodes(player, { mini, giant, compass, zoomable = false, away = false, pins = false }) {
   const cfg = getCfg(player);
   const s = of(player.id);
+  reviveCompass(player, cfg, s);
   let hand = 0;
   try { hand = player.selectedSlotIndex ?? 0; } catch {}
   s.mapOn = s.gunOn = false; s.keys = {};
@@ -111,10 +120,10 @@ export function buttonCodes(player, { mini, giant, compass, zoomable = false, aw
   if (giant && away) { const key = s.mapOn ? MAP_SLOT : MENU_SLOT; s.keys[key] = "me"; return out + ME_KEY[key] + quickCodes(player, cfg, s, { giant, zoomable, pins, hand }); }
   const code = s.mapOn ? CODES.map : wantsMap && mini && nine === "free" ? CODES.mapByNine : "";
   if (code) out += code + (compass ? CODES.compass : "");
-  return out + quickCodes(player, cfg, s, { mini, giant, zoomable, pins, hand });
+  return out + quickCodes(player, cfg, s, { mini, giant, zoomable, pins, hand, compass });
 }
 /** The map's own buttons, on slots he has nothing in. A slot his hand rests on is his: an empty hand is a choice too. */
-function quickCodes(player, cfg, s, { mini, giant, zoomable, pins, hand }) {
+function quickCodes(player, cfg, s, { mini, giant, zoomable, pins, hand, compass }) {
   if (cfg.mapQuick === false || onTouch(player) === false) return "";
   const free = (slot) => !(hand === slot && s.sits >= HELD) && slotState(player, slot) === "free";
   let out = "";
@@ -123,7 +132,7 @@ function quickCodes(player, cfg, s, { mini, giant, zoomable, pins, hand }) {
     const slot = [...(s.gunOn ? [] : [MAP_SLOT]), ...QUICK].find(free);
     if (slot === undefined) return "";
     s.keys[slot] = "show";
-    return SHOW_KEY[slot];
+    return SHOW_KEY[slot] + (compass ? CODES.compass : "");
   }
   const slots = QUICK.filter(free);
   if (zoomable && slots.length) { const slot = slots.shift(); s.keys[slot] = "zoom"; out += ZOOM_KEY[slot] + FAR_STEP[zoomLevel(cfg) - 1]; }

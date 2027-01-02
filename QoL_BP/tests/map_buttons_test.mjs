@@ -1,0 +1,61 @@
+// The compass and the small buttons round the minimap, read off the real hud_screen.json with the text the script really sends (ui_reader.mjs,
+// a model of the engine). Seen on a phone with 2.113.0: grey plates as large as the compass hid that it was there at all.
+import { existsSync, readFileSync } from "node:fs";
+import { system } from "@minecraft/server";
+import { World, mkPlayer } from "./world_mock.mjs";
+import { SCREEN, load, screen } from "./ui_reader.mjs";
+const HUD = await import("./scripts/hud.js"), CFG = await import("./scripts/config.js"), MENU = await import("./scripts/menu.js"), ui = load();
+let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? "ok   " : "FAIL ") + m); };
+const land = new World(); land.id = "minecraft:overworld"; land.base = (x, y) => y < 64 ? "minecraft:stone" : y === 64 ? "minecraft:grass_block" : "minecraft:air"; land.isChunkLoaded = () => true;
+MENU.initMenu(); let serial = 0;
+function player(cfg = {}, used = [], os = "Mobile") {
+  const p = mkPlayer("b" + ++serial, land, 0.5, 0.5); p.rot = { x: 10, y: 30 }; p.location = { x: 0.5, y: 65, z: 0.5 }; p.sent = []; p.getRotation = () => ({ ...p.rot }); p.teleport = () => {};
+  p.bag = new Array(36).fill(undefined); for (const k of used) p.bag[k] = { typeId: "minecraft:stone" }; p.slot = 1; p.clientSystemInfo = { platformType: os };
+  Object.defineProperty(p, "selectedSlotIndex", { get() { return p.slot; }, set(v) { p.slot = v; } });
+  p.getComponent = (k) => (k === "minecraft:inventory" ? { container: { size: 36, getItem: (i) => p.bag[i], setItem: (i, v) => { p.bag[i] = v; } } } : undefined);
+  p.onScreenDisplay = { setTitle: (t, o) => p.sent.push({ t, s: o?.subtitle ?? "" }), setActionBar() {} };
+  Object.assign(CFG.getCfg(p), { minimap: true, mapView: 1, mapEntityStyle: 0, mapSpawn: false, idiotMeter: false, ...cfg }); return p;
+}
+const draw = (p, n = 20) => { for (let i = 0; i < n; i++) { system.currentTick++; HUD.hudTick(p, system.currentTick, [p]); } return p.sent.at(-1); };
+const see = (p, n, pressed) => { const s = draw(p, n); return screen(ui, s.t, s.s, pressed); };
+const over = (a, b) => a.x < b.x + b.w - 0.01 && b.x < a.x + a.w - 0.01 && a.y < b.y + b.h - 0.01 && b.y < a.y + a.h - 0.01, name = (q) => q.texture.split("/").pop();
+const dials = (v) => v.pictures.filter((q) => /qol_compass_/.test(q.texture)), rim = (v) => v.pictures.filter((q) => /qol_rim_/.test(q.texture));
+/** What is wrong with the compass: not one, or something of ours lies over it. */
+const fault = (v, size = 22) => { const d = dials(v); if (d.length !== 1) return `${d.length} compasses`; if (d[0].w !== size) return `size ${d[0].w}`; const on = v.pictures.slice(v.pictures.indexOf(d[0]) + 1).filter((q) => over(q, d[0])); return on.length ? "under " + on.map(name) : ""; };
+
+// ---- the map shows, the compass shows
+const bad = []; let n = 0;
+for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (const mapShape of [0, 2]) for (const [what, cfg, used, os] of [
+  ["surface", {}], ["far", { mapZoom: 5 }], ["middle", { mapZoom: 3 }], ["cave view", { mapView: 2 }], ["auto", { mapView: 0 }], ["slot 8 used", {}, [7]], ["slot 9 used", {}, [8]], ["6 to 9 used", {}, [5, 6, 7, 8]],
+  ["buttons off", { hudButton: false }], ["map's own off", { mapQuick: false }], ["keyboard", {}, [], "Win10"], ["no border", { mapFrameStyle: 3 }]]) { const f = fault(see(player({ mapCorner, mapSize, mapShape, ...cfg }, used, os))); n++; if (f) bad.push(`${what} ${mapCorner}${mapSize}${mapShape}: ${f}`); }
+ok(!bad.length, `${n} states of the minimap: one compass in each, whole, with nothing of ours over it (${bad.slice(0, 4)})`);
+{ const p = player({ mapSlice: true }); p.isSneaking = true; const a = dials(see(p, 20)).map(name)[0]; p.rot.y += 90; const b = dials(see(p, 3)).map(name)[0]; ok(!fault(see(p, 3)) && a !== b, `in the side view too, and it turns (${a}, ${b})`); }
+{ const p = player({ mapCompass: false }), c = CFG.getCfg(p); ok(!fault(see(p)) && c.mapCompass, "switched off in an older version: it is back, once"); c.mapCompass = false; const v = see(p); ok(!dials(v).length && v.pictures.some((q) => name(q) === "qol_sign_map"), "switched off again it stays off, and the map button has its sign"); const q = player(); see(q); CFG.getCfg(q).mapCompass = false; ok(!dials(see(q)).length, "who switches it off now is not overruled"); }
+
+// ---- the map is hidden: a small compass brings it back
+{ const p = player({ minimap: false, mapTucked: true }), v = see(p), a = dials(v).map(name)[0]; ok(!fault(v, 16) && !rim(v).length && v.buttons.some((b) => /back/.test(b.path) && over(b, dials(v)[0])) && !v.pictures.some((q) => name(q) === "qol_sign_map"), `hidden: one small compass on its button (${fault(v, 16)})`);
+  p.rot.y += 90; const b = dials(see(p, 3)).map(name)[0]; ok(a !== b, `and it turns with him (${a}, ${b})`); const k = p.sent.length; draw(p, 20); ok(p.sent.length - k <= 1, `standing still it sends nothing new (${p.sent.length - k} in 20 ticks)`);
+  ok(!dials(see(player({ minimap: false }))).length, "hidden by a preset: the screen stays bare"); }
+
+// ---- small, light, clear of each other, and large enough for a thumb
+const wrong = [], W = SCREEN[0], H = SCREEN[1], hotbar = { x: W / 2 - 91, y: H - 40, w: 182, h: 40 }, game = { x: W - 135, y: 130, w: 135, h: H - 130 };   // the game's own touch buttons at the right; the uppermost, its action button, begins at about 145
+for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) { const p = player({ mapCorner, mapSize, mapZoom: 2 }), v = see(p), at = `${mapCorner}${mapSize}`, own = v.buttons.filter((b) => /mini|map_btn/.test(b.path)), r = rim(v), say = (t) => wrong.push(`${at} ${t}`);
+  if (own.length !== 3 || r.map(name).sort().join() !== "qol_rim_hide,qol_rim_zoom_2") say(`shows ${own.length} ${r.map(name)}`);
+  if (own.some((b) => b.w < 26 || b.h < 26)) say("too small for a thumb"); if (r.some((q) => q.w > 16 || q.h > 14)) say("too large for the eye");
+  if (v.pictures.some((q) => /map_btn|qol_mini/.test(q.path) && !/rim_|btn_soft/.test(q.texture))) say("a plate");
+  for (const b of own) { for (const o of own) if (o !== b && over(o, b)) say(`${b.path} over ${o.path}`); if (over(b, hotbar) || mapCorner === 1 && over(b, game)) say(`${b.path} over the game's`); }
+  for (const q of r) { if (q.x < 0 || q.y < 0 || q.x + q.w > W || q.y + q.h > H) say(name(q) + " outside"); const b = own.find((k) => q.path.startsWith(k.path)); if (!b || Math.hypot(b.x + b.w / 2 - q.x - q.w / 2, b.y + b.h / 2 - q.y - q.h / 2) > 0.1) say(name(q) + " is not in the middle of its button"); }
+  const far = (q) => { const m = ui["qol_map_" + ["tl", "tr", "bl", "br"][mapCorner] + "_" + "cml"[mapSize]], R = m.size[0] / 2, [ox, oy] = m.offset, cx = (mapCorner % 2 ? W : 0) + ox + (mapCorner % 2 ? -R : R), cy = (mapCorner > 1 ? H : 0) + oy + (mapCorner > 1 ? -R : R); return Math.hypot(Math.max(0, q.x - cx, cx - q.x - q.w), Math.max(0, q.y - cy, cy - q.y - q.h)) - R; };
+  for (const q of r) if (far(q) < -2.5) say(`${name(q)} ${far(q).toFixed(1)} inside the round map`); }
+ok(!wrong.length, `zoom and hide in every corner and size: no plate, at most 16 x 14, a field of 26 for the thumb, clear of each other, the hotbar and the land (${wrong.slice(0, 5)})`);
+{ const v = see(player(), 20, true); ok(v.pictures.filter((q) => name(q) === "qol_btn_glow").length === 3, "a pale ring under the finger on each of the three"); }
+{ const all = new Set(readFileSync(process.env.QOL_RP + "/ui/hud_screen.json", "utf8").match(/textures\/ui\/qol_[\w]+/g)), none = [...all].filter((t) => !existsSync(`${process.env.QOL_RP}/${t}.png`)); ok(!none.length, `every picture is in the pack (${none})`); }
+
+// ---- the waypoint he follows waits at the rim of the map, and the small buttons never cover it
+{ const WAY = await import("./scripts/waypoints.js"), { LEAD, ONE } = await import("./scripts/sign_data.js"), golden = `s${LEAD.star ?? ONE.star}`, hit = []; let seen = 0;
+  for (const mapShape of [0, 1, 2]) for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (let a = 0; a < 16; a++) {
+    const p = player({ mapShape, mapCorner, mapSize }), t = a * Math.PI / 8; WAY.setWaypoint(p, { x: Math.round(Math.sin(t) * 900), z: Math.round(-Math.cos(t) * 900), y: 65, dim: "minecraft:overworld", pic: "star", name: "Far" });
+    const v = see(p), q = v.pictures.find((k) => name(k) === golden); if (!q) { hit.push(`${mapShape}${mapCorner}${mapSize} ${a}: not there`); continue; } seen++;
+    const body = { x: q.x + 2, y: q.y + 2, w: q.w - 4, h: q.h - 4 }, on = [...rim(v), ...dials(v)].filter((r) => over(body, r)); if (on.length) hit.push(`${mapShape}${mapCorner}${mapSize} ${a}: ${on.map(name)}`); }
+  ok(seen === 576 && !hit.length, `the followed waypoint at the rim, ${seen} places: never under a button (${hit.slice(0, 4)})`); }
+console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);
