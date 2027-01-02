@@ -26,6 +26,10 @@
         "minecraft:stone_tier_destructible"
       ],
       "minecraft:map_color": "#7d6a5c",
+      "minecraft:redstone_conductivity": {
+        "redstone_conductor": true,
+        "allows_wire_to_step_down": true
+      },
       "qol:rusts": {}
     }
   }

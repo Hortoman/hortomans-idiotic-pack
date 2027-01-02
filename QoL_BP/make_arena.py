@@ -3,7 +3,7 @@
 AI does the fighting. RUN AFTER make_growth.py and after any generator that rewrites an entity; tests/arena_test.mjs fails when one was forgotten."""
 import glob, json, os
 H = os.path.dirname(os.path.abspath(__file__))
-NEVER = {"ant_queen", "ant_larva", "study_bar"}
+NEVER = {"ant_queen", "ant_larva", "study_bar", "black_phoenix"}
 NS = "minecraft:behavior."
 
 def foe_is(value):

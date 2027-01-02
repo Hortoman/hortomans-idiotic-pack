@@ -3,10 +3,10 @@
  "metals": {
   "iron": {
    "colour": "green",
-   "gun": 5,
-   "rifle": 4,
-   "pellets": 7,
-   "nailgun": 6,
+   "gun": 6,
+   "rifle": 5,
+   "pellets": 8,
+   "nailgun": 7,
    "hose": 2
   },
   "gold": {
@@ -19,11 +19,11 @@
   },
   "copper": {
    "colour": "blue",
-   "gun": 7,
-   "rifle": 6,
-   "pellets": 10,
-   "nailgun": 8,
-   "hose": 3
+   "gun": 6,
+   "rifle": 5,
+   "pellets": 8,
+   "nailgun": 7,
+   "hose": 2
   }
  },
  "pellet": 3,

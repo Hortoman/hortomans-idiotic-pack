@@ -197,7 +197,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | File | What it does |
 |---|---|
 | lasers.js | the ray, the beam, the fixed figure of the pellets, the alien's shot, jam |
-| gun_melee.js | the gun as a weapon of the hand: the off hand's weapon as a bayonet, its damage, enchantments and wear, putting it on and off |
+| gun_melee.js | the gun as a weapon of the hand: which weapon of the bag is the bayonet (asked by the wheel, remembered per player), its damage, enchantments and wear, and the sign in the off hand that shows it on the model |
 | gun_damage.js | how a blow is dealt within the half second a hurt mob is protected; finds out which of three ways the game has |
 | gun_feel.js | what a shot looks and sounds like, and the wires (cooldowns) by which the gun in the hand hears of it |
 | gun_data.js | generated from `design/gun_specs.json` by `make_lasers.py`: every number of the guns |

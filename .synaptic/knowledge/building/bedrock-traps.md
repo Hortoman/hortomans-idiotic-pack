@@ -32,6 +32,8 @@ The pack uses `@minecraft/server` 2.6.0 (since 2.110.0) and `server-ui` 2.0.0, e
 - **`unlock` in a recipe of format 1.20 or newer is an object** (`{"context": "AlwaysUnlocked"}`), a list is refused. `creatures_test` sees it, but only with `PACK_ROOT` set.
 - **`minecraft:tags` in a block needs `format_version` 1.26.20.** At 1.21.100 the game drops the whole block, and every recipe that makes it (the 32 iron blocks of 2.110.0, seen on the official server). `iron_test` asks it of all blocks.
 - **A cactus breaks when a solid block stands beside it**, also in a scene of the museum: `museum_test` looks.
+- **A full block of ours carries no redstone** unless it says `minecraft:redstone_conductivity` with `redstone_conductor: true` (Microsoft's default is false): a lever on it does not reach the lamp behind. He found it in the factory (2027-01-02).
+- **Two mobs that a script puts nearer than their boxes are wide are pushed apart by the game every tick.** Pulling them back makes them shake. Make them unpushable for that time (`qol:close` and `qol:loose` in `evil_skeleton.json`), and put nobody back who is less than .3 off.
 - Blocks that age: a custom component with random ticks; the waxed twin has no component and costs nothing (`iron.js`).
 
 - To put a costume on a vanilla mob: your own entity copying the vanilla files, plus a second geometry and render controller with the same bone names and pivots, so the vanilla animations move both. Mock only so far.

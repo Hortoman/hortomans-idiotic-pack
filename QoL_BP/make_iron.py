@@ -62,6 +62,7 @@ def main():
                 ident = ("waxed_" if waxed else "") + AGES[age] + form; comp = {"minecraft:geometry": "minecraft:geometry.full_block", "minecraft:material_instances": {"*": {"texture": tex, "render_method": method}}, "minecraft:destructible_by_mining": {"seconds_to_destroy": 3.0},
                     "minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:tags": ["minecraft:is_pickaxe_item_destructible", "minecraft:stone_tier_destructible"], "minecraft:map_color": MAP[age]}
                 if method == "alpha_test": comp["minecraft:light_dampening"] = 0
+                else: comp["minecraft:redstone_conductivity"] = {"redstone_conductor": True, "allows_wire_to_step_down": True}          # a block of our own passes no current on unless told: the lever of the factory was dead on it (his test, 2027-01-02)
                 if not waxed and age < 3: comp["qol:rusts"] = {}
                 wj(f"{H}/blocks/{ident}.json", {"format_version": "1.26.20", "minecraft:block": {"description": {"identifier": "qol:" + ident, "menu_category": {"category": "construction"}}, "components": comp}}); names[f"tile.qol:{ident}.name"] = ("Waxed " if waxed else "") + TITLE[age] + title
                 if waxed:

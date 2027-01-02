@@ -70,9 +70,9 @@ def cut(S):
         hop = 3.2 * math.sin(math.pi * (t - HIT) / .22) if t < HIT + .22 else 0.; d = -low(P) if u < 4.4 else -low(P) * ease((5.5 - u) / 1.1); out.append(lifted(P, d + hop) if abs(d + hop) > .01 else P)
     return out
 def hang(S):
-    """how he is found: shut, high up, drawn tight between three chains. It turns him a hair to one side and back, he does not breathe"""
-    import fight; ORDER[:] = ORDER or order(S); D = fight.dangle(); stone = fight.draw(S, fight.sets(.05, {k: [(0, v), (.05, v)] for k, v in D.items()}))[0]; stone = lifted(stone, HIGH - low(stone)); c = (stone.H["pelvis"] + stone.H["chest"]) / 2; n = 160
-    return [moved(stone, ry(.9 * math.sin(2 * math.pi * i / n)) @ rx(.5 * math.sin(2 * math.pi * i / n + 1.1)) @ rz(.4 * math.sin(4 * math.pi * i / n)), c, V(0, 0, 0)) for i in range(n)]
+    """how he is found: shut, high up, drawn tight between three chains, and as still as a stone (his word, 2027-01-02; until 2.111.0 he swayed a hair, and it looked as if he looked about)"""
+    import fight; ORDER[:] = ORDER or order(S); D = fight.dangle(); stone = fight.draw(S, fight.sets(.05, {k: [(0, v), (.05, v)] for k, v in D.items()}))[0]; stone = lifted(stone, HIGH - low(stone));
+    return [stone] * 160
 def tick(t): return round(t * FPS)
 EVENTS = [(tick(SNAP["l"]), "snap_chain"), (tick(SNAP["r"]), "snap_chain"), (tick(SNAP["t"]), "snap_chain"), (tick(HIT), "fall"), (tick(HIT) + 1, "stomp"), (tick(OVER), "slam"), (tick(OVER) + 4, "thud"), (tick(LIMP + .55), "clank"), (tick(LIMP + .9), "thud"), (tick(LIMP + 3.05), "scrape"), (tick(LIMP + 3.3), "breath"), (tick(LIMP + 3.55), "groan"), (tick(LIMP + 4.07), "stab"), (tick(LIMP + 5.0), "groan"), (tick(LIMP + 5.6), "thud")]
 if __name__ == "__main__":

@@ -557,6 +557,18 @@
         "minecraft:attack": {
           "damage": 4
         }
+      },
+      "qol:loose": {
+        "minecraft:pushable": {
+          "is_pushable": true,
+          "is_pushable_by_piston": true
+        }
+      },
+      "qol:close": {
+        "minecraft:pushable": {
+          "is_pushable": false,
+          "is_pushable_by_piston": true
+        }
       }
     },
     "events": {
@@ -984,6 +996,30 @@
         "add": {
           "component_groups": [
             "qol:arena_solo"
+          ]
+        }
+      },
+      "qol:close": {
+        "remove": {
+          "component_groups": [
+            "qol:loose"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:close"
+          ]
+        }
+      },
+      "qol:loose": {
+        "remove": {
+          "component_groups": [
+            "qol:close"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:loose"
           ]
         }
       }
