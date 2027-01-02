@@ -7,6 +7,7 @@ import { getHudDiag, setMenuOpen, registerDiagHud } from "./hud.js";
 import { pressCounts } from "./hud_buttons.js";
 import { mapCacheSize, projectionMode } from "./map.js";
 import { resolveSurfaceEngine } from "./map_engines.js";
+import { strideOf } from "./map_zoom.js";
 import { idiotScore } from "./idiot.js";
 import { getSpawnCfg, spawnStats, nearbyEcosystem, countVanillaAnimals, tryAmbientSpawn, SPAWN_RATES } from "./spawns.js";
 import { getLastDiag, showActions, showWithRetry } from "./zoo_diag.js";
@@ -55,7 +56,7 @@ export function collectPackDiag(player) {
       jadeHud: cfg.jadeHud !== false,
       keys: player ? pressCounts(player.id) : { nine: 0, map: 0 },
       size: cfg.mapSize ?? 0,
-      zoom: cfg.mapZoom ?? 1,
+      zoom: strideOf(cfg),
       engine: resolveSurfaceEngine(cfg, player?.dimension?.id).id,
       projection: !cfg.minimap && !cfg.giantMap ? "Off" : live?.projection && live.projection !== "Off" ? live.projection :
         (cfg.mapView === 2 ? "Scanner" : projectionMode(cfg, cfg.giantMap, player?.dimension?.id)),
@@ -281,7 +282,7 @@ export function formatDiagHudLine(player) {
   const view = !cfg.minimap && !cfg.giantMap ? "Off" : live.projection ?? "?";
   last.tick = tick;
   last.line =
-    `§b[DIAG] §f${PACK_VERSION.split(".").slice(0, 2).join(".")} §e${perf.avgMs}/${perf.p95Ms}ms ${perf.pace}t §7${view}/${live.engine} ${cfg.mapZoom ?? 1}x\n` +
+    `§b[DIAG] §f${PACK_VERSION.split(".").slice(0, 2).join(".")} §e${perf.avgMs}/${perf.p95Ms}ms ${perf.pace}t §7${view}/${live.engine} ${strideOf(cfg)}x\n` +
     `§fscripts=§e${loops.avgMs}/${loops.maxMs}ms §fworld=§e${loops.tps} §fp${cfg.mapPointer ?? 2}b${bit(cfg.hudButton !== false)}j${bit(cfg.jadeHud !== false)}s${bit(getSpawnCfg().enabled)} zoo=${zooWord(getLastDiag())} §cW=${warns.length}${tag}`;
   return last.line;
 }

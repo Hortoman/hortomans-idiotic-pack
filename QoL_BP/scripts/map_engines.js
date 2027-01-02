@@ -1,6 +1,7 @@
 // Swappable surface map engine registry (zero world.* access at import time).
 // Keeps surface sampling, shapes, bezels and radar overlays independent of the renderer.
 import { SONAR } from "./map_atlas.js";
+import { strideOf } from "./map_zoom.js";
 import { paintRelief, tileCell, lookOf, flatten, heightsOf, WATER_CELLS, GAP } from "./map_relief.js";
 
 const NO_LIFTS = Object.freeze([]);
@@ -82,7 +83,7 @@ export const SURFACE_ENGINES = Object.freeze([
     badge: "2.5D",
     projection: "2.5D",
     icon: "view_surface",
-    option: "2.5D Diorama · AO & cascades at 1x–2x, Rei 2D at 3x–4x",
+    option: "2.5D Diorama · Close and Near; farther out it is Rei 2D",
     paint: (samples, { zoom, cols } = {}) => paintRelief(samples, zoom, true, cols),
   }),
   Object.freeze({
@@ -112,7 +113,7 @@ export function nextSurfaceEngineIndex(idx) {
 
 export function resolveSurfaceEngine(cfg, dimId = "") {
   const chosen = surfaceEngineByIndex(cfg?.mapProjection ?? 0);
-  if (chosen.id === "relief" && (dimId === "minecraft:nether" || (cfg?.mapZoom ?? 1) > 2)) {
+  if (chosen.id === "relief" && (dimId === "minecraft:nether" || strideOf(cfg) > 2)) {
     return SURFACE_ENGINES[1];
   }
   return chosen;

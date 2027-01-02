@@ -2,7 +2,7 @@
 description: "Quality-of-life tools, maps and menus: swappable engines, HUD calibration, form limits and what not to grow"
 type: knowledge
 status: active
-updated: "2027-01-01"
+updated: "2027-01-02"
 tags: [game, maps, menu]
 ---
 
@@ -25,7 +25,7 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
   - What saved most was asking less, not painting faster: a cold pass of 55 x 55 went from 25,080 questions to the world to 584, the cave view from 66,550 to 584, `isUnderground` from 19.3 a call to .2. The two painters take .052 and .039 ms: they do not decide the speed.
   - `snap(pos, zoom)` keeps land, marks and animals on one grid at every zoom.
   - The full map at `3x` and more reaches past the land the game keeps alive at the shortest simulation distance (4 chunks): empty edges there are no fault of the painter (seen on a phone, 2026-12-29).
-- **Overworld & Underground views:** sizes `37x37`, `45x45`, `55x55`, plus Fullmap `81x61` (`1x..4x`, honoring `2.5D` at `1x–2x`). 42 real Bedrock materials × 4 relief shades, 8-step water depth, see-through glass/pane/bar/barrier roofs (preserving water underneath), 10 mob archetypes, 2×2 Boss/Megafauna emblems on `>=45x45`, and rim-clamped tracking (`mapEdgeTrack`). Underground Scanner (`sonar.js`) and crouch side slice (`slice.js`) stay at `1x` with a pale rim where rock meets the cave, diagonal corners, 7 Spelunker ore classes × 3 heights, POIs, and Metal Detector context; pings wait for complete layers.
+- **Overworld & Underground views:** sizes `37x37`, `45x45`, `55x55`, plus Fullmap `81x61` (`1x..4x`, honoring `2.5D` at `1x–2x`; the names since are below). 42 real Bedrock materials × 4 relief shades, 8-step water depth, see-through glass/pane/bar/barrier roofs (preserving water underneath), 10 mob archetypes, 2×2 Boss/Megafauna emblems on `>=45x45`, and rim-clamped tracking (`mapEdgeTrack`). Underground Scanner (`sonar.js`) and crouch side slice (`slice.js`) stay at `1x` with a pale rim where rock meets the cave, diagonal corners, 7 Spelunker ore classes × 3 heights, POIs, and Metal Detector context; pings wait for complete layers.
 - **The cave view reads like a drawn map (2.74.0):** light tan is floor, two treads are a step, red hatching is a drop, dark is rock. Before, floor was almost black and rock grey, and nobody understood it: **what you can walk on must be the lightest thing on a cave map.** Signs are explained in `cave_legend.js` (drawn with the map's own tiles; `openCaveLegend(player, back)`) and once in the chat the first time it comes up. A test compares the tiles' brightness.
 - **HUD & Android `1600×718` (`2.80×` GUI scale) calibration (`hud_gen.py`, `hud.js`):**
   - Unified **13-panel** `hud_screen.json` (~600 KB vs ~797 KB; 852 controls / 1,678 bindings), zero `100%sm`/`100%c`/`stack_panel`/`"toggle"`.
@@ -42,6 +42,22 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
 - **Overworld spawns (`make_spawns.py` + `spawns.js`):** unchanged from 2.57.0 (`birch`/`roofed`, weights `10..14`, capped ambient Overworld spawner max 6 wild nearby).
 
 **Preview:** run `uv run -q --with pillow python QoL_BP/make_rei_atlas.py` with `QOL_PREVIEW_OUT` set outside the pack for the atlas sheet. Previews are not Bedrock captures.
+
+## Zoom levels and the land the map remembers
+
+| Saved number | Name | Blocks to a point | Full map, across | Drawn from |
+|---|---|---|---|---|
+| 1 to 4 | Close, Near, Middle, Wide | 1, 2, 3, 4 (as before) | 81 to 324 | the world, and the memory where it is not loaded |
+| 5 | Far | 8 | 648 | the memory alone |
+
+- **The menus say names, `/qol:diag` says blocks** (`3x`). A new level goes at the end of `ZOOMS` in `map_zoom.js`: the saved number is the place in that list.
+- **Why there is a memory (`map_memory.js`):** a script may ask only about loaded land, on a phone four chunks round the player, and the map forgot the rest after half a minute. Beyond 130 blocks a wide zoom was black, above all where the player had come from.
+- **What it keeps:** one note for every 4 x 4 blocks (ground, height, water and its depth, tree), for 1,500 regions of 64 x 64, 1.5 MB; the land seen longest ago goes first. It ends with the world. **It never guesses:** no note, no picture.
+- **Trees need a question of their own:** `getTopmostBlock` passes through leaves, so a wood looked like a meadow at every wide zoom. The memory asks at 4 and 7 blocks over the ground.
+- **What it costs (counted in Node):** it takes what the picture left of the tick's 640 reads, at most 32 at Close and Near and 480 farther out, and looks at a chunk again after five minutes. Standing in known land it asks nothing.
+- **Ask `isChunkLoaded` first.** A refused question costs as much as seventy good ones; `chunkOpen` in `map.js` asks once per chunk and keeps the answer for 12 ticks.
+- **The Nether has no memory:** from above there is only its roof.
+- **To look at it:** `tests/map_lands.mjs` draws eight kinds of land at every zoom, and `tools/map_look.py` turns that into a picture. Its first lines say how.
 
 ## The map of a dungeon
 

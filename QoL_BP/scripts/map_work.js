@@ -135,7 +135,7 @@ function plan(job, tick) {
   for (let k = 0; k < order.length; k++) {
     const i = order[k], t = ticks[i];
     if (t === NONE) { cold++; todo.push(i); }
-    else if (tick - t >= (values[i] == null ? RETRY : k < near ? ttl : far)) todo.push(i);
+    else if (tick - t >= (values[i] == null || values[i].mem && !job.fromMemory ? RETRY : k < near ? ttl : far)) todo.push(i);
   }
   job.calm = cold === 0 && job.whole;
   job.cursor = 0;

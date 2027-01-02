@@ -1,6 +1,6 @@
 import { advancePlane, planeBusy } from "./map_work.js";
 import { getCfg } from "./config.js";
-import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
+import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, rememberLand, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
 import { resolveSurfaceEngine } from "./map_engines.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
 import { stepDungeon, dungeonStale, renderDungeon, dungeonForget } from "./dungeon_map.js";
@@ -317,6 +317,8 @@ export function hudTick(player, tick, roster) {
   const id = player.id;
   const effect = effectStep(player, tick);
   drawTick(player, tick, roster);
+  const cfg = getCfg(player);
+  if ((cfg.minimap || cfg.giantMap) && !menuOpen.has(id)) { try { rememberLand(player, cfg); } catch (e) { warnOnce("map-memory", e); } }
   // Only the last title of a tick is ever shown, so an effect rides on the map's own title and pays for one only without it.
   if (effect && lastTitle.get(id)?.tick !== tick) {
     try {
