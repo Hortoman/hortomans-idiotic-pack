@@ -8,7 +8,7 @@ import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 import { MARS_ID, PAD, rebuildFactory } from "./mars.js";
 import { PITMID, ARENA, LID, CHAINS, LEVER, LAMP, LINE } from "./mars_factory_data.js";
-import { hangHere, wake, kit } from "./ares.js";
+import { hangHere, hanging, wake, kit } from "./ares.js";
 import { hatch, birds, drop, memory, forget } from "./phoenix.js";
 const KEY = "qol:factory", BACK = -4.3;          // so far behind his middle the stump of his tail hangs, by which he hangs head down: its chain comes down through the centre of the shaft
 const at = ([x, y, z]) => ({ x: PAD.x + x, y, z: PAD.z + z }), mid = { x: PAD.x + PITMID[0] + 0.5, y: PITMID[1], z: PAD.z + PITMID[2] + 0.5 };
@@ -47,9 +47,12 @@ function lever(d) {
   if (!on) return; const f = fight(); if (state() === "hanging" && f?.stage === "sleep") { work = { n: 0, shut: 0 }; tell("§7§oHigh above, the gate begins to close."); return; } sound(d, "random.anvil_land", at(LEVER), 0.5, 1); tell("§7§oThe lever moves. The seal holds.");
 }
 // ---- him
+let looked = 0;          // looks without finding him: the mobs of a place load after its blocks
+/** He who hangs there already is kept. Until 2.113.1 he was taken away and hung again each time the world was opened or somebody came back: he vanished, and the new one rose into place before his eyes (his film, 2027-01-02) */
 function hang(d) {
-  for (const e of d.getEntities({ location: mid, maxDistance: 60, families: ["qol_ares"] })) try { e.remove(); } catch {}
-  chains(d, true); hangHere(d, { x: mid.x, y: mid.y, z: mid.z + BACK }, { yaw: 180, mid, ring: ARENA + 2.5, woke: () => { turn("fight"); chains(d, false); }, bird: nest(), over: () => turn("bird") });
+  const base = { x: mid.x, y: mid.y, z: mid.z + BACK }, kept = hanging(d, base); if (!kept.him && ++looked < 2) return; looked = 0;
+  for (const e of kept.rest) try { e.remove(); } catch {}
+  chains(d, true); hangHere(d, base, { kept, yaw: 180, mid, ring: ARENA + 2.5, woke: () => { turn("fight"); chains(d, false); }, bird: nest(), over: () => turn("bird") });
 }
 /** what the bird must know of this place */
 const nest = () => ({ mid, ring: ARENA + 2.5, lid: LID.y, lever: at(LEVER), isOpen: () => state() === "open" && !work, arm, gone: () => tell("§7§oThe chains hang empty.") });

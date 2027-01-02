@@ -37,6 +37,7 @@ The pack uses `@minecraft/server` 2.6.0 (since 2.110.0) and `server-ui` 2.0.0, e
 - **A mob spawned and turned afterwards swings its trunk round about half a second later,** in front of everybody. Give `initialRotation` at the spawn (`born` in `boss_kit.js`). Seen in his film of Ares (2027-01-02); the cure is not yet seen.
 - **On a phone, jump can get the rider off a mount that does not say it can jump** (the Black Phoenix, 2027-01-02). `can_power_jump` and `horse.jump_strength` in the tamed group; `phoenix_ride.js` also sets him back.
 - **A HUD button moves the hand for a moment.** Whatever asks "what is in his hand" in that tick gets the empty slot: judge by the slot the hand came from (`readPress`), and wait until it is back before using the thing (`pressAbility`).
+- **A persistent mob outlives the script's memory of it.** After the world is opened, look for the one that is there and take it over; do not remove and spawn. Mobs also load later than the blocks of their place: look twice before you spawn, and sweep for twins (Ares, 2.113.2).
 - Blocks that age: a custom component with random ticks; the waxed twin has no component and costs nothing (`iron.js`).
 
 - To put a costume on a vanilla mob: your own entity copying the vanilla files, plus a second geometry and render controller with the same bone names and pivots, so the vanilla animations move both. Mock only so far.

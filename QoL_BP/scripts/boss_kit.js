@@ -153,9 +153,9 @@ export function bossKit(S) {
     }
     return [vx, vz];
   }
-  function body(f, ph, name, loc = f.loc) {
+  function body(f, ph, name, loc = f.loc, kept = undefined) {          // kept: one that stands there already, from before the world was closed
     const old = f.e; f.ph = ph; f.loc = { ...loc };
-    f.e = born(f.dim, BODIES[ph].id, loc, f.yaw); try { f.e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); } catch {}
+    f.e = kept ?? born(f.dim, BODIES[ph].id, loc, f.yaw); if (!kept) try { f.e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); } catch {}
     for (const t of f.tags ?? []) try { f.e.addTag(t); } catch {}
     if (old && alive(old)) { try { old.remove(); } catch {} }
     f.carried = f.carried ?? false; f.coat = f.paced = f.leaned = f.heaved_ = f.lookd = undefined; f.rate = 1; f.stuck = 0; f.want = 0; f.from = undefined; setAct(f, name); return f.e;

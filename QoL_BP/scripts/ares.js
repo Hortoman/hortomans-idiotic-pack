@@ -122,11 +122,17 @@ function still(f) {
     if (f.clock % 20 === 0) { const i = DRAWN[b].acts[name].i; if (e.getProperty("qol:act") !== i) e.setProperty("qol:act", i); if (b === "1") for (const k of ["qol:gaze", "qol:lean"]) if (e.getProperty(k)) e.setProperty(k, 0); }
   } catch (x) { warnOnce("ares-still", x); }
   f.loc = { ...f.base };
+  if (f.clock % 40 === 0) try { for (const e of f.dim.getEntities({ location: f.base, maxDistance: 60, families: ["qol_ares"] })) if (e.id !== f.e?.id && e.id !== f.chained?.id) e.remove(); } catch (x) { warnOnce("ares-twin", x); }          // mobs load later than blocks: an old one that came after the new one was hung
 }
 /** the long chains from his stumps to the walls: a body of its own that stands where he hangs (body 5, tools/ares/wall_chains.py). They fall against the walls when he does, and stay there */
 function wallChains(dim, loc, yaw) { const b = DRAWN[5]; if (!b) return undefined; try { const e = born(dim, b.id, loc, yaw); e.teleport(loc, { rotation: { x: 0, y: yaw } }); e.setProperty("qol:act", b.acts.idle.i); return e; } catch (e) { warnOnce("ares-chains", e); return undefined; } }
 /** high in his chains over the arena of the factory. o: { mid, ring, yaw, woke(), over() } */
-export function hangHere(dim, base, o = {}) { const f = K.start(dim, base, { id: "factory", reach: 28, yaw: o.yaw ?? 0 }); f.home = o; K.body(f, "1", "hang"); f.stage = "sleep"; f.song = null; set(f); f.chained = wallChains(dim, f.loc, f.yaw); return f; }
+export function hangHere(dim, base, o = {}) { const f = K.start(dim, base, { id: "factory", reach: 28, yaw: o.yaw ?? 0 }); f.home = o; K.body(f, "1", "hang", f.loc, o.kept?.him); f.stage = "sleep"; f.song = null; set(f); f.chained = o.kept?.links ?? wallChains(dim, f.loc, f.yaw); return f; }
+/** who hangs at this place already: after the world was closed, or everybody was far away, the script knows nothing of him, but he is there */
+export function hanging(dim, base) {
+  const all = dim.getEntities({ location: base, maxDistance: 60, families: ["qol_ares"] }), good = (b, name) => all.find((e) => { try { return e.isValid && e.typeId === DRAWN[b].id && e.getProperty("qol:act") === DRAWN[b].acts[name].i && Math.hypot(e.location.x - base.x, e.location.y - base.y, e.location.z - base.z) < 3; } catch { return false; } });
+  const him = good("1", "hang"), links = good("5", "idle"); return { him, links, rest: all.filter((e) => e !== him && e !== links) };
+}
 export function wake(f) { if (f.stage !== "sleep") return false; f.home?.woke?.(); f.song = undefined; try { f.chained?.setProperty("qol:act", DRAWN[5].acts.cut.i); } catch {} all(f, "§4§oThe chains were all that held him."); const m = f.home?.mid ?? f.base; f.base = { ...f.base, x: m.x, z: m.z }; scene(f, "cut", () => scene(f, "roar", () => { K.ready(f); f.wait = 6; })); return true; }
 /** THE LAVA (his word, 2027-01-01, 22:52). With his mouth open he runs as he likes, and when a third of that phase is gone nothing keeps him from the rim any more (MAD): where a charge carries him over it, he is in, and nobody is told beforehand. So whoever stands with the lava behind him can end the phase early.
  * If he never does it by himself, the blow that would have ended him sends him on one last charge, and it ends there. He sinks slowly, pawing. Then nothing, HUSH ticks long, and no health bar either. Then he is out of it, naked, and charges */
