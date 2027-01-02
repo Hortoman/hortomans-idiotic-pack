@@ -3,7 +3,7 @@
 import { system } from "@minecraft/server";
 import { RADAR } from "./map_atlas.js";
 import { insideShape, clampToShape } from "./map.js";
-import { setCell, tileCell } from "./map_relief.js";
+import { setCell, tileCell, isMark } from "./map_relief.js";
 import { ZOO } from "./zoo_data.js";
 import { prettyName } from "./util.js";
 
@@ -140,6 +140,28 @@ export function drawMobs(grid, mobs, place, view = "top", glyph = "█") {
   }
 }
 
+// Who gets a sticker of his own over the map (map_signs.js): players, bosses, and animals tamed by this player. Statues do not.
+const REAL_BOSS = /^minecraft:(warden|ender_dragon|wither|elder_guardian)$/;
+const TAMES = /^minecraft:(wolf|cat|parrot|horse|donkey|mule|llama|trader_llama|camel|skeleton_horse|zombie_horse|nautilus)$/;
+const owners = new Map(), ASK_AGAIN = 200, ASK_WILD = 40;   // a wild one may be tamed any moment: its sign must not wait ten seconds
+function tamedBy(e, player) {
+  const now = system?.currentTick ?? 0, old = owners.get(e.id);
+  if (old && now >= old.at && now - old.at < (old.who === null ? ASK_WILD : ASK_AGAIN)) return old.who === true || old.who === player.id;
+  let who = null;
+  for (const c of ["minecraft:tameable", "minecraft:tamemount"]) { try { who ??= e.getComponent(c)?.tamedToPlayerId ?? null; } catch {} }
+  try { who ??= e.getComponent("minecraft:is_tamed") ? true : null; } catch {}   // most lose both once tame: then nobody can say whose it is
+  if (owners.size > 400) owners.clear();
+  owners.set(e.id, { at: now, who });
+  return who === true || who === player.id;
+}
+/** "player", "boss", "pet" or undefined. */
+export function signKind(e, player) {
+  const id = e.typeId;
+  if (id === "minecraft:player") return "player";
+  if (RADAR_OF.get(id) === "boss" || REAL_BOSS.test(id)) return "boss";
+  if (TAMES.test(id) && tamedBy(e, player)) return "pet";
+}
+
 const passiveClasses = new Map(), hostileClasses = new Map();
 export function radarClassOf(typeId, evil) {
   const classes = evil ? hostileClasses : passiveClasses;
@@ -178,6 +200,7 @@ function dotGlyphFor(cls) {
   return RADAR.passive;
 }
 
+const APART = 4;             // points between two marks of one kind of peaceful animal
 let occupied = new Uint8Array(0);
 
 /**
@@ -195,21 +218,21 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
   const shape = opts.shape ?? (opts.circular ? "circle" : "square");
   const edgeTrack = opts.edgeTrack !== false;
-  const inside = (r, c) => insideShape(c - hc, r - hr, hc, hr, shape);
-  const allow2x2 = style === 1 && !!opts.use2x2 && cols >= 45 && rows >= 45;
+  const inside = (r, c) => insideShape(c - hc, r - hr, hc, hr, shape, opts.geo);
+  const allow2x2 = style === 1 && !!opts.use2x2;
 
   const list = [];
   const offscreen = [];
   for (const e of mobs) {
     // The nearby list is reused for two ticks; whatever died in between must not cost the frame.
-    if (e.isValid === false) continue;
+    if (e.isValid === false || opts.skip?.has(e.id)) continue;
     const p = place(e);
     if (!p) continue;
     const evil = hostile(e);
     const cls = radarClassOf(e.typeId, evil);
     const dx = p[0] - hc, dy = p[1] - hr;
     const d2 = dx * dx + dy * dy;
-    if (insideShape(dx, dy, hc, hr, shape)) {
+    if (insideShape(dx, dy, hc, hr, shape, opts.geo)) {
       list.push({ cls, cx: p[0], cy: p[1], d2 });
     } else if (edgeTrack && (cls.kind === "player" || cls.kind === "boss" || evil)) {
       offscreen.push({ cls, dx, dy, d2 });
@@ -224,16 +247,22 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   const radius = opts.pointer >= 1 ? 2.6 : 0;
   const free = (r, c) => r >= 0 && c >= 0 && r < rows && c < cols && inside(r, c) &&
     (r - hr) ** 2 + (c - hc) ** 2 >= radius ** 2 &&
-    !occupied[r * cols + c] && grid[r][c][1] !== RADAR.aim;
+    !occupied[r * cols + c] && !isMark(grid, r, c, RADAR.aim);
   const put = (r, c, glyph) => {
     setCell(grid, r, c, tileCell(glyph));
     occupied[r * cols + c] = 1;
   };
   list.sort((a, b) => b.cls.priority - a.cls.priority || a.d2 - b.d2);
   let count = 0;
+  const herd = [];
   for (const m of list) {
     const c = Math.round(m.cx), r = Math.round(m.cy);
     if (!free(r, c)) continue;
+    // A herd is one mark, not a carpet: a peaceful animal beside another of its kind is left out.
+    if (m.cls.priority < 4) {
+      if (herd.some((h) => h.kind === m.cls.kind && Math.abs(h.c - c) < APART && Math.abs(h.r - r) < APART)) continue;
+      herd.push({ kind: m.cls.kind, c, r });
+    }
     if (++count > (allow2x2 ? 28 : 40)) break;
     const left = Math.round(m.cx - 0.5), top = Math.round(m.cy - 0.5);
     const pfx = allow2x2 && m.cls.emblem;
@@ -253,7 +282,7 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
     for (const m of offscreen) {
       const rnk = rank(m.cls.kind);
       if (rnk === 1 && threatCount >= 4) continue;
-      const [ex, ez] = clampToShape(m.dx, m.dy, hc, hr, shape, 0.72);
+      const [ex, ez] = clampToShape(m.dx, m.dy, hc, hr, shape, 0.72, opts.geo);
       let c = Math.min(cols - 1, Math.max(0, Math.round(hc + ex)));
       let r = Math.min(rows - 1, Math.max(0, Math.round(hr + ez)));
       if (!inside(r, c)) {

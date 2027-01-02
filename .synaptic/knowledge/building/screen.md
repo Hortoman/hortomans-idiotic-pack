@@ -18,7 +18,7 @@ What is on it today and why: [tools, maps and menus](../game/tools-maps.md). Thi
 | a page of pictures with a line under each, from a script of its own | `showShelf` in `scripts/forms.js`: up to 32 cards, four in a row, Back small in its fixed place (the frame of the mob pages) | nothing | `zoo_ways_test` |
 | a key of the quick wheel | `scripts/wheel.js` for what it does, `make_wheel.py` for how it looks | `uv run --with pillow python QoL_BP/make_wheel.py` | `hud_buttons_test` |
 | a value or a picture on the game screen | `scripts/hud.js` sends, `hud_gen.py` draws | `python3 QoL_BP/hud_gen.py` | `hud_buttons_test`, `minimap_ux_test` |
-| a button on the game screen | the same two: [how a button reaches a script](hud-buttons.md) | the same | the same |
+| a button on the game screen | the same two: [how a button reaches a script](hud-buttons.md); its sign `make_map_buttons.py` | the same | the same, and `map_buttons_test` |
 | the frame of a form | `QoL_RP/ui/server_form.json`, by hand except the wheel | nothing | `client_lint`; then the phone |
 
 ## A page or a card of the menu
@@ -88,6 +88,8 @@ P
 
 (`§r o` and `§k`: the hands use `§k§3§r§o§1`, two figures.) A second sign still free under a first one that is in use is the safe choice. A first sign nobody uses yet has not been tried on a phone.
 
+**`§d§0` opens the signs over the map**, at the head of the subtitle: then digits follow, each behind its `§` ([signs over the map](map-signs.md)). That way a picture can also be moved and chosen by numbers, which the codes above cannot.
+
 ## Rules that cost us a round each
 
 **Forms (`server_form.json`)**
@@ -114,7 +116,7 @@ P
 
 **The game screen (`hud_screen.json`)**
 - Avoid `100%sm`, `100%c`, `stack_panel`, and `"toggle"` in `hud_screen.json`; use fixed pixel frames with `clips_children`.
-- `glyph_E1.png` collides with Mojang's E1 HUD range; use `glyph_E2.png` with pixels strictly in `x=0..9` (`10×16`), `x=10..15` `alpha=0`, and `(0,0)/(9,15)` `alpha=255` so auto-trim is deterministic and bleed-free.
+- `glyph_E1.png` collides with Mojang's E1 HUD range; use `glyph_E2.png` with pixels strictly in `x=0..9` (`10×16`), `x=10..15` `alpha=0`, and a point in columns 0 and 9 so the width is always the same.
 - Title keepalive (`stayDuration: 45`) only needs wire-payload renewal every ~30 ticks; keep bar-only updates (`idiotDirty`) and 2-tick rotation updates off the terrain scan path.
 - **Top-center Jade pill:** `#actionbar_text` does not exist at `root_panel`. Use a second `hud_actionbar_text_factory` host reading `$actionbar_text` with UTF-8 byte-counted `%.9s` prefix (`§q§j§r`) and non-empty invisible clear (`§q§j§j`). That clear must also be filtered out of the line at the bottom (`hud_actionbar_text.visible`). **The same line twice, at the top and over the hotbar (seen on a phone, 2.107.1):** in the bottom line the prefix test stood inside a longer condition and let the text through. 2.109.0 put the format into a variable and kept `not`; a life bar was still seen twice afterwards, and no picture says which two. Since then the question is the one all our other controls are shown by: `($atext - '§q§j') = $atext`, no format, no `not`. **Mock only: one look at an animal on a phone settles it.**
 - **Who shows a life bar, and which two can meet** (read from the code, 2027-01-02). Five places: the plate at the top, the same line over the hotbar (plate off, or Full Map open), the bar over the head after a blow, a boss's own (`minecraft:boss`), the hearts of a mount.
@@ -129,7 +131,7 @@ P
 - A mark held at the rim sits .72 in and one cell further inwards: rounded without that, it fell outside the round map, because the cells are not square.
 - **Round/hex minimap vertical blank-row shift:** Bedrock omits trailing blank rows when centering label text, shifting round maps ~2.5 px (1.1 UI px) down inside the ring while square and Huge maps stay centered. Shift round/hex `map_clip` grids up (`-1.081` on `c`, `-1.092` `m`, `-1.040` `l`) and keep square (`map_clip_sq`) and Huge at `0`.
 - **Single-copy readout + `§h§1..8` plates:** removing the 4-copy faux-bold overlap (`BAR_SCALE = 0.58`, `line_padding = 1`) keeps coordinates crisp over terrain; `hud.js` emits `§h§1..8` for the bottom-right line count to pick one of 8 fixed `qol_pill_bg` translucent plates.
-- A cell of our map is not square on the phone: 1.195 to 1, measured on Android with `line_padding: -1` in the grid (as of 2.68). The scales in `hud_gen.py` allow for it, and so must whatever has to come out round or square.
+- A cell of our map is not square on the phone: 11 wide to 9 high, 1.222 to 1 with `line_padding: -1`, counted on captures of a phone in 2027-01 ([how the letters lie](map-letters.md)). The 1.195 of 2.68, still in `hud_gen.py` and `map.js`, is a little short: at the edge of the Full Map a sign lies up to 2 units off. The scales in `hud_gen.py` allow for it, and so must whatever has to come out round or square.
 
 **The phone**
 - It copies no text out of a form or the chat, and hides the log files. What he must send me goes into a QR picture: `diag_qr.js`.

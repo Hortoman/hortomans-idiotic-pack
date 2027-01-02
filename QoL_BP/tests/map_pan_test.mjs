@@ -26,7 +26,10 @@ const drag = (p, yaw, pitch, n = 10) => { for (let i = 0; i < n; i++) { p.rot.y 
   p.rot.y += 2; draw(p, 3); ok(PAN.panOf(p.id) === null, "a shake of two degrees does not move it");
   const s = drag(p, 30, 0), at = PAN.panOf(p.id);
   ok(at && at.x < -18 && Math.abs(at.z - 0.5) < 1, `a finger to the right: the land goes right, the picture looks west (${at?.x.toFixed(0)}, ${at?.z.toFixed(0)})`);
-  ok(s.t.includes(MA.RADAR.player) && s.s.includes("§a§g"), "a cross in the middle, and the player's own sign where he stands");
+  const { ONE } = await import("./scripts/sign_data.js"), you = (q) => (q.s.startsWith("§d§0") ? q.s.slice(4).match(/(§\d){9}/g) : []).some((n) => n.startsWith([...String(ONE.you)].map((d) => "§" + d).join("")));
+  ok(you(s) && !s.t.includes(MA.RADAR.player) && s.s.includes("§a§g"), "a cross in the middle, and the player's own sticker where he stands");
+  CFG.getCfg(p).mapStickers = false; HUD.setMenuOpen(p.id, true); draw(p); HUD.setMenuOpen(p.id, false); const old = draw(p);
+  ok(old.t.includes(MA.RADAR.player) && !old.s.startsWith("§d§0"), "drawn as points, at once when the menu closes: his point where he stands"); CFG.getCfg(p).mapStickers = true; ok(you(draw(p, 31)), "switched at rest without a menu: drawn again within a second and a half");
   ok(/§e\\d+m W of you/.test(s.s) || /\d+m W of you/.test(s.s), `the line under the map says how far and which way (${s.s.match(/\d+m \w+ of you/)})`);
   drag(p, 0, 20); const b = PAN.panOf(p.id); ok(b.z < -12 && Math.abs(b.x - at.x) < 1, `a finger down: the land goes down, the picture looks north (${b.z.toFixed(0)})`);
   const n = p.sent.length; draw(p, 20); ok(p.sent.length - n <= 2, `at rest it is not drawn again and again (${p.sent.length - n} in 20 ticks)`);

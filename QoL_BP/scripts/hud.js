@@ -1,7 +1,8 @@
 import { advancePlane, planeBusy } from "./map_work.js";
 import { getCfg } from "./config.js";
-import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, rememberLand, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
-import { resolveSurfaceEngine } from "./map_engines.js";
+import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, rememberLand, arrowIndex, shapeName, otherPlayersInDim, surfaceView, FULL } from "./map.js";
+import { resolveSurfaceEngine, sharpFor } from "./map_engines.js";
+import { carding, renderCard, cardForget } from "./map_card.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
 import { stepDungeon, dungeonStale, renderDungeon, dungeonForget } from "./dungeon_map.js";
 import { mobsForget } from "./mobs.js";
@@ -21,6 +22,8 @@ import { isZooBuilding } from "./zoo.js";
 import { buttonCodes, buttonsForget, codeToken } from "./hud_buttons.js";
 import { formForget } from "./forms.js";
 import { panTick, panOf, panForget } from "./map_pan.js";
+import { asksCreatures, signsForget } from "./map_signs.js";
+import { waypointsForget } from "./waypoints.js";
 
 // Hoisted with var so pack_diag.js can register safely even if zoo.js evaluates it before hud.js finishes.
 var diagHudLine, diagHudForget;
@@ -32,6 +35,7 @@ export function registerDiagHud(lineFn, forgetFn) {
 // Unified HUD controller (13 fixed-size panels total -> ~65% smaller HUD JSON):
 // - Title channel: "qolmap<CORNER><sizeCode>" + pure grid text (or "qolmapHRh" for centered Huge Map)
 // - Subtitle channel: "qolbar<CORNER><sizeCode>" + coords/context pill (+ optional idiot meter & event timer)
+//   at its head the places of the signs over the map (map_signs.js): §d§0, digits behind a § each, §r
 //   plus zero-width colour-code tokens at the end:
 //     faces:   §[0-9]§[a-e]
 //     banners: §[fghijmnpqstw]§[a-e], Mars and the cenote §[st]§[0-4]
@@ -39,9 +43,10 @@ export function registerDiagHud(lineFn, forgetFn) {
 //     hands:   §k§[0-9a-f]§r§o§[0-9a-f]   (T48: number of the picture)   ·   face: §k§k§[a-d]
 //     baal:    §v§[a-e]
 //     arrow:   §a§[0-9a-f]  (16-dir red center arrow) · crosshair: §a§g (crisp reticle)
-//     compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
+//     compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass on a corner of the minimap)
 //     shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 //     bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted on Borderless style 3; Huge uses 0..2)
+//              §b§[a-e]     (how many steps of the zoom are lit) · §b§[f-h] a tap on the map, §e§[3-9] zoom, hide, bring back (hud_buttons.js, codeToken)
 //     plate:   §h§[1-8]     (line count of the bottom-right readout, sizes its backdrop)
 //     buttons: §d§[1-7]     (which HUD buttons show and which key each presses, see hud_buttons.js) · §d§c compass on the map button
 //              §d§d mount, §d§e zoo: the sign of the third button
@@ -50,7 +55,7 @@ const JADE_CLEAR = "\u00a7q\u00a7j\u00a7j"; // non-empty zero-width clear so And
 const ARROW_CODES = "0123456789abcdefg";
 const CROSS_ARROW = 16;                 // the crosshair: the middle of the picture is not the player
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
-const HUGE = { cols: 81, rows: 61, giant: true };
+const HUGE = FULL;
 
 const fxLast = new Map();
 const flLast = new Map();
@@ -61,6 +66,7 @@ const compassLast = new Map();
 const shapeLast = new Map();
 const bezelLast = new Map();
 const hudBtnLast = new Map();
+const signsLast = new Map();             // belongs to the land on the screen: both change in the same title
 const perfWin = new Map();
 const engineLast = new Map();
 const lastPos = new Map();
@@ -115,7 +121,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   const hb = hudBtnLast.get(id) ?? "";
   const plate = bar.startsWith("qolbarTR") ? Math.min(8, bar.split("\n").length) : 0;
   const subtitle =
-    `${bar}` +
+    `${text.startsWith("qolmapOFF") ? "" : signsLast.get(id) ?? ""}${bar}` +
     `${bn >= 0 ? `\u00a7r\u00a7${"fghijmnpqstwst"[eventBannerKind(id)] ?? "f"}\u00a7${(eventBannerKind(id) > 11 ? "01234" : "abcde")[bn]}` : ""}` +
     `${bl >= 0 ? `\u00a7r\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
     `${fl >= 0 ? `\u00a7r\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
@@ -141,6 +147,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     projection: text.startsWith("qolmapOFF") && !menuOpen.has(id) ? "Off" : projection,
     titleLen: text.length,
     barLen: bar.length,
+    signLen: (signsLast.get(id) ?? "").length,
     arrow: arrowLast.get(id) ?? -1,
     compass: compassLast.get(id) ?? -1,
     shape: shapeLast.get(id) ?? -1,
@@ -188,6 +195,7 @@ export function getHudDiag(id) {
 export function hudForget(id) {
   handLast.delete(id); faceLast.delete(id); splatLast.delete(id); blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id);
   arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); hudBtnLast.delete(id); engineLast.delete(id);
+  signsLast.delete(id); signsForget(id); cardForget(id); waypointsForget(id);
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id); jadeLast.delete(id); costs.delete(id); perfWin.delete(id);
@@ -195,6 +203,8 @@ export function hudForget(id) {
   diagHudForget?.(id);
 }
 
+/** Something on the map changed by a button: it is drawn again at the next turn, not when its rest is over. */
+export const mapDue = (id) => { panDue.add(id); };
 export const isMenuOpen = (id) => menuOpen.has(id);
 export function setMenuOpen(id, on) {
   if (on) menuOpen.add(id);
@@ -215,7 +225,7 @@ function pointerTokenIdx(cfg, isSlice, curArrow) {
 }
 
 function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
-  const showCompass = !isSlice && !giant && cfg.mapCompass !== false;
+  const showCompass = !giant && cfg.mapCompass !== false;
   const style = cfg.mapFrameStyle ?? 0;
   arrowLast.set(id, pointerTokenIdx(cfg, isSlice, curArrow));
   compassLast.set(id, showCompass ? curArrow : -1);
@@ -225,6 +235,7 @@ function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
 
 function blank(out, tick, id) {
   clearMapTokens(id);
+  signsLast.delete(id);
   hudBtnLast.set(id, "");
   jadeLast.delete(id);
   try { send(out, id, tick, "qolmapOFF", { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 }, ""); } catch {}
@@ -289,6 +300,7 @@ function pingTick(player, cfg, tick, view, out, roster) {
       const grid = renderLayer(player, cfg, y, view, "Ping", shape);
       if (grid === null) return true;
       pg.i++;
+      signsLast.delete(player.id);
       const py = Math.floor(player.location.y);
       const curArrow = arrowIndex(player);
       const showPtr = (y === py || y === py + 1) && (cfg.mapPointer ?? 2) >= 1;
@@ -368,7 +380,7 @@ function drawTick(player, tick, roster) {
   const surface = (giant || !!cfg.minimap) && mode === "flat" && (giant && cfg.giantLayer != null ? cfg.giantLayer === "surface" : pickView(player, cfg) !== "sonar");
   // Dragging moves the Full Map where it shows the surface from above; a storey, a layer and the cave view stay over the player.
   let panned = false;
-  if (!menuOpen.has(id)) try { panned = panTick(player, cfg, HUGE, giant, surface && cfg.mapDrag !== false); } catch (e) { warnOnce("map-pan", e); }
+  if (!menuOpen.has(id)) try { panned = panTick(player, cfg, surfaceView(cfg, HUGE), giant, surface && cfg.mapDrag !== false); } catch (e) { warnOnce("map-pan", e); }
   const away = giant && !!panOf(id);
   const still = isSlice || (planned && giant);   // the player is not in the middle of the picture, or it does not turn with them
   const view = giant ? HUGE : miniView(cfg);
@@ -410,7 +422,7 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !isSlice && !giant && cfg.mapCompass !== false, zoomable: surface, away });
+  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !giant && cfg.mapCompass !== false, zoomable: surface, away, pins: !planned && !isSlice && typeof cfg.giantLayer !== "number" });
   const buttonsChanged = (hudBtnLast.get(id) ?? "") !== wantHudBtn;
   hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;
@@ -418,6 +430,9 @@ function drawTick(player, tick, roster) {
   if (!(cfg.minimap || giant)) {
     lastMode.set(id, mode);
     if (shapeLast.get(id) !== -1 || arrowLast.get(id) !== -1 || bezelLast.get(id) !== -1) clearMapTokens(id);
+    // Hidden by himself: the compass stays, small, and brings the map back (hud_buttons.js sends its code with the button's).
+    if (!/[EFG]/.test(wantHudBtn) || !/c/.test(wantHudBtn)) compassLast.set(id, -1);
+    else if (tick % 2 === 0 || (compassLast.get(id) ?? -1) < 0) compassLast.set(id, arrowIndex(player));
     const bar = composeBar("", player, tick, "TR", "0");
     if (bar || wantHudBtn) {
       shown.add(id);
@@ -441,20 +456,20 @@ function drawTick(player, tick, roster) {
   const prevRot = lastRotTick.get(id) ?? -999;
   const activeShapeIdx = isSlice || giant ? 2 : (cfg.mapShape ?? 0);
   const activeStyle = cfg.mapFrameStyle ?? 0;
-  const activeEngine = resolveSurfaceEngine(cfg, dimId).id;
+  const activeEngine = resolveSurfaceEngine(cfg, dimId).id + (sharpFor(cfg) ? "~" : "");
   const wantBezel = activeStyle >= 3 ? -1 : (giant ? activeStyle : activeShapeIdx * 3 + activeStyle);
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
     (bezelLast.get(id) ?? -1) !== wantBezel ||
     (engineLast.get(id) ?? "") !== activeEngine ||
-    ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
+    ((compassLast.get(id) ?? -1) >= 0) !== (!giant && cfg.mapCompass !== false);
   const wantArrow = pointerTokenIdx(cfg, still, curArrow);
-  const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;
+  const wantCompass = !giant && cfg.mapCompass !== false ? curArrow : -1;
   const turned = wantArrow !== (arrowLast.get(id) ?? -1) || wantCompass !== (compassLast.get(id) ?? -1);
 
   if (panned) panDue.add(id);
   const modeChanged = lastMode.get(id) !== mode;
   const dirtyIdiot = idiotDirty(id);
-  const rotationDue = !still && turned && tick - prevRot >= 2;
+  const rotationDue = turned && tick - prevRot >= 2;
   const needFull = modeChanged || visualChanged || awayLast.get(id) !== away ||
     ((moved || panned || panDue.has(id) || (planned && dungeonStale(player, giant && !isSlice))) && tick - prevGrid >= pace(id)) ||
     (!rotationDue && ((planeBusy(id) && tick - prevGrid >= 4) ||
@@ -465,12 +480,12 @@ function drawTick(player, tick, roster) {
     if ((dirtyIdiot || rotationDue || buttonsChanged) && lt) {
       const info = mapPrefixAndShape(cfg, giant);
       const ctxBase = lastCtxBase.get(id) ?? { modeLabel: "", hostiles: 0, detector: null };
-      if (!still) setMapTokens(id, cfg, giant, false, info.shapeIdx, curArrow);
+      setMapTokens(id, cfg, giant, still, activeShapeIdx, curArrow);
       const ctx = withNote(contextLines(player, cfg, ctxBase.modeLabel, ctxBase.hostiles, ctxBase.detector, roster && otherPlayersInDim(player, roster)), cfg, ctxBase.note);
       const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
       try {
         send(out, id, tick, lt.text, TITLE_OPTS, bar);
-        if (!still && turned) lastRotTick.set(id, tick);
+        if (turned) lastRotTick.set(id, tick);
       } catch (e) { warnOnce("map-rot", e); }
     } else {
       advancePlane(id);
@@ -493,9 +508,10 @@ function drawTick(player, tick, roster) {
 
     const needCount = cfg.mapContext !== false;
     const radar = !isSlice && typeof pin !== "number" && (cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1)) > 0;
-    const others = needCount || radar ? otherPlayersInDim(player, roster) : undefined;
+    const others = needCount || radar || asksCreatures(cfg) ? otherPlayersInDim(player, roster) : undefined;
     let res;
-    if (planned) res = renderDungeon(player, cfg, view, giant ? "square" : shape, others, needCount, isSlice ? "cut" : giant ? "sheet" : "storey");
+    if (giant && carding(id, tick)) res = renderCard();
+    else if (planned) res = renderDungeon(player, cfg, view, giant ? "square" : shape, others, needCount, isSlice ? "cut" : giant ? "sheet" : "storey");
     else if (isSlice) res = { gridText: renderSlice(player, cfg, view), hostiles: 0, modeLabel: "§6Slice" };
     else if (typeof pin === "number") {
       const grid = renderLayer(player, cfg, pin, view, "Layer", shape);
@@ -508,6 +524,7 @@ function drawTick(player, tick, roster) {
     }
 
     setMapTokens(id, cfg, giant, still, activeShapeIdx, curArrow);
+    signsLast.set(id, res.signs ?? "");
     engineLast.set(id, activeEngine);
     lastPos.set(id, { x: px, y: py, z: pz, dim: dimId });
     lastGridTick.set(id, tick);
@@ -519,6 +536,6 @@ function drawTick(player, tick, roster) {
     const dt = Date.now() - began;
     recordPerf(id, dt);
     costs.set(id, { last: dt, before: costs.get(id)?.last ?? 0 });
-    send(out, id, tick, `${info.prefix}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
+    send(out, id, tick, `${info.prefix}${res.sharp ? "~" : ""}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
   } catch (e) { warnOnce("map", e); }
 }

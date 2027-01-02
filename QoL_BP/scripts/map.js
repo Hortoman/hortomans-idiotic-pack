@@ -1,6 +1,7 @@
 import { world, system } from "@minecraft/server";
 import { getDeath, isPassThrough } from "./util.js";
 import { getWaypoint } from "./config.js";
+import { signsFor, PANELS, checking, checkSpots, leadOf, homeOf, asksCreatures } from "./map_signs.js";
 import { goalIn, placeName } from "./zoo_guide.js";
 import { isZoo } from "./zoo_isles.js";
 import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
@@ -8,7 +9,9 @@ import { tileFor, RADAR } from "./map_atlas.js";
 
 import { samplePlane, planeReader, resetPlanes, forgetPlane, invalidatePlanes } from "./map_work.js";
 import { tileCell, liftAt, lookOf, overlay, setCell } from "./map_relief.js";
-import { resolveSurfaceEngine, paintSurface } from "./map_engines.js";
+import { resolveSurfaceEngine, paintSurface, sharpFor } from "./map_engines.js";
+import { Brush } from "./map_ink.js";
+import { learn, tintedInk, traceOf } from "./map_colors.js";
 import { strideOf, zoomOf, zoomLevel } from "./map_zoom.js";
 import { panOf } from "./map_pan.js";
 import { recall, recallFar, surveyLand, memoryRevision, memoryForget, touchLand, forgetLand } from "./map_memory.js";
@@ -29,6 +32,11 @@ export const MINI = [
   { cols: 55, rows: 55, code: "l", name: "Large 55x55" },
 ];
 export const miniView = (cfg) => MINI[cfg?.mapSize] ?? MINI[0];
+// The same windows for the sharp letters, which are square: 2.25 units of the screen each way (hud_gen.py, SHARP). slack: how far the round and the hex window reach past the middle of the last point.
+const sharpView = (cols, rows, code, slack, name) => Object.freeze({ cols, rows, code, name, giant: code === "h", sharp: true, geo: Object.freeze({ aspect: 1, circle: slack, hex: slack, unit: 2.25 }) });
+export const SHARP_VIEWS = { c: sharpView(31, 31, "c", 0.2, "31x31"), m: sharpView(39, 39, "m", 0.2, "39x39"), l: sharpView(47, 47, "l", -0.24, "47x47"), h: sharpView(89, 55, "h", 0, "89x55") };
+/** The window a map of this size is drawn in, with the letters he has chosen. */
+export const surfaceView = (cfg, view) => (sharpFor(cfg) ? SHARP_VIEWS[view?.giant ? "h" : (view ?? miniView(cfg)).code] : view ?? miniView(cfg));
 export const CORNERS = ["TL", "TR", "BL", "BR"];
 
 // See-through roofs/canopies skipped by surface() so aquariums, glass domes & rooms reveal what is underneath.
@@ -124,19 +132,43 @@ function kindOf(id) {
       wet: /coral|sea_pickle/.test(short),
       turf: short === "moss_block",
       masonry: /terracotta|sandstone|brick|concrete/.test(short),
+      short, trunk: /(_log|_wood|_stem)$/.test(short), trace: traceOf(short), code: undefined, hint: 0, tint: undefined, inked: undefined,
     };
     kinds.set(id, k);
   }
   return k;
 }
+// For the sharp letters a kind also has its ink. The climate gives grass and leaves another one every few blocks: such a kind has a twin for each ink.
+let inking = false, crowns = null;
+const tints = new Map();
+function kindAt(rd, b, x, z) {
+  const k = kindOf(b.typeId);
+  if (!inking || k.k === OPEN && !k.trace) return k;
+  if (k.code === undefined) learn(k, k.short, b);
+  if (!k.tint) return k;
+  const key = `${rd.id}${k.tint}${x >> 2},${z >> 2}`;
+  let ink = tints.get(key);
+  if (ink === undefined) {
+    rd.left--;
+    ink = tintedInk(b) ?? k.code & 63;
+    if (tints.size > 20000) tints.clear();
+    tints.set(key, ink);
+  }
+  k.inked ??= new Map();
+  let twin = k.inked.get(ink);
+  if (!twin) k.inked.set(ink, twin = { ...k, code: k.code & ~63 | ink });
+  return twin;
+}
 const readKind = (rd, x, y, z) => {
   const b = rd.at(x, y, z);
   if (!b) throw UNLOADED;
-  return kindOf(b.typeId);
+  return inking ? kindAt(rd, b, x, z) : kindOf(b.typeId);
 };
 const UNLOADED = new Error("unloaded");
 
-const record = (k, y, depth, water) => ({ y, mat: k.mat, look: k.look, depth, water, tick: system.currentTick });
+const record = (k, y, depth, water, code = k.code) => ({ y, mat: k.mat, look: k.look, depth, water, tick: system.currentTick, code: code === undefined || !water ? code : code & 511 | 512 | Math.min(4, depth - 1 >> 1) << 10, wall: undefined });
+// Rails keep the colour of the ground they lie on; a crop or a carpet has its own.
+const laid = (ground, up) => (!inking || !up.trace || ground.code === undefined ? ground.code : up.trace === 1 ? ground.code & 63 | 4 << 6 : up.code);
 
 // The liquid that starts at `lo` and stands on `ground`: find its top in O(log depth) reads.
 function liquid(rd, x, z, lo, k, ground) {
@@ -167,14 +199,17 @@ function onGround(rd, x, y, z, ground, up) {
     const over = readKind(rd, x, y + 2, z);
     if (over.k === WATER) return liquid(rd, x, z, y + 2, over, y);
   }
-  if (up.k === SOLID && up.cover) return up.leaves ? record(up, y + 1, 1, false) : record(up, y, 1, false);
+  if (up.k === SOLID && up.cover) {
+    if (up.leaves && ground.trunk && crowns) foundCrown(rd, x, y, z);
+    return up.leaves ? record(up, y + 1, 1, false) : record(up, y, 1, false, laid(ground, up) ?? up.code);
+  }
   // Every terrace of the Tower of Babel is a moss garden on a terracotta wall: seen from above it would be a green tower on
   // green grass. Moss laid on masonry shows the masonry; natural moss lies on soil or stone and stays moss.
   if (ground.turf && y > rd.min) {
     const under = readKind(rd, x, y - 1, z);
     if (under.masonry) return record(under, y, 1, false);
   }
-  return record(ground, y, 1, false);
+  return record(ground, y, 1, false, laid(ground, up));
 }
 
 // A block met on the way down that is itself the visible surface. `bed` is the solid floor below it, when known.
@@ -194,7 +229,7 @@ function surface(rd, x, z) {
   const b = rd.top(x, z);
   if (!b) return null;
   let y = b.y ?? b.location?.y;
-  let k = kindOf(b.typeId);
+  let k = kindAt(rd, b, x, z);
   if (k.k === SOLID) return onGround(rd, x, y, z, k);
   if (k.k !== OPEN) return hit(rd, x, y, z, k);
   // Glass at the bottom of the sea is under water, not a window to look through.
@@ -208,7 +243,7 @@ function surface(rd, x, z) {
     const next = rd.top(x, z, y - 1);
     const ny = next ? next.y ?? next.location?.y : undefined;
     if (ny === undefined || ny >= y) break;
-    const nk = kindOf(next.typeId);
+    const nk = kindAt(rd, next, x, z);
     if (nk.k !== OPEN) { floor = nk; bed = ny; break; }
     y = ny;
   }
@@ -231,6 +266,31 @@ function surface(rd, x, z) {
   return floor ? onGround(rd, x, bed, z, floor, bed + 1 === y ? kindOf("minecraft:air") : undefined) : null;
 }
 
+// The game's question for the top block passes through leaves, so from above a wood is a meadow with a leaf over every trunk.
+// The sharp map asks once more, in the height of the crowns: that of the trunk it has met near here, or what is usual for a tree.
+const SOIL = /^(grass|podzol|mycelium|moss|dirt|mud|snow|path|gravel|stone)$/;
+function crowned(rd, x, z, s) {
+  if (!s || s.water || !SOIL.test(s.mat)) return s;
+  const known = crowns.get(columnKey(x >> 2, z >> 2)), y = known > s.y + 1 ? known : s.y + TREETOP;
+  if (y >= rd.max) return s;
+  const k = readKind(rd, x, y, z);
+  return k.leaves ? record(k, y, 1, false) : s;
+}
+function foundCrown(rd, x, y, z) {
+  const store = crowns.store;
+  for (let b = (z >> 2) - 1; b <= (z >> 2) + 1; b++) for (let a = (x >> 2) - 1; a <= (x >> 2) + 1; a++) {
+    const key = columnKey(a, b);
+    if (crowns.has(key)) continue;
+    if (crowns.size > CACHE_CAP) crowns.clear();
+    crowns.set(key, y);
+    // What was read near here before the trunk was known looked in the wrong height.
+    for (let i = 0; i < 16; i++) {
+      const cx = a * 4 + (i & 3), cz = b * 4 + (i >> 2), s = store.cells.get(columnKey(cx, cz));
+      if (s && SOIL.test(s.mat) && y > s.y + 1 && y !== s.y + TREETOP) { dropColumn(store.cells, columnKey(cx, cz)); invalidatePlanes(rd.id, cx, cz); }
+    }
+  }
+}
+
 // ---- Incremental surface cache (cap 20000, evict oldest 2000, TTL 600 ticks / 30s; live edits invalidate immediately)
 const CACHE_CAP = 20000;
 const CACHE_EVICT = 2000;
@@ -243,9 +303,11 @@ const surfaces = new Map();
 let cached = 0, revision = 0;
 const columnKey = (x, z) => (x + 0x2000000) * 0x4000000 + (z + 0x2000000);
 
-function surfaceOf(dimId) {
-  let s = surfaces.get(dimId);
-  if (!s) surfaces.set(dimId, s = { cells: new Map(), gate: new Map() });
+// The sharp map knows more of a column than the other one, so each keeps its own.
+function surfaceOf(dimId, sharp = false) {
+  const key = sharp ? `${dimId}#` : dimId;
+  let s = surfaces.get(key);
+  if (!s) { surfaces.set(key, s = { cells: new Map(), gate: new Map(), crowns: null }); if (sharp) { s.crowns = new Map(); s.crowns.store = s; } }
   return s;
 }
 
@@ -278,7 +340,8 @@ function probeSurface(store, rd, x, z) {
   if (!chunkOpen(store, rd, x, z)) return null;
   let value = null;
   // Loading is per chunk: after one refusal, do not make the engine throw for its other 255 columns.
-  try { value = surface(rd, x, z); }
+  crowns = store.crowns; inking = !!crowns;
+  try { value = surface(rd, x, z); if (crowns) value = crowned(rd, x, z, value); }
   catch { store.gate.set(chunk, tick + GATE_TICKS); }
   const key = columnKey(x, z), cells = store.cells;
   // Re-insert so eviction follows the last reading, not the first.
@@ -292,13 +355,12 @@ function probeSurface(store, rd, x, z) {
   return value;
 }
 
-const sameSurface = (a, b) => a.y === b.y && a.mat === b.mat && a.water === b.water && a.depth === b.depth;
+const sameSurface = (a, b) => a.y === b.y && a.mat === b.mat && a.water === b.water && a.depth === b.depth && a.code === b.code;
 
 function invalidateColumn(dimId, x, z) {
-  const cells = surfaces.get(dimId)?.cells;
   for (let dx = -1; dx <= 1; dx++) {
     for (let dz = -1; dz <= 1; dz++) {
-      if (cells) dropColumn(cells, columnKey(x + dx, z + dz));
+      for (const id of [dimId, `${dimId}#`]) { const cells = surfaces.get(id)?.cells; if (cells) dropColumn(cells, columnKey(x + dx, z + dz)); }
       invalidatePlanes(dimId, x + dx, z + dz);
     }
   }
@@ -324,14 +386,15 @@ export function mapCacheSize() {
 }
 
 export function mapClearCache() {
-  surfaces.clear();
+  surfaces.clear(); brushes.clear(); tints.clear();
   cached = 0;
   revision++;
   forgetLand();
   resetPlanes();
 }
 
-function floorAt(rd, x, y, z) {
+function floorAt(rd, x, y, z, sharp) {
+  inking = sharp;
   // Start at feet, not the roof. Clamp at dimension limits before probing.
   const hi = Math.min(y, rd.max - 1);
   const lo = Math.max(y - 12, rd.min);
@@ -368,7 +431,7 @@ function overhead(player, dim, st, px, py, pz) {
   try {
     const rd = planeReader(player.id, dim);
     const maxY = Math.min(py + 32, rd.max - 1);
-    const cells = surfaces.get(dim.id)?.cells;
+    const cells = (surfaces.get(dim.id) ?? surfaces.get(`${dim.id}#`))?.cells;
     const cRoof = colCovered(rd, cells, px, py, pz, maxY, st.roof);
     if (cRoof === null) return false;
     st.roof = cRoof;
@@ -412,7 +475,7 @@ export function pickView(player, cfg) {
   return isUnderground(player) ? "sonar" : "over";
 }
 
-export function mapForget(id) { ugState.delete(id); forgetPlane(id); memoryForget(id); }
+export function mapForget(id) { ugState.delete(id); brushes.delete(id); forgetPlane(id); memoryForget(id); }
 
 export function facing(player) {
   try {
@@ -448,6 +511,12 @@ export function gridToText(grid) {
 }
 
 function rowText(row) {
+  if (row instanceof Uint16Array) {        // the sharp map: numbers of letters, 0 outside the window
+    let a = 0, b = row.length;
+    while (a < b && !row[a]) a++;
+    while (b > a && !row[b - 1]) b--;
+    return String.fromCharCode.apply(null, a || b < row.length ? row.subarray(a, b) : row);
+  }
   let start = 0;
   let end = row.length - 1;
   while (start <= end && !row[start][1]) start++;
@@ -474,64 +543,69 @@ export function shapeName(mapShape) {
   return mapShape === 1 ? "hex" : mapShape === 2 ? "square" : "circle";
 }
 
-export function shapeRadius(hc, hr, shape) {
-  if (shape === "circle") return Math.max(0.5, Math.min(hc, hr) - 0.15);
-  if (shape === "hex") return Math.max(0.5, Math.min(hc, hr) - 0.1);
+// geo: the shape of a point and how far the window reaches. The sharp letters are square and bring their own.
+const TALL = Object.freeze({ aspect: CELL_ASPECT, circle: -0.15, hex: -0.1 });
+export function shapeRadius(hc, hr, shape, geo = TALL) {
+  if (shape === "circle") return Math.max(0.5, Math.min(hc, hr) + geo.circle);
+  if (shape === "hex") return Math.max(0.5, Math.min(hc, hr) + geo.hex);
   return Math.max(0.5, Math.min(hc, hr));
 }
 
-export function insideShape(dx, dy, hc, hr, shape = "circle") {
+export function insideShape(dx, dy, hc, hr, shape = "circle", geo = TALL) {
   if (shape === "square") return Math.abs(dx) <= hc && Math.abs(dy) <= hr;
-  const r = shapeRadius(hc, hr, shape);
+  const r = shapeRadius(hc, hr, shape, geo);
   if (shape === "hex") {
-    const adx = Math.abs(dx) * CELL_ASPECT, ady = Math.abs(dy);
+    const adx = Math.abs(dx) * geo.aspect, ady = Math.abs(dy);
     return ady <= r * HEX_HALF_SQRT3 && adx + ady / HEX_SQRT3 <= r;
   }
-  const ax = dx * CELL_ASPECT;
+  const ax = dx * geo.aspect;
   return ax * ax + dy * dy <= r * r;
 }
 
-export function clampToShape(dx, dy, hc, hr, shape = "circle", inset = 0.35) {
+export function clampToShape(dx, dy, hc, hr, shape = "circle", inset = 0.35, geo = TALL) {
   if (shape === "square") {
-    const maxX = Math.max(0.5, hc === hr ? (hc - inset) / CELL_ASPECT : hc - inset);
+    const maxX = Math.max(0.5, hc === hr ? (hc - inset) / geo.aspect : hc - inset);
     const maxY = Math.max(0.5, hr - inset);
     const sx = Math.abs(dx) > 1e-6 ? maxX / Math.abs(dx) : Infinity;
     const sy = Math.abs(dy) > 1e-6 ? maxY / Math.abs(dy) : Infinity;
     const t = Math.min(1, sx, sy);
     return [dx * t, dy * t];
   }
-  const r = Math.max(0.5, shapeRadius(hc, hr, shape) - inset);
-  const vx = dx * CELL_ASPECT;
+  const r = Math.max(0.5, shapeRadius(hc, hr, shape, geo) - inset);
+  const vx = dx * geo.aspect;
   if (shape === "hex") {
     const adx = Math.abs(vx), ady = Math.abs(dy);
     const k1 = ady > 1e-6 ? (r * HEX_HALF_SQRT3) / ady : Infinity;
     const k2 = (adx + ady / HEX_SQRT3) > 1e-6 ? r / (adx + ady / HEX_SQRT3) : Infinity;
     const t = Math.min(1, k1, k2);
-    return [(vx * t) / CELL_ASPECT, dy * t];
+    return [(vx * t) / geo.aspect, dy * t];
   }
   const dist = Math.hypot(vx, dy);
   if (dist <= r || dist < 1e-6) return [dx, dy];
-  return [((vx / dist) * r) / CELL_ASPECT, (dy / dist) * r];
+  return [((vx / dist) * r) / geo.aspect, (dy / dist) * r];
 }
 
 // Each supported mask is symmetric and contiguous on a scanline.
 const margins = new Map();
-export function maskShape(grid, shape = "circle") {
-  if (shape === "square") return grid;
-  const rows = grid.length, cols = grid[0]?.length ?? 0;
-  const key = shape + ":" + cols + ":" + rows;
+function marginsOf(cols, rows, shape, geo = TALL) {
+  const key = shape + ":" + cols + ":" + rows + ":" + geo.aspect;
   let widths = margins.get(key);
   if (!widths) {
     const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
     widths = [];
     for (let r = 0; r < rows; r++) {
       let c = 0;
-      while (c <= hc && !insideShape(c - hc, r - hr, hc, hr, shape)) c++;
+      while (c <= hc && !insideShape(c - hc, r - hr, hc, hr, shape, geo)) c++;
       widths.push(c);
     }
     margins.set(key, widths);
   }
-  const blank = tileCell("");
+  return widths;
+}
+export function maskShape(grid, shape = "circle", geo = TALL) {
+  if (shape === "square") return grid;
+  const rows = grid.length, cols = grid[0]?.length ?? 0, widths = marginsOf(cols, rows, shape, geo);
+  const blank = grid[0] instanceof Uint16Array ? 0 : tileCell("");
   for (let r = 0; r < rows; r++) {
     const n = widths[r];
     // The base picture is masked once, before it is kept.
@@ -550,7 +624,7 @@ function resolveShape(shape) {
   return shape;
 }
 
-function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "circle", zoom = 1, lifts = null, reserved = null) {
+function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "circle", zoom = 1, lifts = null, reserved = null, geo = TALL) {
   const shape = resolveShape(shapeArg);
   let dx = (Math.floor(x) - px) / zoom, dz = (Math.floor(z) - pz) / zoom;
   const col = (snap(x, zoom) - px) / zoom;
@@ -560,15 +634,15 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "ci
     dx = col;
     dz = row - (liftAt(lifts, row + halfRows, col + half, grid[0]?.length ?? 0) ?? 0);
   }
-  if (!insideShape(dx, dz, half, halfRows, shape)) {
+  if (!insideShape(dx, dz, half, halfRows, shape, geo)) {
     if (!clamp) return;
-    [dx, dz] = clampToShape(dx, dz, half, halfRows, shape, 0.72);
+    [dx, dz] = clampToShape(dx, dz, half, halfRows, shape, 0.72, geo);
   }
   let c = Math.round(dx) + half;
   let r = Math.round(dz) + halfRows;
-  if (clamp && !insideShape(c - half, r - halfRows, half, halfRows, shape)) {
+  if (clamp && !insideShape(c - half, r - halfRows, half, halfRows, shape, geo)) {
     c += c > half ? -1 : c < half ? 1 : 0;
-    if (!insideShape(c - half, r - halfRows, half, halfRows, shape)) r += r > halfRows ? -1 : r < halfRows ? 1 : 0;
+    if (!insideShape(c - half, r - halfRows, half, halfRows, shape, geo)) r += r > halfRows ? -1 : r < halfRows ? 1 : 0;
   }
   const maxR = grid.length - 1, maxC = (grid[0]?.length ?? 1) - 1;
   if (c < 0 || r < 0 || c > maxC || r > maxR) {
@@ -582,7 +656,7 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "ci
   // One point is lost among the others: a pin stands in a white cross, and the player, on a map that was moved, is a cross of his own sign.
   for (const [a, b] of CROSS) {
     const rr = r + b, cc = c + a;
-    if (rr < 0 || cc < 0 || rr > maxR || cc > maxC || !insideShape(cc - half, rr - halfRows, half, halfRows, shape)) continue;
+    if (rr < 0 || cc < 0 || rr > maxR || cc > maxC || !insideShape(cc - half, rr - halfRows, half, halfRows, shape, geo)) continue;
     const at = rr * grid[0].length + cc;
     if (reserved?.cells.includes(at)) continue;
     setCell(grid, rr, cc, ch === RADAR.player ? tileCell(ch) : PIN_ARM);
@@ -600,7 +674,7 @@ export function footerLine(px, py, pz, cfg) {
   return cfg && cfg.mapCoords === false ? "" : `§f${px}, ${py}, ${pz}`;
 }
 
-export const POINTER_MODES = ["No pointer", "Crosshair", "Red arrow", "Red arrow + edge aim"];
+export const POINTER_MODES = ["No pointer", "Crosshair", "Arrow", "Arrow + edge aim"];
 const LAVA_COLS = new Set(["§4", "§m"]);
 
 export function dot(grid, r, c) {
@@ -609,29 +683,29 @@ export function dot(grid, r, c) {
   grid[r][c] = [LAVA_COLS.has(under[0]) ? "§0" : "§c", "█"];
 }
 
-function stampEdgeAim(grid, half, player, halfRows, shapeArg) {
+function stampEdgeAim(grid, half, player, halfRows, shapeArg, geo) {
   const shape = resolveShape(shapeArg);
   let yaw = 0;
   try { yaw = (((player.getRotation().y % 360) + 360) % 360); } catch {}
   const rad = (yaw * Math.PI) / 180;
   const dx = -Math.sin(rad), dz = Math.cos(rad);
   const far = Math.max(half, halfRows) * 4;
-  const [ex, ez] = clampToShape(dx * far, dz * far, half, halfRows, shape, 0.72);
+  const [ex, ez] = clampToShape(dx * far, dz * far, half, halfRows, shape, 0.72, geo);
   let c = Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, Math.round(half + ex)));
   let r = Math.min(grid.length - 1, Math.max(0, Math.round(halfRows + ez)));
-  if (!insideShape(c - half, r - halfRows, half, halfRows, shape)) {
+  if (!insideShape(c - half, r - halfRows, half, halfRows, shape, geo)) {
     c += c > half ? -1 : c < half ? 1 : 0;
-    if (!insideShape(c - half, r - halfRows, half, halfRows, shape)) r += r > halfRows ? -1 : r < halfRows ? 1 : 0;
+    if (!insideShape(c - half, r - halfRows, half, halfRows, shape, geo)) r += r > halfRows ? -1 : r < halfRows ? 1 : 0;
   }
   setCell(grid, r, c, tileCell(RADAR.aim));
 }
 
-export function stampPlayer(grid, half, player, mode = 2, halfRows = half, shape = "circle") {
+export function stampPlayer(grid, half, player, mode = 2, halfRows = half, shape = "circle", geo = TALL) {
   if (mode <= 0) return;
   if (mode === 1) {
     if (grid[halfRows]?.[half]) setCell(grid, halfRows, half, tileCell(GLYPH_CROSS));
   } else if (mode >= 3) {
-    stampEdgeAim(grid, half, player, halfRows, shape);
+    stampEdgeAim(grid, half, player, halfRows, shape, geo);
   }
 }
 
@@ -639,14 +713,47 @@ export function projectionMode(cfg, giant = false, dimId = "") {
   return resolveSurfaceEngine(cfg, dimId).projection;
 }
 
-function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "square") {
+// The sharp picture of each player: the painter keeps it, moves it as he walks and mends what changed.
+const brushes = new Map();
+function brushOf(id, cols, rows, shape, geo) {
+  const key = `${shape}/${cols}/${rows}`;
+  let b = brushes.get(id);
+  if (b?.size !== key) { brushes.set(id, b = new Brush(cols, rows, shape === "square" ? null : marginsOf(cols, rows, shape, geo))); b.size = key; }
+  return b;
+}
+const WALL_READS = 96;
+// What a wall is made of is read two blocks under its edge, where the picture shows the wall; under an eave it stands one block farther in.
+function readWalls(id, dim, edges, px, pz, z, cols, rows) {
+  const rd = planeReader(id, dim), stop = rd.left - Math.min(WALL_READS, rd.left - 64);
+  let found = false;
+  for (const [s, j] of edges) {
+    if (rd.left <= stop) return found;
+    if (s.wall !== undefined) continue;
+    s.wall = 0;
+    const c = j % cols, x = px + (c - (cols >> 1)) * z, wz = pz + ((j - c) / cols - (rows >> 1)) * z;
+    if (s.mem || s.water || s.y - 2 < rd.min) continue;
+    try {
+      for (const back of [0, 1]) {
+        const b = rd.at(x, s.y - 2, wz - back);
+        if (!b) break;
+        const k = kindAt(rd, b, x, wz);
+        if (/glass/.test(k.short)) { s.wall = s.code & 63 | 6 << 6; break; }        // a pane has no colour of its own: a window in the wall
+        if (k.k === SOLID && k.code !== undefined) { s.wall = k.code & 511 || 8 << 6; break; }
+      }
+    } catch {}
+    found ||= !!s.wall;
+  }
+  return found;
+}
+
+function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "square", sharp = null) {
   const hc = cols >> 1, hr = rows >> 1;
   const dimId = dim.id;
   const nether = dimId === "minecraft:nether";
   const req = typeof engineArg === "string" ? engineArg : (engineArg ? "relief" : "rei2d");
   const engineId = req === "relief" && z <= 2 && !nether ? "relief" : "rei2d";
-  const kind = nether ? "floor:" + py : "surface:" + z;
-  const store = surfaceOf(dimId);
+  const kind = (nether ? "floor:" + py : "surface:" + z) + (sharp ? "#" : "");
+  const store = surfaceOf(dimId, !!sharp);
   const far = z > 4 && !nether;            // drawn from the map's memory alone: it asks the world nothing
   const wide = z > 1 && !nether && !far;
   const job = samplePlane(id, dim, `${kind}/${z}/${shape}/${cols}/${rows}/${px}/${pz}`, () => {
@@ -654,10 +761,10 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "sq
     return {
       kind, cols, rows, shape, stride: z, x0: px - hc * z, z0: pz - hr * z,
       ttl: nether ? 60 : far ? 200 : CACHE_TTL, refresh: far ? 20 : 40,
-      skip: shape === "square" ? null : (c, r) => !insideShape(c - fhc, r - fhr, fhc, fhr, shape),
+      skip: shape === "square" ? null : (c, r) => !insideShape(c - fhc, r - fhr, fhc, fhr, shape, sharp?.geo),
       same: sameSurface, fromMemory: far,
       lookup: nether || far ? null : (x, wz) => store.cells.get(columnKey(x, wz)),
-      read: nether ? (rd, x, wz) => (chunkOpen(store, rd, x, wz) ? floorAt(rd, x, py, wz) : null) :
+      read: nether ? (rd, x, wz) => (chunkOpen(store, rd, x, wz) ? floorAt(rd, x, py, wz, !!sharp) : null) :
         far ? (rd, x, wz) => { rd.left--; return recallFar(dimId, x, wz); } :
           (rd, x, wz) => probeSurface(store, rd, x, wz) ?? recall(dimId, x, wz),
       // One staggered secondary probe per wide cell, after the base image.
@@ -688,6 +795,13 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "sq
     // The game's own question for the top block passes through leaves: at the wide zooms a wood would look like a meadow.
     return z > 2 && !s.water && recall(dimId, x, wz)?.tree || s;
   }) : job.values;
+  if (sharp) {
+    const brush = brushOf(id, cols, rows, shape, sharp.geo), spec = { zoom: z, tilted: engineId === "relief", x0: px - hc * z, z0: pz - hr * z, place: dimId, feet: sharp.feet };
+    let made = brush.paint(samples, spec);
+    inking = true;
+    if (brush.edges.length && readWalls(id, dim, brush.edges, px, pz, z, cols, rows)) made = brush.paint(samples, spec);
+    return job.base = { engine: engineId, revision, seen: memoryRevision(), lifts: made.lifts ?? [], grid: made.grid, text: made.text };
+  }
   const { grid, lifts } = paintSurface(engineId, samples, { zoom: z, cols, dimId });
   return job.base = { engine: engineId, revision, seen: memoryRevision(), lifts, grid: maskShape(grid, shape), text: [] };
 }
@@ -746,6 +860,10 @@ function dyTag(targetY, py) {
   return d > 0 ? ` ▲+${d}` : ` ▼${d}`;
 }
 
+/** How many blocks the Full Map shows from side to side. */
+export const wideOf = (cfg) => surfaceView(cfg, FULL).cols * strideOf(cfg);
+export const FULL = Object.freeze({ cols: 81, rows: 61, giant: true });
+
 export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null, others) {
   const at = player.location;
   const px = Math.floor(at.x), py = Math.floor(at.y), pz = Math.floor(at.z);
@@ -753,50 +871,29 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
   const lines = [], away = cfg?.giantMap && zoomable ? panOf(player.id) : null;
   if (away) {
     const ax = Math.floor(away.x), az = Math.floor(away.z), b = bearingText(px, pz, ax, az);
-    lines.push(`§e${b.dist}m ${b.dir} of you  §f${ax}, ${az}  §b${zoomOf(cfg).name} §7${81 * strideOf(cfg)} blocks wide`);
+    lines.push(`§e${b.dist}m ${b.dir} of you  §f${ax}, ${az}  §b${zoomOf(cfg).name} §7${wideOf(cfg)} blocks wide`);
   } else if (cfg?.mapCoords !== false) {
-    lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${cfg?.giantMap && zoomable ? `  §b${zoomOf(cfg).name} §7${81 * strideOf(cfg)} blocks wide` : zoomed ? `  §b${zoomOf(cfg).name}` : ""}`);
+    lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${cfg?.giantMap && zoomable ? `  §b${zoomOf(cfg).name} §7${wideOf(cfg)} blocks wide` : zoomed ? `  §b${zoomOf(cfg).name}` : ""}`);
   }
   if (cfg?.mapContext !== false) {
     const parts = [modeLabel || dimLabel(player.dimension?.id)];
     if (hostileCount > 0) parts.push(`§c!${hostileCount}`);
     const dimId = player.dimension?.id;
+    // What he goes to has a name and comes first, whatever lies nearer; then what the cave view found, somebody near, and home.
+    const lead = leadOf(player, cfg, dimId), leads = (t) => { const b = bearingText(px, pz, t.x, t.z); return `§e${String(t.name).slice(0, 14)} §f${b.dist}m ${b.dir}§7${dyTag(t.y, py)}`; };
     let marker = "";
-    const goal = goalIn(player.id, dimId);   // asked for just now, so before anything else
-    if (!goal && detector && detector.name) {
+    if (lead?.kind === "goal") marker = leads(lead);
+    else if (detector?.name) {
       marker = `${detector.color}${detector.icon} ${detector.name} ${detector.dist}m ${detector.dir}${detector.vArrow}${detector.dy ? Math.abs(detector.dy) : ""}`;
-    } else {
-      let bestD = Infinity;
-      if (goal) { const b = bearingText(px, pz, goal.x, goal.z); bestD = -1; marker = `§b★ §f${goal.title.slice(0, 14)} §b${b.dist}m ${b.dir}${dyTag(goal.y, py)}`; }
-      const death = getDeath(player);
-      if (cfg?.deathCoords && death && death.dim === dimId && deathFresh(death)) {
-        const b = bearingText(px, pz, death.x, death.z);
-        if (b.dist < bestD) { bestD = b.dist; marker = `§5☠ ${b.dist}m ${b.dir}${dyTag(death.y, py)}`; }
-      }
-      const wp = getWaypoint(player);
-      if (wp && wp.dim === dimId) {
-        const b = bearingText(px, pz, wp.x, wp.z);
-        if (b.dist < bestD) { bestD = b.dist; marker = `§b★ ${b.dist}m ${b.dir}${dyTag(wp.y, py)}`; }
-      }
-      if (!marker) {
-        others ??= otherPlayersInDim(player);
-        let nearP = null, nearPD = Infinity;
-        for (const op of others) {
-          const loc = op.location;
-          const b = bearingText(px, pz, loc.x, loc.z);
-          if (b.dist < nearPD) { nearPD = b.dist; nearP = { name: String(op.name ?? "Player").slice(0, 12), y: loc.y, ...b }; }
-        }
-        if (nearP) marker = `§b☺ ${nearP.name} ${nearP.dist}m ${nearP.dir}${dyTag(nearP.y, py)}`;
-      }
-      if (!marker && cfg?.mapSpawn) {
-        try {
-          const sp = player.getSpawnPoint();
-          if (sp && sp.dimension?.id === dimId) {
-            const b = bearingText(px, pz, sp.x, sp.z);
-            if (b.dist > 8) marker = `§d⌂ ${b.dist}m ${b.dir}`;
-          }
-        } catch {}
-      }
+      if (lead) marker += `\n${leads(lead)}`;
+    } else if (lead) marker = leads(lead);
+    else {
+      others ??= otherPlayersInDim(player);
+      let near = null, best = Infinity;
+      for (const op of others) { const l = op.location, d = Math.hypot(l.x - px, l.z - pz); if (d < best) { best = d; near = { name: String(op.name ?? "Player").slice(0, 12), x: l.x, y: l.y, z: l.z }; } }
+      const home = near ? null : homeOf(player, cfg, dimId);
+      if (near) marker = leads(near);
+      else if (home && Math.hypot(home.x - px, home.z - pz) > 8) marker = leads({ ...home, y: NaN });
     }
     if (marker) parts.push(marker);
     lines.push(parts.join("  "));
@@ -805,23 +902,23 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
 }
 
 /** His pin, the zoo's star, spawn and death: every view that looks from above draws them, or they are gone as soon as he stands under a roof. */
-export function drawWaypoints(grid, player, cfg, hc, hr, shape, zoom, lifts, reserved, px, pz) {
+export function drawWaypoints(grid, player, cfg, hc, hr, shape, zoom, lifts, reserved, px, pz, geo) {
   const dim = player.dimension;
   if (cfg.mapSpawn) {
     try {
       const sp = player.getSpawnPoint();
-      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, GLYPH_SPAWN, true, shape, zoom, lifts, reserved);
+      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, GLYPH_SPAWN, true, shape, zoom, lifts, reserved, geo);
     } catch {}
   }
   const goal = goalIn(player.id, dim.id);
-  if (goal) putMarker(grid, hc, hr, px, pz, goal.x, goal.z, GLYPH_WP, true, shape, zoom, lifts, reserved);
+  if (goal) putMarker(grid, hc, hr, px, pz, goal.x, goal.z, GLYPH_WP, true, shape, zoom, lifts, reserved, geo);
   const wp = getWaypoint(player);
   if (wp && wp.dim === dim.id) {
-    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, GLYPH_WP, true, shape, zoom, lifts, reserved);
+    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, GLYPH_WP, true, shape, zoom, lifts, reserved, geo);
   }
   const death = getDeath(player);
   if (cfg.deathCoords && death && death.dim === dim.id && deathFresh(death)) {
-    putMarker(grid, hc, hr, px, pz, death.x, death.z, GLYPH_DEATH, true, shape, zoom, lifts, reserved);
+    putMarker(grid, hc, hr, px, pz, death.x, death.z, GLYPH_DEATH, true, shape, zoom, lifts, reserved, geo);
   }
 }
 
@@ -829,6 +926,16 @@ export function drawWaypoints(grid, player, cfg, hc, hr, shape, zoom, lifts, res
 // block at 4x must not replace all 3025 samples with a different lattice.
 function snap(pos, zoom) {
   return Math.floor((Math.floor(pos) + (zoom - 1) / 2) / zoom) * zoom;
+}
+
+/** The signs as stickers over the map: what hud.js sends to move them. undefined: he has them as points of the map, and they are drawn into it. */
+export function drawSigns(grid, player, cfg, at, reserved, creatures) {
+  const check = checking(player.id, system.currentTick);
+  if (!cfg.mapStickers && !check) { drawWaypoints(grid, player, cfg, at.hc, at.hr, at.shape, at.zoom, at.lifts, reserved, at.px, at.pz, at.geo); return undefined; }
+  const signs = signsFor(player, cfg, { ...at, check, snap, panel: PANELS[at.giant ? "h" : at.code] ?? PANELS.c, rim: cfg.mapEdgeTrack !== false }, creatures);
+  if (check) for (const [c, r] of checkSpots()) putMarker(grid, at.hc, at.hr, 0, 0, c, r, GLYPH_WP, false, at.shape, 1, null, null, at.geo);
+  for (const i of signs.covered) reserved.cells.push(i);
+  return signs;
 }
 
 const onPicture = (at, px, pz, hc, hr, zoom) => Math.abs(at.x - px) <= hc * zoom && Math.abs(at.z - pz) <= hr * zoom;
@@ -840,23 +947,24 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
   const dim = player.dimension;
   const at = player.location;
   const py = Math.floor(at.y);
-  const { cols, rows } = view ?? miniView(cfg);
+  const win = surfaceView(cfg, view), { cols, rows, geo } = win;
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
   const zoom = strideOf(cfg), moved = view?.giant ? panOf(player.id) : null;
   const px = snap(moved?.x ?? at.x, zoom), pz = snap(moved?.z ?? at.z, zoom);
   const activeShape = view?.giant ? "square" : resolveShape(shape);
 
   const engine = resolveSurfaceEngine(cfg, dim.id);
-  const { grid: picture, text, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, engine.id, player.id, activeShape);
+  const { grid: picture, text, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, engine.id, player.id, activeShape, win.sharp ? { geo, feet: moved ? undefined : py } : null);
   const grid = overlay(picture, text);
   const reserved = underPointer(moved ? { mapPointer: 1 } : cfg);
-  drawWaypoints(grid, player, cfg, hc, hr, activeShape, zoom, lifts, reserved, px, pz);
-  if (moved) putMarker(grid, hc, hr, px, pz, at.x, at.z, onPicture(at, px, pz, hc, hr, zoom) ? RADAR.player : RADAR.player_edge, true, activeShape, zoom, lifts, reserved);
-  else stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
-
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
-  const mobs = entityStyle > 0 || needCount
+  const mobs = entityStyle > 0 || needCount || asksCreatures(cfg)
     ? radarMobs(player, Math.max(Math.max(hc, hr) * zoom * 1.45, 64), others ?? otherPlayersInDim(player)) : null;
+  const signs = drawSigns(grid, player, cfg, { px, pz, py, reach: 24 + zoom * 4, hc, hr, shape: activeShape, zoom, lifts, moved: !!moved, giant: !!view?.giant, code: win.code, geo }, reserved, mobs);
+  if (signs) { if (!moved) stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape, geo); }
+  else if (moved) putMarker(grid, hc, hr, px, pz, at.x, at.z, onPicture(at, px, pz, hc, hr, zoom) ? RADAR.player : RADAR.player_edge, true, activeShape, zoom, lifts, reserved, geo);
+  else stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape, geo);
+
   const hostiles = needCount ? countHostiles(mobs) : 0;
   if (entityStyle > 0) {
     drawMobIcons(grid, mobs, (e) => {
@@ -870,27 +978,30 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
       return [cx, cz];
     }, {
       style: entityStyle,
-      use2x2: cols >= 45 && rows >= 45,
+      use2x2: win.code !== "c", geo,
       shape: activeShape,
       edgeTrack: !moved && cfg.mapEdgeTrack !== false,
       reserved: reserved.cells,
       pointer: moved ? 1 : cfg.mapPointer ?? 2,
+      skip: signs?.met,
     });
   }
 
-  maskShape(grid, activeShape);
+  maskShape(grid, activeShape, geo);
 
-  return { gridText: gridToText(grid), hostiles, modeLabel: isZoo(dim.id) ? `§e${placeName(at.x, at.y, at.z, dim.id)}` : dimLabel(dim.id) + " " + engine.badge, projection: engine.projection, engine: engine.id, detector: null };
+  return { sharp: !!win.sharp, gridText: gridToText(grid), signs: signs?.text ?? "", hostiles, modeLabel: isZoo(dim.id) ? `§e${placeName(at.x, at.y, at.z, dim.id)}` : dimLabel(dim.id), projection: engine.projection, engine: engine.id, detector: null };
 }
 
 const TREETOP = 5;                     // over the ground: in the leaves of every common tree
 // One note for the map's memory: the ground, and whether a tree stands over it.
 function lookAt(store, rd, x, z) {
+  crowns = store.crowns; inking = !!crowns;
   try {
     const old = store.cells.get(columnKey(x, z)), s = old && system.currentTick - old.tick < CACHE_TTL ? old : surface(rd, x, z);
     if (!s) return null;
-    if (s.water || s.look.leaves || s.look.lava) return { s, leaf: s.look.leaves ? s.mat : undefined };
-    if (s.y + TREETOP < rd.max) { const k = readKind(rd, x, s.y + TREETOP, z); if (k.leaves) return { s, leaf: k.mat }; }
+    if (s.water || s.look.leaves || s.look.lava) return { s, leaf: s.look.leaves ? s.mat : undefined, ink: s.code };
+    const known = crowns?.get(columnKey(x >> 2, z >> 2)), y = known > s.y + 1 ? known : s.y + TREETOP;
+    if (y < rd.max) { const k = readKind(rd, x, y, z); if (k.leaves) return { s, leaf: k.mat, ink: k.code }; }
     return { s };
   } catch { return null; }
 }
@@ -898,7 +1009,7 @@ function lookAt(store, rd, x, z) {
 export function rememberLand(player, cfg) {
   const dim = player.dimension;
   if (dim.id === "minecraft:nether") return;            // a roof over everything: from above there is nothing to see
-  const rd = planeReader(player.id, dim), store = surfaceOf(dim.id), { x, z } = player.location;
+  const sharp = sharpFor(cfg), rd = planeReader(player.id, dim), store = surfaceOf(dim.id, sharp), { x, z } = player.location;
   const reads = Math.min(strideOf(cfg) > 2 ? SURVEY_WIDE : SURVEY, rd.left - 64);
   if (reads > 0) surveyLand(player.id, dim.id, x, z, rd, reads, (r, a, b) => lookAt(store, r, a, b), (a, b) => chunkOpen(store, rd, a, b));
 }

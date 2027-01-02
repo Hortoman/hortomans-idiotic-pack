@@ -87,6 +87,12 @@ for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
 }
 ok(leaks === 0, `glyph_E2.png cols 10..15 strictly alpha=0 (leaks=${leaks})`);
 ok(colored >= 168, `glyph_E2.png contains >=168 non-white true-color tiles (${colored})`);
+// The map shows the top 9 rows of a letter only, and the letter above covers 7 of them: a mark must end there and fill them (a clear point below is a black streak), and the three signs of a find must differ there.
+const inkRows = (ch) => { const i = ch.charCodeAt(0) - 0xE200, out = [];
+  for (let y = 0; y < 16; y++) { let row = ""; for (let x = 0; x < 10; x++) { const at = (((i >> 4) * 16 + y) * png.w + (i % 16) * 16 + x) * 4; row += png.data[at + 3] ? [...png.data.subarray(at, at + 3)].join() + ";" : "."; } out.push(row); } return out; };
+const cut = Object.entries(MA.RADAR).filter(([, ch]) => inkRows(ch).some((row, y) => (y < 9 ? row.includes(".") : row !== ".........."))).map(([k]) => k);
+ok(!cut.length, `every mark fills the rows the map shows and no more${cut.length ? `; not so: ${cut}` : ""}`);
+ok(MA.SONAR.ore.every((three) => new Set(three.map((ch) => inkRows(ch).slice(0, 9).join("|"))).size === 3 && inkRows(three[2]).slice(0, 9).join("").includes("255,255,255")), "a find above, level and below are three signs in the rows the map shows");
 const idiotSrc = readFileSync(`${BP}/scripts/idiot.js`, "utf8");
 ok(!idiotSrc.includes("\\uE100") && !idiotSrc.includes("\\uE2") && idiotSrc.includes("█"), "idiot.js meterBar stays on █ (zero PUA glyphs)");
 
@@ -104,22 +110,23 @@ ok(JSON.stringify(hud.qol_map_huge?.size) === "[216,140]", "huge map fixed size 
 
 const rootLayer = hud.qol_map_tr_c.layer;
 const byChild = (arr, name) => arr.find((o) => o[name])?.[name];
+const older = (panel) => byChild(panel.controls, "map_older").controls;
 const bgC = byChild(hud.qol_map_tr_c.controls, "map_bg_circ");
 const bgH = byChild(hud.qol_map_tr_c.controls, "map_bg_hex");
 const bgS = byChild(hud.qol_map_tr_c.controls, "map_bg_sq");
-const clip = byChild(hud.qol_map_tr_c.controls, "map_clip");
+const clip = byChild(older(hud.qol_map_tr_c), "map_clip");
 const grid0 = byChild(clip.controls, "map_grid");
 const grid1 = byChild(clip.controls, "map_grid_x");
 const bezelW = byChild(hud.qol_map_tr_c.controls, "map_bezel_circ_white");
 const bezelB = byChild(hud.qol_map_tr_c.controls, "map_bezel_hex_brass");
 const bezelC = byChild(hud.qol_map_tr_c.controls, "map_bezel_sq_cyan");
 const nLab = byChild(hud.qol_map_tr_c.controls, "compass_n_std");
-const dial0 = byChild(hud.qol_map_tr_c.controls, "compass_00");
+const dial0 = byChild(hud.qol_mini_signs_tr_c_circ.controls, "compass@hud.qol_compass");
 const arrow0 = byChild(hud.qol_map_tr_c.controls, "arrow_00");
 const effGrid = rootLayer + clip.layer + grid0.layer;
 const effBezel = rootLayer + bezelW.layer;
 const effCompass = rootLayer + nLab.layer;
-const effDial = rootLayer + dial0.layer;
+const effDial = hud.qol_mini_signs_tr_c_circ.layer + dial0.layer;
 const effArrow = rootLayer + arrow0.layer;
 ok(clip.clips_children === true && grid0 && grid1 && !byChild(clip.controls, "map_grid_y"), "map_clip clips 2 horizontal seam-closing grid copies");
 ok(bgC && bgH && bgS &&
@@ -132,8 +139,8 @@ ok(bezelW && bezelB && bezelC &&
   JSON.stringify(bezelB.bindings).includes("§b§4") &&
   JSON.stringify(bezelC.bindings).includes("§b§8"),
   "9 shape x style frame overlays bound to §b§0..§b§8 (style 3 = Borderless)");
-ok(effArrow > effDial && effDial > effCompass && effCompass > effBezel && effBezel > effGrid && effGrid > rootLayer + bgC.layer,
-  `additive layers ordered: arrow(${effArrow}) > dial(${effDial}) > compass(${effCompass}) > bezel(${effBezel}) > grid(${effGrid})`);
+ok(effDial > effArrow && effArrow > effCompass && effCompass > effBezel && effBezel > effGrid && effGrid > rootLayer + bgC.layer,
+  `additive layers ordered: dial(${effDial}) > arrow(${effArrow}) > compass(${effCompass}) > bezel(${effBezel}) > grid(${effGrid})`);
 ok(nLab.color[0] === 1.0 && nLab.color[1] < 0.4 && nLab.color[2] < 0.4, "Rei-style compass N is red");
 ok(hud.qol_bar_tr_c && hud.qol_bar_tr_c.shadow === true && hud.qol_bar_tr_c.text_alignment === "right" &&
   hud.qol_bar_tr_c.anchor_from === "bottom_right" && hud.qol_bar_tr_c.anchor_to === "bottom_right" &&
@@ -150,22 +157,23 @@ ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_map_arro
 ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_compass_${String(i).padStart(2, "0")}.png`)), "all 16 animated compass dial textures exist");
 
 // Automated arrow & compass orientation check (prevents 180-degree inversion regressions!)
-function redExtent(filePath) {
+const RED = (r, g, b) => r > 200 && g < 130 && b < 130, BLUE = (r, g, b) => r < 100 && g > 120 && b > 200;
+function redExtent(filePath, seen = RED) {
   const im = readPngRgba(filePath);
   let minX = im.w, maxX = -1, minY = im.h, maxY = -1;
   for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) {
     const i = (y * im.w + x) * 4;
-    if (im.data[i + 3] > 200 && im.data[i] > 200 && im.data[i + 1] < 130 && im.data[i + 2] < 130) {
+    if (im.data[i + 3] > 200 && seen(im.data[i], im.data[i + 1], im.data[i + 2])) {
       if (x < minX) minX = x; if (x > maxX) maxX = x;
       if (y < minY) minY = y; if (y > maxY) maxY = y;
     }
   }
   return { minX, maxX, minY, maxY, cx: im.w / 2, cy: im.h / 2 };
 }
-const a0 = redExtent(`${RP}/textures/ui/qol_map_arrow_00.png`);
-const a4 = redExtent(`${RP}/textures/ui/qol_map_arrow_04.png`);
-const a8 = redExtent(`${RP}/textures/ui/qol_map_arrow_08.png`);
-const a12 = redExtent(`${RP}/textures/ui/qol_map_arrow_12.png`);
+const a0 = redExtent(`${RP}/textures/ui/qol_map_arrow_00.png`, BLUE);
+const a4 = redExtent(`${RP}/textures/ui/qol_map_arrow_04.png`, BLUE);
+const a8 = redExtent(`${RP}/textures/ui/qol_map_arrow_08.png`, BLUE);
+const a12 = redExtent(`${RP}/textures/ui/qol_map_arrow_12.png`, BLUE);
 ok((a0.maxY - a0.cy) > (a0.cy - a0.minY) && (a4.cx - a4.minX) > (a4.maxX - a4.cx) &&
    (a8.cy - a8.minY) > (a8.maxY - a8.cy) && (a12.maxX - a12.cx) > (a12.cx - a12.minX),
   `arrow sharp tip matches yaw S/W/N/E (a0.maxY=${a0.maxY}, a4.minX=${a4.minX}, a8.minY=${a8.minY}, a12.maxX=${a12.maxX})`);
@@ -188,13 +196,13 @@ ok(cy0 > 26 && cx4 < 24 && cy8 < 25 && cx12 > 24,
 
 for (const size of ["c", "m", "l"]) {
   const panel = hud["qol_map_tr_" + size];
-  const mask = byChild(panel.controls, "map_clip");
+  const mask = byChild(older(panel), "map_clip");
   const normal = byChild(mask.controls, "map_grid"), seam = byChild(mask.controls, "map_grid_x");
   ok(mask.clips_children && mask.size[0] === panel.size[0] - 8 &&
     normal.line_padding === -1 && seam.line_padding === -1 && seam.offset[0] === 0.19 &&
     normal.font_scale_factor === seam.font_scale_factor &&
     [...Array(16).keys()].every(i => byChild(panel.controls, "arrow_" + String(i).padStart(2, "0")).layer > nLab.layer) &&
-    [...Array(16).keys()].every(i => byChild(panel.controls, "compass_" + String(i).padStart(2, "0")).bindings.some(b => String(b.source_property_name).includes("§c§"))),
+    ["circ", "hex", "sq"].every((f) => byChild(hud[`qol_mini_signs_tr_${size}_${f}`].controls, "compass@hud.qol_compass")) && [...Array(16).keys()].every(i => byChild(hud.qol_compass.controls, "compass_" + String(i).padStart(2, "0")).bindings.some(b => String(b.source_property_name).includes("§c§"))),
     size + " ring clip, seam, padding, 16 arrows & 16 compass frames");
 }
 
@@ -371,7 +379,7 @@ ok(MB.radarClassOf("minecraft:wither_skeleton", true).kind === "skeleton", "with
 const rim = Array.from({length:45}, () => Array.from({length:45}, () => [null, MA.tileFor("grass")]));
 MB.drawMobIcons(rim, mobs.slice(1,3), e => e.id === "m2" ? [44,22] : [22,22], {style:1, use2x2:true, circular:true, pointer:2});
 ok(rim[22].some((cell) => cell[1] === MA.RADAR.boss) && rim[22][22][1] === MA.tileFor("grass"), "rim fallback and arrow exclusion");
-ok(cfg.mapProjection === 0 && resCirc.modeLabel.includes("2.5D"), "default surface badge is 2.5D");
+ok(cfg.mapProjection === 0 && resCirc.projection === "2.5D" && resCirc.modeLabel === "§aSurface", "the surface is drawn in relief, and the line says only Surface");
 ok(SN.pickDetector([{x:0,y:72,z:0,cls:0}],0,64,0)?.dir === "", "vertical detector does not invent a south bearing");
 
 // A raised roof has a real, contiguous south face, not just darker ground.
@@ -390,7 +398,7 @@ ok(top[13][24] === MA.tileFor("roof_red", 0) && top[14][24] === MA.FACES.timber[
    top[16][24] === MA.FACES.timber[1] && top[18][18] === MA.tileFor("grass"),
    "1x projects a six-block roof three rows with sunlit crest rim, fills its facade and locks center");
 CFG.setWaypoint(walker, {x: 6, z: -2});
-ok(drawHill().gridText.split("\n")[13][24] === MA.RADAR.wp, "pin follows projected roof");
+{ const s = (await import("./sign_reader.mjs")).cellsOf(drawHill().signs)[0]; ok(Math.abs(s.c - 6) < 0.1 && Math.abs(s.r + 5) < 0.1, "pin follows projected roof"); }
 CFG.setWaypoint(walker, null);
 hill.ents.push({...makeMob("icon", "minecraft:creeper", 6.8, -1.6, true), dimension: hill, isValid: true});
 ok(drawHill().gridText.split("\n")[13][24] === MA.RADAR.creeper, "mob uses the same block and projected row as its waypoint");
@@ -420,11 +428,12 @@ for (let i = 0; i < 10 && !ping; i++) {
 }
 ok(ping && !ping.includes(MA.SONAR.unknown) && ping.split("\n").length === 55, "ping advances only with complete layers");
 let bounds = 0;
-for (let i = 0; i < 253; i++) for (const [x,y] of [[0,0],[9,15]]) {
-  if (png.data[4 * (((i >> 4) * 16 + y) * 256 + (i % 16) * 16 + x) + 3] !== 255) bounds++;
+for (let i = 0; i < 256; i++) for (const x of [0, 9]) {   // the width of a letter comes from its columns alone: a point anywhere in the first and the last one keeps it at ten
+  let full = false; for (let y = 0; y < 16; y++) if (png.data[4 * (((i >> 4) * 16 + y) * 256 + (i % 16) * 16 + x) + 3] === 255) full = true;
+  if (!full) bounds++;
 }
 ok(!bounds && MA.SONAR.wall_corner.charCodeAt(0) === 0xE2FA && MA.RADAR.player_edge.charCodeAt(0) === 0xE2FB && MA.RADAR.threat_edge.charCodeAt(0) === 0xE2FC,
-  "all 253 assigned tiles have opaque 10x16 bounds including edge-tracking beacons");
+  "all 256 tiles are ten points wide, the marks at the rim too");
 
 // A diagonal refinement probe discovers a one-block stream between stride samples.
 const stream = new World();
@@ -545,9 +554,9 @@ for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
 const msForm = globalThis.__modals.find((m) => m.title === "Map Settings");
 const hasTooltip = msForm?.controls.some((c) => c.some((v) => v && typeof v === "object" && "tooltip" in v));
 ok(Boolean(msForm && !hasTooltip) && !msForm.controls.some((c) => /Zoom|Shape|Border|Size|corner|Compass|§lView/.test(String(c[1]))), "Map Settings repeats no card of its page and has zero auto-opening tooltips");
-ok(msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
+ok(!msForm?.controls.some((c) => /Edge|marker|Death marker/.test(String(c[1]))) &&
   msForm?.controls.some((c) => String(c[1]).includes("Look of the Surface")),
-  "Edge tracking & Look of the Surface controls in Map Settings form");
+  "Map Settings has the Look of the Surface; what the map shows is on the page Map Signs alone");
 
 // 11. Settings (personal only) & World & Cheats arcade grids
 globalThis.__shown = [];
@@ -603,7 +612,7 @@ const still = mkPlayer("quiet", quiet, 0, 0);
 knownLand("quiet", quiet.id);
 const quietCfg = CFG.getCfg(still);
 Object.assign(quietCfg, { minimap: true, mapView: 1, mapSize: 0, mapZoom: 1, mapCoords: true,
-  mapEntityStyle: 0, mapContext: false, mobHp: 0, idiotMeter: false });
+  mapEntityStyle: 0, mapSignsOff: { player: true, boss: true, pet: true }, mapContext: false, mobHp: 0, idiotMeter: false });
 const sends = [];
 still.onScreenDisplay.setTitle = (text, opts) => sends.push({ text, opts, tick: system.currentTick });
 still.getRotation = () => ({ y: 0 });
@@ -731,11 +740,11 @@ quietCfg.mapView = 1;
 quietCfg.mapProjection = 1;
 blocks = 0;
 HUD.hudTick(still, ++system.currentTick, [still]);
-ok(!blocks && sends.at(-1).opts.subtitle.includes("Rei 2D"), "engine swap to Rei 2D is instant and read-free");
+ok(!blocks && M.renderMapHud(still, quietCfg, M.MINI[0], "circle").engine === "rei2d", "engine swap to Rei 2D is instant and read-free");
 quietCfg.mapProjection = 0;
 blocks = 0;
 HUD.hudTick(still, ++system.currentTick, [still]);
-ok(!blocks && sends.at(-1).opts.subtitle.includes("2.5D"), "engine swap back to 2.5D is instant and read-free");
+ok(!blocks && M.renderMapHud(still, quietCfg, M.MINI[0], "circle").engine === "relief", "engine swap back to 2.5D is instant and read-free");
 
 // Zoo 2-step glass-dome descent (even/odd drop parity + 1-block short grass)
 const dome = new World();
@@ -786,7 +795,7 @@ await Promise.resolve();
 system.__flush();
 const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
-   nMenu?.title === "§q§6§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Cave View Legend")) &&
+   nMenu?.title === "§q§6§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Map Signs")) &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
    nMenu?.buttons?.some((b) => b.includes("Zoom: §bClose") && b.includes("37 blocks across")) &&
    nMenu?.buttons?.some((b) => b.includes("Shape:")) &&
@@ -863,6 +872,7 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
 
   const base = { ...CFG.getCfg(mkPlayer("acc_cfg", new World(), 0, 0)), mapView: 1, mapShape: 2, mapPointer: 0, mapSpawn: false, mapEntityStyle: 0, mapContext: false, mapProjection: 1, minimap: true };
   const cellOf = (text, glyph) => text.split("\n").flatMap((row, r) => [...row].flatMap((g, c) => g === glyph ? [`${r},${c}`] : [])).join(" ");
+  const { cellsOf: signCells } = await import("./sign_reader.mjs");
   const aligned = [[2, 1], [2, 5], [3, 1], [4, 2]].every(([zoom, at]) => {
     const world = engineWorld(`t:mark_${zoom}_${at}`, flat);
     const p = mkPlayer(`mark_${zoom}_${at}`, world, 0.5, 0.5);
@@ -870,7 +880,8 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
     const draw = () => M.renderMapHud(p, cfg, M.MINI[0], "square").gridText;
     settle(p.id, draw);
     CFG.setWaypoint(p, { x: at, y: 64, z: at });
-    const mark = cellOf(draw(), MA.RADAR.wp);
+    const pin = signCells(M.renderMapHud(p, cfg, M.MINI[0], "square").signs)[0], half = (M.MINI[0].cols - 1) / 2;
+    const mark = `${Math.round(pin.r) + half},${Math.round(pin.c) + half}`;
     CFG.setWaypoint(p, null);
     world.ents.push({ id: "cow", typeId: "minecraft:cow", isValid: true, dimension: world, location: { x: at + 0.5, y: 65, z: at + 0.5 }, hasComponent: () => true, getComponent: () => undefined });
     cfg.mapEntityStyle = 2;
@@ -959,7 +970,7 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
      fc?.type === "button" && fc.layer === 58 && fc.prevent_touch_input === true &&
      fc.always_handle_pointer === true && fc.consume_event === true &&
      fc.default_focus_precedence === 10 && fc.focus_enabled === false &&
-     JSON.stringify(fc.size) === "[24,24]" && JSON.stringify(fc.offset) === "[114,28]" &&
+     JSON.stringify(fc.size) === "[24,24]" && JSON.stringify(fc.offset) === "[124,28]" &&
      !fc.collection_name && fcMap?.from_button_id === "button.menu_select" &&
      fcMap.consume_event === true && fcMap.button_up_right_of_first_refusal === undefined &&
      JSON.stringify(fc.bindings).includes("qolmapHRh"),
@@ -1473,15 +1484,15 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
   globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
-  // Matches: hdr, mapProjection, div, hdr, mapEntityStyle, mapEdgeTrack, mapPointer, mapDrag, mapSpawn, deathCoords, deathTrail, div, hdr, mapCoords, mapContext
+  // Matches: hdr, mapSharp, mapProjection, div, hdr, mapPointer, mapTap, mapDrag, deathTrail, div, hdr, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, 1, undefined, undefined, 2, true, 1, true, true, true, true, undefined, undefined, false, true],
+    formValues: [undefined, true, 1, undefined, undefined, 1, false, true, true, undefined, undefined, false, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const scfg = CFG.getCfg(shiftP);
-  ok(scfg.mapProjection === 1 && scfg.mapEntityStyle === 2 && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
+  ok(scfg.mapSharp === true && scfg.mapProjection === 1 && scfg.mapTap === false && scfg.mapDrag === true && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
     `Round 3: ModalFormData undefined slots do not shift Map Settings fields (proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
 
   // 2. Crosshair texture, §a§g token, menu/zoom.png & Fullmap top clearance
@@ -1812,7 +1823,7 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
     tabIcons.every((ic) => ic && existsSync(`${RP}/${ic}.png`));
   const h5 = JSON.parse(readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
   const clipOff = (panel, clipKey) => {
-    const entry = h5[panel]?.controls?.find((c) => c[clipKey])?.[clipKey];
+    const entry = byChild(older(h5[panel]), clipKey);
     return entry?.controls?.[0]?.map_grid?.offset?.[1];
   };
   const centerOk = clipOff("qol_map_tr_c", "map_clip") === -1.081 &&

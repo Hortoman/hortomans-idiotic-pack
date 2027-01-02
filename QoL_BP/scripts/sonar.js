@@ -1,6 +1,7 @@
 import { tileCell, overlay } from "./map_relief.js";
 import { samplePlane, forgetPlane } from "./map_work.js";
-import { miniView, bearingText, stampPlayer, maskShape, insideShape, shapeName, otherPlayersInDim, radarMobs, gridToText, drawWaypoints, underPointer } from "./map.js";
+import { asksCreatures } from "./map_signs.js";
+import { miniView, bearingText, stampPlayer, maskShape, insideShape, shapeName, otherPlayersInDim, radarMobs, gridToText, drawSigns, underPointer } from "./map.js";
 import { drawMobIcons, countHostiles } from "./mobs.js";
 import { isPassThrough, warnOnce } from "./util.js";
 import { SONAR } from "./map_atlas.js";
@@ -389,11 +390,11 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle", others
   const grid = overlay(picture.grid, picture.text);
 
   const reserved = underPointer(cfg);
-  drawWaypoints(grid, player, cfg, hc, hr, activeShape, 1, null, reserved, px, pz);
-  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
-  const mobs = entityStyle > 0 || needCount
+  const mobs = entityStyle > 0 || needCount || asksCreatures(cfg)
     ? radarMobs(player, Math.max(Math.max(hc, hr) * 1.45, 64), others ?? otherPlayersInDim(player)) : null;
+  const signs = drawSigns(grid, player, cfg, { px, pz, py, reach: ABOVE + 1, hc, hr, shape: activeShape, zoom: 1, lifts: null, moved: false, giant: !!view?.giant, code: view?.code }, reserved, mobs);
+  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
   const hostiles = needCount ? countHostiles(mobs) : 0;
   if (entityStyle > 0) {
     drawMobIcons(grid, mobs, (e) => {
@@ -408,11 +409,12 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle", others
       edgeTrack: cfg.mapEdgeTrack !== false,
       reserved: reserved.cells,
       pointer: cfg.mapPointer ?? 2,
+      skip: signs?.met,
     });
   }
 
   maskShape(grid, activeShape);
-  return { gridText: gridToText(grid), hostiles, modeLabel: "§bCave View", detector: picture.detector };
+  return { gridText: gridToText(grid), signs: signs?.text ?? "", hostiles, modeLabel: "§bCave View", detector: picture.detector };
 }
 
 export function renderSonar(player, cfg, tick, view) {

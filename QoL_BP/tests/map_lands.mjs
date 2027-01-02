@@ -1,11 +1,14 @@
 // Not a test: lands to look at the map with. Draws the same place at every zoom with both engines, as a player who walked there sees it,
 // and writes the map's own signs to a file that tools/map_look.py turns into a picture.
 //   OUT=/somewhere/lands.json sh tests/run_tests.sh map_lands.mjs
+// MARKS=1: with signs on it: home, a pin out of sight, three more waypoints, a death, two players, a boss, a tame horse, a herd and some monsters.
+// SHARP=1: each picture twice, in the older letters and in the sharp ones.  ZOOM=1,2: only these zooms.
 // LOADED: how many chunks round the player the game keeps (4 is the shortest simulation distance of a phone).
 import { writeFileSync } from "node:fs";
 import { system } from "@minecraft/server";
 import { mkPlayer } from "./world_mock.mjs";
 const M = await import("./scripts/map.js"), HUD = await import("./scripts/hud.js"), CFG = await import("./scripts/config.js"), G = await import("./scripts/marsgeo.js");
+const SIGNS = await import("./sign_reader.mjs"), UNKNOWN = (await import("./scripts/map_ink_data.js")).MARKS.unknown.charCodeAt(0);
 const LAND = await import("./scripts/zoo_land.js"), TER = await import("./scripts/zoo_terrain.js"), { ZOO } = await import("./scripts/zoo_data.js");
 const LOADED = Number(process.env.LOADED ?? 4);
 
@@ -57,11 +60,41 @@ const isle = new Map(); let zooTop = 0;
 function zoo(x, y, z) { const s = isle.get(x * 1e5 + z); return s?.[y] ?? (y <= LAND.FLOOR ? (Math.abs(x) < 224 && Math.abs(z) < 224 ? "grass_block" : y < LAND.FLOOR - 4 ? "water" : "air") : "air"); }
 for (const [ax, ay, az, bx, by, bz, raw] of [...LAND.design(LAND.plan(ZOO)), ...LAND.grounds()]) { const t = String(raw).split(" ")[0]; for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) for (let z = Math.min(az, bz); z <= Math.max(az, bz); z++) { const k = x * 1e5 + z; let s = isle.get(k); if (!s) isle.set(k, s = {}); for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) { s[y] = t; zooTop = Math.max(zooTop, y); } } }
 
+// What the game's own map paints these blocks with (minecraft:map_color, read off a server of 1.26.30), grass and leaves as a mild climate tints them.
+const COLORS = {
+  "007c00": "azalea_leaves",
+  "305e1a": "oak_leaves",
+  "345334": "spruce_leaves",
+  "392923": "tuff",
+  "4040ff": "water",
+  "455a2e": "birch_leaves",
+  "4c3e5c": "blue_terracotta",
+  "646464": "deepslate_tile_slab deepslate_tile_stairs deepslate_tile_wall deepslate_tiles polished_deepslate",
+  "664c33": "dark_oak_log dark_oak_planks soul_sand stripped_dark_oak_log",
+  "6b4a2e": "farmland spruce_log spruce_planks",
+  "700200": "netherrack",
+  "707070": "mossy_cobblestone polished_andesite smooth_stone stone stone_brick_stairs stone_brick_wall",
+  "79bf5a": "grass_block",
+  "8f7748": "oak_log oak_planks",
+  "976d4d": "dirt",
+  "993333": "crimson_nylium red_wool",
+  "b8965a": "grass_path yellow_terracotta",
+  "d87f33": "red_sand red_sandstone",
+  "f7e9a3": "birch_log sand smooth_sandstone",
+  "ffffff": "snow_block",
+};
+const PAINT = new Map(Object.entries(COLORS).flatMap(([hex, names]) => names.split(" ").map((name) => [name, parseInt(hex, 16)]))), unpainted = new Set();
+function colorOf(t) {
+  const k = t.replace(/^minecraft:/, ""); if (!PAINT.has(k)) unpainted.add(k);
+  const v = PAINT.get(k) ?? 0x707070, color = { red: (v >> 16) / 255, green: (v >> 8 & 255) / 255, blue: (v & 255) / 255, alpha: 1 };
+  return { color, tintedColor: color, tintMethod: /leaves/.test(k) ? "DefaultFoliage" : k === "grass_block" ? "Grass" : "None" };
+}
+
 const SKIP = /^(air|water|lava|.*_leaves|short_grass|snow_layer|.*carpet|web)$/;
 function land(id, at, high, height = { min: -64, max: 320 }) {
   const w = { id, heightRange: height, reads: 0, refused: 0, player: null, getEntities: () => [] };
   const open = (x, z) => { const l = w.player.location; return Math.hypot((Math.floor(x) >> 4) - (Math.floor(l.x) >> 4), (Math.floor(z) >> 4) - (Math.floor(l.z) >> 4)) <= LOADED + 0.5; };
-  const block = (x, y, z) => { const t = at(x, y, z); return { typeId: t.includes(":") ? t : "minecraft:" + t, y, location: { x, y, z }, isAir: t === "air", isLiquid: /water|lava/.test(t) }; };
+  const block = (x, y, z) => { const t = at(x, y, z); return { typeId: t.includes(":") ? t : "minecraft:" + t, y, location: { x, y, z }, isAir: t === "air", isLiquid: /water|lava/.test(t), getComponent: (c) => (c === "minecraft:map_color" ? colorOf(t) : undefined) }; };
   w.isChunkLoaded = ({ x, z }) => open(x, z);
   w.getBlock = ({ x, y, z }) => { w.reads++; if (!open(x, z)) { w.refused++; throw new Error("unloaded"); } return block(Math.floor(x), Math.floor(y), Math.floor(z)); };
   w.getTopmostBlock = ({ x, z }, from) => { w.reads++; if (!open(x, z)) { w.refused++; throw new Error("unloaded"); } x = Math.floor(x); z = Math.floor(z); for (let y = Math.min(from ?? 999, high(x, z)); y > height.min; y--) if (!SKIP.test(at(x, y, z))) return block(x, y, z); return undefined; };
@@ -73,30 +106,52 @@ const PLACES = [
   { name: "Mars", at: mars, id: "qol:mars", high: () => 500, path: [[-200, -40], [0, 0]], y: 0, height: { min: 0, max: 512 } },
   { name: "Nether", at: nether, id: "minecraft:nether", high: () => 127, path: [[-60, 0], [0, 0]], y: 70, height: { min: 0, max: 128 } },
 ];
+// Signs round the place where the walk ends. What a picture needs of a creature, and no more.
+function marks(w, p, place, roster) {
+  const [x0, z0] = place.path.at(-1), at = (dx, dz) => ({ x: x0 + dx, y: p.location.y, z: z0 + dz });
+  const one = (id, typeId, dx, dz, more = {}) => ({ id, typeId, location: at(dx, dz), dimension: w, isValid: true, nameTag: "", hasComponent: (c) => c === "minecraft:health", hasTag: () => false, getDynamicProperty: () => undefined, ...more,
+    getComponent: (c) => (c === "minecraft:type_family" ? { hasTypeFamily: (f) => f === "monster" && /zombie|creeper/.test(typeId) } : c === "minecraft:is_tamed" && more.tame ? {} : undefined) });
+  const friends = [one("sam", "minecraft:player", 10, -9, { name: "Sam" }), one("kim", "minecraft:player", 58, 60, { name: "Kim" })];
+  const beasts = [one("boss", "minecraft:warden", 48, 34), one("horse", "minecraft:horse", -9, 7, { tame: true }), ...[[4, 11], [6, 12], [5, 14], [8, 13], [3, 13], [7, 15], [9, 11]].map(([a, b], i) => one("cow" + i, "minecraft:cow", a, b)),
+    ...[[-14, -5], [-26, 14], [20, -24]].map(([a, b], i) => one("z" + i, "minecraft:zombie", a, b)), one("creeper", "minecraft:creeper", 13, 3)];
+  const all = [...friends, ...beasts];
+  w.getEntities = (q = {}) => all.filter((e) => !q.location || Math.hypot(e.location.x - q.location.x, e.location.z - q.location.z) <= (q.maxDistance ?? 1e9));
+  roster.push(...friends);
+  p.getSpawnPoint = () => ({ dimension: w, ...at(-11, -8) });
+  for (const [name, pic, dx, dz] of [["Farm", "farm", 30, 18], ["Boat", "boat", -46, 24], ["Mine", "mine", 12, -52]]) CFG.setWaypoint(p, { name, pic, dim: place.id, ...at(dx, dz) });
+  CFG.setWaypoint(p, { name: "Base", pic: "house", dim: place.id, ...at(46, -30) });
+  p.setDynamicProperty("qol:death", JSON.stringify({ dim: place.id, ...at(-4, -13), at: 0 }));
+}
+// Where the HUD file puts each picture, in units from the middle of the map.
+const laid = (r, giant) => (r.signs ? SIGNS.cellsOf(r.signs, giant ? "h" : "c").map((s) => [s.pic, s.x, s.y, s.layer]) : []);
 const only = process.env.PLACE, out = [];
 for (const place of PLACES) {
   if (only && !only.split(",").includes(place.name)) continue;
   const w = land(place.id, place.at, place.high, place.height), p = mkPlayer("look" + place.name, w, ...place.path[0]); w.player = p; p.getRotation = () => ({ x: 20, y: 200 }); p.onScreenDisplay = { setTitle() {}, setActionBar() {} };
   p.getSpawnPoint = () => ({ dimension: w, x: place.path[0][0], y: 64, z: place.path[0][1] });
-  const cfg = Object.assign(CFG.getCfg(p), { minimap: true, mapView: 1, mapZoom: 1, mobHp: 0, idiotMeter: false }); p.location.y = place.y || Math.round(G.heightIn(G.LANDING.mx, G.LANDING.mz)) + 1;
-  const tick = () => { system.currentTick++; w.reads = 0; HUD.hudTick(p, system.currentTick, [p]); return w.reads; };
+  const cfg = Object.assign(CFG.getCfg(p), { minimap: true, mapView: 1, mapZoom: 1, mobHp: 0, idiotMeter: false, mapSharp: !!process.env.SHARP }); p.location.y = place.y || Math.round(G.heightIn(G.LANDING.mx, G.LANDING.mz)) + 1;
+  const roster = [p];
+  if (process.env.MARKS) marks(w, p, place, roster);
+  const tick = () => { system.currentTick++; w.reads = 0; HUD.hudTick(p, system.currentTick, roster); return w.reads; };
   let sum = 0, peak = 0, t = 0;
   for (let i = 1; i < place.path.length; i++) { const [a, b] = place.path[i - 1], [c, d] = place.path[i], far = Math.hypot(c - a, d - b); for (let s = 0; s <= far; s += 0.28) { p.location.x = a + (c - a) * s / far; p.location.z = b + (d - b) * s / far; const r = tick(); sum += r; peak = Math.max(peak, r); t++; } }
   console.log(`${place.name}: walked ${t} ticks at Close, ${(sum / t).toFixed(1)} reads a tick, ${peak} at most`);
   const ZOOMS = (await import("./scripts/map_zoom.js").catch(() => ({}))).ZOOMS ?? [1, 2, 3, 4].map((stride) => ({ stride, name: stride + "x" }));
-  for (const giant of [false, true]) for (let z = 1; z <= ZOOMS.length; z++) for (const engine of [0, 1]) {
+  for (const giant of [false, true]) for (let z = 1; z <= ZOOMS.length; z++) for (const engine of [0, 1]) for (const sharp of process.env.SHARP ? [false, true] : [false]) {
+    if (process.env.ZOOM && !process.env.ZOOM.split(",").includes(String(z))) continue;
     if (engine === 0 && (ZOOMS[z - 1].stride > 2 || place.id === "minecraft:nether")) continue;
-    Object.assign(cfg, { mapZoom: z, mapProjection: engine, giantMap: giant }); sum = peak = 0;
+    Object.assign(cfg, { mapZoom: z, mapProjection: engine, giantMap: giant, mapSharp: sharp }); sum = peak = 0;
     for (let i = 0; i < 260; i++) { const r = tick(); sum += r; peak = Math.max(peak, r); }
-    const view = giant ? { cols: 81, rows: 61, giant: true } : M.MINI[0], began = performance.now(), r = M.renderMapHud(p, cfg, view, giant ? "square" : "circle"), ms = performance.now() - began;
-    const rows = r.gridText.split("\n").map((s) => [...s].map((c) => c.charCodeAt(0))), cells = rows.flat(), dark = cells.filter((c) => c === 0xE2CD).length;
-    out.push({ place: place.name, giant, zoom: z, name: ZOOMS[z - 1].name, stride: ZOOMS[z - 1].stride, engine: r.engine, known: 1 - dark / cells.length, rows, readout: M.contextLines(p, cfg, r.modeLabel, 0) });
-    console.log(`  ${giant ? "full" : "mini"} ${ZOOMS[z - 1].name.padEnd(7)} ${r.engine.padEnd(7)} known ${(100 - 100 * dark / cells.length).toFixed(0).padStart(3)} %  reads/tick ${(sum / 260).toFixed(0)} peak ${peak}  ${ms.toFixed(2)} ms`);
+    const view = M.surfaceView(cfg, giant ? M.FULL : M.MINI[0]), began = performance.now(), r = M.renderMapHud(p, cfg, view, giant ? "square" : "circle"), ms = performance.now() - began;
+    const rows = r.gridText.split("\n").map((s) => [...s].map((c) => c.charCodeAt(0))), cells = rows.flat(), dark = cells.filter((c) => c === 0xE2CD || c === UNKNOWN).length;
+    out.push({ place: place.name, giant, zoom: z, name: ZOOMS[z - 1].name, stride: ZOOMS[z - 1].stride, engine: r.engine, sharp, cols: view.cols, known: 1 - dark / cells.length, rows, signs: laid(r, giant), readout: M.contextLines(p, cfg, r.modeLabel, 0) });
+    console.log(`  ${giant ? "full" : "mini"} ${ZOOMS[z - 1].name.padEnd(7)} ${(r.engine + (sharp ? "~" : "")).padEnd(8)} known ${(100 - 100 * dark / cells.length).toFixed(0).padStart(3)} %  reads/tick ${(sum / 260).toFixed(0)} peak ${peak}  ${ms.toFixed(2)} ms`);
   }
   // the full map, dragged to look elsewhere
-  let yaw = 200; p.getRotation = () => ({ x: 20, y: yaw }); Object.assign(cfg, { mapZoom: 3, mapProjection: 1, giantMap: true, giantLayer: "surface" });
+  let yaw = 200; p.getRotation = () => ({ x: 20, y: yaw }); Object.assign(cfg, { mapSharp: false, mapZoom: 3, mapProjection: 1, giantMap: true, giantLayer: "surface" });
   for (let i = 0; i < 40; i++) tick(); for (let i = 0; i < 20; i++) { yaw -= 1.5; tick(); } for (let i = 0; i < 60; i++) tick();
   const r = M.renderMapHud(p, cfg, { cols: 81, rows: 61, giant: true }, "square");
-  out.push({ place: place.name + ", dragged", giant: true, zoom: 3, name: "Middle", stride: 3, engine: r.engine, known: 0, rows: r.gridText.split("\n").map((s) => [...s].map((c) => c.charCodeAt(0))), readout: M.contextLines(p, cfg, r.modeLabel, 0) });
+  out.push({ place: place.name + ", dragged", giant: true, zoom: 3, name: "Middle", stride: 3, engine: r.engine, known: 0, rows: r.gridText.split("\n").map((s) => [...s].map((c) => c.charCodeAt(0))), signs: laid(r, true), readout: M.contextLines(p, cfg, r.modeLabel, 0) });
 }
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(out));
+if (unpainted.size) console.log("no colour known for: " + [...unpainted].join(" "));

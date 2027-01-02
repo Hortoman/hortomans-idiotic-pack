@@ -25,7 +25,7 @@ export function dungeonText() {
     "",
     kept.slice(0, 3).join("   "), kept.slice(3).join("   "),
     "",
-    "§fFull map: §7all the storeys you know, side by side, each with its number. §fCrouch, §7with the side slice on in Cave View Settings: the place from the side. §fFor the cave view in here, §7choose Cave View instead of Auto.",
+    "§fFull map: §7all the storeys you know, side by side, each with its number. §fCrouch, §7with the Side Slice on in Map > Cave View: the place from the side. §fFor the cave view in here, §7choose Cave View instead of Auto.",
   ].join("\n");
 }
 
@@ -43,7 +43,7 @@ export function legendText() {
     row(two(s.lava), "Lava"),
     "",
     ...ORES.map(([color, name], i) => `${s.ore[i][0]}§r  ${color}${name}`),
-    `§7Whole square: at your height. ${s.ore[0][1]}§r§7 upper half: above you. ${s.ore[0][2]}§r§7 lower half: below.`,
+    `§7Whole square: at your height. ${s.ore[0][1]}§r§7 points up: above you. ${s.ore[0][2]}§r§7 points down: below.`,
     "",
     `${s.poi_chest}§r  §fChest   ${s.poi_spawner}§r  §fSpawner   ${s.poi_portal}§r  §fPortal`,
     "",

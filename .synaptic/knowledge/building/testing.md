@@ -70,7 +70,7 @@ The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: 
 |---|---|
 | any script | `load`, and `handoff_check.py` |
 | menu, wheel, buttons, forms | `menu_homes`, `hud_buttons`, `forms` |
-| the game screen, the map | `minimap_ux`, `hud_buttons`; its dungeons `dungeon`; diagnosis `diag` |
+| the game screen, the map | `minimap_ux`, `hud_buttons`, `map_buttons` (what shows and where, read by `ui_reader.mjs`); its dungeons `dungeon`; diagnosis `diag` |
 | a new animal, its row, its files | `roster`, `creatures`, `growth`, `zoo` |
 | a body, a sheet, a clip | `sheets`, `solid`, `clips`, `lean`, `far`; the kings `kings`; a look of the zoo `looks` |
 | where animals are born | `spawns`, `places`, `roster`, `growth`; lurkers `lurkerspawn`; the options that are off by default `director`, `ecosystem`, `herds` |

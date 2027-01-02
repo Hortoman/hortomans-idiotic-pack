@@ -79,6 +79,9 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [the world that remembers](ecosystem.md): traces, records by region (off by default)
 - **[the screen](screen.md)**: a menu page, the wheel, a value on the game screen; what Android does to them
 - [HUD buttons](hud-buttons.md): how a button there reaches a script
+- [signs over the map](map-signs.md): pictures the script moves over the HUD: how, what each letter means, who gives way
+- [a picture made of letters](map-letters.md): how a phone lays the letters of our maps, how sharp they can be, where block colours come from, limits measured and only read
+- [the sharp land](sharp-map.md): how both map engines draw the land in sharp letters, what that costs, its switch, adding a colour or a letter, the one-photo check
 - [ideas for the screen](screen-ideas.md): a new page, wheel or value: who solved it well, what Bedrock allows, the newer forms
 
 ## Work and releases

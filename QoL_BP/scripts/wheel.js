@@ -189,7 +189,7 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
       icon: icon("map"),
       run: (p) => {
         const loc = mount.location ?? { x: 0, y: 64, z: 0 };
-        const saved = setWaypoint?.(p, { name: String(rawName).slice(0, 12), dim: mount.dimension?.id, x: loc.x, y: loc.y, z: loc.z });
+        const saved = setWaypoint?.(p, { name: String(rawName).slice(0, 12), auto: true, dim: mount.dimension?.id, x: loc.x, y: loc.y, z: loc.z });
         say(p, saved ? `§aPinned ${rawName} at ${saved.x}, ${saved.y}, ${saved.z}.` : "§cCould not pin waypoint.");
       },
     },

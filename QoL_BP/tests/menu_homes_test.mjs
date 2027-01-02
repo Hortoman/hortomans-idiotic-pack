@@ -14,8 +14,8 @@ async function walk(p, path) {
   return { page: globalThis.__shown[path.length], form: globalThis.__modals[0] };
 }
 
-const PAGES = [["Play"], ["Map"], ["Settings"], ["Settings", "Playstyle Presets"], ["Settings", "Events & Chaos"], ["World & Cheats"], ["World & Cheats", "Zoo & Worlds"], ["World & Cheats", "Ecosystem"]];
-const FORMS = [["Play", "Tool Details"], ["Map", "Map Settings"], ["Map", "Cave View Settings"], ["Settings", "Controls & HUD"], ["Settings", "Religion System"], ["Settings", "Events & Chaos", "Random Events"], ["World & Cheats", "Daily Events"]];
+const PAGES = [["Play"], ["Map"], ["Map", "Cave View"], ["Settings"], ["Settings", "Playstyle Presets"], ["Settings", "Events & Chaos"], ["World & Cheats"], ["World & Cheats", "Zoo & Worlds"], ["World & Cheats", "Ecosystem"]];
+const FORMS = [["Play", "Tool Details"], ["Map", "Map Settings"], ["Settings", "Controls & HUD"], ["Settings", "Religion System"], ["Settings", "Events & Chaos", "Random Events"], ["World & Cheats", "Daily Events"]];
 { const homes = new Map(), holes = [], add = (what, where) => { const k = what.toLowerCase(); homes.set(k, [...(homes.get(k) ?? []), where]); };
   for (const path of PAGES) {
     const { page } = await walk(someone(), path), cards = page.buttons.filter(isCard);
@@ -32,7 +32,7 @@ const FORMS = [["Play", "Tool Details"], ["Map", "Map Settings"], ["Map", "Cave 
   ok(!holes.length, `no hole in any grid (${holes})`); }
 
 { const bad = [], KEYS = { "Night Vision": "nightVision", "Auto Tool": "autoTool", Refill: "autoRefill", Trees: "treeCap", Veins: "veinMiner", "Area Tools": "fillMode", "Crossbow Swap": "autoCrossbow", "Low Gear Warning": "durabilityWarn" };
-  const switches = [...Object.entries(KEYS).map((e) => [["Play"], ...e]), [["Map"], "Minimap", "minimap"], [["Map"], "Compass", "mapCompass"],
+  const switches = [...Object.entries(KEYS).map((e) => [["Play"], ...e]), [["Map"], "Minimap", "minimap"], [["Map"], "Compass", "mapCompass"], [["Map", "Cave View"], "Sweep", "sonarPing"], [["Map", "Cave View"], "Side Slice", "mapSlice"],
     ...Object.entries({ Schizophrenia: "schizo", "Jumping Creepers": "creeperLeap", "Idle Hands": "idleHands", "Fall Face": "fallFace" }).map((e) => [["Settings", "Events & Chaos"], ...e])];
   for (const [path, card, key] of switches) {
     const p = someone(), cfg = CFG.getCfg(p); cfg[key] = true;

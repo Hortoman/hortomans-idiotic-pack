@@ -16,14 +16,16 @@ import { CONCEPT_EVENTS, CONCEPT_MOBS } from "./concepts.js";
 import { giveAntItems } from "./ants.js";
 import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
-import { MINI, POINTER_MODES, surfaceChance, projectionMode, pickView } from "./map.js";
-import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine } from "./map_engines.js";
+import { openWaypoints, openMapSigns, pinOnMap, waypointsLine, signsLine } from "./map_pages.js";
+import { MINI, POINTER_MODES, surfaceChance, projectionMode, pickView, surfaceView, FULL } from "./map.js";
+import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine, sharpFor } from "./map_engines.js";
 import { panForget, panHome } from "./map_pan.js";
 import { ZOOMS, zoomOf, strideOf, nextZoom } from "./map_zoom.js";
 import { renderSide, heightRange } from "./sidemap.js";
-import { isMenuOpen, setMenuOpen } from "./hud.js";
+import { isMenuOpen, mapDue, setMenuOpen } from "./hud.js";
+import { freeName } from "./waypoints.js";
 import { showForm } from "./forms.js";
-import { MENU_ITEM, MENU_SLOT, initMenuItem, readPress, ridden, setGunState, setMountTest, settleMenuItem, wantsItem } from "./hud_buttons.js";
+import { MENU_ITEM, MENU_SLOT, initMenuItem, readPress, ridden, setGunState, setMountTest, settleMenuItem, wantsItem, whenStill } from "./hud_buttons.js";
 import { MOUNTS, tame } from "./mounts.js";
 import { befriend } from "./phoenix_nest.js";
 import { hurry } from "./phoenix_egg.js";
@@ -67,7 +69,6 @@ const CORNER_NAMES = ["Top left", "Top right", "Bottom left", "Bottom right"];
 const MAX_BLOCKS = [16, 32, 64, 128, 256];
 const FILL_MAX = [64, 128, 256, 512];
 const FRAME_SHORT = ["White", "Brass", "Cyan", "None"];
-const ENTITY_STYLES = ["Off", "Archetype Icons (2x2 Bosses)", "Clean Dots"];
 const MOB_HP = ["Off", "Bar", "Bar + tags"];
 const TREE_AFTER = ["Nothing more", "Replant it", "Replant + clear its leaves"];
 const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));
@@ -279,27 +280,21 @@ const F = {
   cropHarvest: { k: "cropHarvest", t: "toggle", l: "§f§lRight-click crops§r §7(harvest + replant)" },
   stalkHarvest: { k: "stalkHarvest", t: "toggle", l: "§f§lBreak stalks§r §7(cane, bamboo, kelp)" },
   chestSneak: { k: "chestSneak", t: "toggle", l: "§f§lSneak + empty hand dumps into chest" },
-  mapEdgeTrack: { k: "mapEdgeTrack", t: "toggle", l: "§f§lEdge tracking§r §7(off-screen players & threats)" },
   mapProjection: { k: "mapProjection", t: "choice", l: "§f§lLook of the Surface", opts: SURFACE_ENGINES.map((e) => e.option), tip: "2.5D Diorama draws Close and Near outside the Nether; everything else is Rei 2D." },
-  mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
+  mapSharp: { k: "mapSharp", t: "toggle", l: "§f§lSharp land§r §7(smaller points, the colours of the blocks)", get: (c) => sharpFor(c) },
   mapPointer: { k: "mapPointer", t: "choice", l: "§f§lPlayer pointer", opts: POINTER_MODES },
   mapCoords: { k: "mapCoords", t: "toggle", l: "§f§lCoordinates & facing" },
-  mapContext: { k: "mapContext", t: "toggle", l: "§f§lSecond line§r §7(view, threats, nearest marker)" },
+  mapContext: { k: "mapContext", t: "toggle", l: "§f§lSecond line§r §7(view, threats, the way to what you follow)" },
   mapDrag: { k: "mapDrag", t: "toggle", l: "§f§lDrag the Full Map with a finger§r §7(your view goes back when it closes)" },
-  mapSlice: { k: "mapSlice", t: "toggle", l: "§f§lSide slice while crouching" },
-  mapSpawn: { k: "mapSpawn", t: "toggle", l: "§f§lSpawn point marker" },
-  deathCoords: { k: "deathCoords", t: "toggle", l: "§f§lDeath marker & chat coordinates" },
   deathTrail: { k: "deathTrail", t: "toggle", l: "§f§lDeath trail particles" },
-  sonarHazards: { k: "sonarHazards", t: "toggle", l: "§f§lShow drops, steps & low ceilings" },
-  oreArrows: { k: "oreArrows", t: "toggle", l: "§f§lOre depth marks§r §7(above / below)" },
-  sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lSweep when you stop crouching§r §7(layer by layer; short crouch: only near you)" },
   gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down: Quick Wheel, up: Map)", tip: "ON by default. Stand still, then sneak: looking straight down opens the Quick Wheel, straight up opens the Map Menu (or closes Full Map). Turn off here if it bothers you while building." },
   hudButton: { k: "hudButton", t: "toggle", l: "§f§lMenu button§r §7(top of the screen: Quick Wheel)" },
   gunButtonAt: { k: "gunButtonAt", t: "choice", l: "§f§lPlace of the gun button", opts: ["Right, above the hotbar", "Left, above the hotbar", "Top, beside the wheel"] },
   aimLift: { k: "aimLift", t: "choice", l: "§f§lAim of the guns", opts: ["Normal", "A little lower", "Lowest (as before 2.114)", "A little higher", "Highest"] },
   gunButton: { k: "gunButton", t: "toggle", l: "§f§lGun button§r §7(the ability of the gun in your hand; keep slot 8 empty)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(the compass; keep slot 8 empty)" },
-  mapQuick: { k: "mapQuick", t: "toggle", l: "§f§lZoom and hide buttons§r §7(beside the map; keep slots 6 and 7 empty)" },
+  mapTap: { k: "mapTap", t: "toggle", l: "§f§lTap the small map to open the Full Map§r §7(not at the lower left, where the stick is; off if your thumb opens it while you look round; keep slot 5 empty)" },
+  mapQuick: { k: "mapQuick", t: "toggle", l: "§f§lZoom and hide buttons§r §7(on corners of the map; keep slots 6 and 7 empty, and 5 too if a tap opens the map)" },
   menuItem: { k: "menuItem", t: "toggle", l: "§f§lPack Menu item§r §7(in your bag: use it for the wheel)", get: (c, p) => wantsItem(p) },
   rush: { k: "rush", t: "toggle", l: "§f§lBuild land faster while I stand still§r §7(Mars, Zoo)", get: (c) => c.rush === true, tip: "The game stutters while it works; move or turn and it stops at once." },
   jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTarget at the top§r §7(name & health; off: above the hotbar)" },
@@ -477,9 +472,11 @@ function activeMapSummary(cfg, player) {
   return `${resolveSurfaceEngine(cfg, player?.dimension?.id).badge} · ${zoomName(cfg)}`;
 }
 
+/** Points of the minimap, across and down. */
+const sizeName = (cfg) => surfaceView(cfg).name.split(" ").at(-1);
 const zoomName = (cfg) => zoomOf(cfg).name;
 /** How many blocks the map shows from one side to the other: the one on the screen now. */
-const zoomSpan = (cfg) => strideOf(cfg) * (cfg.giantMap ? 81 : (MINI[cfg.mapSize] ?? MINI[0]).cols);
+const zoomSpan = (cfg) => strideOf(cfg) * surfaceView(cfg, cfg.giantMap ? FULL : undefined).cols;
 const engineName = (cfg, player) => (projectionMode(cfg, false, player?.dimension?.id) === "2.5D" ? "2.5D" : "Rei 2D");
 const liveMapLine = (cfg, player) =>
   `${inPlan(cfg, player) ? "Dungeon Map" : inCaveView(cfg, player) ? "Cave View" : `${engineName(cfg, player)} · ${zoomName(cfg)}`}`;
@@ -491,7 +488,7 @@ function mapStatusText(cfg, player) {
   if (!cfg.minimap) return "§c○ OFF§r";
   const shape = SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round";
   const frame = FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White";
-  const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "37x37";
+  const sz = sizeName(cfg);
   const summary = activeMapSummary(cfg, player);
   const chosen = surfaceEngineByIndex(cfg.mapProjection);
   const fallback = cfg.mapView !== 2 && chosen.id === "relief" && (player?.dimension?.id === "minecraft:nether" || strideOf(cfg) > 2)
@@ -571,10 +568,10 @@ function pinMenuItem(player) {
 
 function toggleWaypoint(player) {
   const wp = getWaypoint(player);
-  if (wp) { setWaypoint(player, null); try { player.sendMessage("§7Waypoint cleared."); } catch {} }
+  if (wp) { setWaypoint(player, null); try { player.sendMessage(wp.auto ?? wp.name === "Pin" ? "§7Waypoint cleared." : `§7No longer following ${wp.name}. It stays in Play > Waypoints.`); } catch {} }
   else {
-    const saved = setWaypoint(player, { name: "Pin", dim: player.dimension?.id, x: player.location.x, y: player.location.y, z: player.location.z });
-    try { player.sendMessage(saved ? `§aWaypoint set at ${saved.x}, ${saved.y}, ${saved.z}.` : "§cCould not save waypoint."); } catch {}
+    const saved = setWaypoint(player, { name: freeName(player), auto: true, dim: player.dimension?.id, x: player.location.x, y: player.location.y, z: player.location.z });
+    try { player.sendMessage(saved ? `§aWaypoint set at ${saved.x}, ${saved.y}, ${saved.z}.` : "§cNo room for another waypoint. §7Delete one: Play > Waypoints."); } catch {}
   }
 }
 
@@ -615,10 +612,19 @@ function openPackDiagAction(player, back) {
 function fullmapSub(cfg, player) {
   if (cfg.giantMap) return "Tap to close Full Map";
   const z = strideOf(cfg);
-  return `${81 * z}×${61 * z} blocks · ${zoomName(cfg)}`;
+  const full = surfaceView(cfg, FULL);
+  return `${full.cols * z}×${full.rows * z} blocks · ${zoomName(cfg)}`;
 }
 
-// ---- Tab 2: Map (12 cards, everything one tap away; the form keeps the look of the Surface, the markers and the readout)
+const CAVE_PAGE = page("Cave View", "What it shows, and what its colours mean", ICON("legend"), [
+  action("Cave View Legend", "Its colours, and the signs of a dungeon", ICON("legend"), (player, cfg, back) => { openCaveLegend(player, back); return "async"; }),
+  switchCard("Drops & Steps", "sonarHazards", "And low ceilings", ICON("density")),
+  switchCard("Ore Depth", "oreArrows", "Marks: above or below you", ICON("items")),
+  switchCard("Sweep", "sonarPing", "When you stop crouching; short: only near you", ICON("view_scanner")),
+  switchCard("Side Slice", "mapSlice", "While you crouch", ICON("map_side")),
+], "", true);
+
+// ---- Tab 2: Map (12 cards, everything one tap away; the form keeps the look of the Surface, the pointer and the readout)
 const MAP_PAGE = page(
   "Minimap & Full Map",
   (cfg, player) => (cfg.minimap ? activeMapSummary(cfg, player) : "Hidden"),
@@ -627,22 +633,20 @@ const MAP_PAGE = page(
     action((cfg) => `Minimap ${badge(cfg.minimap)}`, "Show or hide it", ICON("preset_minimal"), toggleMinimap),
     choiceCard("View", "mapView", VIEW_SHORT, (cfg) => VIEW_SUB[cfg.mapView ?? 0] ?? VIEW_SUB[0], (cfg) => ICON(VIEW_ICON[cfg.mapView ?? 0] ?? "view_auto")),
     zoomCard(),
-    choiceCard("Size", "mapSize", SIZE_SHORT, (cfg) => (MINI[cfg.mapSize] ?? MINI[0]).name.split(" ")[1], ICON("density")),
+    choiceCard("Size", "mapSize", SIZE_SHORT, (cfg) => sizeName(cfg), ICON("density")),
     choiceCard("Shape", "mapShape", SHAPE_SHORT, "Round / Hex / Square", (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round")),
     choiceCard("Border", "mapFrameStyle", FRAME_SHORT, "White / Brass / Cyan / None", (cfg) => ICON(FRAME_ICON[cfg.mapFrameStyle ?? 0] ?? "frame_white")),
     choiceCard("Corner", "mapCorner", CORNER_NAMES, "Top right clears Hunger & Night Vision", (cfg) => ICON(CORNER_ICON[cfg.mapCorner] ?? CORNER_ICON[1]), (i) => NEXT_CORNER[i] ?? 1),
-    switchCard("Compass", "mapCompass", "The needle beside the minimap", ICON("preset_explorer")),
-    form("Map Settings", "Look of the Surface, markers & readout", ICON("map_markers"), [
-      hdr("The Surface"), F.mapProjection,
+    switchCard("Compass", "mapCompass", "The needle on the map's corner", ICON("preset_explorer")),
+    form("Map Settings", "Look of the Surface, pointer & readout", ICON("options"), [
+      hdr("The Surface"), F.mapSharp, F.mapProjection,
       div(),
-      hdr("Markers"), F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapDrag, F.mapSpawn, F.deathCoords, F.deathTrail,
+      hdr("You on the Map"), F.mapPointer, F.mapTap, F.mapDrag, F.deathTrail,
       div(),
       hdr("Under the Map"), F.mapCoords, F.mapContext,
     ]),
-    form("Cave View Settings", "Drops & headroom, ores, sweep, side slice", ICON("options"), [
-      F.sonarHazards, F.oreArrows, F.sonarPing, F.mapSlice,
-    ]),
-    action("Cave View Legend", "Its colours, and the signs of a dungeon", ICON("legend"), (player, cfg, back) => { openCaveLegend(player, back); return "async"; }),
+    action("Map Signs", signsLine, ICON("map_markers"), (player, cfg, back) => { openMapSigns(player, back); return "async"; }),
+    CAVE_PAGE,
     action("Full Side Map", "Cross-section & layer scan", ICON("map_side"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
   ],
   (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§7Close and Near fit the land a phone loads; farther out the map shows what you have passed.`,
@@ -1208,10 +1212,7 @@ function buildRoot() {
       switchCard("Area Tools", "fillMode", "Crouch-mark 2 corners", ICON("fill")),
       switchCard("Crossbow Swap", "autoCrossbow", "To a loaded one", ICON("weapons")),
       switchCard("Low Gear Warning", "durabilityWarn", "Before something breaks", ICON("durability")),
-      action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint"), (cfg, player) => {
-        const wp = getWaypoint(player);
-        return wp ? `${wp.x}, ${wp.y}, ${wp.z}` : "Pin current spot";
-      }, ICON("waypoint"), toggleWaypoint),
+      action("Waypoints", (cfg, player) => waypointsLine(player), ICON("waypoint"), (player, cfg, back) => { openWaypoints(player, back, () => leaveMenuMode(player.id)); return "async"; }),
       action("Creaturepedia", "Kings & Field Guide", "textures/items/qol_tome", (player) => {
         let wentBack = false;
         openCreaturepedia(player, {
@@ -1464,7 +1465,7 @@ export function openQuickWheel(player) {
     const c = getCfg(p), wp = getWaypoint(p);
     return {
       title: "Gear & Tools",
-      center: wp ? `§7Waypoint at §b${wp.x}, ${wp.y}, ${wp.z}` : "§7Lit = it works for you now. Tap to switch",
+      center: wp ? `§7To §e${wp.name}§7: §b${wp.x}, ${wp.z}` : "§7Lit = it works for you now. Tap to switch",
       slots: [
         { slot: 0, label: "Dump Chests\n§7Into those near", icon: ICON("dump_chests"), run: dumpQuick },
         { slot: 1, label: c.mobHp ? pick("Health bars", c.mobHp === 2 ? "Bar + tags" : "Bar") : lit("Health bars", false), icon: ICON("hp"), run: (pl) => { const mc = getCfg(pl); mc.mobHp = ((mc.mobHp ?? 0) + 1) % 3; saveCfg(pl); return "stay"; } },
@@ -1566,11 +1567,13 @@ export function handleHotbarSlotSelect(ev) {
       if (ev.itemStack && ev.itemStack.typeId !== MENU_ITEM) return false;
     }
     try { player.selectedSlotIndex = Number.isInteger(press.from) && press.from >= 0 && press.from < MENU_SLOT ? press.from : 0; } catch {}
-    if (["me", "zoom", "hide", "show"].includes(press.button)) {
+    if (["me", "zoom", "hide", "show", "pin", "open"].includes(press.button)) {
       if (now - (lastPress.get(player.id) ?? -20) < 3) return true;
       lastPress.set(player.id, now);
       if (press.button === "me") panHome(player.id);
       else if (press.button === "zoom") cycleMapZoom(player);
+      else if (press.button === "open") whenStill(player, () => { const c = getCfg(player); if (c.minimap && !isMenuOpen(player.id) && !c.giantMap && c.giantLayer == null) toggleGiant(player, c); });
+      else if (press.button === "pin") { pinOnMap(player); mapDue(player.id); }
       else toggleMinimap(player, cfg);
       return true;
     }

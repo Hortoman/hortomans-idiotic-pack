@@ -175,7 +175,7 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
   const stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
   const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 5; i++) await tick(); return shown.map((s) => ({ title: s.title.replace(/^§q§\d(?:§r)?/, ""), buttons: s.buttons.map((b) => b.split("\n")[0].replace(/§./g, "")) })); };
   const root = (await walk([]))[0].buttons;
-  ok(root.join() === "Night Vision ● ON,Health Bars ● ON,Auto Tool ● ON,Refill ● ON,Trees ● ON,Veins ● ON,Area Tools ● ON,Crossbow Swap ● ON,Low Gear Warning ● ON,Set Waypoint,Creaturepedia,Tool Details,Play,Map,Settings,World & Cheats,Sort,Chests,Full Map,Close", "Play tab lists 12 action cards, 4 tabs & 4 dock slots (" + root.join() + ")");
+  ok(root.join() === "Night Vision ● ON,Health Bars ● ON,Auto Tool ● ON,Refill ● ON,Trees ● ON,Veins ● ON,Area Tools ● ON,Crossbow Swap ● ON,Low Gear Warning ● ON,Waypoints,Creaturepedia,Tool Details,Play,Map,Settings,World & Cheats,Sort,Chests,Full Map,Close", "Play tab lists 12 action cards, 4 tabs & 4 dock slots (" + root.join() + ")");
   const settings = (await walk(["Settings"]))[1].buttons;
   ok(settings.join() === "Playstyle Presets,Events & Chaos,Religion System,Controls & HUD,Shortcuts Guide,Reset My Settings,Play,Map,Settings,World & Cheats,Sort,Chests,Full Map,Close", "Settings lists 6 personal sections (" + settings.join() + ")");
   globalThis.__modals = []; globalThis.__modalAnswers = [() => ({ canceled: true })];
