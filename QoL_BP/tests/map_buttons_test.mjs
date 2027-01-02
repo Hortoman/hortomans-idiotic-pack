@@ -25,7 +25,7 @@ const fault = (v, size = 22) => { const d = dials(v); if (d.length !== 1) return
 
 // ---- the map shows, the compass shows
 const bad = []; let n = 0;
-for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (const mapShape of [0, 2]) for (const [what, cfg, used, os] of [
+for (const mapCorner of [0, 1, 2, 3]) for (const mapSize of [0, 1, 2]) for (const mapShape of [0, 1, 2]) for (const [what, cfg, used, os] of [
   ["surface", {}], ["far", { mapZoom: 5 }], ["middle", { mapZoom: 3 }], ["cave view", { mapView: 2 }], ["auto", { mapView: 0 }], ["slot 8 used", {}, [7]], ["slot 9 used", {}, [8]], ["6 to 9 used", {}, [5, 6, 7, 8]],
   ["buttons off", { hudButton: false }], ["map's own off", { mapQuick: false }], ["keyboard", {}, [], "Win10"], ["no border", { mapFrameStyle: 3 }]]) { const f = fault(see(player({ mapCorner, mapSize, mapShape, ...cfg }, used, os))); n++; if (f) bad.push(`${what} ${mapCorner}${mapSize}${mapShape}: ${f}`); }
 ok(!bad.length, `${n} states of the minimap: one compass in each, whole, with nothing of ours over it (${bad.slice(0, 4)})`);
@@ -55,7 +55,7 @@ for (const mapShape of [0, 1, 2]) for (const mapCorner of [0, 1, 2, 3]) for (con
   for (const q of all) { const cx = q.x + q.w / 2 - mx, cy = q.y + q.h / 2 - my, b = own.find((k) => Math.hypot(k.x + k.w / 2 - mx - cx, k.y + k.h / 2 - my - cy) < 0.1), s = seen(q), put = places[all.indexOf(q)] ?? {};
     corners.add(`${Math.sign(cx)}${Math.sign(cy)}`); if (!b) say(name(q) + " is not in the middle of its button"); if (s.x < 0 || s.y < 0 || s.x + s.w > W || s.y + s.h > H) say(name(q) + " outside");
     if (!places.some((o) => Math.hypot(o.x - cx, o.y - cy) < 0.05)) say(`${name(q)} stands where the stickers do not know it (${cx.toFixed(2)},${cy.toFixed(2)})`);
-    if (over(s, hotbar) && !over(m, hotbar)) say(name(q) + " on hearts or hotbar"); if (over(s, t)) say(name(q) + " on the lines under the map");
+    if (over(s, hotbar)) say(name(q) + " on hearts or hotbar"); if (over(s, t)) say(name(q) + " on the lines under the map");
     if (Math.min(Math.abs(cx) - s.w / 2, Math.abs(cy) - s.h / 2) < 6) say(name(q) + " on a letter of the wind");           // N, E, S and W stand in the middle of each side, about 7 units wide
     const near = [Math.abs(cx) - s.w / 2, Math.abs(cy) - s.h / 2], R = RIM[mapShape] * m.w, gap = mapShape === 2 ? Math.max(...near) - R : (/compass/.test(q.texture) ? Math.hypot(cx, cy) - 9.6 : Math.hypot(...near)) - R;
     if (gap > -0.5 || mapShape !== 2 && gap < -5) say(`${name(q)} ${gap.toFixed(1)} from the edge of the map`); }

@@ -42,9 +42,10 @@ export function registerDiagHud(lineFn, forgetFn) {
 //     hands:   §k§[0-9a-f]§r§o§[0-9a-f]   (T48: number of the picture)   ·   face: §k§k§[a-d]
 //     baal:    §v§[a-e]
 //     arrow:   §a§[0-9a-f]  (16-dir red center arrow) · crosshair: §a§g (crisp reticle)
-//     compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
+//     compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass on a corner of the minimap)
 //     shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 //     bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted on Borderless style 3; Huge uses 0..2)
+//              §b§[a-e]     (how many steps of the zoom are lit) · §b§[f-h] a tap on the map, §e§[3-9] zoom, hide, bring back (hud_buttons.js, codeToken)
 //     plate:   §h§[1-8]     (line count of the bottom-right readout, sizes its backdrop)
 //     buttons: §d§[1-7]     (which HUD buttons show and which key each presses, see hud_buttons.js) · §d§c compass on the map button
 //              §d§d mount, §d§e zoo: the sign of the third button
