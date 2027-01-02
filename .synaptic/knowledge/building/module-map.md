@@ -140,7 +140,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | zoo_isles.js | the islands of the zoo, one row each: dimension, land, fills, arrival, places. `isZoo` says whether somebody is on any of them ([how to add one](../game/zoo-isles.md)) |
 | zoo_base.js | what everything that builds the zoo shares: the height of its floor, how stairs and slabs are written; imports nothing |
 | zoo_games.js | the Games island as pure data: track, court, posts, ruins, its ground and places |
-| zoo_isle.js | builds and enters the islands that have a dimension of their own, piece by piece; asks before the first step, remembers the way back (`travel`, `goBack`, `askFirst`) |
+| zoo_isle.js | builds and enters the islands that have a dimension of their own, piece by piece; asks before the first step, remembers the way back (`travel`, `goBack`, `askFirst`); lays the lamps of zoo_lamps.js, also on an island that stood before they came (`light`) |
+| zoo_lamps.js | the light of the islands as pure data: lamps and unseen light laid over an island once it stands, a list apart so that nothing is built anew ([why](../game/zoo-isles.md#the-light)) |
 | pantheon.js | the Pantheon as pure data: who stands where, stages, plates, and the choices packed for the QR |
 | pantheon_data.js | written by `make_pantheon.py`: every body with its size, its feet and its words |
 | pantheon_keeper.js | the Pantheon in the game: figures come and go by distance in one loop, plates, the three choices and their report |

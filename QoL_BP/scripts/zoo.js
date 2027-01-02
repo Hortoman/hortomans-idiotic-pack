@@ -168,6 +168,8 @@ function getPendingTiles() {
   const list = readJsonProp(PENDING_KEY, []);
   return Array.isArray(list) ? list : [];
 }
+/** A piece of Nature stands as it is to be today. */
+export const zooStands = (tile) => !building && world.getDynamicProperty(BUILT_KEY) === signature() && !getPendingTiles().some((t) => `${t}` === `${tile}`);
 export function zooPendingCount() { return getPendingTiles().length; }
 
 function tileDistSq([tx, tz], x, z) {
@@ -191,7 +193,7 @@ function buildHubFirst(dim, p, player, done, fail) {
   world.setDynamicProperty(SIZE_KEY, JSON.stringify(all));          // if the game closes halfway, the next build still clears all of it
   world.setDynamicProperty(OLD_KEY, JSON.stringify(all));
   world.setDynamicProperty(PENDING_KEY, JSON.stringify(rest));
-  world.setDynamicProperty(TOTAL_KEY, queue.length);
+  world.setDynamicProperty(TOTAL_KEY, queue.length); world.setDynamicProperty("qol:isle_zoo_light", undefined);      // its lamps come after the ground again (zoo_isle.js)
   unload(dim);
   const [x, z] = hubTile, far = [x + TILE - 1, z + TILE - 1];
   const hx = x + TILE / 2 + 0.5, hz = z + TILE / 2 + 0.5;

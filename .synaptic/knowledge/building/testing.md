@@ -45,6 +45,7 @@ Worth it whenever ground, an id or a saved shape changes: the mocks know only th
 **Before you believe a fault, suspect the question.** Two of the things that looked wrong were: cacti that broke, and a trip that began before the last one had let its land go. The others were not:
 - "Nobody there": the land was not loaded. Go there with `travel`, hold it with a ticking area, wait 50 ticks, then count.
 - "A stranger": a place rounded to a grid, with the figure exactly on a half (51.1 x 5 = 255.5). Compare by distance, never by rounded numbers.
+- "Light where there is no lamp": land that is not loaded answers 15 to `getLightLevel`, and `getBlock` nothing. Ticking areas of 128 x 128 never loaded whole, twice; 96 x 96 did every time. Count only once every block you ask about can be read (2027-01-02).
 - "Animals gone": spawn rates and fights thin them out. One kind a run, each in its own pen.
 - Land that did not load for minutes, twice, on a computer with all its cores busy; ten openings in a row were fine afterwards. Repeat before looking for a cause, and count it.
 
@@ -80,7 +81,7 @@ The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: 
 | events | `events2`, `leap_events`, `days`, and its own (`arack`, `ufo`, `banner`) |
 | religion | `faith`, and its own (`communion`, `kippa`, `mecca`, `satanist`, `diet`, `daybuff`, `shear`) |
 | ants | `nest`, `nests`, `colony`, `queen`, `larder` |
-| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `zoo_upgrade`, `visit`; the museum `museum`, `living_museum`, `mural`, and `tools/museum_check.py` for who faces whom; Games `games`, `race`; its Tests island `zoo_isle`, `pantheon`, `lab`, `lab_photo`, `lab_scene`; every way into it `zoo_ways` |
+| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `zoo_upgrade`, `visit`; the museum `museum`, `living_museum`, `mural`, and `tools/museum_check.py` for who faces whom; Games `games`, `race`; its Tests island `zoo_isle`, `pantheon`, `lab`, `lab_photo`, `lab_scene`; every way into it `zoo_ways`; how light it is where one walks and where a figure stands, on all four `light` |
 | Mars, the tower, the cenote | `mars`, `marsgeo`, `aliens`; `babel`; `cenote` |
 | the floor of the woods | `floor`, `floor_grave`, `floor_fire`, `floor_together` |
 | speed | `cost`, `fewer_searches`, `ruler`, `rush` |

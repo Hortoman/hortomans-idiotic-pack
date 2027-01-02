@@ -207,3 +207,5 @@ Counted on the plans, 2027-01-01, before and after by the same script; seconds o
 | Tests | 388 | 103 | 0 | 1,671, 22 figures | 2.5 s | 26 s |
 
 Go to the Zoo leads to the museum: the first step there takes a twelfth of the time, and Nature is built only for who goes there. An island with nobody on it holds nothing. The museum's figures are 35 files in place of 73.
+
+**The lamps** (2027-01-02, [why a list apart](../game/zoo-isles.md#the-light)): 403 rows in the museum, 71 in Games, 139 in Nature, 16 in Tests; some 3,600, 3,100 and 2,600 blocks, nearly all of them unseen light. Once they stand nothing runs but one look every ten ticks, only with somebody on the island, whether a piece still waits. What more light costs a phone is not measured; none of it moves or flickers.
