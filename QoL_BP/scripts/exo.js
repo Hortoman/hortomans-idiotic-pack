@@ -6,6 +6,7 @@
 import { world, system, ItemStack, EnchantmentType, BlockPermutation } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { askForm } from "./forms.js";
+import { charmed, spells } from "./spells.js";
 import { warnOnce } from "./util.js";
 export const UPGRADE = "qol:tantalum_upgrade", INGOT = "qol:tantalum", MARK = "qol:tantalum", PIECES = { Head: "helmet", Chest: "chestplate", Legs: "leggings", Feet: "boots" };
 const EXO = /^qol:martian_exo_/, TAKES = /^minecraft:(diamond)_(helmet|chestplate|leggings|boots|sword|axe)$/, GUN = /^qol:(laser_(gun|shotgun|rifle)|postal_(shotgun|rifle)|nailgun)_/;
@@ -46,7 +47,7 @@ export function boosted(gun) {
 }
 export const marked = (it) => { try { return !!it && GUN.test(it.typeId) && it.getDynamicProperty(MARK) === true; } catch { return false; } };
 /** the gun as it lies in his hand now */
-export function inHand(p, gun) { if (!gun?.alt) return gun; try { return marked(p.getComponent("minecraft:inventory").container.getItem(p.selectedSlotIndex)) ? boosted(gun) : gun; } catch { return gun; } }
+export function inHand(p, gun) { if (!gun?.alt) return gun; try { const it = p.getComponent("minecraft:inventory").container.getItem(p.selectedSlotIndex); return charmed(marked(it) ? boosted(gun) : gun, spells(it)); } catch { return gun; } }
 export function mark(it) { it.setDynamicProperty(MARK, true); it.setLore(["§r§bTantalum Upgrade", "§r§7Its ability: sooner, farther, harder"]); return it; }
 // ---- the smithing table
 /** what the upgrade makes of it: the name of the new thing, "gun" for the same one marked, or undefined */

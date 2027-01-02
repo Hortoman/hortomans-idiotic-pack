@@ -179,11 +179,15 @@ export const fall = (dist, f) => (!f ? 1 : dist <= f[0] ? 1 : dist >= f[1] ? f[2
 const tilt = (dir, deg, turn) => (deg ? bloom(dir, deg, ((k) => () => (k++ ? turn / (Math.PI * 2) : 1))(0)) : dir);
 /** A SHOTGUN blast. The pellets that land on one target are added up and dealt at once.
  *  Returns { hits: [{ e, damage, distance, at, kill, pellets }], end (where an unscattered shot would stop), marks: [{ at, face }] of the blocks met }. */
-export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread = 7, range = 24, falloff, twist = 0, colour = "red", start, skip, boost } = {}) {
+export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread = 7, range = 24, falloff, twist = 0, colour = "red", start, skip, boost, pierce = 1 } = {}) {
   const tally = new Map(), marks = []; let mid = range;
   pattern(pellets, spread, twist).forEach(([deg, turn], i) => {
-    const d = tilt(dir, deg, ((turn % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)), { dist, hit, face } = cast(dim, from, d, range, shooter, skip), at = add(from, d, dist); if (!i) mid = dist;
-    if (hit) { const t = tally.get(hit.id) ?? { e: hit, damage: 0, distance: dist, pellets: 0 }; t.damage += damage * fall(dist, falloff); t.pellets++; t.at = at; tally.set(hit.id, t); } else if (face) marks.push({ at, face });
+    const d = tilt(dir, deg, ((turn % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)), through = new Set(); let dist, hit, face, at;
+    for (let k = 0; k < pierce; k++) {
+      ({ dist, hit, face } = cast(dim, from, d, range, shooter, (e) => through.has(e.id) || !!skip?.(e))); at = add(from, d, dist); if (hit && through.has(hit.id)) break;
+      if (!i && !k) mid = dist;
+      if (hit) { const t = tally.get(hit.id) ?? { e: hit, damage: 0, distance: dist, pellets: 0 }; t.damage += damage * fall(dist, falloff); t.pellets++; t.at = at; tally.set(hit.id, t); through.add(hit.id); if (hit.struck) break; } else { if (face) marks.push({ at, face }); break; }
+    }
     drawBeam(dim, start ?? from, at, colour, 0.035);
   });
   const hits = [...tally.values()];

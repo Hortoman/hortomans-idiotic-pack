@@ -55,10 +55,6 @@ He asked for many, "so that at least one is interesting statistically" (2026-12-
 **My three:** 26, because no other game could have it; 22, because it turns being beaten into a plan; 12, because it is new to play and simple to build.
 Not offered again here: the scoped gun (P3), a big ability that charges, a sixth huge gun (T52, question 2; 1 to 5 are what it could be).
 
-## Enchantments (asked for 2027-01-02, 05:53; offered as a test, nothing built)
+## Enchantments (built 2027-01-02, his picks by test)
 
-A pack cannot invent enchantments; it can let an item take the game's own and give them our meaning by script (`minecraft:enchantable`, slots crossbow, bow, sword, all). Exo armour, tantalum sword and axe take the ordinary ones already.
-
-- **Guns:** Quick Charge (special attack sooner), Piercing (one body more a level), Multishot (two weak rays beside it), Flame, Punch (pushes), Infinity (some shots cost no tantalum), Power (more damage: against his rule that guns of one kind deal the same).
-- **Chainsword:** Sharpness, Smite, Fire Aspect, Knockback, Looting, Loyalty (flies back faster). Its stages must keep them.
-- **Exo:** the ordinary ones; or a twist for attack: Thorns strikes harder, Protection counts half.
+`scripts/spells.js`, test `spells_test`. Guns: Power, Piercing, Multishot, Quick Charge, Flame, Infinity; **no Punch** (his word). Chainsword: all six. Exo suit: left as ordinary armour. From table and books. Power is his own choice, although guns of one kind otherwise deal the same. Slot "all", because an item has one slot only and bow and crossbow are two; `settle` turns what does not fit into its nearest relative.

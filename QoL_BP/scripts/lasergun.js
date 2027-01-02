@@ -18,6 +18,7 @@ import { squirt, poopTick, initPoop } from "./poop.js";
 import { stink } from "./stink.js";
 import { isWet } from "./coat.js";
 import { songShot, songTick, songForget } from "./hose_song.js";
+import { along, beside, burn, SPELL } from "./spells.js";
 import { inHand, marked, mark as harden } from "./exo.js";          // a gun with the Tantalum Upgrade in it: the same gun, a better ability
 
 export const AMMO = "qol:tantalum_nugget";
@@ -83,7 +84,7 @@ export function grabCat(player, cat) {
   if (!gun?.withCat || !CATS.has(cat.typeId)) return false;
   const at = cat.location, old = c.getItem(slot);
   try { cat.remove(); } catch { return false; }
-  { const n = new ItemStack(gun.withCat, 1); c.setItem(slot, marked(old) ? harden(n) : n); }
+  { const n = new ItemStack(gun.withCat, 1); c.setItem(slot, along(old, marked(old) ? harden(n) : n)); }
   sound(player.dimension, "mob.cat.meow", at, 1, 1, 0);
   hush.set(player.id, system.currentTick + 10);   // the grabbing tap does not also fire
   return true;
@@ -154,6 +155,7 @@ function conduct(player, gun, dim, hits) {
 /** One sign for him, whatever he hit: a kill beats a head, a head beats a hit. And who kills close by is paid: part of a nugget, and his ability sooner */
 function confirm(player, gun, h, v, hits, dim) {
   if (!hits.length) return;
+  if (gun.flame) burn(hits);
   hammer(gun, hits); conduct(player, gun, dim, hits);
   const kills = hits.filter((x) => x.kill), kind = kills.length ? 2 : hits.some((x) => x.crit) ? 1 : 0, d = Math.min(...hits.map((x) => x.dist ?? x.distance));
   mark(player, h, v, d, kind); ping(player, ["qol.gun.hit", "qol.gun.head", "qol.gun.kill"][kind], 1, kind ? 0.9 : 0.6, kind === 2 ? 0 : 1);
@@ -189,7 +191,7 @@ export function fire(player, id, wantAlt = false, pulled = false) {
   if (gun.withCat) { const cat = catAhead(player); if (cat) return grabCat(player, cat) ? "cat" : "no"; }
   const hot = gun.shots ? warm(player, gun, now) : undefined;
   if (hot?.hot) return "hot";
-  if (!feed(player, gun.cost, gun)) return starving(player, gun.cost, gun);
+  if (!(gun.free && Math.random() < gun.free) && !feed(player, gun.cost, gun)) return starving(player, gun.cost, gun);
   ready.set(key, now + gun.wait); last.set(player.id, { id, at: now }); gunsSpeak();
   wire(player, "on", 1200); round(player, gun, now, hot, false); if (gun.single) return "shot";
   system.runTimeout(() => { try { if (!isDead(player) && !(hot?.hot) && inventory(player).getItem(player.selectedSlotIndex)?.typeId === id) round(player, gun, now, hot, true); } catch (e) { warnOnce("gun-second", e); } }, GAP);
@@ -200,7 +202,7 @@ function round(player, gun, began, hot, second) {
   let hits;
   wire(player, "kick", KICK);
   if (gun.base === "shotgun") {
-    const r = blast(dim, h, aim, { ...base, pellets: gun.pellets, spread: gun.spread, range: gun.range, falloff: gun.falloff, twist: second ? Math.PI / gun.pellets : 0 });
+    const r = blast(dim, h, aim, { ...base, pellets: gun.pellets, spread: gun.spread, range: gun.range, falloff: gun.falloff, pierce: gun.pierce, twist: second ? Math.PI / gun.pellets : 0 });
     hits = r.hits; r.marks.slice(0, 5).forEach((m) => scorch(dim, m.at, normal(m.face), gun.colour, 0.7));
     for (const x of r.hits) shove(x.e, v, 1.1 - x.distance / 10, 0.3, x.distance < 6);
     sound(dim, "qol.gun.shotgun", h, second ? 0.94 : 1, 1);
@@ -209,7 +211,7 @@ function round(player, gun, began, hot, second) {
   } else {
     let dir = aim, k = 0;
     if (hot) { const [cold, wide] = gun.spread; k = hot.v / gun.shots; dir = bloom(aim, (cold + (wide - cold) * k) * (player.isSneaking ? 0.5 : 1)); }
-    const r = shoot(dim, h, dir, { ...base, head: gun.head ?? HEAD, range: gun.range, wide: gun.base === "nailgun" ? 0.025 : gun.base === "hose" ? 0.11 : undefined }); hits = r.hits;
+    const r = shoot(dim, h, dir, { ...base, pierce: gun.pierce ?? 1, head: gun.head ?? HEAD, range: gun.range, wide: gun.base === "nailgun" ? 0.025 : gun.base === "hose" ? 0.11 : undefined }); hits = r.hits;
     if (gun.base === "hose") { squirt(dim, start, r.end); for (const x of hits) stink(x.e, 1, player); songShot(player); }
     else if (gun.base === "nailgun") { for (const x of hits) legs(x, dim); if (r.face) leaveNail(dim, r.end, dir); }
     if (r.face && (gun.base === "nailgun" || gun.base === "hose")) chip(dim, r.end, normal(r.face), gun.colour); else if (r.face) scorch(dim, r.end, normal(r.face), gun.colour, gun.base === "gun" ? 1.2 : 0.8);
@@ -217,6 +219,7 @@ function round(player, gun, began, hot, second) {
     sound(dim, { rifle: "qol.gun.rifle", nailgun: "qol.gun.nail", hose: "qol.gun.squirt" }[gun.base] ?? "qol.gun.handgun", h, 1 + k * 0.22, gun.base === "hose" ? 0.45 : hot ? 0.8 : 1);
     if (gun.kind === "postal_rifle") { if (hot.n % 3 === 1) sound(dim, "mob.cat.hit", h, 0.9 + k * 0.9, 0.8); if (hot.n % 10 === 1) flyCat(dim, start, r.end); }   // the hotter, the higher the cat
   }
+  if (gun.rays) for (const d of beside(aim)) { const r = shoot(dim, h, d, { ...base, damage: gun.damage * (gun.base === "shotgun" ? SPELL.pelletRays : SPELL.rays), range: gun.range, wide: 0.025 }); if (r.face) chip(dim, r.end, normal(r.face), gun.colour, 0.7); hits = hits.concat(r.hits); }          // Multishot
   confirm(player, gun, h, aim, hits, dim);
   if (!hot || hot.n % 2) shake(player, gun.kick.shake);
 }
@@ -246,7 +249,7 @@ function charge(player, gun, id, tap) {
 }
 /** Three nails, one after the other, each through everything in its way; the fuller, the harder and the farther */
 function railNails({ player, id }, k) {
-  const gun = inHand(player, GUNS[id]), a = gun.alt, now = system.currentTick, n = force(k), far = a.carry[0] + (a.carry[1] - a.carry[0]) * k; ready.set(player.id + gun.kind, now + a.nails * a.every + gun.wait); last.set(player.id, { id, at: now }); recharge(player, gun, a.cool);
+  const gun = inHand(player, GUNS[id]), a = gun.alt, now = system.currentTick, n = force(k) * (gun.power ?? 1), far = a.carry[0] + (a.carry[1] - a.carry[0]) * k; ready.set(player.id + gun.kind, now + a.nails * a.every + gun.wait); last.set(player.id, { id, at: now }); recharge(player, gun, a.cool);
   const one = (i) => {
     if (isDead(player)) return; const { h, v, start } = barrel(player, gun), dim = player.dimension, skip = (e) => isFriend(player, e), aim = helped(player, dim, h, v, skip); gunsSpeak(); wire(player, "on", 1200); wire(player, "slam", SLAM);
     const r = shoot(dim, h, aim, { shooter: player, damage: n, colour: gun.colour, start, skip, boost: boostOf(gun), pierce: a.pierce, wide: 0.03 + 0.04 * a.width * k });

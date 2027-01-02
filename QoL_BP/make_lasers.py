@@ -35,7 +35,7 @@ def says(name, kind, m):
     """the blue line of a sword, but for each bullet: the real one (minecraft:damage) would also make the gun a club"""
     k = kind.replace("postal_", ""); return f"{name}\n\n\u00a7r\u00a79" + (f"+{DAMAGE[k][m]} Attack Damage per {'nail' if k == 'nailgun' else 'bullet'}\n\u00a7r\u00a77" + ("Legs: nailed to the floor" if k == "nailgun" else "Bursts of 2, loaded with poop" if k == "hose" else "Bursts of 2") if k in DAMAGE else f"+{PELLET} Attack Damage per pellet\n\u00a7r\u00a77{PELLETS[m]} pellets, bursts of 2") + f"\n\u00a7r\u00a76{KIND[kind]['alt']['name']}\u00a77 | {SPECS['traits'][m]['name']}\u00a7r"
 for g, (name, colour, kind, m) in GUNS.items():
-    item(g, g, {"minecraft:display_name": {"value": says(name, kind, m)}, "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:use_modifiers": {"use_duration": 3600.0, "movement_modifier": 1.0}}, "equipment" if kind in PATTERN else "none")
+    item(g, g, {"minecraft:display_name": {"value": says(name, kind, m)}, "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:enchantable": {"slot": "all", "value": 15}, "minecraft:use_modifiers": {"use_duration": 3600.0, "movement_modifier": 1.0}}, "equipment" if kind in PATTERN else "none")
     M = {"item": METALS[m][2]}; key = {"M": M, "R": {"item": "minecraft:redstone"}, "T": {"item": "qol:tantalum"}, "B": {"item": "minecraft:bucket"}, "C": {"item": "minecraft:cocoa_beans"}}
     if kind in PATTERN:
         key = {k: v for k, v in key.items() if k in "".join(PATTERN[kind])}

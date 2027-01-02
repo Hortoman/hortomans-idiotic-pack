@@ -488,6 +488,19 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 
 1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.
 
+**Enchantments** (after 2.114.1, untested). Every gun takes them from the enchanting table or from books on an anvil:
+
+| On a gun | What it does |
+|---|---|
+| **Power I to V** | 10 % more damage a level |
+| **Piercing I to IV** | one more body a level |
+| **Multishot** | two weaker rays beside the shot (40 %; on shotguns two pellets each). Not together with Piercing, as on a crossbow |
+| **Quick Charge I to III** | the special attack is ready 15 % sooner a level |
+| **Flame** | what it hits burns for 5 seconds |
+| **Infinity** | one shot in three costs nothing |
+
+On the **chainsword**, in the hand and thrown: Sharpness, Smite, Fire Aspect, Knockback, Looting, and **Loyalty** (it flies back 40 % faster a level). They stay on it through all its stages. The table may offer something that means nothing on them, such as Protection: it turns into its nearest relative, so nothing is wasted.
+
 **Hits on a block** (2.114.0, untested): every gun strikes bright sparks in its own colour and a puff of smoke off the block, so you see where you missed. **Aim:** the guns shoot from the camera, where the crosshair is; if they still hit beside it, Pack Menu, Controls & HUD, *Aim of the guns* moves it in five steps.
 
 ### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)

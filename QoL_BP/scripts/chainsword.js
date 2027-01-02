@@ -3,6 +3,7 @@
 // The item never leaves the hand: throwing swaps it for `qol:chainsword_out` (the chain), coming back swaps it again, so there is always exactly one. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce, eyeOf } from "./util.js";
+import { along, edge, spells, SPELL, thrown } from "./spells.js";
 
 export const SWORD = "qol:gilgamesh_chainsword", OUT = "qol:chainsword_out", THROWN = "qol:chainsword_thrown";
 export const HILT = "qol:broken_hilt", EYED = "qol:chainsword_eyed", GLIMMER = "qol:chainsword_glimmer", AWAKE = "qol:chainsword_awake";
@@ -34,7 +35,7 @@ const rotOf = (v) => ({ x: (-Math.atan2(v.y, Math.hypot(v.x, v.z)) * 180) / Math
 // the same sword in another shape: what it has counted, its name and which blade it is go along
 const read = (it, k) => { try { return it?.getDynamicProperty?.(k); } catch { return undefined; } };
 export function like(it, to) {
-  const n = new ItemStack(to, 1); try { const u = read(it, USED), b = to === OUT ? it.typeId : undefined; if (u !== undefined) n.setDynamicProperty(USED, u); if (b && b !== SWORD) n.setDynamicProperty("qol:blade", b); if (it.nameTag) n.nameTag = it.nameTag; if (FEEDS.includes(to) && u) wear(n, u); } catch (e) { warnOnce("chain-like", e); }
+  const n = new ItemStack(to, 1); try { const u = read(it, USED), b = to === OUT ? it.typeId : undefined; if (u !== undefined) n.setDynamicProperty(USED, u); if (b && b !== SWORD) n.setDynamicProperty("qol:blade", b); if (it.nameTag) n.nameTag = it.nameTag; if (FEEDS.includes(to) && u) wear(n, u); along(it, n); } catch (e) { warnOnce("chain-like", e); }
   return n;
 }
 /** Which sword it is after so many blows. */
@@ -79,6 +80,7 @@ export function swap(player, from, to) {
   return false;
 }
 function bladeIn(player) { const c = bag(player); for (let i = 0; i < c.size; i++) { const it = c.getItem(i); if (it?.typeId === OUT) { const b = read(it, "qol:blade"); return BLADES.includes(b) ? b : SWORD; } } return SWORD; }
+const chainOf = (player) => { const c = bag(player); for (let i = 0; i < c.size; i++) { const it = c.getItem(i); if (it?.typeId === OUT) return it; } };
 export function retrieve(player) {
   const s = flying.get(player.id); flying.delete(player.id);
   try { s?.e.remove(); } catch {}
@@ -87,11 +89,11 @@ export function retrieve(player) {
 const show = (e, blade) => { try { e.setProperty("qol:blade", Math.max(0, BLADES.indexOf(blade))); } catch (err) { warnOnce("chain-look", err); } };
 export function throwSword(player, blade = SWORD) {
   if (flying.has(player.id) || !swap(player, blade, OUT)) return false;
-  const SPEED = force(blade).out;
+  const SPEED = force(blade).out, S = spells(chainOf(player));
   const dir = player.getViewDirection(), pos = add(eyeOf(player), dir, 0.8), vel = { x: dir.x * SPEED, y: dir.y * SPEED, z: dir.z * SPEED };
   let e; try { e = player.dimension.spawnEntity(THROWN, pos); } catch (err) { warnOnce("chain-spawn", err); swap(player, OUT, blade); return false; }
   show(e, blade);
-  flying.set(player.id, { e, blade, dim: player.dimension.id, mode: "out", pos, vel, hit: new Set(), t0: system.currentTick });
+  flying.set(player.id, { e, blade, S, dim: player.dimension.id, mode: "out", pos, vel, hit: new Set(), t0: system.currentTick });
   sound(player.dimension, "item.trident.throw", pos, 0.8);
   return true;
 }
@@ -187,7 +189,8 @@ function victim(dim, at, player, s) {
 }
 function strike(player, t, s) {
   s.hit.add(t.id);
-  const n = force(s.blade).damage; try { t.applyDamage(n, { cause: "entityAttack", damagingEntity: player }); if (s.big?.e === t) s.big.struck(n, player, s.pos); } catch (e) { warnOnce("chain-hit", e); }
+  const S = s.S ?? {}, n = force(s.blade).damage + edge(S, t); try { t.applyDamage(n, { cause: "entityAttack", damagingEntity: player }); if (s.big?.e === t) s.big.struck(n, player, s.pos); } catch (e) { warnOnce("chain-hit", e); }
+  if (s.big?.e !== t) thrown(S, t, s.vel);
   if (FEEDS.includes(s.blade)) { const w = fed(player, s.pos, true); if (w) { s.blade = { opens: GLIMMER, falls: BREAKING, breaks: AWAKE }[w]; show(s.e, s.blade); } } else if (s.blade === AWAKE) try { player.dimension.spawnParticle("qol:violet", s.pos); } catch {}
 }
 const solid = (dim, p) => { try { const b = dim.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) }); return !!b && !b.isAir && !b.isLiquid; } catch { return false; } };
@@ -213,7 +216,7 @@ export function step(player, s, tick) {
     if (s.target?.isValid) s.pos = heart(s);
     else { s.mode = "out"; s.target = undefined; s.vel = { x: 0, y: 0, z: 0 }; }   // whatever it was in died: it falls
   } else if (s.mode === "back") {
-    const d = sub(chest(player), s.pos), n = len(d), BACK_SPEED = force(s.blade).back;
+    const d = sub(chest(player), s.pos), n = len(d), BACK_SPEED = force(s.blade).back * (1 + SPELL.back * (s.S?.loyalty ?? 0));
     if (n <= BACK_SPEED) return retrieve(player);
     s.vel = { x: (d.x / n) * BACK_SPEED, y: (d.y / n) * BACK_SPEED, z: (d.z / n) * BACK_SPEED };
     const from = s.pos, bits = Math.ceil(BACK_SPEED / 1.8), way = s.vel;            // looked at every 1.8 blocks: Humbaba's comes back so fast that it passed over whoever stood between

@@ -80,8 +80,8 @@ def main():
     # items
     base = lambda ident, ic, extra, cat="equipment": {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": ident, "menu_category": {"category": cat}},
             "components": {"minecraft:icon": {"textures": {"default": ic}}, "minecraft:max_stack_size": 1, **extra}}}
-    wj(H + "/items/gilgamesh_chainsword.json", base("qol:gilgamesh_chainsword", "qol_chainsword", {"minecraft:hand_equipped": True, "minecraft:damage": 10}))
-    wj(H + "/items/chainsword_out.json", base("qol:chainsword_out", "qol_chainsword_out", {"minecraft:hand_equipped": True, "minecraft:damage": 1}))
+    wj(H + "/items/gilgamesh_chainsword.json", base("qol:gilgamesh_chainsword", "qol_chainsword", {"minecraft:hand_equipped": True, "minecraft:damage": 10, "minecraft:enchantable": {"slot": "all", "value": 15}}))
+    wj(H + "/items/chainsword_out.json", base("qol:chainsword_out", "qol_chainsword_out", {"minecraft:hand_equipped": True, "minecraft:damage": 1, "minecraft:enchantable": {"slot": "all", "value": 15}}))
     wj(H + "/items/broken_hilt.json", base("qol:broken_hilt", "qol_broken_hilt", {}, "items"))
     for suffix, fv, chain, extra in (("", "1.21.60", "minecraft:iron_chain", {"unlock": {"context": "AlwaysUnlocked"}}), ("_b", "1.20.10", "minecraft:chain", {"unlock": {"context": "AlwaysUnlocked"}}), ("_c", "1.12", "minecraft:chain", {"priority": 0})):
         wj(H + f"/recipes/qol_chainsword{suffix}.json", {"format_version": fv, "minecraft:recipe_shapeless": {"description": {"identifier": "qol:qol_chainsword" + suffix}, "tags": ["crafting_table"],
@@ -123,8 +123,8 @@ def main():
         "geometry": pick("geos"), "materials": [{"*": pick("mats")}], "textures": [pick("skins")]}}})
     # the items: Humbaba's eye, and the sword it goes into. 2031 blows, as netherite; the bar has a little more, so that the game never breaks it before scripts/chainsword.js turns it
     def item(i, comps, cat="equipment"): wj(f"{H}/items/{i}.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "qol:" + i, "menu_category": {"category": cat}}, "components": {"minecraft:icon": {"textures": {"default": "qol_" + i}}, "minecraft:max_stack_size": 1, **comps}}})
-    item("humbaba_eye", {}, "items"); worn = {"minecraft:hand_equipped": True, "minecraft:damage": 10, "minecraft:durability": {"max_durability": 2060}}
-    item("chainsword_eyed", worn); item("chainsword_glimmer", worn, "none"); item("chainsword_breaking", worn, "none"); item("chainsword_awake", {"minecraft:hand_equipped": True, "minecraft:damage": 15}, "none")
+    item("humbaba_eye", {}, "items"); worn = {"minecraft:hand_equipped": True, "minecraft:damage": 10, "minecraft:enchantable": {"slot": "all", "value": 15}, "minecraft:durability": {"max_durability": 2060}}
+    item("chainsword_eyed", worn); item("chainsword_glimmer", worn, "none"); item("chainsword_breaking", worn, "none"); item("chainsword_awake", {"minecraft:hand_equipped": True, "minecraft:damage": 15, "minecraft:enchantable": {"slot": "all", "value": 15}}, "none")
     for x, fv, extra in (("", "1.21.60", {"unlock": {"context": "AlwaysUnlocked"}}), ("_b", "1.20.10", {"unlock": {"context": "AlwaysUnlocked"}}), ("_c", "1.12", {"priority": 0})): wj(f"{H}/recipes/chainsword_eyed{x}.json", {"format_version": fv, "minecraft:recipe_shapeless": {"description": {"identifier": f"qol:chainsword_eyed{x}"}, "tags": ["crafting_table"], "ingredients": [{"item": "qol:gilgamesh_chainsword"}, {"item": "qol:humbaba_eye"}], "result": {"item": "qol:chainsword_eyed"}, **extra}})
     link = Image.new("RGBA", (8, 8), (0, 0, 0, 0)); d = ImageDraw.Draw(link); d.ellipse([1, 1, 6, 6], outline=(150, 152, 162, 255), width=2); os.makedirs(RP + "/textures/particle", exist_ok=True); link.save(RP + "/textures/particle/qol_chain.png")
     wj(RP + "/particles/qol_chain_link.json", {"format_version": "1.10.0", "particle_effect": {"description": {"identifier": "qol:chain_link",

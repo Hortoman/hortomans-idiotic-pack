@@ -18,6 +18,10 @@
       "minecraft:damage": 10,
       "minecraft:durability": {
         "max_durability": 2060
+      },
+      "minecraft:enchantable": {
+        "slot": "all",
+        "value": 15
       }
     }
   }

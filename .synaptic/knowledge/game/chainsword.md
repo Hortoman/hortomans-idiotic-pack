@@ -13,7 +13,7 @@ Swing or throw, joined to you by a chain. Look A, the khopesh ("khopesh is cool"
 - Swing: 10 damage. Long press: throw. The item never leaves your hand.
 - **Stuck in a block or a mob, use:** you are carried to it; a wall stops you. **Still in the air, use:** it flies back. He turned this round in 2.16.0, after trying it.
 - Comes back alone after 30 seconds, beyond 48 blocks, or on changing dimension.
-- No enchantments, no wear (the one with the eye wears, below). Skips tamed mobs. **Other players can be hit.**
+- Enchantments since the version after 2.114.1 (`spells.js`), no wear (the one with the eye wears, below). Skips tamed mobs. **Other players can be hit.**
 
 - **In the hand (2.87.0):** a real model, held where the guns are held, blade raised, edge down. While it is thrown the hand holds **only the chain**: the whole sword flies, handle too (his word, 2026-12-30). Pose untested.
 
