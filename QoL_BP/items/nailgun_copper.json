@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "Copper Nailgun\n\n\u00a7r\u00a79+8 Attack Damage per nail\n\u00a7r\u00a77Legs: nailed to the floor\n\u00a7r\u00a76Rail Nails\u00a77 | Conducting\u00a7r"
+        "value": "Copper Nailgun\n\n\u00a7r\u00a79+7 Attack Damage per nail\n\u00a7r\u00a77Legs: nailed to the floor\n\u00a7r\u00a76Rail Nails\u00a77 | Conducting\u00a7r"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,

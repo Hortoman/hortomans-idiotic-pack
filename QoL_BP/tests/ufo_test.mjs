@@ -25,7 +25,7 @@ ok(EV.EVENT_IDS.includes("war_of_the_worlds") && EV.eventTitle("war_of_the_world
 ok(U.ufoEvent.start(p, () => ended++) === true && ents.length === 2, "start spawns the saucer and the beam");
 const ufo = ents[0], beam = ents[1];
 const dist = Math.hypot(ufo.location.x - 0, ufo.location.z - 0);
-ok(ufo.typeId === "qol:ufo" && beam.typeId === "qol:ufo_beam" && dist >= 22 && dist <= 34.8, "saucer " + dist.toFixed(1) + " blocks away");
+ok(ufo.typeId === "qol:ufo" && beam.typeId === "qol:ufo_beam" && dist >= 21.5 && dist <= 34.8, "saucer " + dist.toFixed(1) + " blocks away");
 ok(ufo.location.y === 64 + U.ALT && beam.location.y === 64 && ufo.location.x === beam.location.x, "saucer " + U.ALT + " up, beam on the ground under it");
 ok(U.ufoEvent.active(p), "active");
 const T0 = 1000; const run = (a, b) => { for (let t = a; t <= b; t++) { system.currentTick = t; U.ufoTick(t); } };

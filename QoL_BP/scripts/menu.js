@@ -1514,7 +1514,7 @@ export function openQuickWheel(player) {
         fullMap(2)(p),
         ridden(p)
           ? { slot: 3, label: "Your Mount", icon: "textures/ui/qol_sign_mount", run: (pl) => { openRiddenWheel(pl, true); return "async"; } }
-          : gunInHand(p) ? { slot: 3, label: lit("Bayonet", !!bayonet(p)), icon: ICON("tools"), run: (pl) => { fitBayonet(pl); return "stay"; } }
+          : gunInHand(p) ? { slot: 3, label: lit("Bayonet", !!bayonet(p)), icon: ICON("tools"), run: (pl) => { fitBayonet(pl); return "async"; } }
           : mapUpFront(p) ? zooMap(3)
           : { slot: 3, label: "Creaturepedia", icon: "textures/items/qol_tome", run: (pl) => { openTomeMenu(pl); return "async"; } },
         { slot: 4, label: "Gear & Tools", icon: ICON("tools"), subWheel: gearWheelSpec },

@@ -6,6 +6,7 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 import { PHOENIX } from "./phoenix_ride.js";
+import { tame } from "./mounts.js";
 export const EGG = "qol:phoenix_egg_laid", EGG_ITEM = "qol:phoenix_egg", DAY = 24000;
 export const MEAT = new Set(["beef", "porkchop", "chicken", "mutton", "rabbit", "cod", "salmon", "tropical_fish", "rotten_flesh", "cooked_beef", "cooked_porkchop", "cooked_chicken", "cooked_mutton", "cooked_rabbit", "cooked_cod", "cooked_salmon"].map((n) => `minecraft:${n}`));
 export const ALONE = 100 / 3 / DAY, MEAL = 5, KILL = 3, AGAIN = 2400, TEEN = 40;          // growth a tick while it is fed, for a meal, for a kill; ticks before another meal counts; when the chick becomes a fledgling
@@ -53,7 +54,10 @@ function touch(e, p) {
   const w = get(e, "qol:warmth") ?? 0; bar(p, !heat(e.dimension, e.location) ? "§7It is too cold here. §8Fire, lava, magma or a campfire beside it." : w < 25 ? "§6Warm. §7Nothing moves yet." : w < 55 ? "§6Something knocks." : w < 85 ? "§6It knocks back." : "§6Not long now.");
 }
 let nestOf = () => false; export const onNest = (f) => { nestOf = f; };          // phoenix_nest.js says who may take the one in the nest
+/** Out of a spawn egg or a command: grown, and it belongs to whoever stands nearest. One that hatched or came from the menu has its owner already */
+export function stray(b) { try { if (!b.isValid || b.typeId !== PHOENIX || get(b, "qol:owner") !== undefined || b.getTags().length) return false; const near = b.dimension.getPlayers({ location: b.location, maxDistance: 16, closest: 1 })[0]; if (!near) return false; tame(b, near); return true; } catch (x) { warnOnce("phoenix-stray", x); return false; } }
 export function initEgg() {
+  world.afterEvents.entitySpawn.subscribe((e) => { try { if (e.entity?.typeId !== PHOENIX || (e.cause !== undefined && e.cause !== "Spawned")) return; const b = e.entity; system.runTimeout(() => stray(b), 3); } catch { /* gone already */ } });
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => { if (e.itemStack?.typeId !== EGG_ITEM || e.isFirstEvent === false) return; e.cancel = true; const { player, block, blockFace } = e; system.run(() => lay(player, block, blockFace)); });
   world.beforeEvents.playerInteractWithEntity.subscribe((e) => { const t = e.target, p = e.player; if (t?.typeId === EGG) { e.cancel = true; system.run(() => { try { t.getProperty("qol:nest") === true ? nestOf(p) : touch(t, p); } catch (x) { warnOnce("phoenix-touch", x); } }); return; } if (t?.typeId !== PHOENIX || p.isSneaking || !MEAT.has(e.itemStack?.typeId)) return; if (grown(t) >= 100) { const h = t.getComponent("minecraft:health"); if (!h || h.currentValue >= h.effectiveMax) return; } e.cancel = true; system.run(() => { if (!feed(t, p)) return; try { const c = p.getComponent("minecraft:inventory").container, i = p.selectedSlotIndex, s = c.getItem(i); if (!s || !MEAT.has(s.typeId) || String(p.getGameMode()).toLowerCase() === "creative") return; if (s.amount > 1) { s.amount--; c.setItem(i, s); } else c.setItem(i, undefined); } catch (x) { warnOnce("phoenix-feed", x); } }); });
   world.afterEvents.entityDie.subscribe((e) => { const b = e.damageSource?.damagingEntity; if (b?.typeId !== PHOENIX || grown(b) >= 100) return; put(b, "qol:fed", Math.max(get(b, "qol:fed") ?? 0, clock() + DAY / 2)); raise(b, KILL); });

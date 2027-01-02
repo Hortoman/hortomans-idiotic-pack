@@ -6,7 +6,7 @@
 import { world, system } from "@minecraft/server";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
-import { MARS_ID, PAD } from "./mars.js";
+import { MARS_ID, PAD, rebuildFactory } from "./mars.js";
 import { PITMID, ARENA, LID, CHAINS, LEVER, LAMP, LINE } from "./mars_factory_data.js";
 import { hangHere, wake, kit } from "./ares.js";
 import { hatch, birds, drop, memory, forget } from "./phoenix.js";
@@ -38,9 +38,11 @@ function current(d) {
 /** the last phase has begun: from now on the lever does something */
 export function arm() { if (state() === "open") return; turn("final"); tell("§7§oSomewhere in the wall a relay has closed."); }
 export function openPit(d) { if (work || state() !== "final") return false; work = { n: 0, lit: 0, open: 0 }; tell("§7§oThe line takes the current."); return true; }
+/** the lamp over the console burns with the lever, also where the wall passes no current on */
+const glow = (b, on) => { try { const lit = /^minecraft:(lit_)?redstone_lamp$/.exec(b.typeId); if (lit && !!lit[1] !== on) b.setType(on ? "minecraft:lit_redstone_lamp" : "minecraft:redstone_lamp"); } catch (e) { warnOnce("factory-lamp", e); } };
 let was;          // how the current stood when last looked at; not known yet: the first look only looks
 function lever(d) {
-  const b = block(d, LAMP); if (!b) return; let on = false; try { on = (b.getRedstonePower() ?? 0) > 0; } catch {} if (was === undefined) { was = on; return; } if (on === was) return; was = on;
+  const b = block(d, LAMP); if (!b) return; let on = false; try { on = (b.getRedstonePower() ?? 0) > 0 || block(d, LEVER)?.permutation?.getState?.("open_bit") === true; } catch {} glow(b, on); if (was === undefined) { was = on; return; } if (on === was) return; was = on;
   if (openPit(d)) return; if (state() === "open" || work) return;          // in the last phase any move of the lever counts: it was left pulled down at the first
   if (!on) return; const f = fight(); if (state() === "hanging" && f?.stage === "sleep") { work = { n: 0, shut: 0 }; tell("§7§oHigh above, the gate begins to close."); return; } sound(d, "random.anvil_land", at(LEVER), 0.5, 1); tell("§7§oThe lever moves. The seal holds.");
 }
@@ -61,4 +63,7 @@ export function factoryTick(tick) {
   if (s === "bird" || s === "final" || s === "open") { still(d); return; }
   if (s === "hanging" && /^qol:waxed/.test(block(d, [PITMID[0], PITMID[1] - 1, PITMID[2]])?.typeId ?? "")) hang(d);
 }
-export function initFactory() { let n = 0; system.runInterval(timed("factory", () => { try { factoryTick(n++); } catch (e) { warnOnce("factory", e); } }), 1); }
+/** a factory laid by 2.110.0 is full of blocks the game did not know: once in each world it is laid again from its files */
+const MADE = "qol:factory_made", TODAY = 2;
+export function renew() { try { if ((world.getDynamicProperty(MADE) ?? 0) >= TODAY) return false; rebuildFactory(); world.setDynamicProperty(MADE, TODAY); return true; } catch (e) { warnOnce("factory-renew", e); return false; } }
+export function initFactory() { system.runTimeout(renew, 60); let n = 0; system.runInterval(timed("factory", () => { try { factoryTick(n++); } catch (e) { warnOnce("factory", e); } }), 1); }
