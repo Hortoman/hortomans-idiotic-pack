@@ -66,7 +66,7 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
 
 ## The Full Map that moves
 
-**Drag it with a finger.** No script hears a touch, but a dragged finger turns the camera and a script can read that turn: the land follows the finger, and the view goes back on closing (`map_pan.js`). Mock-tested only.
+**Drag it with a finger.** No script hears a touch, but a dragged finger turns the camera and a script can read that turn: the land follows the finger, and the view goes back on closing (`map_pan.js`). On the official server a turn made by a script moved the map 22 blocks for 30 degrees, and 289 of 289 remembered points were the real land; a finger has not been tried.
 
 | Way | Cost | Meanwhile | In danger |
 |---|---|---|---|

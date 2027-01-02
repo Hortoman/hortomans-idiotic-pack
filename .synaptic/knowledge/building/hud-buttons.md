@@ -48,7 +48,7 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 A button cannot tell how long it is held: a script hears one key, once.
 
 ## The map's own buttons: zoom, hide, bring back, back to me
-Asked for so that zooming and hiding need no menu. **Mock-tested only;** slots 7 and 6 use the same mechanism as the proved ninth.
+Asked for so that zooming and hiding need no menu. **Mock-tested only** (the press itself); slots 7 and 6 use the same mechanism as the proved ninth.
 
 | Button | Where | Key | Price |
 |---|---|---|---|
