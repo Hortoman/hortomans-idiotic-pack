@@ -17,6 +17,9 @@
         },
         {
           "tamed": "query.is_tamed"
+        },
+        {
+          "gun": "q.property('qol:gun') == 0"
         }
       ],
       "overlay_color": {
@@ -25,6 +28,69 @@
         "b": "0.0",
         "a": "query.mark_variant == 1 ? (math.mod(math.floor(query.life_time * 8), 2) == 1 ? 0.9 : 0.35) : 0.0"
       }
+    },
+    "controller.render.qol_pet_gun": {
+      "arrays": {
+        "geometries": {
+          "Array.guns": [
+            "Geometry.pet_hose",
+            "Geometry.pet_hose",
+            "Geometry.pet_hose",
+            "Geometry.pet_gun",
+            "Geometry.pet_gun",
+            "Geometry.pet_gun",
+            "Geometry.pet_rifle",
+            "Geometry.pet_rifle",
+            "Geometry.pet_rifle",
+            "Geometry.pet_shotgun",
+            "Geometry.pet_shotgun",
+            "Geometry.pet_shotgun",
+            "Geometry.pet_nailgun",
+            "Geometry.pet_nailgun",
+            "Geometry.pet_nailgun",
+            "Geometry.pet_postal_rifle",
+            "Geometry.pet_postal_rifle",
+            "Geometry.pet_postal_rifle",
+            "Geometry.pet_postal",
+            "Geometry.pet_postal",
+            "Geometry.pet_postal"
+          ]
+        },
+        "textures": {
+          "Array.skins": [
+            "Texture.pet1",
+            "Texture.pet2",
+            "Texture.pet3",
+            "Texture.pet4",
+            "Texture.pet5",
+            "Texture.pet6",
+            "Texture.pet7",
+            "Texture.pet8",
+            "Texture.pet9",
+            "Texture.pet10",
+            "Texture.pet11",
+            "Texture.pet12",
+            "Texture.pet13",
+            "Texture.pet14",
+            "Texture.pet15",
+            "Texture.pet16",
+            "Texture.pet17",
+            "Texture.pet18",
+            "Texture.pet19",
+            "Texture.pet20",
+            "Texture.pet21"
+          ]
+        }
+      },
+      "geometry": "Array.guns[math.clamp(q.property('qol:gun') - 1.0, 0.0, 20.0)]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[math.clamp(q.property('qol:gun') - 1.0, 0.0, 20.0)]"
+      ]
     }
   }
 }

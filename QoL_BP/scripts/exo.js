@@ -67,7 +67,7 @@ export function strip(block) { const id = block?.typeId ?? "", m = /^minecraft:(
 export function initExo() {
   world.beforeEvents.entityHurt?.subscribe((ev) => { try { onBlow(ev); } catch (e) { warnOnce("exo-blow", e); } });
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
-    const id = e.itemStack?.typeId, b = e.block, p = e.player; if (id === UPGRADE && b?.typeId === "minecraft:smithing_table") { e.cancel = true; if (e.isFirstEvent !== false) system.run(() => open(p).catch((x) => warnOnce("exo-form", x))); return; }
+    const id = e.itemStack?.typeId, b = e.block, p = e.player; if (b?.typeId === "minecraft:smithing_table" && (id === UPGRADE || (e.itemStack && becomes(e.itemStack) && find(box(p), UPGRADE) >= 0))) { e.cancel = true; if (e.isFirstEvent !== false) system.run(() => open(p).catch((x) => warnOnce("exo-form", x))); return; }
     if (id === "qol:tantalum_axe" && e.isFirstEvent !== false && /_(log|wood|stem|hyphae)$|bamboo_block$/.test(b?.typeId ?? "")) system.run(() => { if (strip(b)) try { b.dimension.playSound("use.wood", b.location); } catch {} });
   });
 }

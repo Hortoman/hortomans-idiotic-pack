@@ -2,7 +2,7 @@
 // up to ten blocks, and pin it to the wall for two seconds; one nail takes all it meets. Held too long it goes off in your hands. Numbers: design/gun_specs.json. NOT TESTED IN GAME.
 // Holding: crouch and hold the trigger, let go to shoot. The button on the screen is only a tap for the game (hud_buttons.js), so there: tap to begin, tap again or shoot to let go.
 import { system } from "@minecraft/server";
-import { warnOnce } from "./util.js";
+import { warnOnce, eyeOf } from "./util.js";
 import { SPECS } from "./gun_data.js";
 import { isDown } from "./gun_damage.js";
 import { wire, sound, ping, shake, burst, splash, spark } from "./gun_feel.js";
@@ -83,7 +83,7 @@ export function nailgunTick(api) {
 }
 /** It went off in his hands */
 export function blowUp(player, colour) {
-  const dim = player.dimension, h = player.getHeadLocation(), v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1;
+  const dim = player.dimension, h = eyeOf(player), v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1;
   burst(dim, h, colour, 3); sound(dim, "qol.gun.both", h, 1.4, 1.2); sound(dim, "qol.gun.vent", h, 0.7, 1); shake(player, [0.9, 0.5]);
   try { player.applyDamage(RAIL.hurt, { cause: "magic" }); } catch (e) { warnOnce("gun-blown", e); } try { player.applyKnockback({ x: (-v.x / n) * 1.2, z: (-v.z / n) * 1.2 }, 0.4); } catch { /* he stands */ }
 }

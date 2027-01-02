@@ -60,3 +60,6 @@ export function getDeath(player) {
 // T24: 0 young, 1 teenage, 2 adult (make_growth.py). An animal without stages counts as adult.
 export const stageOf = (e) => { try { return e.getProperty("qol:stage") ?? 2; } catch { return 2; } };
 export const stageDamage = (e) => [0.25, 0.6, 1][stageOf(e)] ?? 1;   // for the blows that scripts deal
+/** WHERE HE LOOKS FROM. getHeadLocation() of a player lies about a tenth of a block under the camera, so every gun hit a little under the crosshair (his test, 2027-01-02: "a small space under the crosshair, it's consistent"). Settings > Controls & HUD > Aim moves it, if his game sees it otherwise */
+export const LIFT = [0.1, 0.05, 0, 0.15, 0.2]; let liftOf = () => 0; export const setLift = (f) => { liftOf = f; };
+export function eyeOf(player) { const h = player.getHeadLocation(); let k = 0; try { k = liftOf(player) ?? 0; } catch { /* */ } return { x: h.x, y: h.y + (LIFT[k] ?? LIFT[0]), z: h.z }; }

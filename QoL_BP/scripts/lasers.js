@@ -3,7 +3,7 @@
 // properties (so it cannot point the wrong way the way the arrow model did). No particle trail. The gun alien still "fires" a `qol:laser_red` (invisible); this file turns it into a ray.
 // Kept: the light block (at the impact), the 1 % gun jam, bloom / misfire. NOT TESTED IN GAME: the rays, applyDamage, how the beam looks, light block ids.
 import { world, system, BlockPermutation } from "@minecraft/server";
-import { warnOnce } from "./util.js";
+import { warnOnce, eyeOf } from "./util.js";
 import { wound, isDown, WINDOW } from "./gun_damage.js";
 import { ribbon } from "./gun_feel.js";
 import { once } from "./exo.js";
@@ -115,6 +115,8 @@ export function drawBeam(dim, a, b, colour, wide) {
 
 // Big bodies whose box says nothing about where their flesh is (the pale hydra) answer for themselves: { owns(entity), meet(dim, from, dir, range) -> { dist, e: { id, struck(damage, shooter, point) } } }
 export const BODIES_OF_LIMBS = new Set();
+/** pet_guns.js: fire(alien, dim, target, from) for an alien who holds a gun somebody gave him; true if it has shot */
+export const PET = { fire: undefined };
 // one ray from `from` along `dir`: how far it gets and the living thing (if any) that stops it
 function cast(dim, from, dir, range, shooter, skip) {
   let dist = range, hit, face;
@@ -198,6 +200,7 @@ function alienShot(owner, dim) {
   let target, best = AIM_RANGE;
   for (const p of tamed ? dim.getEntities({ families: ["monster"], excludeFamilies: ["qol_alien"], location: o, maxDistance: AIM_RANGE }) : dim.getPlayers({ location: o, maxDistance: AIM_RANGE })) { const d = len(sub(p.location, o)); if (d < best) { best = d; target = p; } }
   if (!target) return;
+  try { if (tamed && PET.fire?.(owner, dim, target, from)) return; } catch (e) { warnOnce("pet-shot", e); }
   const d = sub({ x: target.location.x, y: target.location.y + 1.0, z: target.location.z }, from), n = len(d) || 1;
   const dir = bloom({ x: d.x / n, y: d.y / n, z: d.z / n }, tamed ? 1 : Math.random() < WILD_CHANCE ? WILD_DEG : BLOOM_DEG);
   shoot(dim, add(from, dir, 0.5), dir, { shooter: owner, damage: 1, colour: "green",   // 2.22.0: they carry the iron laser gun
@@ -230,7 +233,7 @@ export function lasersTick() {
 // Beta test: one laser from the player's eyes along the view direction
 export function fireLaser(player, color) {
   if (!LASERS[color]) return false;
-  const h = player.getHeadLocation(), v = player.getViewDirection();
+  const h = eyeOf(player), v = player.getViewDirection();
   shoot(player.dimension, h, v, { shooter: player, damage: 1, colour: color, start: add({ x: h.x, y: h.y - 0.25, z: h.z }, v, 0.9) });
   return true;
 }

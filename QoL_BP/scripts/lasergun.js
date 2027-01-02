@@ -5,10 +5,10 @@
 // 2026-12-31, second round, his orders: the attack button is a blow with the off hand's weapon as a bayonet (gun_melee.js); the cats' abilities come on top of the ones of their gun; hanging from the chain, the strongest gun comes into the hand.
 // The rays: lasers.js. The damage: gun_damage.js. Looks and sounds: gun_feel.js. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
-import { warnOnce } from "./util.js";
+import { warnOnce, eyeOf } from "./util.js";
 import { shoot, blast, beamAngles, bloom, look, normal, drawBeam } from "./lasers.js";
 import { gunsSpeak, wound, isDown, initGunDamage, gunDamageTick } from "./gun_damage.js";
-import { wire, KICK, SLAM, mark, scorch, splash, burst, sound, ping, shake, feelForget } from "./gun_feel.js";
+import { wire, KICK, SLAM, mark, scorch, chip, splash, burst, sound, ping, shake, feelForget } from "./gun_feel.js";
 import { SPECS } from "./gun_data.js";
 import { blow, after } from "./gun_melee.js";
 import { atop } from "./gun_damage.js";
@@ -132,7 +132,7 @@ function starving(player, cost, gun) {
   bar(player, gun.ammo === AMMO ? `§cNeeds ${need} tantalum nugget${need > 1 ? "s" : ""}` : "§cNeeds poop. §7Break a turd: everybody leaves them, you too"); return "empty";
 }
 const barrel = (player, gun) => {
-  const h = player.getHeadLocation(), v = player.getViewDirection(), [fwd, right, down] = gun.muzzle, side = Math.hypot(v.x, v.z) || 1;   // the gun is in the right hand
+  const h = eyeOf(player), v = player.getViewDirection(), [fwd, right, down] = gun.muzzle, side = Math.hypot(v.x, v.z) || 1;   // the gun is in the right hand
   let vel = { x: 0, y: 0, z: 0 }; try { vel = player.getVelocity(); } catch {}      // while moving, the server's idea of you is a couple of ticks behind your screen
   return { h, v, start: { x: h.x + v.x * fwd - (v.z / side) * right + vel.x * 2, y: h.y + v.y * fwd - down + vel.y * 2, z: h.z + v.z * fwd + (v.x / side) * right + vel.z * 2 } };
 };
@@ -212,7 +212,7 @@ function round(player, gun, began, hot, second) {
     const r = shoot(dim, h, dir, { ...base, head: gun.head ?? HEAD, range: gun.range, wide: gun.base === "nailgun" ? 0.025 : gun.base === "hose" ? 0.11 : undefined }); hits = r.hits;
     if (gun.base === "hose") { squirt(dim, start, r.end); for (const x of hits) stink(x.e, 1, player); songShot(player); }
     else if (gun.base === "nailgun") { for (const x of hits) legs(x, dim); if (r.face) leaveNail(dim, r.end, dir); }
-    else if (r.face) scorch(dim, r.end, normal(r.face), gun.colour, gun.base === "gun" ? 1.2 : 0.8);
+    if (r.face && (gun.base === "nailgun" || gun.base === "hose")) chip(dim, r.end, normal(r.face), gun.colour); else if (r.face) scorch(dim, r.end, normal(r.face), gun.colour, gun.base === "gun" ? 1.2 : 0.8);
     if (hot) heatUp(player, gun, hot, began, h, dim);
     sound(dim, { rifle: "qol.gun.rifle", nailgun: "qol.gun.nail", hose: "qol.gun.squirt" }[gun.base] ?? "qol.gun.handgun", h, 1 + k * 0.22, gun.base === "hose" ? 0.45 : hot ? 0.8 : 1);
     if (gun.kind === "postal_rifle") { if (hot.n % 3 === 1) sound(dim, "mob.cat.hit", h, 0.9 + k * 0.9, 0.8); if (hot.n % 10 === 1) flyCat(dim, start, r.end); }   // the hotter, the higher the cat

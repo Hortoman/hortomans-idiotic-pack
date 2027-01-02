@@ -5,7 +5,18 @@
       "identifier": "qol:alien_gun",
       "is_spawnable": true,
       "is_summonable": true,
-      "is_experimental": false
+      "is_experimental": false,
+      "properties": {
+        "qol:gun": {
+          "type": "int",
+          "range": [
+            0,
+            21
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
     },
     "components": {
       "minecraft:type_family": {

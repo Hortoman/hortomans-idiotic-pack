@@ -296,6 +296,7 @@ const F = {
   gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down: Quick Wheel, up: Map)", tip: "ON by default. Stand still, then sneak: looking straight down opens the Quick Wheel, straight up opens the Map Menu (or closes Full Map). Turn off here if it bothers you while building." },
   hudButton: { k: "hudButton", t: "toggle", l: "§f§lMenu button§r §7(top of the screen: Quick Wheel)" },
   gunButtonAt: { k: "gunButtonAt", t: "choice", l: "§f§lPlace of the gun button", opts: ["Right, above the hotbar", "Left, above the hotbar", "Top, beside the wheel"] },
+  aimLift: { k: "aimLift", t: "choice", l: "§f§lAim of the guns", opts: ["Normal", "A little lower", "Lowest (as before 2.114)", "A little higher", "Highest"] },
   gunButton: { k: "gunButton", t: "toggle", l: "§f§lGun button§r §7(the ability of the gun in your hand; keep slot 8 empty)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(the compass; keep slot 8 empty)" },
   mapQuick: { k: "mapQuick", t: "toggle", l: "§f§lZoom and hide buttons§r §7(beside the map; keep slots 6 and 7 empty)" },
@@ -875,7 +876,7 @@ const TOOL_DETAILS_FORM = form("Tool Details", "Limits, replant, crops, drops & 
 ]);
 
 const CONTROLS_FORM = form("Controls & HUD", "Buttons, meter, countdown & gestures", ICON("controls"), [
-  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.mapQuick, F.gunButton, F.gunButtonAt, F.menuItem,
+  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.mapQuick, F.gunButton, F.gunButtonAt, F.aimLift, F.menuItem,
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
   div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.poopMeter, F.mobPoop, F.eventTimer,
   div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel, F.thirdView,

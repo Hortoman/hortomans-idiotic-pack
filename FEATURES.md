@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.113.3. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.114.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -114,7 +114,11 @@ Flying chests, 20 health. Tame with cod, salmon or tropical fish (50 % per fish)
 #### Alien pets (2.14.0, taming works in the owner's test, 2026-12-30)
 ![tamed: glasses, Kippa and blood](images/f_alien_pets.webp)
 
-Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**, and it wears it from then on. They follow you; tap one to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Glasses** (2 sticks + 2 glass) also work on you: an atheist gets the Kippa's two golden hearts, and everyone who puts them on is a nerd idiot (+10).
+Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**, and it wears it from then on. They follow you; tap one to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Give him a gun** (2.114.0, untested): hold any gun of the pack and tap him; he carries it, and you see it in his hand. He shoots it with its own damage and pace, without ammunition and without its special attack. Another gun in exchange gives the first one back; crouch and tap with an empty hand to take it; if he dies he drops it.
+
+![a pet gun alien with a laser rifle, a laser shotgun, a Postal shotgun and a nailgun](images/f_pet_guns.webp)
+
+ **Glasses** (2 sticks + 2 glass) also work on you: an atheist gets the Kippa's two golden hearts, and everyone who puts them on is a nerd idiot (+10).
 
 ### Wild animals
 
@@ -484,6 +488,8 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 
 1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.
 
+**Hits on a block** (2.114.0, untested): every gun strikes bright sparks in its own colour and a puff of smoke off the block, so you see where you missed. **Aim:** the guns shoot from the camera, where the crosshair is; if they still hit beside it, Pack Menu, Controls & HUD, *Aim of the guns* moves it in five steps.
+
 ### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)
 ![the sword, and the chain that stays in the hand](images/chainsword_held.png)
 
@@ -522,12 +528,12 @@ Both come from the Black Phoenix, which lets them fall as it leaves. **Needs Min
 | Item | What it does |
 |---|---|
 | **Phoenix Down** | brings you back like a totem, held in either hand |
-| **Tantalum Upgrade** | hold it, tap a smithing table and choose. Costs the upgrade and 1 tantalum; enchantments, name and wear stay. Doubled with 7 tantalum and 1 iron block |
-| **Martian exo armour** | from diamond or netherite armour: protects like netherite, and each piece adds 1 damage to whatever you fight with |
+| **Tantalum Upgrade** | hold it, or the gear you want to change, tap a smithing table and choose. Costs the upgrade and 1 tantalum; enchantments, name and wear stay. Doubled with 7 tantalum and 1 iron block |
+| **Martian exo armour** | from diamond or netherite armour, in the rusted plates and teeth of Ares: the protection of diamond (3, 8, 6, 3: a full bar), and each piece adds 1 damage to whatever you fight with. It is the suit for attack; netherite is the one for defence, with its hold against knockback and against lava |
 | **Tantalum sword, axe** | 2 more damage than netherite |
 | **Upgraded guns** | laser guns, Postal guns and the nailgun: the special attack is ready in 0.6 of the time, reaches farther and goes through three more bodies. Normal damage stays |
 
-None of it survives lava: that is what netherite is for.
+None of it survives lava. Creative: search for "tantalum"; or Pack Menu, Cheats, Mars & Lasers, Tantalum Upgrades.
 
 ![the Martian exo armour, worn](images/f_exo.webp)
 

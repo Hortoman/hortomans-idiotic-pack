@@ -7,10 +7,38 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/qol_alien_gun"
+        "default": "textures/entity/qol_alien_gun",
+        "pet1": "textures/attachable/qol_chocolate_hose_copper",
+        "pet2": "textures/attachable/qol_chocolate_hose_gold",
+        "pet3": "textures/attachable/qol_chocolate_hose_iron",
+        "pet4": "textures/attachable/qol_laser_gun_copper",
+        "pet5": "textures/attachable/qol_laser_gun_gold",
+        "pet6": "textures/attachable/qol_laser_gun_iron",
+        "pet7": "textures/attachable/qol_laser_rifle_copper",
+        "pet8": "textures/attachable/qol_laser_rifle_gold",
+        "pet9": "textures/attachable/qol_laser_rifle_iron",
+        "pet10": "textures/attachable/qol_laser_shotgun_copper",
+        "pet11": "textures/attachable/qol_laser_shotgun_gold",
+        "pet12": "textures/attachable/qol_laser_shotgun_iron",
+        "pet13": "textures/attachable/qol_nailgun_copper",
+        "pet14": "textures/attachable/qol_nailgun_gold",
+        "pet15": "textures/attachable/qol_nailgun_iron",
+        "pet16": "textures/attachable/qol_postal_rifle_copper",
+        "pet17": "textures/attachable/qol_postal_rifle_gold",
+        "pet18": "textures/attachable/qol_postal_rifle_iron",
+        "pet19": "textures/attachable/qol_postal_shotgun_copper",
+        "pet20": "textures/attachable/qol_postal_shotgun_gold",
+        "pet21": "textures/attachable/qol_postal_shotgun_iron"
       },
       "geometry": {
-        "default": "geometry.qol_alien_gun"
+        "default": "geometry.qol_alien_gun",
+        "pet_gun": "geometry.qol_pet_gun",
+        "pet_hose": "geometry.qol_pet_hose",
+        "pet_nailgun": "geometry.qol_pet_nailgun",
+        "pet_postal": "geometry.qol_pet_postal",
+        "pet_postal_rifle": "geometry.qol_pet_postal_rifle",
+        "pet_rifle": "geometry.qol_pet_rifle",
+        "pet_shotgun": "geometry.qol_pet_shotgun"
       },
       "animations": {
         "walk": "animation.qol_alien_gun.walk",
@@ -32,7 +60,10 @@
         "scale": "0.55"
       },
       "render_controllers": [
-        "controller.render.qol_alien_gun"
+        "controller.render.qol_alien_gun",
+        {
+          "controller.render.qol_pet_gun": "q.property('qol:gun') > 0"
+        }
       ]
     }
   }

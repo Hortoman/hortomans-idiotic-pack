@@ -2,7 +2,7 @@
 // use again after throwing = lunge to the weapon; if it already hit the ground, it flies back to you instead."  REVERSED 2.16.0 (2026-12-24 21:10): lunge only when stuck (mob or block); in the air it comes back.
 // The item never leaves the hand: throwing swaps it for `qol:chainsword_out` (the chain), coming back swaps it again, so there is always exactly one. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
-import { warnOnce } from "./util.js";
+import { warnOnce, eyeOf } from "./util.js";
 
 export const SWORD = "qol:gilgamesh_chainsword", OUT = "qol:chainsword_out", THROWN = "qol:chainsword_thrown";
 export const HILT = "qol:broken_hilt", EYED = "qol:chainsword_eyed", GLIMMER = "qol:chainsword_glimmer", AWAKE = "qol:chainsword_awake";
@@ -88,7 +88,7 @@ const show = (e, blade) => { try { e.setProperty("qol:blade", Math.max(0, BLADES
 export function throwSword(player, blade = SWORD) {
   if (flying.has(player.id) || !swap(player, blade, OUT)) return false;
   const SPEED = force(blade).out;
-  const dir = player.getViewDirection(), pos = add(player.getHeadLocation(), dir, 0.8), vel = { x: dir.x * SPEED, y: dir.y * SPEED, z: dir.z * SPEED };
+  const dir = player.getViewDirection(), pos = add(eyeOf(player), dir, 0.8), vel = { x: dir.x * SPEED, y: dir.y * SPEED, z: dir.z * SPEED };
   let e; try { e = player.dimension.spawnEntity(THROWN, pos); } catch (err) { warnOnce("chain-spawn", err); swap(player, OUT, blade); return false; }
   show(e, blade);
   flying.set(player.id, { e, blade, dim: player.dimension.id, mode: "out", pos, vel, hit: new Set(), t0: system.currentTick });
@@ -245,7 +245,7 @@ export function chainswordTick(tick) {
   }
 }
 export function chainswordForget(id) { spent.delete(id); const s = flying.get(id); flying.delete(id); try { s?.e.remove(); } catch {} }
-export function giveChain(player, id, n = 1) { try { bag(player).addItem(new ItemStack(id, n)); return true; } catch (e) { warnOnce("give-chain", e); return false; } }
+export function giveChain(player, id, n = 1) { try { const left = bag(player).addItem(new ItemStack(id, n)); if (left) player.dimension.spawnItem(left, player.location); return true; } catch (e) { warnOnce("give-chain", e); return false; } }
 /** For trying them out: every stage, the third ten blows before its end. */
 export function giveEyes(player) {
   try { for (const [id, n] of [[EYED, 0], [GLIMMER, OPENS], [BREAKING, BREAKS - 10], [AWAKE, 0]]) { const it = new ItemStack(id, 1); if (n) { it.setDynamicProperty(USED, n); wear(it, n); } bag(player).addItem(it); } return true; } catch (e) { warnOnce("give-eyes", e); return false; }

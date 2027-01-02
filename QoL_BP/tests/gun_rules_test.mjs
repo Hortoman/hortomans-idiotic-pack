@@ -34,7 +34,7 @@ for (const [engine, soft] of [["sum", 1], ["sum", 0.5], ["each", 1], ["none", 1]
 // ---- signs
 { fresh((T += 1000)); hold("qol:laser_gun_iron"); const m = mob(8); inRay = [m]; L.fire(p, "qol:laser_gun_iron"); tick(3);
   ok(wires.filter((w) => w[0] === "qol_kick").length === 2, "each round of the burst is felt in the hand"); ok(parts.filter((x) => x[0] === "qol:gun_ray").length === 2 && parts.filter((x) => x[0] === "qol:gun_mark").length === 2, "two straight rays, two marks");
-  const r = parts.find((x) => x[0] === "qol:gun_ray"), end = r[1].x + r[2].dx * r[2].half; ok(Math.abs(end - 8) < 0.05 && Math.abs(Math.hypot(r[2].dx, r[2].dy, r[2].dz) - 1) < 1e-9, "the ray ends where it hit: " + end.toFixed(2)); const k = parts.find((x) => x[0] === "qol:gun_mark"); ok(Math.abs(k[1].y - 65.6) < 1e-9 && k[1].x < 8, "the mark is under the crosshair, before the target");
+  const r = parts.find((x) => x[0] === "qol:gun_ray"), end = r[1].x + r[2].dx * r[2].half; ok(Math.abs(end - 8) < 0.05 && Math.abs(Math.hypot(r[2].dx, r[2].dy, r[2].dz) - 1) < 1e-9, "the ray ends where it hit: " + end.toFixed(2)); const k = parts.find((x) => x[0] === "qol:gun_mark"); ok(Math.abs(k[1].y - 65.7) < 1e-9 && k[1].x < 8, "the mark is under the crosshair, before the target");
   fresh((T += 1000)); hold("qol:laser_gun_iron", 0); slots[1] = undefined; L.fire(p, "qol:laser_gun_iron"); ok(!wires.some((w) => w[0] === "qol_kick"), "an empty gun does not kick any more"); }
 { fresh((T += 1000)); hold("qol:laser_gun_iron"); L.press(p, "qol:laser_gun_iron"); tick(9); ok(L.press(p, "qol:laser_gun_iron") === "no", "pressed three ticks too early"); const n = parts.length; tick(4); ok(parts.length > n, "it is remembered and shoots by itself"); }
 // ---- pattern and distance
