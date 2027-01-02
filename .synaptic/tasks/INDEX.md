@@ -2,13 +2,17 @@
 
 What can be worked on. Everything that waits for the owner, and what is closed, stands in [waiting](waiting.md): open it when he tested something, answers, names a task, or asks what waits for him.
 
-In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. `T2.3` is step 3 in the folder of T2. Ids are never reused: **the next new one is T65.**
+In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. `T2.3` is step 3 in the folder of T2. Ids are never reused: **the next new one is T66.**
 
 ## Open
 
 Everything that is built waits for his test: [waiting](waiting.md). New rows: `| id | status | title | home | from | note | updated |`.
 
-Nothing is open at the moment: what is built waits for his test.
+| id | status | title | home | from | note | updated |
+|---|---|---|---|---|---|---|
+| T65 | [ ] | **Release what is held back.** It is finished, on `main`, and in no version yet: the muted mouth of the exo helmet, diamond's toughness, exo from diamond only, pets that hurt the great bosses, enchantments for guns and chainsword | [the text for the changelog](../../tools/NEXT.md) | him, 2027-01-02, 06:28: "give the publish task to the next person to update the pack" | **No release of its own and no further question: it goes out with the next version anybody makes,** under that number. Add your own text to `NEXT.md`, keep what stands there, then the [release steps](../knowledge/building/release-steps.md). All 139 test files passed with it. Afterwards: in T3.165 and T3.166 of the [game tests](../playgrounds/T3-game-tests/tasks.md) put the real number for "next version", and close this row | 2027-01-02 |
+
+**Asked, not answered, so not done:** the tantalum sword and axe in Ares' rusted steel (they are still clean blue).
 
 ## Postponed by him
 

@@ -182,3 +182,5 @@ Naked 2663 faces, steel 2704 (guide 2500), sheets 1024 x 1024 and **2048 x 1024,
 - Four moves to judge him by, not the real set: idle, walk, scissor, reap (stands up, both scythes open like a mantis, cross and stick in the ground).
 - Learnt: a file called `body.py` breaks the brushes (Humbaba has one). Teeth read as **one blade** when each point is broad at the root and overlaps its neighbour. Even folds across a limb read as stripes: wide and slanting, dense only at the joints.
 - Open for round 2: some 80 faces too many; the web between elbow and flank does not follow the raised arm.
+
+**2027-01-02, 06:28: the chat that built Mars 3.0 and its repairs (2.110.0 to 2.114.1) retired at his word.** Live: 2.114.1. Held back, for whoever releases next: T65 in the [tasks](../../tasks/INDEX.md). Nothing is half done. His tests: T3.162 to T3.166. Guesses that only the game can settle: where the camera stands (aim of the guns), whether `beforeEvents.entityHurt` gives the damage before armour (toughness), whether the table and the anvil take an item without wear (enchantments), and why the Tantalum Upgrades "werent there".
