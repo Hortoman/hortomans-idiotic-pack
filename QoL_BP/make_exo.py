@@ -64,7 +64,7 @@ def helmet(S):
             m = S.mask(f, [(.04, .2), (.96, .2), (.96, .5), (.04, .5)]); S.a[m, :3] = (11, 10, 11)
             for x0, x1, up in ((.14, .42, 1), (.58, .86, 0)): m = S.mask(f, [(x0, .28 if up else .36), (x1, .36 if up else .28), (x1, .44 if up else .38), (x0, .38 if up else .44)]); S.a[m, :3] = (214, 50, 26)
 def mouth(S, strip, h):
-    """the shark's mouth painted on the noses of war planes (his word, 2027-01-02, 05:20), round the front and along both cheeks. strip: [(face, s0, s1)]: what part of the way round, in units from the middle, each face shows from left to right"""
+    """the shark's mouth painted on the noses of war planes (his word, 2027-01-02, 05:20), round the front and along both cheeks; very muted, only hinted at, in the dull browns of Ares' own teeth (05:43). strip: [(face, s0, s1)]: what part of the way round, in units from the middle, each face shows from left to right"""
     L = 10.6
     for (x, y, w, hh), s0, s1 in strip:
         for j in range(hh):
@@ -72,12 +72,11 @@ def mouth(S, strip, h):
                 q = s0 + (s1 - s0) * (i + .5) / w; u = h * (1 - (j + .5) / hh); a = abs(q) / L
                 if a >= 1.06: continue
                 mid = 1.95 + 1.75 * a ** 2.3; half = 1.62 * max(0, 1 - a * a) ** .62; d = abs(u - mid) - half; Y, X = y + j, x + i
-                if d > .62 or (S.n[Y, X] > .8 and S.f[Y, X] > .25): continue          # the paint is chipped: steel and rust show
-                if d > .36: c = (14, 12, 13)
-                elif d > 0: c = (176, 30, 24)
+                if d > .3 or (S.n[Y, X] > .74 and S.f[Y, X] > .2): continue          # the paint is chipped: steel and rust show
+                if d > 0: c = (33, 28, 27)
                 else:
-                    tw = 1.75; up = u > mid; p = ((q + (0 if up else tw / 2)) / tw) % 1; deep = 1.7 * (half / 1.62) ** .8 * (1 - abs(2 * p - 1)) * .95; c = (236, 231, 212) if -d < deep else (74, 10, 12)
-                    if c[0] > 200 and -d > deep - .26: c = (190, 180, 158)
+                    tw = 1.75; up = u > mid; p = ((q + (0 if up else tw / 2)) / tw) % 1; deep = 1.7 * (half / 1.62) ** .8 * (1 - abs(2 * p - 1)) * .95; c = (104, 92, 76) if -d < deep else (24, 19, 18)
+                    if c[0] > 100 and (-d > deep - .26 or S.n[Y, X] > .6): c = (78, 62, 48)
                 S.a[Y, X, :3] = [v * (.86 + .22 * S.f[Y, X]) for v in c]
 def chest(S):
     for k, f in box(16, 16, 8, 12, 4).items():
@@ -179,7 +178,7 @@ def icons():
     L = MI.line; I = MI.Icon; out = {}
     def worn(rows):
         """16 x 16 by hand: 1-5 steel from dark to bright, a-c rust from dark to light, t u brass, # outline, r his eyes"""
-        K = {**{str(k + 1): STEEL[k] for k in range(6)}, **{c: RUST[k + 1] for k, c in enumerate("abc")}, "t": BRASS[2], "u": BRASS[3], "L": (176, 30, 24), "W": (236, 231, 212), "o": (74, 10, 12), "#": (13, 12, 14), "0": (9, 8, 9), "r": (206, 52, 28)}; assert len(rows) == 16 and all(len(r) == 16 for r in rows), [len(r) for r in rows]
+        K = {**{str(k + 1): STEEL[k] for k in range(6)}, **{c: RUST[k + 1] for k, c in enumerate("abc")}, "t": BRASS[2], "u": BRASS[3], "L": (52, 50, 53), "W": (112, 99, 81), "o": (28, 22, 21), "#": (13, 12, 14), "0": (9, 8, 9), "r": (206, 52, 28)}; assert len(rows) == 16 and all(len(r) == 16 for r in rows), [len(r) for r in rows]
         q = I(); q.a = np.array([[(*K[c], 255) if c != "." else (0, 0, 0, 0) for c in r] for r in rows], np.uint8); return q
     out["martian_exo_helmet"] = worn(["................", "....########....", "..##44566543##..", ".#554b36653b44#.", ".#44336556343a#.", ".#33#45566543##.", ".#2#rr0550rr0#2#", ".#a#00rr0rr00#a#"[:16], ".#L#L##LL##L#L#."[:16], "#LWLWLLWWLLWLWL#", "#LWWoWWWWWWoWWL#", "#L0W0oW00Wo0W0L#", "#LLoW0oWWo0WoLL#", ".#LLWWoWWoWWLL#.", "..##LLLLLLLL##..", "....########...."])
     out["martian_exo_chestplate"] = worn(["................", ".####......####.", "#56b4#....#4b65#", "#3444##56##4443#", "##22#556655#22##", "#45b#446644#b54#", "#333#b36633#33a#", "##22#336533#22##", "#45a#a3553a#a54#", "#33#########333#", "####55b55b55####", "...#33a2333a#...", "...#4455b444#...", "...#a33223b3#...", "....#445544#....", ".....######....."])
