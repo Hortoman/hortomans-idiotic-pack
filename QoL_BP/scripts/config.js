@@ -33,6 +33,7 @@ const DEFAULTS = {
   mapSlice: false,    // crouching switches the map to a side view (sagittal slice)
   mapTucked: false,   // he hid the map himself: a button stays to bring it back. Not for a screen kept bare by a preset
   mapQuick: true,     // zoom and hide as buttons beside the map, see hud_buttons.js
+  mapDrag: true,      // dragging moves the Full Map, see map_pan.js
   mapCoords: true,    // coordinates line under the map
   mapSpawn: true,     // your current spawn point as a waypoint on the overworld map
   mapEntities: true,

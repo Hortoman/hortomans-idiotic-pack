@@ -1473,10 +1473,10 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
   globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
-  // Matches: hdr, mapProjection, div, hdr, mapEntityStyle, mapEdgeTrack, mapPointer, mapSpawn, deathCoords, deathTrail, div, hdr, mapCoords, mapContext
+  // Matches: hdr, mapProjection, div, hdr, mapEntityStyle, mapEdgeTrack, mapPointer, mapDrag, mapSpawn, deathCoords, deathTrail, div, hdr, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, 1, undefined, undefined, 2, true, 1, true, true, true, undefined, undefined, false, true],
+    formValues: [undefined, 1, undefined, undefined, 2, true, 1, true, true, true, true, undefined, undefined, false, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }

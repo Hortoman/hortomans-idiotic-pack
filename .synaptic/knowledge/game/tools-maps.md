@@ -63,6 +63,23 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
 - **The Nether has no memory:** from above there is only its roof.
 - **To look at it:** `tests/map_lands.mjs` draws eight kinds of land at every zoom, and `tools/map_look.py` turns that into a picture. Its first lines say how.
 
+## The Full Map that moves
+
+**Drag it with a finger.** No script hears a touch, but a dragged finger turns the camera and a script can read that turn: the land follows the finger, and the view goes back on closing (`map_pan.js`). Mock-tested only.
+
+| Way | Cost | Meanwhile | In danger |
+|---|---|---|---|
+| **Drag (built)** | no button, no slot | he stands; the body turns on its heel | the map closes on a hit, as before |
+| Arrows in a form | none | the form covers the map: nobody sees where it goes | the form stays open |
+| Arrows on slots | four empty slots | he stands | closes on a hit |
+
+- **Only standing still** (ten ticks), after three degrees, and where the map shows the surface from above. One step, a mount, a storey or a layer: it lies over the player.
+- **Up and down end at 90 degrees.** When the view is past 55 and the finger rests, it is put level, and the map does not move with that.
+- **It stops where the known land ends:** no black picture, and nothing invented. In the Nether, which has no memory, 160 blocks.
+- **Where am I?** His sign stands on the map or at its rim, a cross marks the middle, and the line below says `210m NE of you`. Back: the target button, or one step.
+- **After a hit nobody turns his view:** he may already be fighting.
+- The view is turned with `teleport` to where he stands, as the pack does elsewhere; never while riding, never after a step.
+
 ## The map of a dungeon
 
 A place with storeys gets its own map instead of the cave view: **one storey at a time, only what this player has walked**, `Storey 3/6` and `Way out ▲ 93 steps` under it. Today only the anthill has one. A new dungeon needs no map code, only a plan:

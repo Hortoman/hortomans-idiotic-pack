@@ -18,6 +18,7 @@ import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
 import { MINI, POINTER_MODES, surfaceChance, projectionMode, pickView } from "./map.js";
 import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine } from "./map_engines.js";
+import { panForget, panHome } from "./map_pan.js";
 import { ZOOMS, zoomOf, strideOf, nextZoom } from "./map_zoom.js";
 import { renderSide, heightRange } from "./sidemap.js";
 import { isMenuOpen, setMenuOpen } from "./hud.js";
@@ -284,6 +285,7 @@ const F = {
   mapPointer: { k: "mapPointer", t: "choice", l: "§f§lPlayer pointer", opts: POINTER_MODES },
   mapCoords: { k: "mapCoords", t: "toggle", l: "§f§lCoordinates & facing" },
   mapContext: { k: "mapContext", t: "toggle", l: "§f§lSecond line§r §7(view, threats, nearest marker)" },
+  mapDrag: { k: "mapDrag", t: "toggle", l: "§f§lDrag the Full Map with a finger§r §7(your view goes back when it closes)" },
   mapSlice: { k: "mapSlice", t: "toggle", l: "§f§lSide slice while crouching" },
   mapSpawn: { k: "mapSpawn", t: "toggle", l: "§f§lSpawn point marker" },
   deathCoords: { k: "deathCoords", t: "toggle", l: "§f§lDeath marker & chat coordinates" },
@@ -436,7 +438,7 @@ function toggleGiant(player, cfg) {
   cfg.giantLayer = null;
   saveCfg(player);
   freeMenuSlot(player);
-  try { player.onScreenDisplay.setActionBar("§aFull Map ON §7(the × closes it; a hit does too)"); } catch {}
+  try { player.onScreenDisplay.setActionBar("§aFull Map ON §7(drag to look round; the × or a hit closes it)"); } catch {}
   return "close";
 }
 
@@ -632,7 +634,7 @@ const MAP_PAGE = page(
     form("Map Settings", "Look of the Surface, markers & readout", ICON("map_markers"), [
       hdr("The Surface"), F.mapProjection,
       div(),
-      hdr("Markers"), F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapSpawn, F.deathCoords, F.deathTrail,
+      hdr("Markers"), F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapDrag, F.mapSpawn, F.deathCoords, F.deathTrail,
       div(),
       hdr("Under the Map"), F.mapCoords, F.mapContext,
     ]),
@@ -1563,10 +1565,11 @@ export function handleHotbarSlotSelect(ev) {
       if (ev.itemStack && ev.itemStack.typeId !== MENU_ITEM) return false;
     }
     try { player.selectedSlotIndex = Number.isInteger(press.from) && press.from >= 0 && press.from < MENU_SLOT ? press.from : 0; } catch {}
-    if (["zoom", "hide", "show"].includes(press.button)) {
+    if (["me", "zoom", "hide", "show"].includes(press.button)) {
       if (now - (lastPress.get(player.id) ?? -20) < 3) return true;
       lastPress.set(player.id, now);
-      if (press.button === "zoom") cycleMapZoom(player);
+      if (press.button === "me") panHome(player.id);
+      else if (press.button === "zoom") cycleMapZoom(player);
       else toggleMinimap(player, cfg);
       return true;
     }
@@ -1647,6 +1650,7 @@ export function initMenu() {
       const hurt = e?.hurtEntity;
       if (hurt?.typeId !== "minecraft:player") return;
       if (getCfg(hurt).giantMap) {
+        panForget(hurt.id);                                // under attack the view stays where it is: no turn of ours
         closeGiant(hurt);
         try { hurt.onScreenDisplay.setActionBar("§7Full Map closed (combat)"); } catch {}
       }

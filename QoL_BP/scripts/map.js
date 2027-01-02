@@ -10,6 +10,7 @@ import { samplePlane, planeReader, resetPlanes, forgetPlane, invalidatePlanes } 
 import { tileCell, liftAt, lookOf, overlay, setCell } from "./map_relief.js";
 import { resolveSurfaceEngine, paintSurface } from "./map_engines.js";
 import { strideOf, zoomOf, zoomLevel } from "./map_zoom.js";
+import { panOf } from "./map_pan.js";
 import { recall, recallFar, surveyLand, memoryRevision, memoryForget, touchLand, forgetLand } from "./map_memory.js";
 
 // True-color 10x16 Rei-style tile glyphs in QoL_RP/font/glyph_E2.png (U+E200..U+E2FF).
@@ -749,8 +750,11 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
   const at = player.location;
   const px = Math.floor(at.x), py = Math.floor(at.y), pz = Math.floor(at.z);
   const zoomable = !/Cave View|Storey|Ping|Layer|Slice/.test(modeLabel), zoomed = zoomable && zoomLevel(cfg) > 1;
-  const lines = [];
-  if (cfg?.mapCoords !== false) {
+  const lines = [], away = cfg?.giantMap && zoomable ? panOf(player.id) : null;
+  if (away) {
+    const ax = Math.floor(away.x), az = Math.floor(away.z), b = bearingText(px, pz, ax, az);
+    lines.push(`§e${b.dist}m ${b.dir} of you  §f${ax}, ${az}  §b${zoomOf(cfg).name} §7${81 * strideOf(cfg)} blocks wide`);
+  } else if (cfg?.mapCoords !== false) {
     lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${cfg?.giantMap && zoomable ? `  §b${zoomOf(cfg).name} §7${81 * strideOf(cfg)} blocks wide` : zoomed ? `  §b${zoomOf(cfg).name}` : ""}`);
   }
   if (cfg?.mapContext !== false) {
@@ -827,6 +831,8 @@ function snap(pos, zoom) {
   return Math.floor((Math.floor(pos) + (zoom - 1) / 2) / zoom) * zoom;
 }
 
+const onPicture = (at, px, pz, hc, hr, zoom) => Math.abs(at.x - px) <= hc * zoom && Math.abs(at.z - pz) <= hr * zoom;
+
 /** The cells the arrow in the middle covers, and those a pin has taken. */
 export const underPointer = (cfg) => ({ cells: [], radius: (cfg.mapPointer ?? 2) >= 2 ? 2.6 : cfg.mapPointer === 1 ? 1 : 0 });
 
@@ -836,16 +842,17 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
   const py = Math.floor(at.y);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const zoom = strideOf(cfg);
-  const px = snap(at.x, zoom), pz = snap(at.z, zoom);
+  const zoom = strideOf(cfg), moved = view?.giant ? panOf(player.id) : null;
+  const px = snap(moved?.x ?? at.x, zoom), pz = snap(moved?.z ?? at.z, zoom);
   const activeShape = view?.giant ? "square" : resolveShape(shape);
 
   const engine = resolveSurfaceEngine(cfg, dim.id);
   const { grid: picture, text, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, engine.id, player.id, activeShape);
   const grid = overlay(picture, text);
-  const reserved = underPointer(cfg);
+  const reserved = underPointer(moved ? { mapPointer: 1 } : cfg);
   drawWaypoints(grid, player, cfg, hc, hr, activeShape, zoom, lifts, reserved, px, pz);
-  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
+  if (moved) putMarker(grid, hc, hr, px, pz, at.x, at.z, onPicture(at, px, pz, hc, hr, zoom) ? RADAR.player : RADAR.player_edge, true, activeShape, zoom, lifts, reserved);
+  else stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
 
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
   const mobs = entityStyle > 0 || needCount
@@ -865,9 +872,9 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
       style: entityStyle,
       use2x2: cols >= 45 && rows >= 45,
       shape: activeShape,
-      edgeTrack: cfg.mapEdgeTrack !== false,
+      edgeTrack: !moved && cfg.mapEdgeTrack !== false,
       reserved: reserved.cells,
-      pointer: cfg.mapPointer ?? 2,
+      pointer: moved ? 1 : cfg.mapPointer ?? 2,
     });
   }
 

@@ -30,6 +30,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | hud_buttons.js | the buttons of the HUD: which ones show and with what sign, reading a press (one key each: slot 9 the wheel, slot 8 the map, slots 7 and 6 the map's zoom and hide, only while empty), press counts for the diagnosis, and the Pack Menu item |
 | map.js | surface sampling (one typeId read per block, engine search below glass), zoom stride, cache invalidation (20k/600t), shape masks, marker anchors, rim-clamped tracking and detector context |
 | map_zoom.js | the five zoom levels: name and blocks to a point; the saved number is the place in the list |
+| map_pan.js | the Full Map moved with a finger: reads the turn of the camera, gives the view back at the end |
 | map_memory.js | the land the map has seen, one note for each 4 x 4 blocks, in memory only; the far zoom is drawn from it alone |
 | map_work.js | per-player center-first plane sampler over flat arrays: shared tick and clock budget, shifts instead of re-reading, dirty columns, optional detail pass |
 | map_relief.js | pure height-field painter (`paintRelief`): clamped slopes, SE shadows, 5×5 median anchor, 1-row thin-ridge cap, capped oblique projection and material faces; also used by the preview |
