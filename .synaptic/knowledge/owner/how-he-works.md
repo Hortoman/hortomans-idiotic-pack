@@ -32,3 +32,4 @@ tags: [owner]
 - Some things he asked to be reminded of: they are tasks with "remind him" in the title.
 
 Before proposing: [what he rejected](rejected.md). Before writing for the public: [voice](voice.md).
+- **"Before pushing I'd like ..." means: hold the release.** Build it, save it here, and wait for his own word to release. On 2027-01-02 I took it for "release as soon as these are in" and put out 2.114.1; he had meant it to be held (05:40).
