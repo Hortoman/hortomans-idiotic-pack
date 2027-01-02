@@ -2,7 +2,7 @@
 description: "The boss test arena: one page where he plays a player against any boss, or any boss fights any other or a team, on the real scripts; how to update it, add a boss, a beginning or a mob, and what the first odds say"
 type: playbook
 status: active
-updated: "2027-01-01"
+updated: "2027-01-02"
 tags: [building, bosses, testing]
 ---
 
@@ -18,7 +18,7 @@ His order (2026-12-31): "a boss testing artifact that can pit any against each o
 - **Humbaba "0"** starts with his whole ritual. **Babel** is any fight without a boss: `wave` on a unit brings it later, `floor` picks the music, players with "Guns". **Eyes** (his order): first person for each player and one of every other kind.
 - **Ares** (T64) is on the page since 2027-01-01, on his word ("Just add ares to the boss fight sim"). In the pack since 2.110.0. The arena leaves out a boss whose scripts are not there.
 - **No rendered music here?** `build.py` then takes `tools/arena/scores.js`, the list of sounds of the live page (`KEEP=folder`: another one); publish everything but `snd/`. Music or cries changed: render, and bring `scores.js` along.
-- **Open, 2027-01-02:** the page still shows Ares as he was before 2.110.0. `update.py` builds again (two faults mended) and names six files: index.json, packs/ares.json, scripts ares, ares_data, boss_kit, phoenix. Publishing was refused, because another chat had saved the page last: read the files it names first. Then `--done`.
+- **Up to date, 2027-01-02:** the page shows Ares and the Black Phoenix as in 2.113.1. He hangs 17 blocks up in his real chains (body `qol:ares_5`), so the camera looks up at him until the lever is pulled (`hung` in index.html). A refused publish: list the live files, compare them with `published.json`, read the ones it names, publish again.
 - **Known, no reason to wait:** the check says "LOOK far away: qol:nyar_worm" at Ares against Nyarlathotep. Late in the fight his leftover worms crawl slowly off the court, 120 blocks at most; nothing breaks. Only boss against boss on the page. Worth mending one day.
 - **Odds against beasts and bosses:** `node tools/arena/odds.mjs /home/claude/arena 40`.
 - **New boss:** its scripts in `BOSS` (build.py), a line in `KIT` (sim.js) and `ALL` (roster.js). **New mob:** a line in `MOBS`; one of the pack also in `PACK` (figures.py).

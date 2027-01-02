@@ -35,7 +35,7 @@ import { giveKippa } from "./kippa.js";
 import { placeTower, whereBabel, rebuildBabel } from "./babel.js";
 import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
-import { gunInHand, useAbility } from "./lasergun.js";
+import { gunInHand, pressAbility } from "./lasergun.js";
 import { hatch } from "./worm.js";
 import { setLevel as fillBowels } from "./bowels.js";
 import { fitBayonet, bayonet } from "./gun_melee.js";
@@ -1581,7 +1581,7 @@ export function handleHotbarSlotSelect(ev) {
     }
     if (now - (lastPress.get(player.id) ?? -20) < 3) return false;
     lastPress.set(player.id, now);
-    if (press.button === "gun") useAbility(player);
+    if (press.button === "gun") pressAbility(player);
     else if (press.button === "map") openMapMenu(player);
     else openQuickWheel(player);
     return true;

@@ -9,7 +9,7 @@ import { timed } from "./ruler.js";
 import { BODIES as DRAWN } from "./ares_data.js";
 import { base, flowing, joined } from "./boss_flow.js";
 import { hatch } from "./phoenix.js";
-import { bossKit, later, sound, dust, shake, facing, white, push, prey, fair, around, say, xyz, health, solid, rnd } from "./boss_kit.js";
+import { born, bossKit, later, sound, dust, shake, facing, white, push, prey, fair, around, say, xyz, health, solid, rnd } from "./boss_kit.js";
 
 /** The one body of iron, seen twice: with the mouth shut, and open (clips `o_`). The gaits are the same, only the jaw hangs (a layer, qol:dress) */
 const halves = (b) => { const shut = {}, open = {}; for (const [n, a] of Object.entries(b.acts)) { if (n.startsWith("o_")) open[n.slice(2)] = a; else { shut[n] = a; if (a.pace || a.turns || n === "back") open[n] = a; } } return { 1: { ...b, acts: shut }, 2: { ...b, acts: open } }; };
@@ -118,13 +118,13 @@ function stage(f, a) {
 /** a stone on three chains: whatever pushes, turns or plays with him, he and his chains are back where they were in the same tick, and the pose is said again every second (his word, 2027-01-02: "completely still, regardless of what happens") */
 function still(f) {
   for (const [e, name, b] of [[f.e, "hang", "1"], [f.chained, "idle", "5"]]) try {
-    if (!e?.isValid) continue; const l = e.location, r = e.getRotation?.(); if (Math.hypot(l.x - f.base.x, l.y - f.base.y, l.z - f.base.z) > 0.02 || (r && Math.abs(((r.y - f.yaw + 540) % 360) - 180) > 0.5)) e.teleport(f.base, { rotation: { x: 0, y: f.yaw } });
+    if (!e?.isValid) continue; const l = e.location, r = e.getRotation?.(); if (Math.hypot(l.x - f.base.x, l.y - f.base.y, l.z - f.base.z) > 0.02 || (r && Math.abs(((r.y - f.yaw + 540) % 360) - 180) > 0.5)) e.teleport(f.base, { rotation: { x: 0, y: f.yaw } }); e.setRotation({ x: 0, y: f.yaw });          // every tick: head and trunk together
     if (f.clock % 20 === 0) { const i = DRAWN[b].acts[name].i; if (e.getProperty("qol:act") !== i) e.setProperty("qol:act", i); if (b === "1") for (const k of ["qol:gaze", "qol:lean"]) if (e.getProperty(k)) e.setProperty(k, 0); }
   } catch (x) { warnOnce("ares-still", x); }
   f.loc = { ...f.base };
 }
 /** the long chains from his stumps to the walls: a body of its own that stands where he hangs (body 5, tools/ares/wall_chains.py). They fall against the walls when he does, and stay there */
-function wallChains(dim, loc, yaw) { const b = DRAWN[5]; if (!b) return undefined; try { const e = dim.spawnEntity(b.id, loc); e.teleport(loc, { rotation: { x: 0, y: yaw } }); e.setProperty("qol:act", b.acts.idle.i); return e; } catch (e) { warnOnce("ares-chains", e); return undefined; } }
+function wallChains(dim, loc, yaw) { const b = DRAWN[5]; if (!b) return undefined; try { const e = born(dim, b.id, loc, yaw); e.teleport(loc, { rotation: { x: 0, y: yaw } }); e.setProperty("qol:act", b.acts.idle.i); return e; } catch (e) { warnOnce("ares-chains", e); return undefined; } }
 /** high in his chains over the arena of the factory. o: { mid, ring, yaw, woke(), over() } */
 export function hangHere(dim, base, o = {}) { const f = K.start(dim, base, { id: "factory", reach: 28, yaw: o.yaw ?? 0 }); f.home = o; K.body(f, "1", "hang"); f.stage = "sleep"; f.song = null; set(f); f.chained = wallChains(dim, f.loc, f.yaw); return f; }
 export function wake(f) { if (f.stage !== "sleep") return false; f.home?.woke?.(); f.song = undefined; try { f.chained?.setProperty("qol:act", DRAWN[5].acts.cut.i); } catch {} all(f, "§4§oThe chains were all that held him."); const m = f.home?.mid ?? f.base; f.base = { ...f.base, x: m.x, z: m.z }; scene(f, "cut", () => scene(f, "roar", () => { K.ready(f); f.wait = 6; })); return true; }

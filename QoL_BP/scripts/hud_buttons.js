@@ -72,7 +72,7 @@ export function ridden(player) {
 let mountTest = () => false;
 export function setMountTest(fn) { mountTest = fn; }
 let gunState = () => undefined;
-/** f(player) -> { kind, ready } with a gun in the hand, else undefined */
+/** f(player, slot?) -> { kind, ready } with a gun in the hand, or in that slot, else undefined */
 export function setGunState(fn) { gunState = fn; }
 
 /** The map button was dead before 2.86.1, and the pack told people to switch it off, or did it by itself: it comes back on, once. */
@@ -101,9 +101,9 @@ export function buttonCodes(player, { mini, giant, compass, zoomable = false, aw
   if (cfg.hudButton === false) { s.rest = s.taken = 0; if (!giant || !away) return ""; s.keys[MENU_SLOT] = "me"; return ME_KEY[MENU_SLOT]; }
   reviveMapButton(player, cfg);
   const nine = slotState(player, MENU_SLOT), wantsMap = cfg.mapButton !== false && (mini || giant);
-  let gun; if (cfg.gunButton !== false && !giant && onTouch(player) !== false && slotState(player, MAP_SLOT) === "free") { try { gun = gunState(player); } catch (e) { warnOnce("gun-button", e); } }
+  let gun; if (cfg.gunButton !== false && !giant && onTouch(player) !== false && slotState(player, MAP_SLOT) === "free") { try { gun = gunState(player); } catch (e) { warnOnce("gun-button", e); } if (gun) s.gun = gun; else if (hand === MAP_SLOT && s.gunWas) gun = s.gun; }
   // the hand jumps to slot 8 for a moment when the button is pressed: until it is back the button stays as it was
-  s.gunOn = !!gun;
+  s.gunOn = s.gunWas = !!gun;
   s.mapOn = wantsMap && !gun && onTouch(player) !== false && slotState(player, MAP_SLOT) === "free";
   // The game reports no change when the slot is already in the hand, and its button would be dead: step off it.
   const dead = hand === MENU_SLOT && nine === "free" || hand === MAP_SLOT && (s.mapOn || s.gunOn);
@@ -140,12 +140,14 @@ function quickCodes(player, cfg, s, { mini, giant, zoomable, hand, compass }) {
   return out;
 }
 
+const cfgGun = (player) => { const c = getCfg(player); return c.gunButton !== false && c.hudButton !== false && onTouch(player) !== false && !(c.giantMap || c.giantLayer != null); };
 /** Reads one change of slot. Gives undefined for an ordinary one, or { button: "map", "gun", "nine", "me", "zoom", "hide" or "show", from }: from is the slot the hand goes back to. */
 export function readPress(player, was, now, item) {
   const s = of(player.id), empty = !item || item.typeId === MENU_ITEM;
   const own = s.keys[now];
   if (own && (empty || now === MENU_SLOT)) { s.n.quick++; return { button: own, from: was === MENU_SLOT || s.keys[was] ? s.hand : was }; }
-  if (now === MAP_SLOT && s.gunOn && empty) { s.n.gun++; return { button: "gun", from: was === MENU_SLOT ? s.hand : was }; }
+  if (now === MAP_SLOT && empty && (s.gunOn || cfgGun(player) && gunState(player, was))) {          // what the hand came from decides, not what was drawn last: the map opened in place of the ability (his test, 2027-01-02)
+    s.n.gun++; return { button: "gun", from: was === MENU_SLOT ? s.hand : was }; }
   if (now === MAP_SLOT && s.mapOn && empty) { s.n.map++; return { button: "map", from: was === MENU_SLOT ? s.hand : was }; }
   if (now !== MENU_SLOT) return undefined;
   if (empty) s.n.nine++;
