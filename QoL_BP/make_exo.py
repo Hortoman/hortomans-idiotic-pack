@@ -17,8 +17,8 @@ def noise(h, w, cells):
     return (o - o.min()) / (o.max() - o.min())
 ramp = lambda P, t: P[np.clip(np.round(t), 0, len(P) - 1).astype(int)]
 class Sheet:
-    def __init__(s): s.a = np.zeros((32 * N, 64 * N, 4), np.uint8); s.n = noise(32 * N, 64 * N, (9, 4, 2)); s.f = R.random((32 * N, 64 * N))
-    def mask(s, face, pts): x, y, w, h = face; im = Image.new("L", (64 * N, 32 * N), 0); ImageDraw.Draw(im).polygon([(x + px * (w - 1), y + py * (h - 1)) for px, py in pts], fill=1); m = np.asarray(im).astype(bool).copy(); o = np.zeros_like(m); o[y:y + h, x:x + w] = m[y:y + h, x:x + w]; return o
+    def __init__(s, W=128, H=128): s.W, s.H = W, H; s.a = np.zeros((H * N, W * N, 4), np.uint8); s.n = noise(H * N, W * N, (9, 4, 2)); s.f = R.random((H * N, W * N)); s.at = [64, 0, 0, 64]          # the left upper corner is the game's own sheet; the raised plates lie beside and below it
+    def mask(s, face, pts): x, y, w, h = face; im = Image.new("L", (s.W * N, s.H * N), 0); ImageDraw.Draw(im).polygon([(x + px * (w - 1), y + py * (h - 1)) for px, py in pts], fill=1); m = np.asarray(im).astype(bool).copy(); o = np.zeros_like(m); o[y:y + h, x:x + w] = m[y:y + h, x:x + w]; return o
     def put(s, m, col): s.a[m, :3] = np.clip(col[m], 0, 255); s.a[m, 3] = 255
     def gap(s, face): x, y, w, h = face; m = np.zeros(s.n.shape, bool); m[y:y + h, x:x + w] = True; s.put(m, np.repeat((12 + 10 * s.n)[..., None], 3, 2) * (1.15, 1, .95))
     def plate(s, face, pts, tone=2.4, rust=.5, pal=None, rivets=()):
@@ -31,11 +31,15 @@ class Sheet:
         d = np.zeros(m.shape); e = m.copy()
         for k in range(4): e = e & np.roll(e, 1, 0) & np.roll(e, -1, 0) & np.roll(e, 1, 1) & np.roll(e, -1, 1); d += e
         eat = s.n + (1 - d / 4) * .3 + (s.f - .5) * .1; r = eat > 1.2 - rust * .75; q = np.clip((eat - (1.2 - rust * .75)) * 7 + s.f * 1.6, 0, 3); rc = ramp(RUST, 2.6 - q * .8 + up * 1.4 - low * 1.5); col[r] = rc[r]; s.put(m, col)
-        for px, py in rivets: cx, cy = int(x + px * (w - 1)), int(y + py * (h - 1)); s.a[cy, cx, :3] = STEEL[5]; s.a[min(cy + 1, 32 * N - 1), cx, :3] = STEEL[0]
+        for px, py in rivets: cx, cy = int(x + px * (w - 1)), int(y + py * (h - 1)); s.a[cy, cx, :3] = STEEL[5]; s.a[min(cy + 1, s.H * N - 1), cx, :3] = STEEL[0]
         return s
-    def teeth(s, face, x0, x1, y, n, down=True, size=.12):
-        for i in range(n): a = x0 + (x1 - x0) * i / n; b = x0 + (x1 - x0) * (i + .85) / n; s.plate(face, [(a, y), (b, y), ((a + b) / 2, y + (size if down else -size))], 2.6, pal=BRASS)
-        return s
+    def room(s, w, h):
+        """a free field of the sheet, in units"""
+        w, h = max(1, int(np.ceil(w * N - .01))) / N, max(1, int(np.ceil(h * N - .01))) / N
+        while True:
+            x, y, tall, left = s.at; right = s.W
+            if x + w <= right and (y >= 32 or x >= 64): s.at = [x + w, y, max(tall, h), left]; assert y + h <= s.H, "the sheet is full"; return x, y, w, h
+            y += tall; s.at = [64 if y < 32 else 0, y, 0, left]
     def chain(s, face, p0, p1, n):
         x, y, w, h = face
         for i in range(n):
@@ -49,23 +53,29 @@ def box(u, v, w, h, d):
 mir = lambda P: [(1 - x, y) for x, y in P]
 ALL = [(0, 0), (1, 0), (1, 1), (0, 1)]
 def helmet(S):
-    """his head: two long plates that meet in a ridge over the brow, slits under it, his teeth along the jaw"""
-    b = box(0, 0, 8, 8, 8)
-    for k, f in b.items():
-        if k == "bottom": continue
+    """under the raised plates: dark, and his eyes in the slit"""
+    for k, f in box(0, 0, 8, 8, 8).items():
         S.gap(f)
-        if k == "top": S.plate(f, [(0, 0), (.47, 0), (.47, 1), (0, 1)], 3, .35, rivets=((.1, .15), (.1, .85))).plate(f, [(.53, 0), (1, 0), (1, 1), (.53, 1)], 2.6, .6, rivets=((.9, .15), (.9, .85))).plate(f, [(.4, 0), (.6, 0), (.56, 1), (.44, 1)], 3.6, .3)
+        if k != "bottom": S.plate(f, ALL, 1.6, .6)
         if k == "front":
-            jaw = [(.04, .7), (.2, .8), (.8, .8), (.96, .7), (1, 1), (0, 1)]; S.plate(f, jaw, 2.2, .7, rivets=((.1, .92), (.9, .92))); S.teeth(f, .2, .8, .82, 6, False, .13).teeth(f, .17, .83, .6, 7, True, .14)
-            for g in (lambda P: P, mir): S.plate(f, g([(0, .3), (.16, .46), (.13, .68), (0, .78)]), 2, .75).plate(f, g([(.1, .56), (.4, .56), (.46, .4), (.5, .64), (.16, .66)]), 2.6, .45).plate(f, g([(0, 0), (.5, 0), (.5, .44), (.34, .42), (0, .28)]), 3, .5, rivets=(g([(.14, .1)])[0],))
-            S.plate(f, [(.41, 0), (.59, 0), (.55, .5), (.5, .58), (.45, .5)], 3.8, .25)
-            for x0, x1 in ((.16, .4), (.6, .84)): m = S.mask(f, [(x0, .45), (x1, .5), (x1, .53), (x0, .5)] if x0 < .5 else [(x0, .5), (x1, .45), (x1, .5), (x0, .53)]); S.a[m, :3] = (196, 48, 26)
-        if k in ("left", "right"):
-            g = (lambda P: P) if k == "left" else mir          # left: the face is at x = 0
-            S.plate(f, g([(0, .7), (.62, .6), (.7, 1), (0, 1)]), 2.1, .7).teeth(f, *((.04, .5) if k == "left" else (.5, .96)), .62, 4, True, .12).plate(f, g([(0, .3), (.7, .4), (.64, .62), (0, .62)]), 2.4, .5).plate(f, g([(.55, .25), (1, .2), (1, 1), (.72, 1)]), 2, .8, rivets=(g([(.86, .88)])[0],)).plate(f, g([(0, 0), (1, 0), (1, .3), (.6, .46), (0, .3)]), 3, .5, rivets=(g([(.12, .12)])[0], g([(.88, .12)])[0]))
-        if k == "back":
-            for i, y in enumerate((.7, .4, .1)): S.plate(f, [(.06 + .03 * i, y), (.94 - .03 * i, y), (.98, y + .3), (.5, y + .4), (.02, y + .3)], 2 + .35 * i, .7 - .1 * i)
-            S.plate(f, [(0, 0), (1, 0), (.96, .2), (.5, .3), (.04, .2)], 3.1, .4)
+            m = S.mask(f, [(.04, .2), (.96, .2), (.96, .5), (.04, .5)]); S.a[m, :3] = (11, 10, 11)
+            for x0, x1, up in ((.14, .42, 1), (.58, .86, 0)): m = S.mask(f, [(x0, .28 if up else .36), (x1, .36 if up else .28), (x1, .44 if up else .38), (x0, .38 if up else .44)]); S.a[m, :3] = (214, 50, 26)
+def mouth(S, strip, h):
+    """the shark's mouth painted on the noses of war planes (his word, 2027-01-02, 05:20), round the front and along both cheeks. strip: [(face, s0, s1)]: what part of the way round, in units from the middle, each face shows from left to right"""
+    L = 10.6
+    for (x, y, w, hh), s0, s1 in strip:
+        for j in range(hh):
+            for i in range(w):
+                q = s0 + (s1 - s0) * (i + .5) / w; u = h * (1 - (j + .5) / hh); a = abs(q) / L
+                if a >= 1.06: continue
+                mid = 1.95 + 1.75 * a ** 2.3; half = 1.62 * max(0, 1 - a * a) ** .62; d = abs(u - mid) - half; Y, X = y + j, x + i
+                if d > .62 or (S.n[Y, X] > .8 and S.f[Y, X] > .25): continue          # the paint is chipped: steel and rust show
+                if d > .36: c = (14, 12, 13)
+                elif d > 0: c = (176, 30, 24)
+                else:
+                    tw = 1.75; up = u > mid; p = ((q + (0 if up else tw / 2)) / tw) % 1; deep = 1.7 * (half / 1.62) ** .8 * (1 - abs(2 * p - 1)) * .95; c = (236, 231, 212) if -d < deep else (74, 10, 12)
+                    if c[0] > 200 and -d > deep - .26: c = (190, 180, 158)
+                S.a[Y, X, :3] = [v * (.86 + .22 * S.f[Y, X]) for v in c]
 def chest(S):
     for k, f in box(16, 16, 8, 12, 4).items():
         if k == "bottom": continue
@@ -84,14 +94,14 @@ def chest(S):
         S.gap(f)
         if k == "top": S.plate(f, ALL, 3, .5, rivets=((.2, .2), (.8, .8))); continue
         S.plate(f, [(.14, .4), (.86, .4), (.86, .56), (.14, .56)], 1.6, .5)          # the piston under the plates
-        S.plate(f, [(.06, .62), (.94, .56), (1, .88), (.5, .97), (0, .88)], 2.6, .55, rivets=((.5, .68),)).teeth(f, .08, .92, .86, 3, True, .11)
+        S.plate(f, [(.06, .62), (.94, .56), (1, .88), (.5, .97), (0, .88)], 2.6, .55, rivets=((.5, .68),))
         for i, y in enumerate((.26, .13, 0)): S.plate(f, [(0, y), (1, y), (1, y + .16), (.5, y + .22), (0, y + .16)], 2.2 + .45 * i, .75 - .15 * i)
 def boots(S):
     for k, f in box(0, 16, 4, 12, 4).items():
         if k == "top": continue
         if k == "bottom": S.gap(f); continue
         x, y, w, h = f; f = (x, y + 7 * N, w, h - 7 * N); S.gap(f); S.plate(f, [(0, .55), (1, .55), (1, 1), (0, 1)], 2, .75).plate(f, [(0, .28), (1, .28), (1, .6), (.5, .74), (0, .6)], 2.5, .55).plate(f, [(0, 0), (1, 0), (1, .28), (.5, .42), (0, .28)], 3.1, .45, rivets=((.18, .1), (.82, .1)))
-        if k == "front": S.teeth(f, .06, .96, .99, 4, False, .22)          # his claws
+        if k == "front": S          # his claws
 def legs(S):
     for k, f in box(16, 16, 8, 12, 4).items():
         if k in ("top", "bottom"): continue
@@ -102,17 +112,76 @@ def legs(S):
         S.gap(f); x, y, w, h = f; f = (x, y, w, h * 10 // 12)
         for i, y0 in enumerate((.72, .5)): S.plate(f, [(.06, y0), (.94, y0), (1, y0 + .22), (.5, y0 + .3), (0, y0 + .22)], 2 + .2 * i, .75)
         S.plate(f, [(0, 0), (1, 0), (1, .36), (.5, .48), (0, .36)], 2.7, .5, rivets=((.2, .08), (.8, .08)))
-        if k == "front": S.plate(f, [(.2, .44), (.5, .38), (.8, .44), (.84, .58), (.5, .7), (.16, .58)], 3.5, .35).teeth(f, .3, .7, .62, 2, True, .12)
+        if k == "front": S.plate(f, [(.2, .44), (.5, .38), (.8, .44), (.84, .58), (.5, .7), (.16, .58)], 3.5, .35)
+# ---- THE RAISED PLATES (his word, 2027-01-02, 05:21: "a bit of volume ... the berserk armor plating effect"): narrow plates that overlap like the tail of a lobster, each one's lower rim standing off the next. Real boxes on the bones of the man
+FACES = ("north", "south", "east", "west", "up", "down")
+class Piece:
+    def __init__(s, sheet): s.S, s.b = sheet, {}
+    def base(s, bone, u, v, o, size, inflate, mirror=False):
+        """the game's own armour box, drawn from its own place on the sheet"""
+        q = {k: [i / N for i in r] for k, r in box(u, v, *size).items()}; uv = {}
+        for f, k in zip(FACES, ("front", "back", "right", "left", "top", "bottom")):
+            if mirror and k in ("right", "left"): k = {"right": "left", "left": "right"}[k]
+            x, y, w, h = q[k]; uv[f] = {"uv": [x + w, y], "uv_size": [-w, h]} if mirror else {"uv": [x, y], "uv_size": [w, h]}
+        s.b.setdefault(bone, []).append({"origin": o, "size": list(size), "inflate": inflate, "uv": uv})
+    def add(s, bone, o, size, rot=(0, 0, 0), pivot=None, tone=2.7, rust=.45, rivets=True, paint=None, both=True, skip=()):
+        """one plate; both: the same on the other side. rot x: minus lifts the lower rim forward, plus backward; z on the right side: plus lifts it outward"""
+        w, h, d = size; uv = {}
+        for f, (a, b) in zip(FACES, ((w, h), (w, h), (d, h), (d, h), (w, d), (w, d))):
+            if f in skip: continue
+            x, y, rw, rh = s.S.room(a, b); q = tuple(int(round(i * N)) for i in (x, y, rw, rh)); s.S.gap(q); big = min(a, b) >= 1.6
+            s.S.plate(q, ALL, tone - .25 + {"up": .7, "down": -1.2}.get(f, 0), rust * (1 if big else .7), rivets=((.12, .2), (.88, .2)) if rivets and big and f in ("north", "south", "east", "west") and a > 2.4 else ()); uv[f] = {"uv": [x, y], "uv_size": [rw, rh]}
+        if paint: paint(s.S, {f: tuple(int(round(i * N)) for i in (*q["uv"], *q["uv_size"])) for f, q in uv.items()})
+        c = {"origin": list(o), "size": list(size), "uv": uv}
+        if any(rot): c["rotation"] = list(rot); c["pivot"] = list(pivot or [o[0] + w / 2, o[1] + h, o[2] + d / 2])
+        s.b.setdefault(bone, []).append(c)
+        if both and (abs(o[0] + w / 2) > .01 or rot[1] or rot[2]):
+            keep = s.b; o2 = [-(o[0] + w), o[1], o[2]]; p2 = [-c["pivot"][0], *c["pivot"][1:]] if any(rot) else None; s.add({"rightArm": "leftArm", "rightLeg": "leftLeg"}.get(bone, bone), o2, size, (rot[0], -rot[1], -rot[2]), p2, tone, rust, rivets, paint, False, tuple({"east": "west", "west": "east"}.get(k, k) for k in skip))
+        return s
+    def write(s, name):
+        PIV = dict(head=[0, 24, 0], body=[0, 24, 0], rightArm=[-5, 22, 0], leftArm=[5, 22, 0], rightLeg=[-1.9, 12, 0], leftLeg=[1.9, 12, 0]); r = lambda v: [round(float(i), 3) for i in v]; n = 0
+        for L in s.b.values():
+            for c in L:
+                n += 1
+                for k in ("origin", "size", "rotation", "pivot"):
+                    if k in c: c[k] = r(c[k])
+        wj(f"{RP}/models/entity/qol_martian_exo_{name}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.qol_martian_exo_{name}", "texture_width": s.S.W, "texture_height": s.S.H, "visible_bounds_width": 3, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1, 0]}, "bones": [{"name": b, "pivot": PIV[b], "cubes": L} for b, L in s.b.items()]}]}); return n
+def volume(a, b):
+    out = {}; P = out["helmet"] = Piece(a); P.base("head", 0, 0, [-4, 24, -4], (8, 8, 8), .6)
+    def snout(S, f): side = lambda q, lo, hi: (q, lo, hi); mouth(S, [side(f["north"], -4.9, 4.9), side(f["east"], -12.9, -4.9), side(f["west"], 4.9, 12.9)], 4.7)
+    P.add("head", [-4.9, 23.5, -5.9], (9.8, 4.7, 8), tone=2.9, rust=.25, rivets=False, paint=snout, both=False, skip=("south",))
+    P.add("head", [-4.9, 30.1, -5.6], (4.9, 2.4, 1.2), (-12, 14, -9), [0, 32, -5], 3.2)                     # two brows that frown, and the ridge between them
+    P.add("head", [-.7, 28.4, -6.4], (1.4, 4.6, 1.2), (-10, 0, 0), [0, 33, -5.4], 3.9, .25, False).add("head", [-.8, 32.5, -5.2], (1.6, .9, 9.6), tone=3.7, rust=.3)
+    P.add("head", [-4.9, 32, -4.6], (4.1, .9, 4.6), (0, 0, 7), [-.8, 32.6, 0], 3).add("head", [-4.8, 32, 0], (4, .9, 4.8), (-6, 0, 7), [-.8, 32.7, 0], 2.7)          # the skull
+    for y, t, r in ((29.3, 3, 9), (26.9, 2.7, 13), (24.4, 2.4, 19)): P.add("head", [-4.7, y, 4.3], (9.4, 3, .9), (r, 0, 0), [0, y + 3, 4.6], t, .55)                                     # the nape
+    for y, l, r in ((29.9, 6.6, 5), (28.4, 5.6, 0)): P.add("head", [-5.5, y, -1.6], (.9, 1.7, l), (r, -4, 0), [-5, y + .8, -1.6], 3.1, .4, False)                                      # swept back along the temples
+    P = out["chestplate"] = Piece(a); P.base("body", 16, 16, [-4, 12, -2], (8, 12, 4), .75); P.base("rightArm", 40, 16, [-8, 12, -2], (4, 12, 4), .6); P.base("leftArm", 40, 16, [4, 12, -2], (4, 12, 4), .6, True)
+    for y, w, r, t in ((12, 7.4, -13, 2.3), (13.8, 8, -11, 2.5), (15.6, 8.6, -9, 2.7)): P.add("body", [-w / 2, y, -3.5], (w / 2, 2.5, .9), (r, 8, 5), [0, y + 2.5, -3.2], t, .6, False)          # the belly
+    P.add("body", [-4.7, 17.4, -3.9], (4.7, 6, 1.1), (-7, 13, 4), [0, 23.4, -3.4], 3, .4).add("body", [-.6, 17.2, -4.7], (1.2, 6.4, 1), (-5, 0, 0), [0, 23.6, -4.4], 3.9, .25, False)        # the breast and its keel
+    P.add("body", [-3.6, 23.2, -3.5], (3.6, 1.5, .8), (10, 12, 8), [0, 23.2, -3.4], 2.7, .5, False)                                                                                         # the collar
+    for i, y in enumerate((12, 14.3, 16.6, 18.9, 21.2)): P.add("body", [-4.5, y, 2.7], (9, 2.9, .9), (11, 0, 0), [0, y + 2.9, 2.9], 2.2 + .2 * i, .6, False).add("body", [-.5, y + 1, 3.4], (1, 1.9, 1.5), (28, 0, 0), [0, y + 2.9, 3.4], 3.8, .3, False)          # the back and its spine
+    for i, (y, w, o, r) in enumerate(((16.2, 4.8, -9, 20), (18.3, 5.3, -9.6, 17), (20.4, 5.8, -10, 13))): P.add("rightArm", [o, y, -3.1 - .15 * i], (1, 3.1, 6.2 + .3 * i), (0, 0, r), [o + .5, y + 3.1, 0], 2.3 + .3 * i, .6)          # three plates down the shoulder, each over the next
+    P.add("rightArm", [-9.9, 23.2, -3.5], (5.9, 1, 7), (0, 0, -9), [-4, 24, 0], 3.3, .35).add("rightArm", [-8.7, 20, -3.6], (4.5, 4, .9), (-10, 0, 0), None, 2.9, .5).add("rightArm", [-8.7, 20, 2.7], (4.5, 4, .9), (10, 0, 0), None, 2.7, .6)
+    P.add("rightArm", [-11.2, 23.5, -.7], (2.6, 1, 1.4), (0, 0, 24), [-9, 24, 0], 3.9, .2, False)                                                                                          # a short spur
+    for y, r, t in ((11.6, 15, 2.6), (13.6, 11, 2.9)): P.add("rightArm", [-9.3, y, -2.7], (.9, 2.7, 5.4), (0, 0, r), [-8.9, y + 2.7, 0], t, .5, False).add("rightArm", [-8.4, y, -3.3], (4.6, 2.7, .8), (-r, 0, 0), None, t, .5, False)          # the forearm
+    P = out["boots"] = Piece(a); P.base("rightLeg", 0, 16, [-3.9, 0, -2], (4, 12, 4), .75); P.base("leftLeg", 0, 16, [-.1, 0, -2], (4, 12, 4), .75, True)
+    for i, y in enumerate((.9, 2.4, 3.9)): P.add("rightLeg", [-4.3 + .1 * i, y, -3.5], (4.1, 2.3, .9), (-15, 0, 0), None, 2.4 + .3 * i, .55, i == 2)
+    for i, (z, h) in enumerate(((-5.2, 1.1), (-4.3, 1.5), (-3.3, 1.9))): P.add("rightLeg", [-4.3, 0, z], (4.1, h, 1.5), (0, 0, 0), None, 2.3 + .3 * i, .6, False)                          # the toes, in three plates
+    P.add("rightLeg", [-5.3, 1.6, -2.3], (.8, 3.6, 4.6), (0, 0, 10), None, 2.6, .5).add("rightLeg", [-4.2, 1.2, 2.5], (4, 4, .8), (10, 0, 0), None, 2.4, .6)
+    P = out["leggings"] = Piece(b); P.base("body", 16, 16, [-4, 12, -2], (8, 12, 4), .45); P.base("rightLeg", 0, 16, [-3.9, 0, -2], (4, 12, 4), .45); P.base("leftLeg", 0, 16, [-.1, 0, -2], (4, 12, 4), .45, True)
+    for y, r, t in ((7.4, 17, 2.4), (9.5, 13, 2.8)): P.add("rightLeg", [-4.2, y, -3.1], (4, 2.9, .8), (-r, 0, 0), None, t, .5, False).add("rightLeg", [-5.1, y, -2.5], (.8, 2.9, 5), (0, 0, r), None, t, .55, False).add("rightLeg", [-4.2, y, 2.3], (4, 2.9, .8), (r, 0, 0), None, t - .2, .6, False)          # the skirt
+    P.add("rightLeg", [-3.7, 5, -3.5], (3.2, 2.5, 1.3), (-8, 0, 0), None, 3.5, .3).add("rightLeg", [-2.6, 4.2, -3.7], (1, 2.6, 1), (-16, 0, 0), None, 3.9, .2, False)                                                    # the knee
+    return out
 def icons():
     L = MI.line; I = MI.Icon; out = {}
     def worn(rows):
         """16 x 16 by hand: 1-5 steel from dark to bright, a-c rust from dark to light, t u brass, # outline, r his eyes"""
-        K = {**{str(k + 1): STEEL[k] for k in range(6)}, **{c: RUST[k + 1] for k, c in enumerate("abc")}, "t": BRASS[2], "u": BRASS[3], "#": (13, 12, 14), "0": (9, 8, 9), "r": (206, 52, 28)}; assert len(rows) == 16 and all(len(r) == 16 for r in rows), [len(r) for r in rows]
+        K = {**{str(k + 1): STEEL[k] for k in range(6)}, **{c: RUST[k + 1] for k, c in enumerate("abc")}, "t": BRASS[2], "u": BRASS[3], "L": (176, 30, 24), "W": (236, 231, 212), "o": (74, 10, 12), "#": (13, 12, 14), "0": (9, 8, 9), "r": (206, 52, 28)}; assert len(rows) == 16 and all(len(r) == 16 for r in rows), [len(r) for r in rows]
         q = I(); q.a = np.array([[(*K[c], 255) if c != "." else (0, 0, 0, 0) for c in r] for r in rows], np.uint8); return q
-    out["martian_exo_helmet"] = worn(["................", "....########....", "...#55b66b43#...", "..#54c36654ca#..", "..#4bb35643b3#..", ".#54a33663433b#.", ".#4333a55a33a2#.", ".#a0rr035530rr0#"[:15] + "#", ".#b20000660000a#", ".#4322b355b3322#", ".#3a0u0ut0u0ub2#", "..#20t0t0t0t02#.", "..#b0u0u0u0u0a#.", "..#3ab33b333b2#.", "...#22a2222a2#..", "....#########..."])
-    out["martian_exo_chestplate"] = worn(["................", ".####......####.", "#55b4#....#5b43#", "#4bc355##554c3a#", "#33b44566543b32#", "#a2#66356543#2a#", "#22#5564443b#22#", "####4b356643####", "...#33b55466#...", "...#a3355433#...", "...#55b55b44#...", "...#2a3bb332#...", "...#44b5544b#...", "...#a2233b2a#...", "...#22a222a2#...", "....########...."])
-    out["martian_exo_leggings"] = worn(["................", "..############..", "..#5b55665b44#..", "..#3654663654#..", "..#a23b55b32a#..", "..#55b4##4b55#..", "..#4b33##33c3#..", "..#3bb2##2b32#..", "..#3665##5663#..", "..#a5b3##3b5a#..", "..#2tu2##2ut2#..", "..#4b43##44b3#..", "..#33a2##2a33#..", "..#55b3##3b54#..", "..#2aa2##2aa2#..", "..######.#####.."])
-    out["martian_exo_boots"] = worn(["................", "................", "..#####..#####..", "..#5b4#..#4b5#..", "..#3b3#..#3c3#..", "..#a22#..#22a#..", "..#554#..#455#..", "..#4b3#..#3b4#..", "..#3a2#..#2a3#..", ".#55b4#..#4b55#.", "#55bb3#..#3bb55#", "#4b332#..#233b4#", "#u2u2u#..#u2u2u#", "#t#t#t#..#t#t#t#", ".#.#.#....#.#.#.", "................"])
+    out["martian_exo_helmet"] = worn(["................", "....########....", "..##44566543##..", ".#554b36653b44#.", ".#44336556343a#.", ".#33#45566543##.", ".#2#rr0550rr0#2#", ".#a#00rr0rr00#a#"[:16], ".#L#L##LL##L#L#."[:16], "#LWLWLLWWLLWLWL#", "#LWWoWWWWWWoWWL#", "#L0W0oW00Wo0W0L#", "#LLoW0oWWo0WoLL#", ".#LLWWoWWoWWLL#.", "..##LLLLLLLL##..", "....########...."])
+    out["martian_exo_chestplate"] = worn(["................", ".####......####.", "#56b4#....#4b65#", "#3444##56##4443#", "##22#556655#22##", "#45b#446644#b54#", "#333#b36633#33a#", "##22#336533#22##", "#45a#a3553a#a54#", "#33#########333#", "####55b55b55####", "...#33a2333a#...", "...#4455b444#...", "...#a33223b3#...", "....#445544#....", ".....######....."])
+    out["martian_exo_leggings"] = worn(["................", "..############..", "..#5b55665b55#..", "..############..", ".#554b4##4b455#.", ".#33a33##33a33#.", ".######..######.", ".#4b444##444b4#.", ".#3322a##a2233#.", ".######..######.", "..#4664##4664#..", "..#3553##3553#..", "..#b44a##a44b#..", "..#3233##3323#..", "..#a22b##b22a#..", "..######.#####.."])
+    out["martian_exo_boots"] = worn(["................", "................", "..#####..#####..", "..#5b4#..#4b5#..", "..#3b3#..#3c3#..", "..#a22#..#22a#..", "..#554#..#455#..", "..#4b3#..#3b4#..", "..#3a2#..#2a3#..", ".#55b4#..#4b55#.", "#55bb3#..#3bb55#", "#4b332#..#233b4#", "#54b55#..#55b45#", "#3a232#..#232a3#", "#######..#######", "................"])
     i = I(); i.poly([(12.2, 1), (15, 1), (15, 3.8), (6.6, 12.2), (3.8, 9.4)], "coltan", bulge=3); i.px("black", 1, *L(13, 3, 6, 10)).px("amber", 2, (11, 5), (8, 8)); i.tube([(2.6, 7.6), (8.4, 13.4)], 2.2, "gun"); i.tube([(4.8, 11.2), (1.8, 14.2)], 2.2, "leather"); i.ball(1.9, 14.1, 1.3, "red"); out["tantalum_sword"] = i
     i = I(); i.tube([(11.4, 4.6), (2.4, 13.6)], 2.1, "leather"); i.poly([(6.4, 1.2), (11, 1), (14.8, 4.8), (15, 9.6), (12.4, 11.2), (10.6, 7.4), (8.2, 5.2), (5, 3.8)], "coltan", bulge=3); i.px("black", 1, (10, 4), (11, 4), (11, 5), (12, 5), (12, 6)).px("amber", 2, (11, 4)); i.px("red", 1, (3, 12), (2, 13)); out["tantalum_axe"] = i
     return out
@@ -123,11 +192,11 @@ def main():
     names = {}
     for p, (slot, guard, last, _, var) in GUARD.items():
         n = f"martian_exo_{p}"; names[n] = "Martian Exo " + p.capitalize(); item(n, p, {"minecraft:wearable": {"slot": f"slot.armor.{slot}", "protection": guard}, "minecraft:enchantable": {"slot": ENCH[p], "value": 15}, "minecraft:durability": {"max_durability": last, "damage_chance": {"min": 60, "max": 100}}, "minecraft:repairable": REPAIR, "minecraft:tags": {"tags": ["minecraft:is_armor", "minecraft:trimmable_armors"]}})
-        wj(f"{RP}/attachables/qol_{n}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": f"qol:{n}", "materials": {"default": "armor", "enchanted": "armor_enchanted"}, "textures": {"default": f"textures/attachable/qol_martian_exo_{2 if p == 'leggings' else 1}", "enchanted": "textures/misc/enchanted_actor_glint"}, "geometry": {"default": f"geometry.humanoid.armor.{p}"}, "scripts": {"parent_setup": f"variable.{var} = 0.0;"}, "render_controllers": ["controller.render.armor"]}}})
+        wj(f"{RP}/attachables/qol_{n}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": f"qol:{n}", "materials": {"default": "armor", "enchanted": "armor_enchanted"}, "textures": {"default": f"textures/attachable/qol_martian_exo_{2 if p == 'leggings' else 1}", "enchanted": "textures/misc/enchanted_actor_glint"}, "geometry": {"default": f"geometry.qol_{n}"}, "scripts": {"parent_setup": f"variable.{var} = 0.0;"}, "render_controllers": ["controller.render.armor"]}}})
     dig = lambda s, tags: {"query": "query.any_tag(" + ", ".join(f"'{t}'" for t in tags) + ")", "speed": s}
     names["tantalum_sword"] = "Tantalum Sword"; item("tantalum_sword", "sword", {"minecraft:hand_equipped": True, "minecraft:damage": 10, "minecraft:durability": {"max_durability": 2031}, "minecraft:enchantable": {"slot": "sword", "value": 15}, "minecraft:repairable": REPAIR, "minecraft:can_destroy_in_creative": False, "minecraft:digger": {"use_efficiency": True, "destroy_speeds": [{"block": "minecraft:web", "speed": 15}, {"block": "minecraft:bamboo", "speed": 10}]}, "minecraft:tags": {"tags": ["minecraft:is_sword", "minecraft:netherite_tier"]}})
     names["tantalum_axe"] = "Tantalum Axe"; item("tantalum_axe", "axe", {"minecraft:hand_equipped": True, "minecraft:damage": 9, "minecraft:durability": {"max_durability": 2031}, "minecraft:enchantable": {"slot": "axe", "value": 15}, "minecraft:repairable": REPAIR, "minecraft:digger": {"use_efficiency": True, "destroy_speeds": [{"block": {"tags": dig(9, ["wood", "log", "pumpkin", "plant", "minecraft:is_axe_item_destructible"])["query"]}, "speed": 9}]}, "minecraft:tags": {"tags": ["minecraft:is_axe", "minecraft:is_tool", "minecraft:netherite_tier"]}})
-    a, b = Sheet(), Sheet(); helmet(a); chest(a); boots(a); legs(b); [Image.fromarray(s.a).save(f"{RP}/textures/attachable/qol_martian_exo_{k}.png") for k, s in ((1, a), (2, b))]
+    a, b = Sheet(), Sheet(128, 64); helmet(a); chest(a); boots(a); legs(b); print({k: P.write(k) for k, P in volume(a, b).items()}, "boxes"); [Image.fromarray(s.a).save(f"{RP}/textures/attachable/qol_martian_exo_{k}.png") for k, s in ((1, a), (2, b))]
     for n, i in icons().items(): Image.fromarray(i.a).save(f"{RP}/textures/items/qol_{n}.png")
     t = json.load(open(f"{RP}/textures/item_texture.json"))
     for n in names: t["texture_data"][f"qol_{n}"] = {"textures": f"textures/items/qol_{n}"}

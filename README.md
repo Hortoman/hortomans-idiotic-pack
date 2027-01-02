@@ -1,9 +1,9 @@
 # Hortomans Idiotic Pack
 
 ## [DOWNLOAD the latest pack (.mcaddon)](https://github.com/Hortoman/hortomans-idiotic-pack/releases/latest/download/Hortomans_Idiotic_Pack.mcaddon)
-Version 2.114.0 (needs Minecraft 26.10 or newer). Open the downloaded file with Minecraft Bedrock to install; turn on both packs for your world. Mars, the zoo and the kangaroo pouch need Minecraft 26.50 or newer. Testers welcome: part of it has never been tried in game, and the Tower of Babel has just been rebuilt; the same goes for Mars 3.0 with Ares, his factory and the Black Phoenix.
+Version 2.114.1 (needs Minecraft 26.10 or newer). Open the downloaded file with Minecraft Bedrock to install; turn on both packs for your world. Mars, the zoo and the kangaroo pouch need Minecraft 26.50 or newer. Testers welcome: part of it has never been tried in game, and the Tower of Babel has just been rebuilt; the same goes for Mars 3.0 with Ares, his factory and the Black Phoenix.
 
-A Minecraft Bedrock add-on (behavior pack `QoL_BP` + resource pack `QoL_RP`), script API `@minecraft/server` 2.6.0, minimum engine 1.26.10. Current version **2.114.0**.
+A Minecraft Bedrock add-on (behavior pack `QoL_BP` + resource pack `QoL_RP`), script API `@minecraft/server` 2.6.0, minimum engine 1.26.10. Current version **2.114.1**.
 
 What is inside: quality-of-life tools, a religion system, random events on one shared timer (chocolate rain, Baal, ants, chicken jockey ...), custom mobs and the **Tower of Babel**, a 192-block-wide megastructure from bedrock to the build limit with 35 mazes under a dead cedar grove. Everything in it, with numbers and pictures: [FEATURES](FEATURES.md).
 

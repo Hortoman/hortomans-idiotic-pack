@@ -109,10 +109,18 @@ function rim(f) {
 }
 function during(f, p, m) { if (rim(f)) return; if (p) again(f, p); if (f.act === "ram" && f.t === 1) f.runsLeft = undefined; if (f.move === "ram" && f.act === "ram") ram(f, p); if (m?.grab && f.act === f.move) { grabs(f, m); if (f.t === (m.danger?.[1] ?? 99) + 6 && !f.held) { K.rest(f, 16); f.wait += 8; } } }
 // ---- from one body to the next. A scene is a stage of its own: he neither thinks nor can be hurt
+/** HE COMES DOWN ON WHOEVER STANDS UNDER HIM (his order, 2027-01-02, 05:18): twice what an anvil does that falls as far. An anvil: 2 for each block after the first, 40 at most. Armour counts. Everybody once, beasts too */
+export const anvil = (blocks) => Math.min(40, Math.max(0, Math.ceil(blocks - 1) * 2));
+function crushes(f) {
+  const pose = K.pose(f)?.map(xyz); if (!pose) return; const low = Math.min(...pose.map((q) => q.y)); if (f.t <= 24) { f.high = low; f.crushed = new Set(); return; } if (f.high === undefined || f.t > 48) return;
+  const all = [...around(f, 20), ...f.dim.getEntities({ location: f.loc, maxDistance: 24 })];
+  for (const e of all) { try { if (f.crushed.has(e.id) || e.typeId.startsWith("qol:ares") || e.typeId === "minecraft:item" || !(health(e) > 0)) continue; const l = e.location; if (!pose.some((q) => Math.hypot(q.x - l.x, q.z - l.z) < 2.2 && q.y > l.y - 1 && q.y < l.y + 3.5)) continue;
+    f.crushed.add(e.id); e.applyDamage(2 * anvil(f.high - l.y), { cause: "anvil" }); } catch (x) { warnOnce("ares-crush", x); } }
+}
 function scene(f, name, then) { K.freeHeld(f); f.stage = "scene"; f.mode = undefined; f.move = undefined; f.then = then; f.vx = f.vz = undefined; K.setAct(f, name); }
 function stage(f, a) {
   if (f.stage === "sleep") { for (const e of a.ev ?? []) if (e[0] === f.t) event(f, e[1]); f.t = (f.t + 1) % a.n; still(f); return true; }
-  if (f.stage !== "scene") return false; K.drive(f, 0, 0); if (f.dash) { const r = f.road; if (past(f) > 0.5 || f.t >= r.b) { f.dash = false; plunge(f); return true; } if (f.t > r.a) mow(f); } if (f.road) { const r = f.road, k = Math.max(0, Math.min(1, (f.t - r.a) / (r.b - r.a))); f.loc.x = r.from.x + (r.to.x - r.from.x) * k; f.loc.z = r.from.z + (r.to.z - r.from.z) * k; if (r.ys) f.loc.y = r.floor + along(r.ys, f.t); try { f.e.teleport(f.loc, { rotation: { x: 0, y: f.yaw } }); } catch {} } for (const e of a.ev ?? []) if (e[0] === f.t) event(f, e[1]); f.t++; if (f.act === "die") bleeding(f); if (f.act === "sink" && f.t > 8 && f.t % 3 === 0) seethe(f, Math.max(0.15, 1 - f.t / a.n));
+  if (f.stage !== "scene") return false; K.drive(f, 0, 0); if (f.dash) { const r = f.road; if (past(f) > 0.5 || f.t >= r.b) { f.dash = false; plunge(f); return true; } if (f.t > r.a) mow(f); } if (f.road) { const r = f.road, k = Math.max(0, Math.min(1, (f.t - r.a) / (r.b - r.a))); f.loc.x = r.from.x + (r.to.x - r.from.x) * k; f.loc.z = r.from.z + (r.to.z - r.from.z) * k; if (r.ys) f.loc.y = r.floor + along(r.ys, f.t); try { f.e.teleport(f.loc, { rotation: { x: 0, y: f.yaw } }); } catch {} } for (const e of a.ev ?? []) if (e[0] === f.t) event(f, e[1]); if (f.act === "cut") crushes(f); f.t++; if (f.act === "die") bleeding(f); if (f.act === "sink" && f.t > 8 && f.t % 3 === 0) seethe(f, Math.max(0.15, 1 - f.t / a.n));
   if (f.t >= a.n && f.then) { const g = f.then; f.then = undefined; g(); } return true;
 }
 /** a stone on three chains: whatever pushes, turns or plays with him, he and his chains are back where they were in the same tick, and the pose is said again every second (his word, 2027-01-02: "completely still, regardless of what happens") */

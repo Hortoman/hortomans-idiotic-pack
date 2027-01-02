@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.114.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.114.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -529,7 +529,7 @@ Both come from the Black Phoenix, which lets them fall as it leaves. **Needs Min
 |---|---|
 | **Phoenix Down** | brings you back like a totem, held in either hand |
 | **Tantalum Upgrade** | hold it, or the gear you want to change, tap a smithing table and choose. Costs the upgrade and 1 tantalum; enchantments, name and wear stay. Doubled with 7 tantalum and 1 iron block |
-| **Martian exo armour** | from diamond or netherite armour, in the rusted plates and teeth of Ares: the protection of diamond (3, 8, 6, 3: a full bar), and each piece adds 1 damage to whatever you fight with. It is the suit for attack; netherite is the one for defence, with its hold against knockback and against lava |
+| **Martian exo armour** | from diamond or netherite armour, in the rusted steel of Ares, with raised plates that overlap like scales and a shark's mouth painted round the helmet, as on old war planes: the protection of diamond (3, 8, 6, 3: a full bar), and each piece adds 1 damage to whatever you fight with. It is the suit for attack; netherite is the one for defence, with its hold against knockback and against lava |
 | **Tantalum sword, axe** | 2 more damage than netherite |
 | **Upgraded guns** | laser guns, Postal guns and the nailgun: the special attack is ready in 0.6 of the time, reaches farther and goes through three more bodies. Normal damage stays |
 
@@ -840,7 +840,7 @@ A weapon somebody forgot. He hangs by three chains at the bottom of an **abandon
 
 ![the factory on its cliff, the hall, Ares in his chains, the whole building cut in half](images/mars_factory.jpg)
 
-**One lever wakes him,** in the control room, or any redstone on it. It shuts the gate over the pit, the gate cuts his chain, and he falls. Nothing else wakes him. You are never locked in: the ramp passes beside the gate. If everybody dies or leaves, he hangs there again.
+**One lever wakes him,** in the control room, or any redstone on it. It shuts the gate over the pit, the gate cuts his chain, and he falls about 16 blocks. Whoever stands under him takes twice what an anvil does from that height (about 60, before armour). Nothing else wakes him. You are never locked in: the ramp passes beside the gate. If everybody dies or leaves, he hangs there again.
 
 1. **War Engine Ares (2130 health):** he only wants to run you over. Step aside: a wall costs him 7 % of his own health and leaves him dazed. That is the trick of the fight.
 2. **His mouth is open (the same bar, from half):** he has scraped off the pistons that held it shut. Now he bites too. From two thirds of this phase on, nothing stops him at the rim of the lava.
