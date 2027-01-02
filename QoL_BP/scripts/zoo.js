@@ -397,12 +397,14 @@ function resize(m, stage = "adult") {
   try { const now = m.getProperty("qol:stage"); if (now !== undefined && now !== STAGE_NO[stage]) m.triggerEvent("qol:" + stage); } catch {}
 }
 const placed = new Map(), moving = new Set();                                  // entity id -> how a figure was put; the tags of those that play their moves
+const facingTag = (e) => `qol_facing:${e.still.yaw}`;
+const yawOff = (m, yaw) => { try { const r = m.getRotation?.(); return r ? Math.abs((((r.y - yaw + 540) % 360) - 180)) > 1 : false; } catch { return false; } };
 /** A diorama's figure: its pose, coat and size, turned the way the scene wants it. Written once; it moves by itself on the screen of whoever stands near. */
 function setStill(m, e) {
   const s = e.still, as = [s.pose, s.coat, s.age, s.yaw].join();
   try {
     if (!moving.has(tagOf(e)) && m.getProperty("qol:show")) m.setProperty("qol:show", 0);      // the game was closed in the middle of a move
-    if (placed.get(m.id) === as) return;
+    if (placed.get(m.id) === as && !yawOff(m, s.yaw)) return;
     m.setProperty("qol:pose", s.pose); m.setProperty("qol:coat", s.coat); if (s.age) m.triggerEvent("qol:" + s.age); m.setRotation({ x: 0, y: s.yaw });
     if (placed.size > 500) placed.clear();
     placed.set(m.id, as);
@@ -430,11 +432,17 @@ export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
     const tag = tagOf(e);
     let have = []; try { have = dim.getEntities({ type: e.id, tags: [tag] }); } catch {}
     for (const extra of have.slice(1)) { try { extra.remove(); } catch {} }
-    if (have.length) { if (e.still) setStill(have[0], e); else { calm(have[0]); resize(have[0], e.stage); } continue; }
+    if (have.length) {
+      if (e.still) {
+        const fTag = facingTag(e);
+        if (have[0].hasTag?.(fTag) !== false) { setStill(have[0], e); continue; }
+        try { have[0].remove(); } catch {}                                      // pre-fix figure spawned without initialRotation: respawn once facing the visitor
+      } else { calm(have[0]); resize(have[0], e.stage); continue; }
+    }
     try {
-      const m = dim.spawnEntity(e.id, centre(e));
+      const m = e.still ? dim.spawnEntity(e.id, centre(e), { initialRotation: e.still.yaw }) : dim.spawnEntity(e.id, centre(e));
       m.addTag(tag); m.nameTag = e.name;
-      if (e.still) { system.run(() => setStill(m, e)); continue; }
+      if (e.still) { m.addTag(facingTag(e)); system.run(() => setStill(m, e)); continue; }
       calm(m);
       system.run(() => resize(m, e.stage));
     } catch (err) { failed.set(e.id, String(err?.message ?? err)); warnOnce("zoo-spawn-" + e.id, err); recordErr("spawn", err); }

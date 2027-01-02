@@ -8,7 +8,7 @@ export const STILLS = {
  "look_whollydooleya_adult": {"poses": ["scream", "brawl", "eat", "attack"], "coats": 5, "ages": [], "show": [4.4, 3.1], "tone": [[24, 12, 11], [20, 5, 3], [33, 7, 17], [29, 3, 1], [37, -9, -5]], "w": 0.6, "h": 0.9},
  "look_baryonyx_concept": {"poses": ["scream", "snap", "strike"], "coats": 3, "ages": [], "show": [5.6000000000000005], "tone": [[32, -2, 3], [32, -3, 13], [30, 5, 13]], "w": 1.62, "h": 3.24},
  "look_megatherium_adult": {"poses": ["harvest", "swipe", "eat"], "coats": 5, "ages": [], "show": [7.0, 4.9], "tone": [[30, 8, 17], [21, 13, 13], [29, 0, 1], [29, 0, 14], [37, -10, -12]], "w": 1.8, "h": 2.5},
- "look_therizinosaurus_canon": {"poses": ["warn", "stand"], "coats": 2, "ages": [], "show": [5.0, 1.2], "tone": [[45, 5, 10], [48, 5, 13]], "w": 2.13, "h": 4.3, "foot": [0.18, 0.18]},
+ "look_therizinosaurus_canon": {"poses": ["warn", "stand"], "coats": 2, "ages": [], "show": [5.0, 1.2], "tone": [[45, 5, 10], [48, 5, 13]], "w": 2.13, "h": 4.3, "foot": [0.19, 0.18]},
  "mantis": {"poses": ["threat", "strike", "walk"], "coats": 3, "ages": ["young", "teen", "adult"], "show": [2.0, 2.4], "tone": [[48, 8, 10], [39, -22, 34], [28, 8, 20]], "w": 1.4, "h": 2.2},
  "mantis_male": {"poses": ["creep", "jump"], "coats": 3, "ages": ["young", "teen", "adult"], "show": [1.2, 2.4], "tone": [[44, 9, 10], [38, -21, 33], [28, 8, 20]], "w": 1.0, "h": 1.5},
  "gigatitan": {"poses": ["watch", "strike", "walk", "glide"], "coats": 2, "ages": ["young", "teen", "adult"], "show": [1.6, 4.8], "tone": [[23, 8, 20], [28, -3, 3]], "w": 1.6, "h": 1.4, "foot": [0.01, 0.03, 0.03, -0.12]},

@@ -36,11 +36,21 @@ function lamps(i) { if (!lit.has(i.key)) { const ops = lampsOf(i.key); lit.set(i
 export const unlit = (i) => { const has = get(key(i, "light")), l = lamps(i); return has?.sign === l.sign ? has.left : l.all; };
 const nowLit = (i, tile) => put(key(i, "light"), { sign: lamps(i).sign, left: unlit(i).filter((t) => !same(tile)(t)) });
 const ground = (i, tile) => (i.ops ? isBuilt(i) && !pending(i).some(same(tile)) : zooStands(tile));
-const layer = (dim, tile) => (op) => { const part = clip(op, tile); if (!part) return false; for (const c of commands(part)) try { dim.runCommand(c); } catch (e) { warnOnce("isle-fill", e); } return true; };
-/** One piece of an island gets its lamps. Nothing is cleared, nobody is moved. */
+const occupiedOnly = (e) => /no blocks were filled|0 blocks filled/i.test(String(e?.message ?? e));
+const layer = (dim, tile) => (op) => {
+  const part = clip(op, tile); if (!part) return 0;
+  let ok = true;
+  for (const c of commands(part)) try { dim.runCommand(c); } catch (e) { if (!occupiedOnly(e)) { ok = false; warnOnce("isle-fill", e); } }
+  return ok ? 1 : -1;
+};
+/** One piece of an island gets its lamps. Nothing is cleared, nobody is moved. Failed fills leave the tile unlit so it retries; legitimately occupied cells (keep/replace with 0 changes) still complete. */
 function light(i, near) {
   if (work) return; const tile = unlit(i).filter((t) => ground(i, t)).sort(nearer(near))[0], dim = tile && dimensionOf(i); if (!dim) return;
-  onPiece(i, dim, tile, function* () { const run = layer(dim, tile); for (const op of lamps(i).ops) if (run(op)) yield; if (ground(i, tile)) nowLit(i, tile); });
+  onPiece(i, dim, tile, function* () {
+    const run = layer(dim, tile); let ok = true;
+    for (const op of lamps(i).ops) { const r = run(op); if (r) { if (r < 0) ok = false; yield; } }
+    if (ok && ground(i, tile)) nowLit(i, tile);
+  });
 }
 
 /** Sets every piece to be built: the land of today and whatever an older one covered. */
@@ -55,7 +65,7 @@ const far = ([x, z], near) => Math.hypot(Math.max(x - near.x, 0, near.x - x - TI
 function onPiece(i, dim, tile, doing) {
   const [x, z] = tile, job = (work = { i, tile }), end = () => { dropArea(dim, AREA); if (work === job) work = null; };
   addArea(dim, x, z, x + TILE - 1, z + TILE - 1, AREA, "isle-ta");
-  whenLoaded(dim, [[x, z], [x + TILE - 1, z], [x, z + TILE - 1], [x + TILE - 1, z + TILE - 1]], () => { system.runJob((function* () { try { yield* doing(); } catch (e) { warnOnce("isle-build", e); } end(); })()); },
+  whenLoaded(dim, [[x, z], [x + TILE - 1, z], [x, z + TILE - 1], [x + TILE - 1, z + TILE - 1], [x + (TILE >> 1), z + (TILE >> 1)]], () => { system.runJob((function* () { try { yield* doing(); } catch (e) { warnOnce("isle-build", e); } end(); })()); },
     () => { warnOnce("isle-load", `${i.key} ${tile} did not load`); end(); }, { maxTries: 60 });
 }
 function build(i, near) {
@@ -67,8 +77,11 @@ function build(i, near) {
     for (const r of old) run([r.x0, FLOOR, r.z0, r.x1, FLOOR, r.z1, "air"]);
     run(floor); yield;                                    // whoever stands there falls no deeper than a step
     for (const r of old) { if (run([r.x0, 0, r.z0, r.x1, FLOOR - 1, r.z1, "air"])) yield; if (run([r.x0, FLOOR + 1, r.z0, r.x1, HIGH, r.z1, "air"])) yield; }
-    for (const op of [...rest, ...lamps(i).ops]) if (run(op)) yield;
-    nowLit(i, tile); put(key(i, "pending"), pending(i).filter((t) => !same(tile)(t)));
+    let litOk = true;
+    for (const op of rest) if (run(op)) yield;
+    for (const op of lamps(i).ops) { const r = run(op); if (r) { if (r < 0) litOk = false; yield; } }
+    if (litOk) nowLit(i, tile);
+    put(key(i, "pending"), pending(i).filter((t) => !same(tile)(t)));
     if (!pending(i).length) { put(key(i, "land"), p.land); put(key(i, "clear"), undefined); }
   });
 }

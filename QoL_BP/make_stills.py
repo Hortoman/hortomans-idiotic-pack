@@ -151,6 +151,41 @@ SHOW = {
     "tree_lurker": "poses", "rock_troll": "poses", "astronaut_husk": "poses", "astronaut_parched": "poses", "idiot": "poses", "ant_larva": "poses",
 }
 NEAR = (12, 18)                                                 # blocks from the eye: all of the motion, none of it
+ROAM_NEAR = (24, 26)                                            # wider crisp viewing band for roaming exhibits so the sign and full crossing see full weight 1.0
+ROAM_PILOT = {"look_therizinosaurus_canon"}                     # pilot exhibits: omit body_rotation_blocked and drive distinct client patrol loops around fixed anchors
+ROAM = {
+    "look_therizinosaurus_canon": {
+        "speed": 0.755,                                         # blocks/s matched to walk clip stance speed (1.811 blocks per 2.4s stride) -> zero foot sliding
+        "poses": {
+            # East sentinel (anchor 3.6, 120.0, yaw 172): 29.0s loop, steps east-northeast, combs, feeds, returns
+            "warn": [
+                ("rest", 4.6, {"look": [(0.0, 6, 0), (1.4, -14, -2), (3.1, 10, 2)]}),
+                ("turn", 1.2, -40.0),
+                ("walk", 2.4, None),
+                ("turn", 1.2, 56.0),
+                ("comb", 4.0, None),
+                ("feed", 3.0, {"dip": 1.0, "look": [(0.0, 8, 0), (2.2, 4, -4)]}),
+                ("turn", 2.2, 124.0),
+                ("walk", 2.4, None),
+                ("turn", 2.4, -140.0),
+                ("rest", 5.6, {"look": [(0.0, 0, 0), (1.6, 16, 0), (3.8, -6, -3)]}),
+            ],
+            # West grazer (anchor -6.0, 121.6, yaw -154): 37.0s loop (coprime with 29.0s), steps north-northeast, turns via open east/center (-90 deg) away from west boulder, feeds twice, combs, returns
+            "stand": [
+                ("rest", 7.0, {"look": [(0.0, 0, 0), (2.0, -16, 2), (4.8, 12, -2)]}),
+                ("turn", 0.8, 12.0),
+                ("walk", 2.4, None),
+                ("turn", 1.0, -16.0),
+                ("feed", 5.2, {"dip": 2.0, "look": [(0.0, -8, 0), (2.6, 8, -3), (4.3, -4, 0)]}),
+                ("comb", 4.0, None),
+                ("turn", 2.6, -164.0),
+                ("walk", 2.4, None),
+                ("turn", 2.8, 168.0),
+                ("rest", 8.8, {"look": [(0.0, 0, 0), (2.4, -14, -2), (5.6, 14, 2), (7.6, 0, 0)]}),
+            ],
+        },
+    }
+}
 LEGS = re.compile(r"^(leg|shin|foot|feet|thigh|meta|toe|tibia|tarsus|t[ai]\d|hind|lg\d|ar\d|l[0-5]\d$|rightLeg|leftLeg|sail)", re.I)
 def tree(mob):
     try: g = mob_raster.geometry(next(iter(client(mob)["geometry"].values())))["bones"]
@@ -208,9 +243,117 @@ def made(T, parts, free, up):
             if up and b not in up: raise SystemExit(f"no bone {b}")
             if b in free: out.setdefault(b, {"rotation": []})["rotation"].append((t, v))
     return clip(out, T)
+def build_roam(mob, pose_name, pose_spec, seq, speed):
+    """Compile a closed client-side living patrol loop around the fixed anchor as an additive delta over the frozen pose.
+    At weight 1.0: base_pose + delta = exact target locomotion; at weight 0.0: frozen base_pose. Zero server teleports."""
+    M = moves(mob); base = bake(mob, *pose_spec); sc = float(str(client(mob).get("scripts", {}).get("scale", 1)).split(":")[-1])
+    upb = 16.0 / sc; spd_u = speed * upb; T = round(sum(d for _, d, _ in seq), 2); BLEND = 0.35
+    eye_bones = {"lidL", "liddL", "lidR", "liddR"}
+    neck_chain = ["neck0", "neck1", "neck2", "neck3", "neck4", "head"]
+    # Precompute segment intervals and exact anchor-relative pivot trajectory (pos_x, pos_z, yaw_deg)
+    segs = []; t0 = 0.0; px = 0.0; pz = 0.0; yaw = 0.0
+    for kind, dur, meta in seq:
+        segs.append((t0, t0 + dur, kind, dur, meta, px, pz, yaw))
+        if kind == "turn": yaw += float(meta)
+        elif kind == "walk":
+            r = math.radians(yaw); dist = spd_u * dur
+            px += -math.sin(r) * dist; pz += -math.cos(r) * dist
+        t0 += dur
+    # Verify exact closed loop back to anchor (0, 0, 0)
+    if abs(px) > 1.0 or abs(pz) > 1.0 or abs(yaw) > 0.5:
+        raise SystemExit(f"roam loop for {mob}:{pose_name} not closed: ({px:.2f}, {pz:.2f}, {yaw:.2f})")
+    def sample_clip(name, lt):
+        a = M[name]; L = float(a["animation_length"]); lt = lt % L
+        out = {}
+        for b, chs in a["bones"].items():
+            if b in eye_bones or b == "pivot": continue
+            o = {}
+            for ch in ("rotation", "position"):
+                if ch in chs: o[ch] = value(a, b, ch, lt)
+            if o: out[b] = o
+        return out
+    def seg_pose(seg, t_rel):
+        _, _, kind, dur, meta, _, _, _ = seg
+        if kind == "walk": return sample_clip("walk", t_rel)
+        if kind == "turn": return sample_clip("turnl" if float(meta) > 0 else "turnr", t_rel)
+        if kind == "comb": return sample_clip("comb", t_rel)
+        p = sample_clip("idle", t_rel)
+        # Layer gentle look cadence and/or feeding bow on neck/head/arms during rest/feed
+        if meta and "look" in meta:
+            lk = _look(t_rel, dur, neck_chain, meta["look"], 0.65)
+            for b, (_, v) in lk.items():
+                p.setdefault(b, {})["rotation"] = p.get(b, {}).get("rotation", np.zeros(3)) + np.array(v, float)
+        if kind == "feed":
+            dips = float((meta or {}).get("dip", 1.0))
+            # Smooth bell-shaped browsing dips: neck and head dip toward snow/shoots while scythe arms tuck slightly back/up so claws stay well above floor
+            phase = min(1.0, max(0.0, (t_rel - 0.35) / max(0.5, dur - 0.7)))
+            bow = math.sin(math.pi * phase * dips) ** 2 if 0.0 < phase < 1.0 else 0.0
+            for b, deg in (("chest", 3.5), ("neck0", 6.5), ("neck1", 7.5), ("neck2", 7.5), ("neck3", 6.0), ("neck4", 4.5), ("head", 4.0), ("jaw", -8.0 * abs(math.sin(t_rel * 4.0))), ("UL", -10.0), ("UR", -10.0), ("FL", -6.0), ("FR", -6.0)):
+                p.setdefault(b, {})["rotation"] = p.get(b, {}).get("rotation", np.zeros(3)) + np.array([deg * bow, 0.0, 0.0])
+        return p
+    def pivot_at(t):
+        for s0, s1, kind, dur, meta, sx, sz, syaw in segs:
+            if t < s1 or s1 >= T - 1e-6:
+                u = min(1.0, max(0.0, (t - s0) / dur))
+                if kind == "turn":
+                    return np.array([sx, 0.0, sz]), np.array([0.0, syaw + float(meta) * ease(u), 0.0])
+                if kind == "walk":
+                    # Smooth step-matched progress: constant velocity inside stance with gentle 10% ease at start/end
+                    r = math.radians(syaw); dist = spd_u * dur * u
+                    return np.array([sx - math.sin(r) * dist, 0.0, sz - math.cos(r) * dist]), np.array([0.0, syaw, 0.0])
+                return np.array([sx, 0.0, sz]), np.array([0.0, syaw, 0.0])
+        return np.zeros(3), np.zeros(3)
+    all_bones = {b for name in ("idle", "walk", "turnr", "turnl", "comb") if name in M for b in M[name]["bones"] if b not in eye_bones} | set(base.keys()) | {"pivot"}
+    n = int(round(T * 10)); curves = {}
+    for i in range(n + 1):
+        t = T * i / n; t_mod = t % T
+        # Find active segment and blend smoothly across boundaries (including wrap T -> 0)
+        idx = next((j for j, s in enumerate(segs) if t_mod < s[1]), len(segs) - 1)
+        seg = segs[idx]; t_rel = t_mod - seg[0]
+        cur = seg_pose(seg, t_rel)
+        if t_rel < BLEND:
+            prev = segs[(idx - 1) % len(segs)]
+            prv = seg_pose(prev, prev[3] - (BLEND - t_rel))
+            w = ease(t_rel / BLEND)
+        else:
+            prv = None; w = 1.0
+        ppos, prot = pivot_at(0.0 if i == n else t_mod)
+        for b in all_bones:
+            for ch in ("rotation", "position"):
+                if b == "pivot":
+                    val = prot if ch == "rotation" else ppos
+                else:
+                    v1 = cur.get(b, {}).get(ch, np.zeros(3))
+                    if prv is not None:
+                        v0 = prv.get(b, {}).get(ch, np.zeros(3))
+                        val = v0 + (v1 - v0) * w
+                    else:
+                        val = v1
+                b0 = np.array(base.get(b, {}).get(ch, (0.0, 0.0, 0.0)), float)
+                delta = val - b0
+                curves.setdefault(b, {}).setdefault(ch, []).append((t, delta))
+    R = lambda v: [round(float(x), 2) + 0.0 for x in v]; bones = {}
+    for b, chs in curves.items():
+        for ch, ks in chs.items():
+            tol = 0.35 if ch == "rotation" else 0.06
+            if max(np.abs(v).max() for _, v in ks) < tol: continue
+            bones.setdefault(b, {})[ch] = {f"{t:.2f}": R(v) for t, v in thin(ks, tol)}
+    return {"loop": True, "animation_length": T, "bones": bones}
 def life(mob, poses):
     """{name of a clip: clip}, and for each pose the names it plays"""
     up = tree(mob); free = set(up) - planted(up) if up else {"head", "rightArm", "leftArm"}; M = moves(mob) if up else {}; clips, plays = {}, {}
+    if mob in ROAM:
+        spec = ROAM[mob]
+        if "eyes" in M and len(M["eyes"].get("bones", {})): clips["live_eyes"] = own(mob, "eyes", 1, free)
+        for idx, (k, pspec) in enumerate(poses.items()):
+            seq = spec["poses"].get(k)
+            if seq:
+                cname = f"live_roam_{idx}"
+                clips[cname] = build_roam(mob, k, pspec, seq, spec["speed"])
+                plays[k] = [cname] + (["live_eyes"] if "live_eyes" in clips else [])
+            else:
+                plays[k] = ["live_eyes"] if "live_eyes" in clips else []
+        return {k: v for k, v in clips.items() if v["bones"]}, {k: [b for b in p if clips[b]["bones"]] for k, p in plays.items()}
     base = []
     if mob in LIFE and isinstance(LIFE[mob][0], str): base = ["live"]; n, pace, *only = LIFE[mob]; some = {b for b in free if re.match(only[0], b)} if only else free; clips["live"] = own(mob, n, next((t for ps, _ in poses.values() for m, t, *_ in ps if m == n), next(iter(poses.values()))[0][0][1]), some, pace)
     elif mob in LIFE: base = ["live"]; clips["live"] = made(*LIFE[mob], free, up)
@@ -249,7 +392,7 @@ def build(mob, poses):
     for f in os.listdir(f"{RP}/render_controllers"): rcs.update(json.load(open(f"{RP}/render_controllers/{f}")).get("render_controllers", {}))
     coats = max(len(c["textures"]), 1); names = list(poses); rcn = c["render_controllers"]; rcn = [x if isinstance(x, str) else next(iter(x)) for x in rcn]
     props = {"qol:pose": {"type": "int", "range": [0, max(1, len(names) - 1)], "default": 0, "client_sync": True}, "qol:coat": {"type": "int", "range": [0, max(1, coats - 1)], "default": 0, "client_sync": True}, "qol:show": {"type": "int", "range": [0, 3], "default": 0, "client_sync": True}}
-    size = e["components"].get("minecraft:collision_box", {"width": 1, "height": 1}); comp = {"minecraft:type_family": {"family": ["qol_still", "inanimate"]}, "minecraft:health": {"value": 20, "max": 20}, "minecraft:collision_box": size, "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:nameable": {}, "minecraft:persistent": {}, "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no" if src["format_version"] >= "1.26" else False}]}, "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True, "breathes_air": True}, "minecraft:fire_immune": {}, "minecraft:body_rotation_blocked": {}, "minecraft:conditional_bandwidth_optimization": {}}
+    size = e["components"].get("minecraft:collision_box", {"width": 1, "height": 1}); comp = {"minecraft:type_family": {"family": ["qol_still", "inanimate"]}, "minecraft:health": {"value": 20, "max": 20}, "minecraft:collision_box": size, "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:nameable": {}, "minecraft:persistent": {}, "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no" if src["format_version"] >= "1.26" else False}]}, "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True, "breathes_air": True}, "minecraft:fire_immune": {}, **({} if mob in ROAM_PILOT else {"minecraft:body_rotation_blocked": {}}), "minecraft:conditional_bandwidth_optimization": {}}
     if e["components"].get("minecraft:scale"): comp["minecraft:scale"] = e["components"]["minecraft:scale"]
     d = {"description": {"identifier": f"qol:{n}", "is_spawnable": False, "is_summonable": True, "is_experimental": False, "properties": props}, "components": comp}
     if ages: d["component_groups"] = {f"qol:{a}": {"minecraft:scale": s} for a, s in ages.items()}; d["events"] = {f"qol:{a}": {"remove": {"component_groups": [f"qol:{b}" for b in ages if b != a]}, "add": {"component_groups": [f"qol:{a}"]}} for a in ages}
@@ -267,7 +410,8 @@ def build(mob, poses):
         if isinstance(a, str): short[k] = a                      # its own clip, as it is
         else: add(k, a)
     dump(f"{RP}/animations/{n}.animation.json", {"format_version": "1.8.0", "animations": an})
-    near = f"math.clamp(({NEAR[1]} - query.distance_from_camera) / {NEAR[1] - NEAR[0]}, 0.0, 1.0)"; on = {k: [i for i, p in enumerate(names) if k in plays[p]] for k in clips}; cond = lambda l: " || ".join(f"query.property('qol:pose') == {i}" for i in l)
+    n_near = ROAM_NEAR if mob in ROAM else NEAR
+    near = f"math.clamp(({n_near[1]} - query.distance_from_camera) / {n_near[1] - n_near[0]}, 0.0, 1.0)"; on = {k: [i for i, p in enumerate(names) if k in plays[p]] for k in clips}; cond = lambda l: " || ".join(f"query.property('qol:pose') == {i}" for i in l)
     go = lambda here: [{"rest" if j == 0 else f"show{j}": f"query.property('qol:show') == {j}"} for j in range(len(acts) + 1) if j != here]
     states = {"rest": {"animations": [{k: cond([i])} for i, k in enumerate(names)] + [{k: f"({cond(l)}) ? {near} : 0.0"} for k, l in on.items()], "transitions": go(0), "blend_transition": .4}, **{f"show{j + 1}": {"animations": [f"act{j + 1}"], "transitions": go(j + 1), "blend_transition": .4} for j in range(len(acts))}}
     dump(f"{RP}/animation_controllers/{n}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {f"controller.animation.qol_{n}": {"initial_state": "rest", "states": states}}}); short["scene"] = f"controller.animation.qol_{n}"
@@ -292,8 +436,26 @@ def tones(mob, coats):
     return out
 if __name__ == "__main__":
     from zoo_common import color
+    only = [a for a in sys.argv[1:] if not a.startswith("-")] if "--only" in sys.argv else None
     def write(out): open(f"{H}/scripts/zoo_stills.js", "w").write("// GENERATED by make_stills.py. Do not edit. What each still can do: its poses in order, how many coats, its ages, its size, how long its moves take, its colour (CIELAB), and how far each pose is lifted to stand on its feet (foot).\nexport const STILLS = {\n" + ",\n".join(f" {json.dumps(k)}: {json.dumps(v)}" for k, v in out.items()) + "\n};\n// the colour of the blocks that lie under and behind them\nexport const TONES = " + json.dumps({b: lab(color(b)) for b in GROUNDS}) + ";\n")
     shown = {m: STILLS[m] for m in json.loads(subprocess.run(["node", "--input-type=module", "-e", f"import {{ DIORAMAS }} from '{H}/scripts/zoo_dioramas.js'; console.log(JSON.stringify([...new Set(Object.values(DIORAMAS).flatMap((d) => d.cast.map((c) => c[0])))]))"], capture_output=True, text=True, check=True).stdout)}
+    if only:
+        stills_path = f"{H}/scripts/zoo_stills.js"
+        raw = open(stills_path, encoding="utf-8").read()
+        def patch_lines(updates):
+            txt = raw
+            for k, v in updates.items():
+                txt = re.sub(rf'^ {re.escape(json.dumps(k))}: .*?(,?)$', f' {json.dumps(k)}: {json.dumps(v)}\\1', txt, count=1, flags=re.M)
+            open(stills_path, "w", encoding="utf-8").write(txt)
+        out = {m: build(m, shown[m]) for m in only}; patch_lines(out)
+        import still_space
+        for m in only:
+            v = out[m]
+            def low(i, p):
+                f = still_space.figure(m, p, i if m.endswith("_skeleton") else 0, "adult" if "adult" in v["ages"] else None); y = [float(still_space.points(f, b)[:, 1].min()) for b in (None, *(b for n, _, b in still_space.moments(f) if n == "rest"))]; return -(min(y) + max(y)) / 2
+            foot = [FOOT.get(m) or (0 if p in SUNK else round(low(i, p), 2) + 0) for i, p in enumerate(v["poses"])]
+            if any(abs(f) >= .03 for f in foot): v["foot"] = foot
+        patch_lines(out); print(len(only), "stills updated:", ", ".join(only)); sys.exit(0)
     for d in (f"{H}/entities", *(f"{RP}/{k}" for k in ("entity", "animations", "animation_controllers", "render_controllers"))):          # whoever left the museum leaves no files
         for f in os.listdir(d):
             if f.startswith("still_") and re.sub(r"(_\d+)?\.(entity|animation|animation_controllers|render_controllers)?\.?json$", "", f)[6:] not in shown and re.sub(r"\..*$", "", f)[6:] not in shown: os.remove(f"{d}/{f}")

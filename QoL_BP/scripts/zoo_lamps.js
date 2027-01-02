@@ -25,6 +25,13 @@ function scene(box, e) {
   for (const u of [u0 + 1, u1 - 1]) at(u, u, front, 1, `${lamp} replace ${edge}`);
   for (let v = front + 2; v < back - 1; v += 4) at(u0 + 2, u1 - 2, v, 4, glow);
   for (const m of e.members) { const x = Math.floor(m.spot.x), z = Math.floor(m.spot.z), q = Math.ceil(m.y - 0.01); for (const up of [0, m.h > 2 ? 2 : 1]) box(x, q + up, z, x, q + up, z, glow); }
+  // Therizinosaurus pilot: unobtrusive interior key, wall-sconce, and backdrop fill so faces, flanks, feet, corners and upper scenery stay bright across both patrol paths without touching other rooms or player blocks
+  if (e.title === "Therizinosaurus") {
+    for (const v of [front + 6, front + 12]) for (const u of [u0, u1]) at(u, u, v, 6, `${lamp} replace clay`);
+    for (const v of [front + 2, front + 6, front + 10, front + 14]) at(u0 + 2, u1 - 2, v, 9, glow);
+    for (const v of [front + 4, front + 8, front + 12]) at(u0 + 3, u1 - 3, v, 2, SOFT);
+    for (const y0 of [4, 9]) { at(u0 + 1, u1 - 1, back - 2, y0, glow); for (const u of [u0 + 1, u1 - 1]) box(X + u, y + y0, front + 2, X + u, y + y0, back - 2, glow); }
+  }
 }
 // unseen light in lines just over head height: one on every line of xs, from z0 to z1
 const lines = (box, xs, y, z0, z1, t = GLOW) => { for (const x of xs) box(x, y, z0, x, y, z1, t); }, rows = (box, zs, y, x0, x1, t = GLOW) => { for (const z of zs) box(x0, y, z, x1, y, z, t); };
