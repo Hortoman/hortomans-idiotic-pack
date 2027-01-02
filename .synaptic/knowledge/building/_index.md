@@ -33,6 +33,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [components](components.md): **take a part from here before drawing one**; each with its cost
 - [bodies](mob-bodies.md): how trunk, feet and claws are built, how a finished body is checked · [faces](mob-faces.md) · [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [ready pieces](../../../tools/remodel/pieces/README.md)
 - [more detail for less](lean-bodies.md): before exporting any body, or when one is too heavy
+- [flat first, then fat](flat-first.md): a new compact animal on few leaning boxes, the paint drawn first; a trial, with what it saves
 - [heads in clay](clay-heads.md): a head that must look round, on few faces
 
 *Paint*

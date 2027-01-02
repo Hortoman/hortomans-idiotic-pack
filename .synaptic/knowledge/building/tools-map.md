@@ -24,6 +24,7 @@ grep -m1 '^//' QoL_BP/tests/*_test.mjs           # what each test asks, one line
 | **Limbs that find their target,** bodies of cut faces, heads in clay | [`tools/ik`](../../../tools/ik/README.md) | the same, for bosses |
 | **A boss from nothing** | `tools/boss/new_boss.py`, `pack_boss.py` ([pipeline](boss-pipeline.md)) | its folder, then its files in the pack |
 | **A model from a picture** | [`tools/img2mob`](../../../tools/img2mob/README.md) | a `mobspec1` file with a measured error |
+| **Try an animal on few boxes, paint first** | [`tools/remodel/flat_first.py`](../../../tools/remodel/flat_first.py) | a flat and a fattened body, measured beside today's: [flat first](flat-first.md) |
 | **Lighter,** nothing seen | `tools/light` ([the order](lean-bodies.md#the-order-for-an-animal-of-the-pack)) | bones, material, sheet, faces, each with its proof |
 | **A dance** | [`tools/dance`](../../../tools/dance/README.md) | the clip for that body |
 | **Where poop, water or lava sticks** | `tools/coat/make_points.py` | five places on each body. Not about fur, whatever the name says |
