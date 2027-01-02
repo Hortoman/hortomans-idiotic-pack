@@ -3,7 +3,7 @@
 import glob, importlib.util, json, os, subprocess, sys
 
 H = os.path.dirname(os.path.abspath(__file__))
-INTERNAL_ITEMS = {"qol:chainsword_out"}                    # a state of the chainsword, not something to hold
+INTERNAL_ITEMS = {"qol:chainsword_out", *(f"qol:fixed_{i}" for i in range(1, 13))}                    # a state of the chainsword, not something to hold
 INTERNAL_BLOCKS = {"qol:pouch_wall", "qol:pouch_exit", "qol:lab_bush", "qol:floor_sign", "qol:floor_carcass"}     # the inside of the kangaroo; the test of the performance hall; a mark on the ground; the small body of the grave
 
 def load(p):
@@ -11,7 +11,7 @@ def load(p):
 
 lang = dict(l.strip().split("=", 1) for l in open(os.path.join(H, "..", "QoL_RP", "texts", "en_US.lang"), encoding="utf-8") if "=" in l)
 roster = {r["id"]: {"hall": r["hall"], "family": r["family"], "place": n, **{k: r[k] for k in ("house", "radar", "crowd", "food", "figure") if k in r}, **({"away": True} if "nomuseum" in r else {})} for n, r in enumerate(load(os.path.join(H, "..", "tools", "roster.json")))}   # the order of the museum, by hand
-BOSSES = {"qol:hydra"}          # an egg that calls a whole fight: no animal for a diorama, a race or a stage of growth. zoo.js puts its egg into the chest, menu.js on the list
+BOSSES = {"qol:hydra", "qol:black_phoenix"}          # an egg that calls a whole fight: no animal for a diorama, a race or a stage of growth. zoo.js puts its egg into the chest, menu.js on the list
 mobs, foods = [], {"minecraft:sugar"}   # the soldier ant is tamed by script, not by a list in its file
 for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     e = load(f)["minecraft:entity"]; d, c = e["description"], e["components"]
@@ -41,7 +41,7 @@ for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     walk(e)
 icons = {r["id"]: r["icon"] for r in load(os.path.join(H, "..", "tools", "roster.json")) if "icon" in r}
 # The bosses: only a statue of each stands in the zoo. Kept out of "mobs", from which spawn lists, race, arena and lab are made.
-figures = [{"id": "qol:" + i, "name": lang[f"entity.qol:still_{i}.name"].removesuffix(", still"), "water": False, "large": True, "figure": True, **r, "icon": "textures/ui/tome/" + icons[i]} for i, r in roster.items() if r.pop("figure", False)]
+figures = [{"id": "qol:" + i, "name": lang[f"entity.qol:still_{i}.name"].removesuffix(", still"), "water": False, "large": True, "figure": True, **r, "icon": "textures/ui/tome/" + icons[i]} for i, r in roster.items() if r.pop("figure", False) and f"entity.qol:still_{i}.name" in lang]          # Ares has no statue yet
 def ids(folder, key, skip):
     out = [load(f)[key]["description"]["identifier"] for f in glob.glob(os.path.join(H, folder, "*.json"))]
     return sorted(set(out) - skip)

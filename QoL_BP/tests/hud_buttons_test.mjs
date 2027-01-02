@@ -134,12 +134,32 @@ for (const os of ["Desktop", "Console", null]) { const p = player({ os }); settl
 { const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9, ...Object.fromEntries(HB.GUN_AT.map((c) => [c, 8])) }; let n = 0;
   for (const [name, b] of Object.entries(hud)) if (b?.type === "button") {
     const keys = b.button_mappings.map((m) => m.to_button_id), code = /_(\d)$/.exec(name)?.[1]; n++;
+    const own = /^qol_(?:mini|fullmap)_(zoom|hide|show|me)(?:_btn)?_k?(\d)$/.exec(name);
+    if (own) { const tok = HB.codeToken({ zoom: HB.ZOOM_KEY, hide: HB.HIDE_KEY, show: HB.SHOW_KEY, me: HB.ME_KEY }[own[1]][own[2] - 1]).slice(2); if (keys.join() !== `button.slot_${own[2]}` || !b.prevent_touch_input || !JSON.stringify(b.bindings).includes(tok)) bad.push(name); continue; }
     if (keys.length !== 1 || !b.prevent_touch_input || b.consume_event !== true || b.button_mappings[0].consume_event !== true) bad.push(name);
     if (keys[0] !== `button.slot_${KEY[code] ?? 9}` || code && !JSON.stringify(b.bindings).includes("§d§" + code)) bad.push(name);
   }
-  ok(!bad.length && n === 30, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
+  ok(!bad.length && n === 41, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
   const art = JSON.stringify(hud).match(/textures\/ui\/qol_(btn|sign)_\w+/g), { existsSync } = await import("node:fs");
   ok(art.every((t) => existsSync(`${RP}/${t}.png`)), "every picture of theirs exists"); }
+
+// ---- the map's own buttons: zoom and hide beside the minimap, and one that brings it back
+const last = (p) => p.sent.at(-1), press = async (p, slot) => { system.currentTick += 40; draw(p); choose(p, slot); draw(p, 3); await tick(1); };
+{ const p = player({ cfg: { mapView: 1, mapZoom: 1 } }), c = CFG.getCfg(p); fresh(); p.slot = 2; let s = draw(p, 20);
+  ok(/§d§1/.test(s) && /§d§4/.test(s) && /§e§3/.test(s) && /§e§6/.test(s) && /§b§a/.test(s), "slots 6 to 9 empty: wheel, map, zoom (one step lit) and hide");
+  await press(p, 6); ok(c.mapZoom === 2 && p.slot === 2 && /§b§b/.test(last(p).s) && !titles().length, `zoom: one tap, no menu, two steps lit, the hand is back (${c.mapZoom}, ${p.slot})`);
+  for (let i = 0; i < 3; i++) await press(p, 6); ok(c.mapZoom === 5 && /§b§e/.test(last(p).s), "three more: Far, all five lit"); await press(p, 6); ok(c.mapZoom === 1, "and round to Close");
+  await press(p, 5); ok(c.minimap === false && last(p).t === "qolmapOFFTR" && /§e§7/.test(last(p).s) && !/§e§[3-6]/.test(last(p).s) && !/§d§4/.test(last(p).s), `hide: the map is gone and one button stays in its corner (${last(p).t})`);
+  await press(p, 7); ok(c.minimap === true && last(p).t.startsWith("qolmapTR") && p.slot === 2 && !titles().length, "one tap brings it back"); }
+{ const p = player({ cfg: { mapView: 1 } }), c = CFG.getCfg(p); fresh(); p.slot = 2; p.bag[6] = TORCH; let s = draw(p, 20);
+  ok(/§e§4/.test(s) && !/§e§[356]/.test(s), "slot 7 in use: the zoom takes slot 6, and hide waits in the wheel"); const r = choose(p, 6); ok(!r && p.slot === 6 && c.mapZoom === 1, "the torch in slot 7 can be taken");
+  p.slot = 2; p.bag[5] = TORCH; s = draw(p, 5); ok(!/§e§[3-9]/.test(s) && /§d§1/.test(s) && /§d§4/.test(s), "both in use: wheel and map as before, and no slot is taken from him");
+  p.bag[7] = TORCH; c.minimap = false; c.mapTucked = true; s = draw(p, 5); ok(last(p).t === "qolmapOFF" && /§d§1/.test(s), "hidden with 6, 7 and 8 in use: the wheel brings it back"); }
+{ const p = player({ cfg: { mapView: 1 } }); p.slot = 6; const s = draw(p, 30); ok(p.slot === 6 && !/§e§3/.test(s) && /§e§4/.test(s), "his empty hand resting on slot 7 stays there, and the zoom goes to slot 6"); }
+{ const p = player({ cfg: { minimap: false } }); ok(!/§e§[3-9]/.test(draw(p, 20)) && last(p).t === "qolmapOFF", "a map switched off by a preset leaves the screen bare"); }
+{ ok(!/§e§[3-9]/.test(draw(player({ os: "Win10", cfg: { mapView: 1 } }), 20)), "a keyboard keeps its keys 6 and 7"); ok(!/§e§[3-9]/.test(draw(player({ cfg: { mapView: 1, mapQuick: false } }), 20)), "the setting switches them off");
+  const s = draw(player({ cfg: { mapView: 2 } }), 20); ok(!/§b§[a-e]/.test(s) && /§e§5/.test(s), "the cave view has one zoom: no zoom button, hide stays"); }
+{ const p = player({ cfg: { mapView: 1, giantMap: true, mapZoom: 3 } }), c = CFG.getCfg(p); fresh(); p.slot = 2; const s = draw(p, 20); ok(/§e§3/.test(s) && /§b§c/.test(s) && !/§e§[56]/.test(s), "the Full Map has the zoom too, and no hide"); await press(p, 6); ok(c.giantMap && c.mapZoom === 4, "tapping it zooms and does not close the map"); }
 
 // ---- places: nothing lies over anything else (HUD units, a phone of 571 x 256)
 const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
@@ -150,6 +170,13 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
   for (const [n, g] of guns) { for (const o of [...top, android, hotbar, right, left]) if (hit(g, o)) bad.push(n); if (g[1] < 0 || g[3] > H) bad.push(n + " outside"); }
   for (const t of top) if (hit(t, android)) bad.push("top/android");
   for (const [n, m] of maps) { for (const o of [...top, android, hotbar]) if (hit(m, o)) bad.push(n); if (m[0] < 0 || m[1] < 0 || m[2] > W || m[3] > H) bad.push(n + " outside"); }
+  // the map's own column: on the screen, over no other button and not over the map it belongs to
+  for (const [n, q] of Object.entries(hud).filter(([n]) => /^qol_mini_(col|back)_/.test(n))) {
+    const corner = n.split("_")[3], size = n.split("_")[4], m = size && hud[`qol_map_${corner}_${size}`], X = (a) => (/right/.test(a) ? W : 0), Y = (a) => (/bottom/.test(a) ? H : 0);
+    const map = m && box(X(m.anchor_from) + m.offset[0] + (/right/.test(m.anchor_from) ? -1 : 1) * m.size[0] / 2, Y(m.anchor_from) + m.offset[1] + (/bottom/.test(m.anchor_from) ? -1 : 1) * m.size[1] / 2, m.size);
+    for (const o of q.controls) { const b = box(X(q.anchor_from) + q.offset[0], Y(q.anchor_from) + q.offset[1] + (Object.values(o)[0].offset?.[1] ?? 0), q.size);
+      if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H) bad.push(n + " outside"); if (q.size[0] < 24) bad.push(n + " small");
+      for (const z of [...top, android, hotbar, ...guns.map((g) => g[1]), ...(size ? [map, maps.find(([k]) => k === `qol_map_btn_${corner}_${size}_4`)[1]] : []), ...(corner === "tr" ? [right] : [])]) if (hit(b, z)) bad.push(`${n} ${b} over ${z}`); } }
   ok(!bad.length && maps.length === 12, `the buttons are clear of Android's, of the hotbar and of each other in every corner and size (${bad})`); }
 // ---- the wheel: ten places and a hub on one set of lines, with the same air between all of them (QoL_BP/make_wheel.py writes them)
 { const part = (o, k) => o.controls.find((c) => Object.keys(c)[0].split("@")[0] === k), at = (o, k) => Object.values(part(o, k))[0], D = form.qol_wheel_dialog, bad = [], edges = (m) => box(...m.offset, m.size);
@@ -194,8 +221,8 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
   ok(!cfg.autoTool && cfg.veinMiner && cfg.mobHp === 0 && !cfg.fillMode && globalThis.__shown.length === 7 && /Quick Wheel$/.test(titles().at(-1)) && !HUD.getHudDiag(p.id).menuOpen, `Gear & Tools switches four things without leaving; the hub goes back, then closes (${titles().length})`); }
 
 // ---- the diagnosis tells which presses the game sends
-{ const p = player(); ok(/ key=0,0 /.test(PD.packQrPayload(p, 0) + " "), "no press yet"); fresh(); choose(p, 8); await tick(2);
-  ok(/ key=1,0 /.test(PD.packQrPayload(p, 0) + " "), `one press of slot 9 is counted (${/key=\S+/.exec(PD.packQrPayload(p, 0))})`); }
+{ const p = player(); ok(/ key=0,0,0 /.test(PD.packQrPayload(p, 0) + " "), "no press yet"); fresh(); choose(p, 8); await tick(2);
+  ok(/ key=1,0,0 /.test(PD.packQrPayload(p, 0) + " "), `one press of slot 9 is counted (${/key=\S+/.exec(PD.packQrPayload(p, 0))})`); }
 
 // ---- the wheel leads to the legend and back, and nothing counts as open after it
 { const p = player(), pick = (w) => (f) => ({ canceled: false, selection: f.buttons.findIndex((b) => b.includes(w)) }), shut = () => ({ canceled: true, cancelationReason: "UserClosed" });

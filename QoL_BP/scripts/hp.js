@@ -57,7 +57,10 @@ function hpBar(cur, max, len = 10) {
 const NO_BAR = /^qol:(idiot|laser_|ufo|foreskin_painting|chainsword_thrown|evil_thrown|marrow_thrown|marrow_ash|splash_regen$|boogie_thrown$|cat_shot|beam)/;   // 2.22.0: thrown things never have a bar
 // 2.8.0 (owner: "I meant the lazers had health bars"): also decided by family, so a creature or projectile of this pack can never get a bar whatever its id is
 const NO_BAR_FAMILIES = ["qol_laser", "qol_ufo", "qol_idiot", "qol_painting", "qol_weapon", "qol_thrown"];
-const noBar = (entity) => { if (NO_BAR.test(entity.typeId)) return true; try { const f = entity.getComponent("minecraft:type_family"); return !!f && NO_BAR_FAMILIES.some((x) => f.hasTypeFamily(x)); } catch { return false; } };
+// The game draws a bar of its own for these (minecraft:boss), and a script cannot ask an entity for it: ours would be the second one. hp_test.mjs holds this list against the entity files.
+const OWN_BAR = /^(minecraft:(wither|ender_dragon)|qol:(ant_queen|ares_[13]|humbaba_(?:[123]|4a?b?c?d?)|hydra_[1-4]|nyarlathotep_[1-6]))$/;
+export const hasOwnBar = (id) => OWN_BAR.test(id);
+const noBar = (entity) => { if (NO_BAR.test(entity.typeId) || OWN_BAR.test(entity.typeId)) return true; try { const f = entity.getComponent("minecraft:type_family"); return !!f && NO_BAR_FAMILIES.some((x) => f.hasTypeFamily(x)); } catch { return false; } };
 function health(entity) {
   try {
     if (noBar(entity)) return undefined;
@@ -74,12 +77,13 @@ function hpText(entity, info = true) {
 }
 
 // The mob you are looking at (or undefined).
-// A mob that already shows its bar overhead is skipped, so the same HP is never shown twice at once.
+// A mob that already shows its bar overhead is skipped, so the same HP is never shown twice at once; so is the one they ride, whose hearts the game shows.
 export function targetText(player, info = true) {
   try {
     for (const hit of player.getEntitiesFromViewDirection({ maxDistance: 24 })) {
       if (hit.entity.id === player.id) continue;
       if (hit.entity.hasTag("qol_bar")) return undefined;
+      if (hit.entity.id === player.getComponent("minecraft:riding")?.entityRidingOn?.id) continue;
       const t = hpText(hit.entity, info);
       if (t) return t;
     }

@@ -1,5 +1,6 @@
 // Per-player settings, stored as a JSON string in a player dynamic property.
 import { SURFACE_ENGINES } from "./map_engines.js";
+import { zoomLevel } from "./map_zoom.js";
 
 const DEFAULTS = {
   // Harvesting
@@ -22,7 +23,7 @@ const DEFAULTS = {
   mapCompass: true,   // animated 16-dir pixel-art brass pocket compass beside minimap
   mapSize: 0,   // minimap size: 0 Compact 37x37, 1 Medium 45x45, 2 Large 55x55 (index into MINI in map.js)
   mapProjection: 0, // 0 2.5D Diorama (1x-2x outside Nether), 1 always Rei 2D Satellite
-  mapZoom: 1,   // zoom stride: 1..4 blocks per map pixel
+  mapZoom: 1,   // 1 Close .. 5 Far, see map_zoom.js
   mapPointer: 2,      // player indicator: 0 none, 1 crosshair, 2 red arrow, 3 red arrow + edge aim
   mapEntityStyle: 1,  // 0 off, 1 archetype icons (2x2 bosses/megafauna on >=45x45), 2 clean dots
   mapContext: true,   // show mode badge, threat count, and closest marker distance under coords
@@ -30,6 +31,9 @@ const DEFAULTS = {
   giantLayer: null,   // giant map: null = automatic, a y number = that layer pinned, "surface" = overworld map pinned
   sonarPing: false,   // leaving the crouch view sends a sonar ping (layer-by-layer sweep)
   mapSlice: false,    // crouching switches the map to a side view (sagittal slice)
+  mapTucked: false,   // he hid the map himself: a button stays to bring it back. Not for a screen kept bare by a preset
+  mapQuick: true,     // zoom and hide as buttons beside the map, see hud_buttons.js
+  mapDrag: true,      // dragging moves the Full Map, see map_pan.js
   mapCoords: true,    // coordinates line under the map
   mapSpawn: true,     // your current spawn point as a waypoint on the overworld map
   mapEntities: true,
@@ -106,7 +110,7 @@ export function getCfg(player) {
   for (const k of ["detail", "giantSize"]) delete c[k]; // the 15/21/27 detail levels and the giant size choice were removed in 1.9.9 (minimap = Normal / Large, giant = Huge only)
   if (!(c.mapSize >= 0 && c.mapSize <= 2)) c.mapSize = 0;
   if (!(Number.isInteger(c.mapProjection) && c.mapProjection >= 0 && c.mapProjection < SURFACE_ENGINES.length)) c.mapProjection = 0;
-  c.mapZoom = Math.max(1, Math.min(4, Math.round(Number(c.mapZoom) || 1)));
+  c.mapZoom = zoomLevel(c);
   if (!(c.mapShape >= 0 && c.mapShape <= 2)) c.mapShape = 0;
   if (!(c.mapFrameStyle >= 0 && c.mapFrameStyle <= 3)) c.mapFrameStyle = 0;
   if (typeof c.mapEdgeTrack !== "boolean") c.mapEdgeTrack = true;

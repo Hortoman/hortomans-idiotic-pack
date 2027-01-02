@@ -18,6 +18,8 @@ import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
 import { MINI, POINTER_MODES, surfaceChance, projectionMode, pickView } from "./map.js";
 import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine } from "./map_engines.js";
+import { panForget, panHome } from "./map_pan.js";
+import { ZOOMS, zoomOf, strideOf, nextZoom } from "./map_zoom.js";
 import { renderSide, heightRange } from "./sidemap.js";
 import { isMenuOpen, setMenuOpen } from "./hud.js";
 import { showForm } from "./forms.js";
@@ -229,7 +231,7 @@ export function applyProfile(player, id) {
     });
   } else {
     Object.assign(cfg, {
-      minimap: false, giantMap: false, giantLayer: null, nightVision: false, mobHp: 0,
+      minimap: false, mapTucked: false, giantMap: false, giantLayer: null, nightVision: false, mobHp: 0,
       treeCap: false, veinMiner: false, fillMode: false, autoTool: false, autoCrossbow: false,
       autoRefill: false, cropHarvest: false, stalkHarvest: false, chestSneak: false,
       deathCoords: true, deathTrail: false, durabilityWarn: false, idleHands: false, fallFace: false,
@@ -278,11 +280,12 @@ const F = {
   stalkHarvest: { k: "stalkHarvest", t: "toggle", l: "§f§lBreak stalks§r §7(cane, bamboo, kelp)" },
   chestSneak: { k: "chestSneak", t: "toggle", l: "§f§lSneak + empty hand dumps into chest" },
   mapEdgeTrack: { k: "mapEdgeTrack", t: "toggle", l: "§f§lEdge tracking§r §7(off-screen players & threats)" },
-  mapProjection: { k: "mapProjection", t: "choice", l: "§f§lLook of the Surface", opts: SURFACE_ENGINES.map((e) => e.option), tip: "2.5D Diorama runs at 1x-2x outside Nether; Rei 2D runs everywhere." },
+  mapProjection: { k: "mapProjection", t: "choice", l: "§f§lLook of the Surface", opts: SURFACE_ENGINES.map((e) => e.option), tip: "2.5D Diorama draws Close and Near outside the Nether; everything else is Rei 2D." },
   mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
   mapPointer: { k: "mapPointer", t: "choice", l: "§f§lPlayer pointer", opts: POINTER_MODES },
   mapCoords: { k: "mapCoords", t: "toggle", l: "§f§lCoordinates & facing" },
   mapContext: { k: "mapContext", t: "toggle", l: "§f§lSecond line§r §7(view, threats, nearest marker)" },
+  mapDrag: { k: "mapDrag", t: "toggle", l: "§f§lDrag the Full Map with a finger§r §7(your view goes back when it closes)" },
   mapSlice: { k: "mapSlice", t: "toggle", l: "§f§lSide slice while crouching" },
   mapSpawn: { k: "mapSpawn", t: "toggle", l: "§f§lSpawn point marker" },
   deathCoords: { k: "deathCoords", t: "toggle", l: "§f§lDeath marker & chat coordinates" },
@@ -295,6 +298,7 @@ const F = {
   gunButtonAt: { k: "gunButtonAt", t: "choice", l: "§f§lPlace of the gun button", opts: ["Right, above the hotbar", "Left, above the hotbar", "Top, beside the wheel"] },
   gunButton: { k: "gunButton", t: "toggle", l: "§f§lGun button§r §7(the ability of the gun in your hand; keep slot 8 empty)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(the compass; keep slot 8 empty)" },
+  mapQuick: { k: "mapQuick", t: "toggle", l: "§f§lZoom and hide buttons§r §7(beside the map; keep slots 6 and 7 empty)" },
   menuItem: { k: "menuItem", t: "toggle", l: "§f§lPack Menu item§r §7(in your bag: use it for the wheel)", get: (c, p) => wantsItem(p) },
   rush: { k: "rush", t: "toggle", l: "§f§lBuild land faster while I stand still§r §7(Mars, Zoo)", get: (c) => c.rush === true, tip: "The game stutters while it works; move or turn and it stops at once." },
   jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTarget at the top§r §7(name & health; off: above the hotbar)" },
@@ -336,9 +340,9 @@ const current = (f, cfg, player) => (f.get ? f.get(cfg, player) : cfg[f.k]);
 
 const MAP_PRESETS = [
   { id: "auto", label: "Auto", sub: "Surface outside · Cave View under a roof", apply: (c) => { c.minimap = true; c.mapView = 0; } },
-  { id: "explore", label: "2.5D Surface", sub: "1x · 2.5D Diorama", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 0; c.mapZoom = 1; } },
-  { id: "tactical", label: "Rei 2D", sub: "1x · Rei 2D Satellite", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 1; c.mapZoom = 1; } },
-  { id: "scanner", label: "Cave View", sub: "1x · Rooms and tunnels at your height", apply: (c) => { c.minimap = true; c.mapView = 2; c.mapZoom = 1; } },
+  { id: "explore", label: "2.5D Surface", sub: "Close · 2.5D Diorama", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 0; c.mapZoom = 1; } },
+  { id: "tactical", label: "Rei 2D", sub: "Close · Rei 2D Satellite", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 1; c.mapZoom = 1; } },
+  { id: "scanner", label: "Cave View", sub: "Rooms and tunnels at your height", apply: (c) => { c.minimap = true; c.mapView = 2; c.mapZoom = 1; } },
 ];
 
 export function mapPresetIndex(cfg) {
@@ -359,23 +363,21 @@ export function cycleMapPreset(player) {
 
 export function cycleMapZoom(player) {
   const cfg = getCfg(player);
-  const next = (Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1))) % 4) + 1;
-  cfg.mapZoom = next;
+  cfg.mapZoom = nextZoom(cfg);
   saveCfg(player);
-  const eng = projectionMode(cfg, false, player?.dimension?.id) === "2.5D" ? "2.5D" : "Rei 2D";
-  try { player.onScreenDisplay.setActionBar(`§fMap zoom: §b${next}x §7(${eng})`); } catch {}
-  return next;
+  try { player.onScreenDisplay.setActionBar(`§fMap zoom: §b${zoomName(cfg)} §7(${zoomSpan(cfg)} blocks across)`); } catch {}
+  return cfg.mapZoom;
 }
 
-// The cave view and the map of a dungeon always draw at 1x, whatever zoom is stored.
+// The cave view and the map of a dungeon always draw at the closest zoom, whatever zoom is stored.
 const inPlan = (cfg, player) => (cfg.mapView ?? 0) === 0 && inDungeon(player?.id);
 function inCaveView(cfg, player) {
   if (cfg.mapView === 2 || inPlan(cfg, player)) return true;
   try { return pickView(player, cfg) === "sonar"; } catch (e) { warnOnce("cave-view", e); return false; }
 }
 const zoomCard = () => action(
-  (cfg, player) => `Zoom: §b${inCaveView(cfg, player) ? 1 : zoomOf(cfg)}x`,
-  (cfg, player) => (inCaveView(cfg, player) ? `The ${inPlan(cfg, player) ? "Dungeon Map" : "Cave View"} is always 1x` : `${projectionMode(cfg, false, player?.dimension?.id)} · tap to cycle 1x–4x`),
+  (cfg, player) => `Zoom: §b${inCaveView(cfg, player) ? ZOOMS[0].name : zoomName(cfg)}`,
+  (cfg, player) => (inCaveView(cfg, player) ? `The ${inPlan(cfg, player) ? "Dungeon Map" : "Cave View"} is always ${ZOOMS[0].name}` : `${zoomSpan(cfg)} blocks across · tap for the next`),
   ICON("zoom"),
   (player, cfg) => { if (!inCaveView(cfg, player)) cycleMapZoom(player); },
 );
@@ -436,7 +438,7 @@ function toggleGiant(player, cfg) {
   cfg.giantLayer = null;
   saveCfg(player);
   freeMenuSlot(player);
-  try { player.onScreenDisplay.setActionBar("§aFull Map ON §7(the × closes it; a hit does too)"); } catch {}
+  try { player.onScreenDisplay.setActionBar("§aFull Map ON §7(drag to look round; the × or a hit closes it)"); } catch {}
   return "close";
 }
 
@@ -469,16 +471,17 @@ function showSideMap(player, back) {
 }
 
 function activeMapSummary(cfg, player) {
-  const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
-  if (cfg.mapView === 0) return `Auto · ${z}x`;
+  if (cfg.mapView === 0) return `Auto · ${zoomName(cfg)}`;
   if (cfg.mapView === 2) return "Cave View";
-  return `${resolveSurfaceEngine(cfg, player?.dimension?.id).badge} · ${z}x`;
+  return `${resolveSurfaceEngine(cfg, player?.dimension?.id).badge} · ${zoomName(cfg)}`;
 }
 
-const zoomOf = (cfg) => Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
+const zoomName = (cfg) => zoomOf(cfg).name;
+/** How many blocks the map shows from one side to the other: the one on the screen now. */
+const zoomSpan = (cfg) => strideOf(cfg) * (cfg.giantMap ? 81 : (MINI[cfg.mapSize] ?? MINI[0]).cols);
 const engineName = (cfg, player) => (projectionMode(cfg, false, player?.dimension?.id) === "2.5D" ? "2.5D" : "Rei 2D");
 const liveMapLine = (cfg, player) =>
-  `${inPlan(cfg, player) ? "Dungeon Map · 1x" : inCaveView(cfg, player) ? "Cave View · 1x" : `${engineName(cfg, player)} · ${zoomOf(cfg)}x`}`;
+  `${inPlan(cfg, player) ? "Dungeon Map" : inCaveView(cfg, player) ? "Cave View" : `${engineName(cfg, player)} · ${zoomName(cfg)}`}`;
 const mapModeLine = (cfg) => (cfg.minimap ? `§f${cfg.mapView === 2 ? "Always on" : VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}` : "§cMap OFF");
 // Corners are stored as TL, TR, BL, BR; this walks them clockwise on the screen.
 const NEXT_CORNER = [1, 3, 0, 2], CORNER_ICON = ["corner_tl", "corner_tr", "corner_bl", "corner_br"];
@@ -488,11 +491,10 @@ function mapStatusText(cfg, player) {
   const shape = SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round";
   const frame = FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White";
   const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "37x37";
-  const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
   const summary = activeMapSummary(cfg, player);
   const chosen = surfaceEngineByIndex(cfg.mapProjection);
-  const fallback = cfg.mapView !== 2 && chosen.id === "relief" && (player?.dimension?.id === "minecraft:nether" || z > 2)
-    ? ` (Rei 2D at ${player?.dimension?.id === "minecraft:nether" ? "Nether" : `${z}x`})`
+  const fallback = cfg.mapView !== 2 && chosen.id === "relief" && (player?.dimension?.id === "minecraft:nether" || strideOf(cfg) > 2)
+    ? ` (Rei 2D ${player?.dimension?.id === "minecraft:nether" ? "in the Nether" : `at ${zoomName(cfg)}`})`
     : "";
   return `§a● ON§r §7· ${summary}${fallback} · ${shape} (${frame}) · ${sz}`;
 }
@@ -517,6 +519,7 @@ function zooStatusText(player) {
 
 function toggleMinimap(player, cfg) {
   cfg.minimap = !cfg.minimap;
+  cfg.mapTucked = !cfg.minimap;
   saveCfg(player);
   try { player.onScreenDisplay.setActionBar(cfg.minimap ? "§aMinimap ON" : "§7Minimap OFF"); } catch {}
 }
@@ -610,8 +613,8 @@ function openPackDiagAction(player, back) {
 
 function fullmapSub(cfg, player) {
   if (cfg.giantMap) return "Tap to close Full Map";
-  const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
-  return `${81 * z}×${61 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
+  const z = strideOf(cfg);
+  return `${81 * z}×${61 * z} blocks · ${zoomName(cfg)}`;
 }
 
 // ---- Tab 2: Map (12 cards, everything one tap away; the form keeps the look of the Surface, the markers and the readout)
@@ -631,7 +634,7 @@ const MAP_PAGE = page(
     form("Map Settings", "Look of the Surface, markers & readout", ICON("map_markers"), [
       hdr("The Surface"), F.mapProjection,
       div(),
-      hdr("Markers"), F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapSpawn, F.deathCoords, F.deathTrail,
+      hdr("Markers"), F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapDrag, F.mapSpawn, F.deathCoords, F.deathTrail,
       div(),
       hdr("Under the Map"), F.mapCoords, F.mapContext,
     ]),
@@ -641,7 +644,7 @@ const MAP_PAGE = page(
     action("Cave View Legend", "Its colours, and the signs of a dungeon", ICON("legend"), (player, cfg, back) => { openCaveLegend(player, back); return "async"; }),
     action("Full Side Map", "Cross-section & layer scan", ICON("map_side"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
   ],
-  (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§71x–2x fits Android 4-chunk view · 3x–4x runs Rei 2D.`,
+  (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§7Close and Near fit the land a phone loads; farther out the map shows what you have passed.`,
   true,
   { tabs: hubTabs("map"), dock: fixedDock(true) },
 );
@@ -872,7 +875,7 @@ const TOOL_DETAILS_FORM = form("Tool Details", "Limits, replant, crops, drops & 
 ]);
 
 const CONTROLS_FORM = form("Controls & HUD", "Buttons, meter, countdown & gestures", ICON("controls"), [
-  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.gunButton, F.gunButtonAt, F.menuItem,
+  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.mapQuick, F.gunButton, F.gunButtonAt, F.menuItem,
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
   div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.poopMeter, F.mobPoop, F.eventTimer,
   div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel, F.thirdView,
@@ -1394,7 +1397,7 @@ export function openQuickWheel(player) {
     const now = inPlan(c, p) ? "Dungeon Map" : cave ? "Cave View" : "Surface";
     return {
       title: "Map Options",
-      center: ["§7Under a roof: Cave View. Outside: Surface", `§7Surface, always  §b${engine} · ${zoomOf(c)}x`, "§7Cave View, always, at your height"][view] ?? "§cThe minimap is off",
+      center: ["§7Under a roof: Cave View. Outside: Surface", `§7Surface, always  §b${engine} · ${zoomName(c)}`, "§7Cave View, always, at your height"][view] ?? "§cThe minimap is off",
       slots: [
         {
           slot: 0,
@@ -1436,9 +1439,9 @@ export function openQuickWheel(player) {
         { slot: 4, label: "Legend\n§7Colours & signs", icon: ICON("legend"), run: (pl) => { openCaveLegend(pl, () => openQuickWheel(pl)); return "async"; } },
         whole(() => MAP_PAGE),
         mapSwitch(p),
-        cave   // the Cave View is always 1x: the key does something else there
+        cave   // the Cave View has one zoom: the key does something else there
           ? { slot: 7, label: pick("Size", SIZE_SHORT[c.mapSize ?? 0] ?? SIZE_SHORT[0]), icon: ICON("density"), run: (pl) => { const mc = getCfg(pl); mc.mapSize = ((mc.mapSize ?? 0) + 1) % MINI.length; saveCfg(pl); return "stay"; } }
-          : { slot: 7, label: pick("Zoom", `${zoomOf(c)}x`), icon: ICON("zoom"), run: (pl) => { cycleMapZoom(pl); return "stay"; } },
+          : { slot: 7, label: pick("Zoom", zoomName(c)), icon: ICON("zoom"), run: (pl) => { cycleMapZoom(pl); return "stay"; } },
         { slot: 8, label: pick("Shape", SHAPE_SHORT[c.mapShape ?? 0] ?? "Round"), icon: ICON(SHAPE_ICON[c.mapShape ?? 0] ?? "shape_round"), run: (pl) => { const mc = getCfg(pl); mc.mapShape = ((mc.mapShape ?? 0) + 1) % 3; saveCfg(pl); return "stay"; } },
         {
           slot: 9,
@@ -1514,7 +1517,7 @@ export function openQuickWheel(player) {
         fullMap(2)(p),
         ridden(p)
           ? { slot: 3, label: "Your Mount", icon: "textures/ui/qol_sign_mount", run: (pl) => { openRiddenWheel(pl, true); return "async"; } }
-          : gunInHand(p) ? { slot: 3, label: lit("Bayonet", !!bayonet(p)), icon: ICON("tools"), run: (pl) => { fitBayonet(pl); return "stay"; } }
+          : gunInHand(p) ? { slot: 3, label: lit("Bayonet", !!bayonet(p)), icon: ICON("tools"), run: (pl) => { fitBayonet(pl); return "async"; } }
           : mapUpFront(p) ? zooMap(3)
           : { slot: 3, label: "Creaturepedia", icon: "textures/items/qol_tome", run: (pl) => { openTomeMenu(pl); return "async"; } },
         { slot: 4, label: "Gear & Tools", icon: ICON("tools"), subWheel: gearWheelSpec },
@@ -1562,6 +1565,14 @@ export function handleHotbarSlotSelect(ev) {
       if (ev.itemStack && ev.itemStack.typeId !== MENU_ITEM) return false;
     }
     try { player.selectedSlotIndex = Number.isInteger(press.from) && press.from >= 0 && press.from < MENU_SLOT ? press.from : 0; } catch {}
+    if (["me", "zoom", "hide", "show"].includes(press.button)) {
+      if (now - (lastPress.get(player.id) ?? -20) < 3) return true;
+      lastPress.set(player.id, now);
+      if (press.button === "me") panHome(player.id);
+      else if (press.button === "zoom") cycleMapZoom(player);
+      else toggleMinimap(player, cfg);
+      return true;
+    }
     if (giantOpen && press.button !== "map") {
       lastPress.set(player.id, now);
       closeGiant(player);
@@ -1639,6 +1650,7 @@ export function initMenu() {
       const hurt = e?.hurtEntity;
       if (hurt?.typeId !== "minecraft:player") return;
       if (getCfg(hurt).giantMap) {
+        panForget(hurt.id);                                // under attack the view stays where it is: no turn of ours
         closeGiant(hurt);
         try { hurt.onScreenDisplay.setActionBar("§7Full Map closed (combat)"); } catch {}
       }

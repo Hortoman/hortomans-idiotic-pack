@@ -21,7 +21,7 @@ const G1 = "qol:laser_gun_copper"; slots[0] = { typeId: G1 }; slots[1] = { typeI
 p.getEntitiesFromViewDirection = () => []; p.getGameMode = () => "survival"; p.getVelocity = () => ({ x: 0, y: 0, z: 0 }); p.playSound = () => {}; p.runCommand = () => {};
 const calm = () => 0.5;
 inRay = [mob("far", "monster", 20), mob("p", "player", 0.1), mob("drop", "item", 3), mob("near", "monster", 8)];
-system.currentTick = 100; ok(L.fire(p, G1) === "shot" && hurt.length === 1 && hurt[0][0] === "near" && hurt[0][1] === 7 && hurt[0][2].damagingEntity === p, "hitscan: at once, only the nearest living thing, never yourself, copper 3.5 hearts");
+system.currentTick = 100; ok(L.fire(p, G1) === "shot" && hurt.length === 1 && hurt[0][0] === "near" && hurt[0][1] === 6 && hurt[0][2].damagingEntity === p, "hitscan: at once, only the nearest living thing, never yourself, copper 3 hearts");
 const b0 = beams0[0]; ok(b0.typeId === "qol:beam" && b0.props["qol:colour"] === 2 && Math.abs(b0.props["qol:yaw"] + 90) < 8 && Math.abs(b0.props["qol:pitch"]) < 5 && L.GUN_WAIT === 12, `one blue beam pointing where you look (yaw ${b0.props["qol:yaw"].toFixed(1)})`);
 ok(b0.props["qol:length"] > 6 && b0.props["qol:length"] < 8, "and it ends at what it hit: " + b0.props["qol:length"].toFixed(1));
 system.__flush(); ok(b0.gone, "the beam disappears");
@@ -47,8 +47,8 @@ ok(Math.abs(a1.yaw) < 1e-9 && a1.length === 5 && a2.pitch < -89, "angles: south 
   ok(L.fire(p, G1) === "shot" && nug() === 4, "a handgun opens 1 nugget");
   const SG = "qol:laser_shotgun_iron"; slots[0] = { typeId: SG }; system.currentTick = 1100; hurt.length = 0; const before = beams0.length;
   const m = mob("near", "monster", 3); m.entity.applyKnockback = () => {}; inRay = [m];
-  ok(L.fire(p, SG) === "shot" && nug() === 2 && beams0.length - before === 7, "a shotgun burst costs 2 nuggets (the half that was left stays) and draws 7 pellets, " + nug());
-  ok(hurt.length === 1 && hurt[0][1] === 21, "all 7 pellets on one close mob are dealt as ONE hit of 10.5 hearts: " + hurt.map((h) => h[1]));
+  ok(L.fire(p, SG) === "shot" && nug() === 2 && beams0.length - before === 8, "a shotgun burst costs 2 nuggets (the half that was left stays) and draws 8 pellets, " + nug());
+  ok(hurt.length === 1 && hurt[0][1] === 24, "all 8 pellets on one close mob are dealt as ONE hit of 12 hearts: " + hurt.map((h) => h[1]));
   system.currentTick = 1110; ok(L.fire(p, SG) === "no", "the shotgun is slower");
   slots[1] = undefined; L.laserGunForget("p"); system.currentTick = 1200; ok(L.fire(p, SG) === "empty", "no nuggets, no shot");
   p.getGameMode = () => "creative"; system.currentTick = 1300; ok(L.fire(p, SG) === "shot", "creative needs none"); p.getGameMode = () => "survival";
@@ -67,7 +67,7 @@ ok(Math.abs(a1.yaw) < 1e-9 && a1.length === 5 && a2.pitch < -89, "angles: south 
   ok(P.openSky(ow, 0, 70, 0) === true, "open sky on Earth is found without errors");
 }
 const dmg = () => 0;
-for (const [g, n] of [["qol:laser_gun_iron", 5], ["qol:laser_gun_gold", 6], ["qol:laser_gun_copper", 7]]) ok(L.GUNS[g].damage === n, `${g}: ${n / 2} hearts`);
+for (const [g, n] of [["qol:laser_gun_iron", 6], ["qol:laser_gun_gold", 6], ["qol:laser_gun_copper", 6]]) ok(L.GUNS[g].damage === n, `${g}: ${n / 2} hearts`);
 for (const [m, g] of [["iron", "iron"], ["copper", "copper"], ["gold", "gold"]]) { const r = json(`recipes/qol_laser_gun_${g}.json`)["minecraft:recipe_shaped"]; ok(r.pattern.join("|") === "MMM|RT " && r.key.M.item === `minecraft:${m}_ingot`, `${g} gun: his shape`); }
 const pr = json("recipes/qol_return_pad.json")["minecraft:recipe_shaped"]; ok(pr.pattern.join("|") === "TTT|TRT|TTT", "pad: 8 tantalum round 1 redstone");
 const f = json("recipes/qol_tantalum_raw.json")["minecraft:recipe_furnace"]; ok(f.input === "qol:raw_coltan" && f.output === "qol:tantalum", "coltan smelts to tantalum");

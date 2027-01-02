@@ -53,7 +53,8 @@ export function cast(S, members) {
   return go(0, []);
 }
 function leave(m, calm = true) { inGang.delete(m?.id); if (calm && valid(m) && !mindOf(m)) { set(m, 0); try { m.triggerEvent(posted(m) ? "qol:lie" : "qol:calm"); } catch { /* */ } } }
-function over(g) { const s = g.scene; g.scene = undefined; if (!s) return; for (const m of s.actors) if (m && valid(m) && !mindOf(m)) set(m, 0); s.worm?.isValid && s.worm.remove?.(); g.last = s.S.id; g.next = system.currentTick + rnd(GANG.wait); }
+const near = (m, on) => { try { m?.triggerEvent(on ? "qol:close" : "qol:loose"); } catch { /* */ } };          // may they stand in one another? Only in a scene
+function over(g) { const s = g.scene; g.scene = undefined; if (!s) return; for (const m of s.actors) if (m && valid(m)) near(m, false); for (const m of s.actors) if (m && valid(m) && !mindOf(m)) set(m, 0); s.worm?.isValid && s.worm.remove?.(); g.last = s.S.id; g.next = system.currentTick + rnd(GANG.wait); }
 /** One of them has seen somebody, or is dead: the fun is over, and the others want to know why. */
 function alarm(g, foe) { over(g); for (const m of g.members) { inGang.delete(m.id); if (valid(m) && !mindOf(m)) { if (!foe || !notice(m, foe)) leave(m); } } gangs.splice(gangs.indexOf(g), 1); }
 /** Find each other. */
@@ -75,10 +76,11 @@ export function begin(g, id) {
   if (!id && g.fresh) { const S = SCENES.find((s) => s.id === "greet"); g.fresh = undefined; if (Math.random() < 0.7) list.unshift(S); }
   if (!id && Math.random() < 0.15) list.reverse();
   for (const S of list) {
-    const actors = cast(S, able); if (!actors) continue; const dim = actors[0].dimension, o0 = Math.random() * 360;
+    const actors = cast(S, able); if (!actors) continue; const dim = actors[0].dimension, o0 = Math.random() * 360, seats = S.roles.filter((_, i) => actors[i]);
     for (let j = 0; j < 10; j++) {
-      const yaw = o0 + j * 36, o = j % 2 ? g.at : actors[0].location, at = S.roles.map((r, i) => actors[i] && place(r, { x: o.x, y: Math.round(g.at.y * 16) / 16, z: o.z }, yaw)); if (!at.every((p, i) => !p || (stands(dim, p) && dist(p, actors[i].location) < 7))) continue;
-      g.scene = { S, actors, at, yaw, walk: now + GANG.walk, t0: 0 }; return S.id;
+      const yaw = o0 + j * 36, c = seats.map((r) => place(r, { x: 0, y: 0, z: 0 }, yaw)), o = { x: g.at.x - c.reduce((n, q) => n + q.x, 0) / c.length, z: g.at.z - c.reduce((n, q) => n + q.z, 0) / c.length },          // their common middle is the middle of the gang: nobody is pulled to another
+        at = S.roles.map((r, i) => actors[i] && place(r, { x: o.x, y: Math.round(g.at.y * 16) / 16, z: o.z }, yaw)); if (!at.every((p, i) => !p || (stands(dim, p) && dist(p, actors[i].location) < 7))) continue;
+      for (const m of actors) near(m, true); g.scene = { S, actors, at, yaw, walk: now + GANG.walk, t0: 0 }; return S.id;
     }
   }
   g.next = now + 100; return undefined;
@@ -115,7 +117,7 @@ function play(g) {
     if (now > s.walk || (s.stuck ?? 0) > 3) { over(g); return; } if (!there) return;
     s.t0 = now; for (const [i, m] of A.entries()) if (m) { const p = s.at[i]; try { m.teleport({ x: p.x, y: m.location.y, z: p.z }, { rotation: { x: 0, y: ((p.yaw % 360) + 540) % 360 - 180 } }); } catch { /* */ } set(m, s.S.roles[i].act); } return;
   }
-  const t = now - s.t0; for (const [i, m] of A.entries()) if (m) { const p = s.at[i]; turn(m, p.yaw); if (t % 10 === 0 && dist(p, m.location) > 0.12) try { m.teleport({ x: p.x, y: m.location.y, z: p.z }); } catch { /* */ } }
+  const t = now - s.t0; for (const [i, m] of A.entries()) if (m) { const p = s.at[i]; let y = p.yaw; try { y = m.getRotation().y; } catch { /* */ } if (Math.abs(((y - p.yaw) % 360 + 540) % 360 - 180) > 2) turn(m, p.yaw); if (t % 10 === 0 && dist(p, m.location) > 0.3) try { m.teleport({ x: p.x, y: m.location.y, z: p.z }); } catch { /* */ } }
   try { CUES[s.S.id]?.(s, t, A); } catch (e) { warnOnce("gang-cue", e); }
   if (t >= s.S.n) over(g);
 }

@@ -25,7 +25,11 @@
         "minecraft:is_pickaxe_item_destructible",
         "minecraft:stone_tier_destructible"
       ],
-      "minecraft:map_color": "#7a4428"
+      "minecraft:map_color": "#7a4428",
+      "minecraft:redstone_conductivity": {
+        "redstone_conductor": true,
+        "allows_wire_to_step_down": true
+      }
     }
   }
 }

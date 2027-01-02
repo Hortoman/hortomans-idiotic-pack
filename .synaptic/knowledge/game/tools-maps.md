@@ -2,7 +2,7 @@
 description: "Quality-of-life tools, maps and menus: swappable engines, HUD calibration, form limits and what not to grow"
 type: knowledge
 status: active
-updated: "2027-01-01"
+updated: "2027-01-02"
 tags: [game, maps, menu]
 ---
 
@@ -25,7 +25,7 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
   - What saved most was asking less, not painting faster: a cold pass of 55 x 55 went from 25,080 questions to the world to 584, the cave view from 66,550 to 584, `isUnderground` from 19.3 a call to .2. The two painters take .052 and .039 ms: they do not decide the speed.
   - `snap(pos, zoom)` keeps land, marks and animals on one grid at every zoom.
   - The full map at `3x` and more reaches past the land the game keeps alive at the shortest simulation distance (4 chunks): empty edges there are no fault of the painter (seen on a phone, 2026-12-29).
-- **Overworld & Underground views:** sizes `37x37`, `45x45`, `55x55`, plus Fullmap `81x61` (`1x..4x`, honoring `2.5D` at `1x–2x`). 42 real Bedrock materials × 4 relief shades, 8-step water depth, see-through glass/pane/bar/barrier roofs (preserving water underneath), 10 mob archetypes, 2×2 Boss/Megafauna emblems on `>=45x45`, and rim-clamped tracking (`mapEdgeTrack`). Underground Scanner (`sonar.js`) and crouch side slice (`slice.js`) stay at `1x` with a pale rim where rock meets the cave, diagonal corners, 7 Spelunker ore classes × 3 heights, POIs, and Metal Detector context; pings wait for complete layers.
+- **Overworld & Underground views:** sizes `37x37`, `45x45`, `55x55`, plus Fullmap `81x61` (`1x..4x`, honoring `2.5D` at `1x–2x`; the names since are below). 42 real Bedrock materials × 4 relief shades, 8-step water depth, see-through glass/pane/bar/barrier roofs (preserving water underneath), 10 mob archetypes, 2×2 Boss/Megafauna emblems on `>=45x45`, and rim-clamped tracking (`mapEdgeTrack`). Underground Scanner (`sonar.js`) and crouch side slice (`slice.js`) stay at `1x` with a pale rim where rock meets the cave, diagonal corners, 7 Spelunker ore classes × 3 heights, POIs, and Metal Detector context; pings wait for complete layers.
 - **The cave view reads like a drawn map (2.74.0):** light tan is floor, two treads are a step, red hatching is a drop, dark is rock. Before, floor was almost black and rock grey, and nobody understood it: **what you can walk on must be the lightest thing on a cave map.** Signs are explained in `cave_legend.js` (drawn with the map's own tiles; `openCaveLegend(player, back)`) and once in the chat the first time it comes up. A test compares the tiles' brightness.
 - **HUD & Android `1600×718` (`2.80×` GUI scale) calibration (`hud_gen.py`, `hud.js`):**
   - Unified **13-panel** `hud_screen.json` (~600 KB vs ~797 KB; 852 controls / 1,678 bindings), zero `100%sm`/`100%c`/`stack_panel`/`"toggle"`.
@@ -42,6 +42,44 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
 - **Overworld spawns (`make_spawns.py` + `spawns.js`):** unchanged from 2.57.0 (`birch`/`roofed`, weights `10..14`, capped ambient Overworld spawner max 6 wild nearby).
 
 **Preview:** run `uv run -q --with pillow python QoL_BP/make_rei_atlas.py` with `QOL_PREVIEW_OUT` set outside the pack for the atlas sheet. Previews are not Bedrock captures.
+
+## Zoom levels and the land the map remembers
+
+| Saved number | Name | Blocks to a point | Full map, across | Drawn from |
+|---|---|---|---|---|
+| 1 to 4 | Close, Near, Middle, Wide | 1, 2, 3, 4 (as before) | 81 to 324 | the world, and the memory where it is not loaded |
+| 5 | Far | 8 | 648 | the memory alone |
+
+- **The menus say names, `/qol:diag` says blocks** (`3x`). A new level goes at the end of `ZOOMS` in `map_zoom.js`: the saved number is the place in that list.
+- **Why there is a memory (`map_memory.js`):** a script may ask only about loaded land, on a phone four chunks round the player, and the map forgot the rest after half a minute. Beyond 130 blocks a wide zoom was black, above all where the player had come from.
+- **What it keeps:** one note for every 4 x 4 blocks (ground, height, water and its depth, tree), for 1,500 regions of 64 x 64, 1.5 MB; the land seen longest ago goes first. It ends with the world. **It never guesses:** no note, no picture.
+- **Trees need a question of their own:** `getTopmostBlock` passes through leaves, so a wood looked like a meadow at every wide zoom. The memory asks once more, 5 blocks over the ground.
+- **What it costs (counted in Node):** it takes what the picture left of the tick's 640 reads, at most 32 at Close and Near and 480 farther out, and looks at a chunk again after five minutes. Standing in known land it asks nothing.
+- **It is not free while walking** (average reads a tick with the minimap, before the memory and with it): Overworld 18 to 25 at Close and 14 to 20 at Wide, zoo 17 to 24 and 13 to 18, Mars 22 to 33 and 15 to 24; 0.03 to 0.11 ms of Node a tick. The full map at Wide became cheaper, 32 to 20. The cap of 640 is the same. A narrower strip (2 chunks each side) saves a little over half of the extra and loses half or more of what Middle and Wide gained.
+- **Ask `isChunkLoaded` first.** A refused question costs as much as seventy good ones; `chunkOpen` in `map.js` asks once per chunk and keeps the answer for 12 ticks.
+- **Steep grows with the zoom (`paintRei2D`).** Two points side by side lie as many blocks apart as the zoom says; with the rules for one block every slope became a cliff and the picture noise. Contours stand 8, 16 or 32 blocks apart.
+- **A pin is a cross of five points** (`putMarker`): one point among 4,900 was never found.
+- **The key of a picture carries the zoom,** also in the Nether: without it Middle, Wide and Far showed the same picture there.
+- **Still hard to read:** height on land of one material (a canyon on Mars), and the Nether, where floors above or below the player stay blank.
+- **The Nether has no memory:** from above there is only its roof.
+- **To look at it:** `tests/map_lands.mjs` draws eight kinds of land at every zoom, and `tools/map_look.py` turns that into a picture. Its first lines say how.
+
+## The Full Map that moves
+
+**Drag it with a finger.** No script hears a touch, but a dragged finger turns the camera and a script can read that turn: the land follows the finger, and the view goes back on closing (`map_pan.js`). Mock-tested only.
+
+| Way | Cost | Meanwhile | In danger |
+|---|---|---|---|
+| **Drag (built)** | no button, no slot | he stands; the body turns on its heel | the map closes on a hit, as before |
+| Arrows in a form | none | the form covers the map: nobody sees where it goes | the form stays open |
+| Arrows on slots | four empty slots | he stands | closes on a hit |
+
+- **Only standing still** (ten ticks), after three degrees, and where the map shows the surface from above. One step, a mount, a storey or a layer: it lies over the player.
+- **Up and down end at 90 degrees.** When the view is past 55 and the finger rests, it is put level, and the map does not move with that.
+- **It stops where the known land ends:** no black picture, and nothing invented. In the Nether, which has no memory, 160 blocks.
+- **Where am I?** His sign stands on the map or at its rim, a cross marks the middle, and the line below says `210m NE of you`. Back: the target button, or one step.
+- **After a hit nobody turns his view:** he may already be fighting.
+- The view is turned with `teleport` to where he stands, as the pack does elsewhere; never while riding, never after a step.
 
 ## The map of a dungeon
 

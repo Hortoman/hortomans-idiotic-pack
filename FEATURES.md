@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.111.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.112.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -83,7 +83,7 @@ What comes out of [Ares](#ares-and-the-black-phoenix-21100-untested), if you let
 * **Rearing:** one meal of meat lasts a day. Fed like that it is grown in about three days; stuffed every two minutes, in about 26 real minutes. Chick (40 health), fledgling (120), grown (260). It fights for you from the first day. Crouch and tap: wait or follow.
 * **Riding:** look to steer, like an elytra. **Jump = a beat of the wings;** each beat is two blows, together the push of one rocket. Hold it to keep beating.
 * **Use button (reins):** tap to bite, 28 damage. Hold to grab the first thing the beak meets, 1 damage, nothing above 260 health. It stays in the beak until you let go with another long press; tapping chews it, 12 damage each, and after the second time it slips away. Players can be grabbed too; **crouch to get free.**
-* *Cheats > Mars & Lasers:* Nest of the phoenix, Phoenix Egg, Hurry my phoenix, Black Phoenix.
+* *Cheats > Mars & Lasers:* Nest of the phoenix, Phoenix Egg, Hurry my phoenix, Black Phoenix. Since 2.112.0 also a **spawn egg**: grown, and it belongs to whoever stands nearest.
 
 #### Mosasaur, elasmosaur, Jaekelopterus, Hatzegopteryx (2.31.0; the Hatzegopteryx works in the owner's test, 2026-12-30, the others untested)
 ![Mosasaur, elasmosaur, Hatzegopteryx, and Jaekelopterus in three coats](images/f_sea_mounts.webp)
@@ -441,13 +441,13 @@ One layer: thrown poop, or half a second of the hose. Two: Flush, Humbaba's flin
 
 **Every gun but the nailgun fires bursts of two:** one pull, or each beat of a held button, is two rounds a tenth of a second apart. No reload, no aiming down sights. Each kind has its own pause, so changing to another kind is faster than waiting. The item says its damage, its ability and its trait.
 
-| Gun | Craft | A nugget gives | Bursts a second (gold) | Damage a round, iron / gold / copper |
+| Gun | Craft | A nugget gives | Bursts a second (gold) | Damage a round, the same in every metal since 2.112.0 |
 |---|---|---|---|---|
-| **Handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 4 rounds | 1.7 (2) | **5 / 6 / 7** |
-| **Assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 8 rounds | 2.9 (3.3) | **4 / 5 / 6** |
-| **Shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | half a blast | one each 1.7 s (1.45 s) | **3 per pellet for all**; 7 / 8 / 10 pellets a blast, always in the same figure; whole up to 8 blocks, half at 24 |
-| **Nailgun** | 3 tantalum, 3 metal, redstone (`TTT` / `MRM` / `M`) | 4 nails | 2.5 single nails (2.9) | **6 / 7 / 8**, up to 40 blocks |
-| **Chocolate hose** | 2 cocoa beans, bucket, 2 metal, redstone (`CBC` / `MRM`) | 8 rounds **for each poop** | 2.9 (3.3) | **2 / 2 / 3**, up to 18 blocks |
+| **Handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 4 rounds | 1.7 (2) | **6** |
+| **Assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 8 rounds | 2.9 (3.3) | **5** |
+| **Shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | half a blast | one each 1.7 s (1.45 s) | **3 per pellet**; 8 pellets a blast, always in the same figure; whole up to 8 blocks, half at 24 |
+| **Nailgun** | 3 tantalum, 3 metal, redstone (`TTT` / `MRM` / `M`) | 4 nails | 2.5 single nails (2.9) | **7**, up to 40 blocks |
+| **Chocolate hose** | 2 cocoa beans, bucket, 2 metal, redstone (`CBC` / `MRM`) | 8 rounds **for each poop** | 2.9 (3.3) | **2**, up to 18 blocks |
 | **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | like the shotgun | same | same, half the spread |
 | **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | same | same, half the spread, 46 rounds before it is too hot |
 
@@ -465,7 +465,7 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 | Postal shotgun: **Both Barrels + Fetch** | the cat goes with the blast, claws four times for 3 and slows whoever it lands on | 5 s |
 | Postal rifle: **Vent + Zoomies** | after every vent nothing heats and you run: 1 to 5 s, by how hot it was | 3 s |
 
-**Metals.** *Gold, Quick:* 15 % less wait, cools twice as fast. *Iron, Hammering:* each hit on the same body makes the next worth 10 % more, up to 50 %, until 3 s without a hit. *Copper, Conducting:* 40 % of a hit jumps to the nearest monster within 4 blocks, 8 if the first is wet.
+**Metals.** They deal the same; what differs is what they are good at. *Gold, Quick:* 15 % less wait, cools twice as fast. *Iron, Hammering:* each hit on the same body makes the next worth 10 % more, up to 50 %, until 3 s without a hit. *Copper, Conducting:* 40 % of a hit jumps to the nearest monster within 4 blocks, 8 if the first is wet.
 
 ![nailgun and chocolate hose, from the front and from behind](images/guns_odd.png)
 
@@ -477,7 +477,7 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 
 ![blades and all five chainswords under the barrel, and in the cat's mouth](images/gun_bayonets.png)
 
-**Bayonet.** The attack button strikes with the weapon in the off hand: its damage, Sharpness, Smite, Bane of Arthropods, Fire Aspect and Knockback, and it wears. Quick Wheel > **Bayonet** (while a gun is held) puts it there: the best blade of the bag, tap again for the chainsword, again for none. Nothing there: the butt, 3 damage. Running or on the chain: half as much again. A chainsword deals 10, the cursed one 15, and one with the eye goes on cracking there.
+**Bayonet (new in 2.112.0, untested).** Quick Wheel > **Bayonet** (while a gun is held) lists every sword, axe, spear, trident, mace and chainsword of your bag with its damage; tap one and it goes under the barrel, `Take it off` undoes it. The weapon **stays in your bag** and every gun uses it until you change it. The attack button strikes with it: its damage, Sharpness, Smite, Bane of Arthropods, Fire Aspect and Knockback, and it wears. Nothing chosen: the butt, 3 damage. Running or on the chain: half as much again. A chainsword deals 10, the cursed one 15, and one with the eye goes on cracking there. With a totem or shield in the off hand it works but is not drawn.
 
 **Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 rounds in a row it is too hot for 2 seconds (gold 1). A strip on its side fills with it.
 **For all guns.** A head counts 1.5 times (not for shotguns, nor on animals that carry no head above their back). A kill within 6 blocks gives half a nugget back and the ability a second sooner. Shots pass through your mount and every tamed animal. On a touch screen or a controller, a shot that would miss a monster by 2.5 degrees or less is turned onto it, up to 32 blocks. A cross marks a hit, a golden one a head, a red one a kill, each with its own sound.
@@ -991,22 +991,22 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 
 * **Quick wheel (untested on a phone in this shape):** six keys round, a grid of four in the middle and a round **hub** in the very middle, always one step out: `Close` in the first wheel, `Back` in the others, which also have an `×` in the title bar to leave at once. The title bar says the way you came and one line of state. No place is ever empty and nothing is in two wheels, but the minimap switch and the Full Map. The second line of a key is its state: green `ON` (and the key lit), red `OFF`, blue the choice you are on, grey a word of help. The upper left key is always the whole page of the subject.
   * **Quick Wheel:** `World & Cheats`, `Map Options`, `Full Map`/`Close Map`, `Creaturepedia` (`Zoo Map` in the zoo, `Your Mount` while riding, `Bayonet` with a gun in the hand), `Gear & Tools`, `Full Menu`; in the grid `Minimap`, `Night`, `Waypoint`, `Sort`.
-  * **Map Options:** `Auto` (the surface outside, `Cave View` by itself under a roof), `Surface` (the next taps swap 2.5D and Rei 2D), `Cave View`, `Full Map`, `Legend`, `More`; in the grid `Minimap`, `Zoom` (`Size` in the cave view, which is always 1x), `Shape`, and `Corner`, whose picture shows the corner.
+  * **Map Options:** `Auto` (the surface outside, `Cave View` by itself under a roof), `Surface` (the next taps swap 2.5D and Rei 2D), `Cave View`, `Full Map`, `Legend`, `More`; in the grid `Minimap`, `Zoom` (`Size` in the cave view, which has one zoom), `Shape`, and `Corner`, whose picture shows the corner.
   * **Gear & Tools:** `Dump Chests`, `Health bars`, `Area tools`, `Controls & HUD` (`Pin Menu` when you have the item), `Presets`, `More`; in the grid `Auto tool`, `Refill`, `Trees`, `Veins`.
   * **World & Cheats:** `Go to Zoo`/`Leave Zoo`, `Zoo Map` (`Bosses` while the first wheel has the map, or where you cannot use it), `Go to Mars`/`Come Home`, `Babel Menu`, `Anthills`, `More`; in the grid `Spawn`, `Events`, `Items`, `Religion`.
   * `QoL_BP/make_wheel.py` holds its measures and draws its keys. With the Pack Menu in Slot 9 **or** Slot 9 empty, a square button at the top opens it too (returning to your previous slot). Full Map also has its own top-right `×` close button (`24×24`), closing regardless of what sits in Slot 9.
-* **Buttons on the screen (2.86.1, the compass untested on a phone):** the square one beside the phone's own opens the wheel; the compass opens the Map page. Each needs its hotbar slot empty: the ninth for the wheel, the eighth for the compass; with something in the eighth, the compass opens the wheel. `/qol:diag`, first QR, counts the presses that arrive.
+* **Buttons on the screen (2.86.1, the compass untested on a phone):** the square one beside the phone's own opens the wheel; the compass opens the Map page. Each needs its hotbar slot empty: the ninth for the wheel, the eighth for the compass; with something in the eighth, the compass opens the wheel. Under the compass the map has two of its own (untested on a phone): zoom, with its steps lit, and hide, which leaves one button in the corner to bring the map back. They use slots 7 and 6, only while those are empty. `/qol:diag`, first QR, counts the presses that arrive.
 * **Wheel for your mounts:** tap a tamed one with the Pack Menu in hand, or crouch and tap with the reins or a whistle: `Following`/`Waiting`, `Call`, `Pin` and `Guide` in the grid, so they never move, and `Ability` on top when the animal has one.
-* **Plate at the top:** name and health of what you look at, on its own actionbar factory host. It hides while an event banner or Full Map is up.
+* **Plate at the top:** name and health of what you look at, on its own actionbar factory host. It hides while an event banner or Full Map is up. A boss with its own bar at the top gets no second one from us, neither here nor over its head, and nor does the animal you are riding.
 * **Diagnostics (`/qol:diag`):** built for Android screenshots and recordings — scannable QR codes (Pack 1/2, 2/2 and Zoo), an opt-in 2-line Live HUD strip, 1-tap Record Bug Clip, and high-contrast 2-page Screenshot Cards (PC text copy is last). It also times the script loops of the pack: average, p95 and worst tick, how fast the world really runs (20 is full speed), animals loaded and the five dearest parts. The **Performance** page gathers all of it with what the game tells about your device, and starts the performance test in the test hall.
 * To turn off, in Settings, Controls & HUD: the small button, the map button, the Pack Menu item, the idiot meter, the event countdown, the plate, the wheel by crouching with any item, and the look + sneak gestures. The new look of the menus has no switch.
 
 ### Minimap (2.64.0, untested in game)
 ![surface in 2.5D and 2D, cave view, and the cut from the side; a made-up place, the pack's own map tiles](images/f_minimap.webp)
 
-* **Surface, two engines, swapped with one tap:** 2.5D Diorama (heights, shadows, waterfalls; at zoom 1x and 2x) and Rei 2D (from straight above). At 3x, 4x and in the Nether it is always Rei 2D.
+* **Surface, two engines, swapped with one tap:** 2.5D Diorama (heights, shadows, waterfalls; at the zooms Close and Near) and Rei 2D (from straight above). Farther out and in the Nether it is always Rei 2D.
 * **Cave view (scanner):** a cut through the ground at your height: light is floor, dark is rock, red hatching is a drop; ores, hazards, a metal detector. The signs are in Map > Cave View Legend; crouch for a cut seen from the side (off since 2.66.0, in Cave View Settings). Auto mode ignores the narrow quartz cross-ribs over the zoo hub.
-* Round, hexagonal or square; white, brass, cyan or no border; compass; zoom 1x to 4x; open-center crosshair reticle (`§a§g`). The full-screen map shows 81 x 61 blocks at 1x, clears the top menu button, and closes in 1 action (top-right `×` button, Full Map dock button, Compass, look up + sneak, or taking damage).
+* Round, hexagonal or square; white, brass, cyan or no border; compass; five zooms: Close, Near, Middle, Wide and Far (1, 2, 3, 4 and 8 blocks to a point; Far shows 296 blocks on the small minimap and 648 on the full map); open-center crosshair reticle (`§a§g`). The map remembers the land you have been near until the world is closed, so the wide zooms show the way you came; land nobody has seen stays blank. The full-screen map can be dragged with a finger to look elsewhere while you stand still: a cross marks the middle, the line below says how far that is from you, and the target button brings it back to you. It shows 81 x 61 blocks at Close, clears the top menu button, and closes in 1 action (top-right `×` button, Full Map dock button, Compass, look up + sneak, or taking damage).
 
 ### Quality of life
 ![what it does for you](images/f_life.webp)

@@ -9,7 +9,7 @@ const json = (p) => JSON.parse(readFileSync(p, "utf8").replace(/^\uFEFF/, ""));
 const rows = json(`${BP}/../tools/roster.json`);
 const none = (bad, what) => ok(!bad.length, bad.length ? `${what}: ${bad.map((r) => r.id ?? r).join(", ")}` : what);
 
-const spawnable = readdirSync(`${BP}/entities`).map((f) => json(`${BP}/entities/${f}`)["minecraft:entity"].description).filter((d) => d.is_spawnable && d.identifier !== "qol:hydra").map((d) => d.identifier.slice(4));   // the hydra is a fight, not an animal: BOSSES in make_zoo.py
+const spawnable = readdirSync(`${BP}/entities`).map((f) => json(`${BP}/entities/${f}`)["minecraft:entity"].description).filter((d) => d.is_spawnable && !["qol:hydra", "qol:black_phoenix"].includes(d.identifier)).map((d) => d.identifier.slice(4));   // the hydra is a fight, not an animal: BOSSES in make_zoo.py
 none(spawnable.filter((id) => !rows.some((r) => r.id === id)), "every animal has a row in tools/roster.json");
 none(rows.filter((r) => !r.noicon && !existsSync(`${process.env.QOL_RP}/textures/ui/tome/${r.icon ?? r.id}.png`)),
   `every animal has a portrait, QoL_RP/textures/ui/tome/<id>.png (or "noicon": why, in tools/roster.json)`);

@@ -78,7 +78,12 @@ cubes, W, Hh = SHEETS["cat"].cubes(); geo("geometry.qol_cat_shot", [{"name": "ca
 wire = lambda n: f"q.cooldown_time_remaining('qol_{n}')"
 COOLS = 0.6                                                             # as in lasergun.js
 CHAINSWORDS = ("gilgamesh_chainsword", "chainsword_eyed", "chainsword_glimmer", "chainsword_breaking", "chainsword_awake"); TAILS = ("", "_eyed", "_glimmer", "_breaking", "_awake")
-EDGES = [", ".join(f"'minecraft:{t}_{w}'" for w in ("sword", "axe", "spear")) + (", 'minecraft:trident'" if t == "diamond" else ", 'minecraft:mace'" if t == "netherite" else "") for t in ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")] + [f"'qol:{n}'" for n in CHAINSWORDS]      # guns2.BLADES are 1 to 7, the chainswords 8 to 12
+FIXED = 12          # the signs of gun_melee.js: what may lie in the off hand and says which blade is under the barrel. guns2.BLADES are 1 to 7, the chainswords 8 to 12
+EDGES = [f"'qol:fixed_{i + 1}'" + (", " + x if x else "") for i, x in enumerate([", ".join(f"'minecraft:{t}_{w}'" for w in ("sword", "axe", "spear")) + (", 'minecraft:trident'" if t == "diamond" else ", 'minecraft:mace', 'qol:tantalum_sword', 'qol:tantalum_axe'" if t == "netherite" else "") for t in ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")] + [f"'qol:{n}'" for n in CHAINSWORDS])]
+for i in range(FIXED):
+    item(f"fixed_{i + 1}", None, {"minecraft:icon": {"textures": {"default": "qol_" + ("tantalum_sword" if i < 7 else "chainsword" if i == 7 else CHAINSWORDS[i - 7])}}, "minecraft:display_name": {"value": "Bayonet"}, "minecraft:max_stack_size": 1, "minecraft:allow_off_hand": True}, "none")
+    wj(f"{RP}/attachables/qol_fixed_{i + 1}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": f"qol:fixed_{i + 1}", "materials": {"default": "entity_alphatest"}, "textures": {"default": "textures/items/qol_tantalum_sword"}, "geometry": {"default": "geometry.qol_nothing"}, "render_controllers": ["controller.render.qol_laser_gun"]}}})
+geo("geometry.qol_nothing", [{"name": "nothing", "pivot": [0, 0, 0]}], 16, 16)          # in the off hand it is not seen: the gun shows the blade
 def senses(kind, m):
     """what the model knows each frame. v.q runs from 1 to 0 in half a second after each round, v.k is the kick made of it (it swings a little past its rest), v.hs heat, v.rs too hot, v.a the ability is ready, v.c the charge.
     2.99.0: NOTHING here remembers the frame before. If the game forgets a variable, or does not know a query (then it reads 0), the gun lies still in the hand: it can never again be stuck out of sight"""

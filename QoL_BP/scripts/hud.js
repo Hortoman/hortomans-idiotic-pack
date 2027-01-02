@@ -1,6 +1,6 @@
 import { advancePlane, planeBusy } from "./map_work.js";
 import { getCfg } from "./config.js";
-import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
+import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, rememberLand, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
 import { resolveSurfaceEngine } from "./map_engines.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
 import { stepDungeon, dungeonStale, renderDungeon, dungeonForget } from "./dungeon_map.js";
@@ -18,8 +18,9 @@ import { splats } from "./stink.js";
 import { gloomSign } from "./gloom.js";
 import { meterBar, idiotDirty, idiotFx, idiotFxLevel, idiotMsgActive } from "./idiot.js";
 import { isZooBuilding } from "./zoo.js";
-import { buttonCodes, buttonsForget } from "./hud_buttons.js";
+import { buttonCodes, buttonsForget, codeToken } from "./hud_buttons.js";
 import { formForget } from "./forms.js";
+import { panTick, panOf, panForget } from "./map_pan.js";
 
 // Hoisted with var so pack_diag.js can register safely even if zoo.js evaluates it before hud.js finishes.
 var diagHudLine, diagHudForget;
@@ -47,6 +48,7 @@ export function registerDiagHud(lineFn, forgetFn) {
 const JADE_MARK = "\u00a7q\u00a7j\u00a7r"; // zero-width; hud_screen.json moves lines that start with it to the top-center pill
 const JADE_CLEAR = "\u00a7q\u00a7j\u00a7j"; // non-empty zero-width clear so Android spawns/replaces the factory cleanly; begins like the mark, so that one question hides both below
 const ARROW_CODES = "0123456789abcdefg";
+const CROSS_ARROW = 16;                 // the crosshair: the middle of the picture is not the player
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
 const HUGE = { cols: 81, rows: 61, giant: true };
 
@@ -70,6 +72,7 @@ const handLast = new Map(), faceLast = new Map(), splatLast = new Map();
 const lastDiag = new Map();
 const lastMode = new Map();
 const shown = new Set();
+const panDue = new Set(), awayLast = new Map();   // the map was moved and is not drawn yet; whether it lay over the player when drawn
 const menuOpen = new Set();
 const crouch = new Map();
 const pings = new Map();
@@ -125,7 +128,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     `${sh >= 0 ? `\u00a7r\u00a7e\u00a7${sh}` : ""}` +
     `${bz >= 0 ? `\u00a7r\u00a7b\u00a7${bz}` : ""}` +
     `${plate ? `\u00a7r\u00a7h\u00a7${plate}` : ""}` +
-    [...hb].map((c) => `\u00a7r\u00a7d\u00a7${c}`).join("");
+    [...hb].map(codeToken).join("");
   const prev = lastTitle.get(id);
   // Compare the wire payload, not just the grid: all animation tokens live
   // in the subtitle. Short-lived blanks must never suppress a normal title.
@@ -135,7 +138,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   lastTitle.set(id, { text, bar, subtitle, tick, persistent: opts === TITLE_OPTS });
   lastDiag.set(id, {
     prefix: text.slice(0, 9),
-    projection: text === "qolmapOFF" && !menuOpen.has(id) ? "Off" : projection,
+    projection: text.startsWith("qolmapOFF") && !menuOpen.has(id) ? "Off" : projection,
     titleLen: text.length,
     barLen: bar.length,
     arrow: arrowLast.get(id) ?? -1,
@@ -188,7 +191,7 @@ export function hudForget(id) {
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id); jadeLast.delete(id); costs.delete(id); perfWin.delete(id);
-  mobsForget(id); dungeonForget(id); buttonsForget(id); formForget(id);
+  mobsForget(id); panForget(id); panDue.delete(id); awayLast.delete(id); dungeonForget(id); buttonsForget(id); formForget(id);
   diagHudForget?.(id);
 }
 
@@ -208,7 +211,7 @@ function clearMapTokens(id) {
 function pointerTokenIdx(cfg, isSlice, curArrow) {
   if (isSlice) return -1;
   const m = cfg.mapPointer ?? 2;
-  return m >= 2 ? curArrow : m === 1 ? 16 : -1;
+  return m >= 2 || curArrow === CROSS_ARROW ? curArrow : m === 1 ? 16 : -1;
 }
 
 function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
@@ -317,6 +320,8 @@ export function hudTick(player, tick, roster) {
   const id = player.id;
   const effect = effectStep(player, tick);
   drawTick(player, tick, roster);
+  const cfg = getCfg(player);
+  if ((cfg.minimap || cfg.giantMap) && !menuOpen.has(id)) { try { rememberLand(player, cfg); } catch (e) { warnOnce("map-memory", e); } }
   // Only the last title of a tick is ever shown, so an effect rides on the map's own title and pays for one only without it.
   if (effect && lastTitle.get(id)?.tick !== tick) {
     try {
@@ -360,6 +365,11 @@ function drawTick(player, tick, roster) {
   try { dun = stepDungeon(player, tick); } catch (e) { warnOnce("dungeon-step", e); }
   const auto = (cfg.mapView ?? 0) === 0, planned = !!dun?.on && auto && !(giant && !isSlice && cfg.giantLayer != null);
   const mode = planned ? (isSlice ? "dungeon-cut" : "dungeon") : isSlice ? "slice" : "flat";
+  const surface = (giant || !!cfg.minimap) && mode === "flat" && (giant && cfg.giantLayer != null ? cfg.giantLayer === "surface" : pickView(player, cfg) !== "sonar");
+  // Dragging moves the Full Map where it shows the surface from above; a storey, a layer and the cave view stay over the player.
+  let panned = false;
+  if (!menuOpen.has(id)) try { panned = panTick(player, cfg, HUGE, giant, surface && cfg.mapDrag !== false); } catch (e) { warnOnce("map-pan", e); }
+  const away = giant && !!panOf(id);
   const still = isSlice || (planned && giant);   // the player is not in the middle of the picture, or it does not turn with them
   const view = giant ? HUGE : miniView(cfg);
   const out = player.onScreenDisplay;
@@ -388,7 +398,7 @@ function drawTick(player, tick, roster) {
         out.setActionBar(payload);
         jadeLast.set(id, { text: payload, tick });
       }
-    } else if (prev?.text?.startsWith(JADE_MARK)) {
+    } else if (prev) {
       out.setActionBar(JADE_CLEAR);
       jadeLast.delete(id);
     }
@@ -400,7 +410,7 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !isSlice && !giant && cfg.mapCompass !== false });
+  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !isSlice && !giant && cfg.mapCompass !== false, zoomable: surface, away });
   const buttonsChanged = (hudBtnLast.get(id) ?? "") !== wantHudBtn;
   hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;
@@ -411,7 +421,7 @@ function drawTick(player, tick, roster) {
     const bar = composeBar("", player, tick, "TR", "0");
     if (bar || wantHudBtn) {
       shown.add(id);
-      try { send(out, id, tick, "qolmapOFF", TITLE_OPTS, bar); } catch {}
+      try { send(out, id, tick, `qolmapOFF${/[EFG]/.test(wantHudBtn) ? CORNERS[cfg.mapCorner ?? 1] ?? "TR" : ""}`, TITLE_OPTS, bar); } catch {}
     } else if (shown.delete(id)) {
       blank(out, tick, id);
     }
@@ -426,7 +436,7 @@ function drawTick(player, tick, roster) {
   const dimId = player.dimension?.id ?? "";
   const lp = lastPos.get(id);
   const moved = !lp || lp.x !== px || lp.z !== pz || lp.dim !== dimId || Math.abs(lp.y - py) >= 2;
-  const curArrow = arrowIndex(player);
+  const curArrow = away ? CROSS_ARROW : arrowIndex(player);
   const prevGrid = lastGridTick.get(id) ?? -999;
   const prevRot = lastRotTick.get(id) ?? -999;
   const activeShapeIdx = isSlice || giant ? 2 : (cfg.mapShape ?? 0);
@@ -441,11 +451,12 @@ function drawTick(player, tick, roster) {
   const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;
   const turned = wantArrow !== (arrowLast.get(id) ?? -1) || wantCompass !== (compassLast.get(id) ?? -1);
 
+  if (panned) panDue.add(id);
   const modeChanged = lastMode.get(id) !== mode;
   const dirtyIdiot = idiotDirty(id);
   const rotationDue = !still && turned && tick - prevRot >= 2;
-  const needFull = modeChanged || visualChanged ||
-    ((moved || (planned && dungeonStale(player, giant && !isSlice))) && tick - prevGrid >= pace(id)) ||
+  const needFull = modeChanged || visualChanged || awayLast.get(id) !== away ||
+    ((moved || panned || panDue.has(id) || (planned && dungeonStale(player, giant && !isSlice))) && tick - prevGrid >= pace(id)) ||
     (!rotationDue && ((planeBusy(id) && tick - prevGrid >= 4) ||
       tick - prevGrid >= (giant ? 30 : 15)));
 
@@ -472,6 +483,7 @@ function drawTick(player, tick, roster) {
   }
 
   lastMode.set(id, mode);
+  panDue.delete(id); awayLast.set(id, away);
   shown.add(id);
   const began = Date.now();
   try {

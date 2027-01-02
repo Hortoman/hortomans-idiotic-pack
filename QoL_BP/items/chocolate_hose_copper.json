@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "Copper Chocolate Hose\n\n\u00a7r\u00a79+3 Attack Damage per bullet\n\u00a7r\u00a77Bursts of 2, loaded with poop\n\u00a7r\u00a76Flush\u00a77 | Conducting\u00a7r"
+        "value": "Copper Chocolate Hose\n\n\u00a7r\u00a79+2 Attack Damage per bullet\n\u00a7r\u00a77Bursts of 2, loaded with poop\n\u00a7r\u00a76Flush\u00a77 | Conducting\u00a7r"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,

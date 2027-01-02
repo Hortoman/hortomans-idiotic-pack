@@ -9,6 +9,9 @@ import { tileFor, RADAR } from "./map_atlas.js";
 import { samplePlane, planeReader, resetPlanes, forgetPlane, invalidatePlanes } from "./map_work.js";
 import { tileCell, liftAt, lookOf, overlay, setCell } from "./map_relief.js";
 import { resolveSurfaceEngine, paintSurface } from "./map_engines.js";
+import { strideOf, zoomOf, zoomLevel } from "./map_zoom.js";
+import { panOf } from "./map_pan.js";
+import { recall, recallFar, surveyLand, memoryRevision, memoryForget, touchLand, forgetLand } from "./map_memory.js";
 
 // True-color 10x16 Rei-style tile glyphs in QoL_RP/font/glyph_E2.png (U+E200..U+E2FF).
 export const PX = tileFor("stone", 1);
@@ -233,6 +236,7 @@ const CACHE_CAP = 20000;
 const CACHE_EVICT = 2000;
 const CACHE_TTL = 600;
 const GATE_TICKS = 12;
+const SURVEY = 32, SURVEY_WIDE = 480;          // reads a tick for the map's memory, close and wide zooms
 
 // Per dimension: columns by numeric key, and chunks that were not loaded a moment ago. Records are immutable and shared.
 const surfaces = new Map();
@@ -257,17 +261,25 @@ function evict() {
   }
 }
 
+// A question about land that is not loaded is refused and costs about seventy good ones, so the chunk is asked for first.
+// gate: chunk -> the tick until which the answer holds, negative for "loaded".
+function chunkOpen(store, rd, x, z) {
+  const chunk = columnKey(x >> 4, z >> 4), tick = system.currentTick, gate = store.gate, until = gate.get(chunk);
+  if (until !== undefined && Math.abs(until) > tick) return until < 0;
+  let open = true;
+  try { open = rd.dim.isChunkLoaded?.({ x, y: Math.max(rd.min, Math.min(rd.max - 1, 64)), z }) ?? true; } catch { open = false; }
+  if (gate.size > 4096) gate.clear();
+  gate.set(chunk, open ? -(tick + GATE_TICKS) : tick + GATE_TICKS);
+  return open;
+}
+
 function probeSurface(store, rd, x, z) {
   const chunk = columnKey(x >> 4, z >> 4), tick = system.currentTick;
-  const gate = store.gate;
-  if (gate.size && gate.get(chunk) > tick) return null;
+  if (!chunkOpen(store, rd, x, z)) return null;
   let value = null;
   // Loading is per chunk: after one refusal, do not make the engine throw for its other 255 columns.
   try { value = surface(rd, x, z); }
-  catch {
-    if (gate.size > 512) gate.clear();
-    gate.set(chunk, tick + GATE_TICKS);
-  }
+  catch { store.gate.set(chunk, tick + GATE_TICKS); }
   const key = columnKey(x, z), cells = store.cells;
   // Re-insert so eviction follows the last reading, not the first.
   dropColumn(cells, key);
@@ -290,6 +302,7 @@ function invalidateColumn(dimId, x, z) {
       invalidatePlanes(dimId, x + dx, z + dz);
     }
   }
+  touchLand(dimId, x, z);
   for (const st of ugState.values()) if (st.dim === dimId && st.px === x && st.pz === z) st.at = -COVER_TICKS;
 }
 
@@ -314,6 +327,7 @@ export function mapClearCache() {
   surfaces.clear();
   cached = 0;
   revision++;
+  forgetLand();
   resetPlanes();
 }
 
@@ -398,7 +412,7 @@ export function pickView(player, cfg) {
   return isUnderground(player) ? "sonar" : "over";
 }
 
-export function mapForget(id) { ugState.delete(id); forgetPlane(id); }
+export function mapForget(id) { ugState.delete(id); forgetPlane(id); memoryForget(id); }
 
 export function facing(player) {
   try {
@@ -565,7 +579,18 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "ci
   if (reserved && Math.hypot(c - half, r - halfRows) < reserved.radius) return;
   setCell(grid, r, c, tileCell(ch));
   reserved?.cells.push(r * grid[0].length + c);
+  // One point is lost among the others: a pin stands in a white cross, and the player, on a map that was moved, is a cross of his own sign.
+  for (const [a, b] of CROSS) {
+    const rr = r + b, cc = c + a;
+    if (rr < 0 || cc < 0 || rr > maxR || cc > maxC || !insideShape(cc - half, rr - halfRows, half, halfRows, shape)) continue;
+    const at = rr * grid[0].length + cc;
+    if (reserved?.cells.includes(at)) continue;
+    setCell(grid, rr, cc, ch === RADAR.player ? tileCell(ch) : PIN_ARM);
+  }
 }
+
+const CROSS = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+const PIN_ARM = tileCell(tileFor("snow", 0));
 
 export function frame(header, grid, footer) {
   return `${header ? `${header}\n` : ""}${gridToText(grid)}${footer ? `\n${footer}` : ""}`;
@@ -622,20 +647,23 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "sq
   const engineId = req === "relief" && z <= 2 && !nether ? "relief" : "rei2d";
   const kind = nether ? "floor:" + py : "surface:" + z;
   const store = surfaceOf(dimId);
-  const wide = z > 1 && !nether;
-  const job = samplePlane(id, dim, `${kind}/${shape}/${cols}/${rows}/${px}/${pz}`, () => {
+  const far = z > 4 && !nether;            // drawn from the map's memory alone: it asks the world nothing
+  const wide = z > 1 && !nether && !far;
+  const job = samplePlane(id, dim, `${kind}/${z}/${shape}/${cols}/${rows}/${px}/${pz}`, () => {
     const fhc = (cols - 1) / 2, fhr = (rows - 1) / 2;
     return {
       kind, cols, rows, shape, stride: z, x0: px - hc * z, z0: pz - hr * z,
-      ttl: nether ? 60 : CACHE_TTL, refresh: 40,
+      ttl: nether ? 60 : far ? 200 : CACHE_TTL, refresh: far ? 20 : 40,
       skip: shape === "square" ? null : (c, r) => !insideShape(c - fhc, r - fhr, fhc, fhr, shape),
-      same: sameSurface,
-      lookup: nether ? null : (x, wz) => store.cells.get(columnKey(x, wz)),
-      read: nether ? (rd, x, wz) => floorAt(rd, x, py, wz) : (rd, x, wz) => probeSurface(store, rd, x, wz),
+      same: sameSurface, fromMemory: far,
+      lookup: nether || far ? null : (x, wz) => store.cells.get(columnKey(x, wz)),
+      read: nether ? (rd, x, wz) => (chunkOpen(store, rd, x, wz) ? floorAt(rd, x, py, wz) : null) :
+        far ? (rd, x, wz) => { rd.left--; return recallFar(dimId, x, wz); } :
+          (rd, x, wz) => probeSurface(store, rd, x, wz) ?? recall(dimId, x, wz),
       // One staggered secondary probe per wide cell, after the base image.
       // Read through the canonical cache; never bake a stride-specific choice into it.
       detail: wide ? (rd, s, x, wz) => {
-        if (!s || x === px && wz === pz) return;
+        if (!s || s.mem || x === px && wz === pz) return;
         const d = 1 + Math.abs((x + wz) / z | 0) % (z - 1);
         const off = d > z / 2 ? d - z : d;
         const known = store.cells.get(columnKey(x + off, wz + off));
@@ -645,7 +673,7 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "sq
   });
   // Wide cells consult neighboring cache entries that can change independently of this job.
   const base = job.base;
-  if (base && base.engine === engineId && (!wide || base.revision === revision)) return base;
+  if (base && base.engine === engineId && (!wide || base.revision === revision && (z < 3 || base.seen === memoryRevision()))) return base;
   const samples = wide ? job.values.map((s, i) => {
     if (!s || s.look.keep) return s;
     const c = i % cols, r = (i - c) / cols;
@@ -657,15 +685,15 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "sq
       if (!a || system.currentTick - a.tick >= CACHE_TTL) continue;
       if (a.mat === "path" || s.water && a.mat.startsWith("wood") || !s.water && a.water) return a;
     }
-    return s;
+    // The game's own question for the top block passes through leaves: at the wide zooms a wood would look like a meadow.
+    return z > 2 && !s.water && recall(dimId, x, wz)?.tree || s;
   }) : job.values;
   const { grid, lifts } = paintSurface(engineId, samples, { zoom: z, cols, dimId });
-  return job.base = { engine: engineId, revision, lifts, grid: maskShape(grid, shape), text: [] };
+  return job.base = { engine: engineId, revision, seen: memoryRevision(), lifts, grid: maskShape(grid, shape), text: [] };
 }
 
 export function terrainGrid(dim, py, cols, rows, px, pz, zoom = 1, raised = false) {
-  const z = Math.max(1, Math.min(4, Math.round(Number(zoom) || 1)));
-  return overlay(terrainFrame(dim, py, cols, rows, px, pz, z, raised, dim).grid, []);
+  return overlay(terrainFrame(dim, py, cols, rows, px, pz, strideOf({ mapZoom: zoom }), raised, dim).grid, []);
 }
 
 function dimLabel(dimId) {
@@ -721,10 +749,13 @@ function dyTag(targetY, py) {
 export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null, others) {
   const at = player.location;
   const px = Math.floor(at.x), py = Math.floor(at.y), pz = Math.floor(at.z);
-  const zoom = /Cave View|Storey|Ping|Layer|Slice/.test(modeLabel) ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
-  const lines = [];
-  if (cfg?.mapCoords !== false) {
-    lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${zoom > 1 ? `  §b${zoom}x` : ""}`);
+  const zoomable = !/Cave View|Storey|Ping|Layer|Slice/.test(modeLabel), zoomed = zoomable && zoomLevel(cfg) > 1;
+  const lines = [], away = cfg?.giantMap && zoomable ? panOf(player.id) : null;
+  if (away) {
+    const ax = Math.floor(away.x), az = Math.floor(away.z), b = bearingText(px, pz, ax, az);
+    lines.push(`§e${b.dist}m ${b.dir} of you  §f${ax}, ${az}  §b${zoomOf(cfg).name} §7${81 * strideOf(cfg)} blocks wide`);
+  } else if (cfg?.mapCoords !== false) {
+    lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${cfg?.giantMap && zoomable ? `  §b${zoomOf(cfg).name} §7${81 * strideOf(cfg)} blocks wide` : zoomed ? `  §b${zoomOf(cfg).name}` : ""}`);
   }
   if (cfg?.mapContext !== false) {
     const parts = [modeLabel || dimLabel(player.dimension?.id)];
@@ -800,6 +831,8 @@ function snap(pos, zoom) {
   return Math.floor((Math.floor(pos) + (zoom - 1) / 2) / zoom) * zoom;
 }
 
+const onPicture = (at, px, pz, hc, hr, zoom) => Math.abs(at.x - px) <= hc * zoom && Math.abs(at.z - pz) <= hr * zoom;
+
 /** The cells the arrow in the middle covers, and those a pin has taken. */
 export const underPointer = (cfg) => ({ cells: [], radius: (cfg.mapPointer ?? 2) >= 2 ? 2.6 : cfg.mapPointer === 1 ? 1 : 0 });
 
@@ -809,16 +842,17 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
   const py = Math.floor(at.y);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const zoom = Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
-  const px = snap(at.x, zoom), pz = snap(at.z, zoom);
+  const zoom = strideOf(cfg), moved = view?.giant ? panOf(player.id) : null;
+  const px = snap(moved?.x ?? at.x, zoom), pz = snap(moved?.z ?? at.z, zoom);
   const activeShape = view?.giant ? "square" : resolveShape(shape);
 
   const engine = resolveSurfaceEngine(cfg, dim.id);
   const { grid: picture, text, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, engine.id, player.id, activeShape);
   const grid = overlay(picture, text);
-  const reserved = underPointer(cfg);
+  const reserved = underPointer(moved ? { mapPointer: 1 } : cfg);
   drawWaypoints(grid, player, cfg, hc, hr, activeShape, zoom, lifts, reserved, px, pz);
-  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
+  if (moved) putMarker(grid, hc, hr, px, pz, at.x, at.z, onPicture(at, px, pz, hc, hr, zoom) ? RADAR.player : RADAR.player_edge, true, activeShape, zoom, lifts, reserved);
+  else stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
 
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
   const mobs = entityStyle > 0 || needCount
@@ -838,15 +872,35 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
       style: entityStyle,
       use2x2: cols >= 45 && rows >= 45,
       shape: activeShape,
-      edgeTrack: cfg.mapEdgeTrack !== false,
+      edgeTrack: !moved && cfg.mapEdgeTrack !== false,
       reserved: reserved.cells,
-      pointer: cfg.mapPointer ?? 2,
+      pointer: moved ? 1 : cfg.mapPointer ?? 2,
     });
   }
 
   maskShape(grid, activeShape);
 
   return { gridText: gridToText(grid), hostiles, modeLabel: isZoo(dim.id) ? `§e${placeName(at.x, at.y, at.z, dim.id)}` : dimLabel(dim.id) + " " + engine.badge, projection: engine.projection, engine: engine.id, detector: null };
+}
+
+const TREETOP = 5;                     // over the ground: in the leaves of every common tree
+// One note for the map's memory: the ground, and whether a tree stands over it.
+function lookAt(store, rd, x, z) {
+  try {
+    const old = store.cells.get(columnKey(x, z)), s = old && system.currentTick - old.tick < CACHE_TTL ? old : surface(rd, x, z);
+    if (!s) return null;
+    if (s.water || s.look.leaves || s.look.lava) return { s, leaf: s.look.leaves ? s.mat : undefined };
+    if (s.y + TREETOP < rd.max) { const k = readKind(rd, x, s.y + TREETOP, z); if (k.leaves) return { s, leaf: k.mat }; }
+    return { s };
+  } catch { return null; }
+}
+/** Once a tick while a map is on the screen, after it is drawn: the land round the player goes into the memory, with reads the picture did not need. */
+export function rememberLand(player, cfg) {
+  const dim = player.dimension;
+  if (dim.id === "minecraft:nether") return;            // a roof over everything: from above there is nothing to see
+  const rd = planeReader(player.id, dim), store = surfaceOf(dim.id), { x, z } = player.location;
+  const reads = Math.min(strideOf(cfg) > 2 ? SURVEY_WIDE : SURVEY, rd.left - 64);
+  if (reads > 0) surveyLand(player.id, dim.id, x, z, rd, reads, (r, a, b) => lookAt(store, r, a, b), (a, b) => chunkOpen(store, rd, a, b));
 }
 
 export function renderTerrain(player, cfg, view) {

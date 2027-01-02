@@ -11,10 +11,13 @@ const BP = process.env.QOL_BP;
 const RP = process.env.QOL_RP;
 let fails = 0;
 const ok = (c, m) => { if (!c) fails++; console.log((c ? "ok   " : "FAIL ") + m); };
+// The land round a player is already in the map's memory: what is counted after this is what the picture itself asks.
+const knownLand = (id, dimId) => { for (let i = 0; i < 80; i++) MM.surveyLand(id, dimId, 0, 0, { left: 1e6 }, 1e6, () => ({ s: { mat: "grass", y: 63 } }), () => true); };
 
 const M = await import("./scripts/map.js");
 const MA = await import("./scripts/map_atlas.js");
 const MR = await import("./scripts/map_relief.js");
+const MM = await import("./scripts/map_memory.js");
 const ME = await import("./scripts/map_engines.js");
 const MB = await import("./scripts/mobs.js");
 const SN = await import("./scripts/sonar.js");
@@ -483,6 +486,7 @@ HUD.hudTick(sqProbe, ++system.currentTick);
 const sqReads = reads;
 ok(hexReads <= sqReads && hexReads <= 640, `hex shape skips wasted corner reads (hex=${hexReads}, sq=${sqReads})`);
 liveProbe.getRotation = () => ({ y: 90 });
+knownLand(liveProbe.id, cold.id);
 reads = 0;
 system.currentTick += 2;
 HUD.hudTick(liveProbe, system.currentTick);
@@ -569,8 +573,8 @@ ok(M.projectionMode({ mapZoom: 1, mapProjection: 0 }, true, "minecraft:overworld
   "Fullmap honors 2.5D at 1x-2x and falls back to 2D at 3x-4x");
 const fullCfg = { ...cfg, giantMap: true, giantLayer: null, mapView: 1, mapZoom: 4, mapCoords: true, mapContext: true };
 const fullRes = settle(walker.id, () => M.renderMapHud(walker, fullCfg, { cols: 81, rows: 51, giant: true }, "square"));
-ok(fullRes.projection === "2D" && M.contextLines(walker, fullCfg, fullRes.modeLabel, 0).includes("4x"),
-  "Fullmap surface view renders at active 4x zoom and shows 4x in context line");
+ok(fullRes.projection === "2D" && M.contextLines(walker, fullCfg, fullRes.modeLabel, 0).includes("Wide"),
+  "Fullmap surface view renders at the chosen zoom and names it in the context line");
 // 2x relief step=3 lifts a 3-block ridge cleanly by 1 row
 const step3World = new World();
 step3World.id = "test:step3";
@@ -596,6 +600,7 @@ quiet.getEntities = () => { queries++; return []; };
 quiet.getTopmostBlock = () => { blocks++; return { typeId: "minecraft:grass_block", y: 63 }; };
 quiet.getBlock = () => { blocks++; return { typeId: "minecraft:air", isAir: true }; };
 const still = mkPlayer("quiet", quiet, 0, 0);
+knownLand("quiet", quiet.id);
 const quietCfg = CFG.getCfg(still);
 Object.assign(quietCfg, { minimap: true, mapView: 1, mapSize: 0, mapZoom: 1, mapCoords: true,
   mapEntityStyle: 0, mapContext: false, mobHp: 0, idiotMeter: false });
@@ -783,7 +788,7 @@ const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
    nMenu?.title === "§q§6§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Cave View Legend")) &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
-   nMenu?.buttons?.some((b) => b.includes("Zoom: §b1x") && b.includes("2D")) &&
+   nMenu?.buttons?.some((b) => b.includes("Zoom: §bClose") && b.includes("37 blocks across")) &&
    nMenu?.buttons?.some((b) => b.includes("Shape:")) &&
    nMenu?.buttons?.some((b) => b.includes("Border:")),
   "Nether 12-card MAP_PAGE body, Zoom, Shape & Border cards accurately report Rei 2D / 2D fallback");
@@ -798,8 +803,8 @@ MENU.openMapMenu(z3Player);
 await Promise.resolve();
 system.__flush();
 const z3Menu = globalThis.__shown[0];
-ok(z3Menu?.body?.includes("Rei 2D at 3x"),
-  "3x Overworld MAP_PAGE body accurately reports Rei 2D fallback");
+ok(z3Menu?.body?.includes("Rei 2D at Middle"),
+  "Middle zoom: Overworld MAP_PAGE body accurately reports Rei 2D fallback");
 
 // ---------------------------------------------------------------- accuracy against an engine-like getTopmostBlock
 // Measured on Bedrock 1.26.71: skips liquids, leaves, snow layers and carpet, and starts at the second argument.
@@ -962,9 +967,8 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   ok(!hud.qol_jade_pill &&
      hud["qol_jade_pill@hud.hud_actionbar_text"]?.visible?.includes("§q§j§r") &&
      JSON.stringify(hud.qol_jade_area?.bindings).includes("qolmapHRh") &&
-     hud.hud_actionbar_text?.$ahead === "('%.6s' * $atext)" && !hud.hud_actionbar_text.visible.includes("%") &&
-     hud.hud_actionbar_text.visible.includes("(not ($ahead = '§q§j'))") && hud.hud_actionbar_text.visible.includes("(not ($atext = '§q§j§j'))"),
-    "UI Lab: qol_jade_area factory host & hud_actionbar_text §q§j§r / §q§j§j guard wired cleanly");
+     hud.hud_actionbar_text?.visible === "(($atext - '§q§j') = $atext)" && hud.hud_actionbar_text.$atext === "$actionbar_text" && !("$ahead" in hud.hud_actionbar_text),
+    "UI Lab: qol_jade_area factory host & hud_actionbar_text §q§j guard: no format and no 'not' in the line above the hotbar, which failed on a phone");
 
   // server_form.json multi-zone tabs, dock, semantic overlays, anims, wheel & codex
   const hasVarInArray = (node) => {
@@ -1032,7 +1036,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
      qw0.buttons[5] === "§w5§rFull Menu" &&
      new Set(qw0.icons).size === 11 &&
      mw1?.title === "§q§w§r§7Quick Wheel > §fMap Options" && /^§w0§rAuto §aON\n§7Now: (Surface|Cave View)$/.test(mw1.buttons?.[0]) &&
-     mw1.buttons?.[7] === "§w7§rZoom\n§b1x" && mw1.buttons?.[1] === "§w1§rSurface\n§7Always" &&
+     mw1.buttons?.[7] === "§w7§rZoom\n§bClose" && mw1.buttons?.[1] === "§w1§rSurface\n§7Always" &&
      mw1.buttons?.[10] === "§wh§rBack" && mw1.buttons?.[9]?.startsWith("§w9§rCorner\n§b") &&
      mwStay?.title === "§q§w§r§7Quick Wheel > §fMap Options" &&
      qw2?.title === "§q§w§rQuick Wheel",
@@ -1469,10 +1473,10 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
   globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
-  // Matches: hdr, mapProjection, div, hdr, mapEntityStyle, mapEdgeTrack, mapPointer, mapSpawn, deathCoords, deathTrail, div, hdr, mapCoords, mapContext
+  // Matches: hdr, mapProjection, div, hdr, mapEntityStyle, mapEdgeTrack, mapPointer, mapDrag, mapSpawn, deathCoords, deathTrail, div, hdr, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, 1, undefined, undefined, 2, true, 1, true, true, true, undefined, undefined, false, true],
+    formValues: [undefined, 1, undefined, undefined, 2, true, 1, true, true, true, true, undefined, undefined, false, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
