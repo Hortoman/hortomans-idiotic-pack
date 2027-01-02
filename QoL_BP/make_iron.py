@@ -63,7 +63,7 @@ def main():
                     "minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:tags": ["minecraft:is_pickaxe_item_destructible", "minecraft:stone_tier_destructible"], "minecraft:map_color": MAP[age]}
                 if method == "alpha_test": comp["minecraft:light_dampening"] = 0
                 if not waxed and age < 3: comp["qol:rusts"] = {}
-                wj(f"{H}/blocks/{ident}.json", {"format_version": "1.21.100", "minecraft:block": {"description": {"identifier": "qol:" + ident, "menu_category": {"category": "construction"}}, "components": comp}}); names[f"tile.qol:{ident}.name"] = ("Waxed " if waxed else "") + TITLE[age] + title
+                wj(f"{H}/blocks/{ident}.json", {"format_version": "1.26.20", "minecraft:block": {"description": {"identifier": "qol:" + ident, "menu_category": {"category": "construction"}}, "components": comp}}); names[f"tile.qol:{ident}.name"] = ("Waxed " if waxed else "") + TITLE[age] + title
                 if waxed:
                     r = {"format_version": "1.21.60", "minecraft:recipe_shapeless": {"description": {"identifier": f"qol:qol_{ident}"}, "tags": ["crafting_table"], "ingredients": [{"item": "qol:" + ident[6:]}, {"item": "minecraft:honeycomb"}], "result": {"item": "qol:" + ident}, "unlock": {"context": "AlwaysUnlocked"}}}
                     wj(f"{H}/recipes/qol_{ident}.json", r); [wj(f"{H}/recipes/qol_{ident}_{s}.json", v) for s, v in variants(r).items()]

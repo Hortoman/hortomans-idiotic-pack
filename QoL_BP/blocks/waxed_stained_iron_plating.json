@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.100",
+  "format_version": "1.26.20",
   "minecraft:block": {
     "description": {
       "identifier": "qol:waxed_stained_iron_plating",
