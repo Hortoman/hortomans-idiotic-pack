@@ -751,22 +751,59 @@ export const zooForget = (id) => {
 
 /** The room of this dimension whose pedestal has its button here. */
 export const roomAt = (at, dimId) => planIn(dimId)?.rooms.find((e) => e.button.x === at.x && e.button.y === at.y && e.button.z === at.z);
-// ---- a tame one of the animal of a room, where visitors arrive, replacing the last
+// ---- a tame one of the animal of a room, beside whoever asks, replacing the last one they had
+const HIS = "qol_tame_of:";                                                     // + player id. Not "qolzoo_": tend() sweeps every such tag it does not know
+const REACH = 7, AROUND = [];                                                   // steps from the visitor, nearest first
+for (let x = -REACH; x <= REACH; x++) for (let z = -REACH; z <= REACH; z++) if (Math.hypot(x, z) <= REACH) AROUND.push([x, z]);
+AROUND.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+const PARTIAL = /slab|stairs|fence|wall|pane|bars|carpet|button|sign|plate|lantern|torch|chain|candle|door|ladder|rail|leaves|sapling|bush|fern|flower|(short|tall|dry)_grass|mushroom$|lily|cactus|magma|fire|barrier|snow_layer/;
+/** A place beside a visitor for a body this wide and high: loaded, in sight of them, whole blocks under all of it, in no room. Nothing is loaded for it. whistle.js spotFor looks at one column only, too little for the big ones. */
+function beside(p, wide, high, rooms) {
+  const at = (x, y, z) => { try { return p.dimension.getBlock({ x, y, z }); } catch { return undefined; } }, free = (b) => !!b && (b.isAir || /light_block/.test(b.typeId));
+  const firm = (b) => !!b && !free(b) && !b.isLiquid && b.isSolid !== false && !PARTIAL.test(b.typeId);
+  const l = p.location, x0 = Math.floor(l.x), y0 = Math.floor(l.y + 0.01), z0 = Math.floor(l.z), half = wide / 2 + 0.1;
+  for (const [dx, dz] of AROUND) for (const y of [y0, y0 - 1, y0 + 1, y0 - 2]) {
+    const x = x0 + dx + 0.5, z = z0 + dz + 0.5, far = Math.hypot(x - l.x, z - l.z);
+    if (far < half * Math.SQRT2 + 0.5 || !free(at(x, y, z)) || !firm(at(x, y - 1, z))) continue;
+    if (rooms.some((e) => Math.abs(y - e.y) < 5 && x + half > e.x0 && x - half < e.x1 && z + half > e.z0 && z - half < e.z1)) continue;
+    let fits = true;
+    for (let a = Math.floor(x - half); fits && a <= Math.floor(x + half); a++) for (let b = Math.floor(z - half); fits && b <= Math.floor(z + half); b++) { fits = firm(at(a, y - 1, b)); for (let h = 0; fits && h < high; h++) fits = free(at(a, y + h, b)); }
+    for (let t = 0.5; fits && t < far; t += 0.5) fits = free(at(l.x + (x - l.x) * t / far, Math.max(y, y0) + 1, l.z + (z - l.z) * t / far));
+    if (fits) return { x, y, z };
+  }
+}
+/** The last one goes only when the new one is there, alive and tame. True when an animal is on its way. */
 export function tameAt(player, dim, at) {
-  const x = roomAt(at, dim.id), home = isleOf(dim.id)?.arrive;
+  const x = roomAt(at, dim.id);
   if (!x || x.house === "gods") return false;                                        // nothing of that house ever wakes
-  const pick = x.still ? { id: x.members[0].alive, name: plain(x.title) } : x.members.find((m) => !m.stage) ?? x.members[0];
-  try { for (const old of dim.getEntities({ tags: [TAME] })) old.remove(); } catch (e) { warnOnce("zoo-tame-old", e); }
+  const star = x.members.find((m) => !m.stage) ?? x.members[0], pick = x.still ? { id: x.members[0].alive, name: plain(x.title) } : star, body = x.still ? x.members[0] : star;
+  const his = HIS + player.id, mine = () => dim.getEntities({ tags: [his] }), keeps = () => { try { return mine().length ? " Your last one stays." : ""; } catch { return ""; } };
+  const spot = beside(player, body.w ?? 1, body.h ?? 2, planIn(dim.id).rooms);
+  if (!spot) { say(player, `§7No room for ${pick.name} beside you: stand on open ground and ask again.${keeps()}`); return false; }
   let m;
-  try { m = dim.spawnEntity(pick.id, { ...home, z: home.z + 5 }); } catch (e) { say(player, `§cCould not spawn ${pick.name}: ${e?.message ?? e}`); return false; }
-  m.addTag(TAME); m.nameTag = `${pick.name} (yours)`;
-  system.run(() => {
-    try { resize(m, "adult"); } catch {}
-    if (MOUNTS[m.typeId]) return tameMount(m, player);
+  const fail = (e) => { warnOnce("zoo-tame", e); try { m?.remove(); } catch {} say(player, `§c${pick.name} could not come: ${e?.message ?? e}.${keeps()}`); return false; };
+  try { m = dim.spawnEntity(pick.id, spot); m.addTag(TAME); m.nameTag = `${pick.name} (yours)`; } catch (e) { return fail(e); }
+  const there = () => { if (!m.isValid) throw new Error("it was gone at once"); }, mount = !!MOUNTS[pick.id];
+  const wake = (tries) => system.run(() => {
     let tamed = false;
-    try { const t = m.getComponent("minecraft:tameable"); if (t) { t.tame(player); m.triggerEvent("qol:tamed"); tamed = true; } } catch (e) { warnOnce("zoo-tame", e); }
-    if (!tamed) { calm(m); say(player, `§7${pick.name} cannot be tamed: here is a harmless one on the square before the hall.`); }
-    else say(player, `§a${pick.name} is yours, on the square before the hall.`);
+    try {
+      there(); resize(m, "adult");
+      const t = m.getComponent("minecraft:tameable");                                // comes with an event of its own: it may take a tick or two
+      if (mount && !t && tries) return wake(tries - 1);
+      if (mount && !t) throw new Error("it cannot be made tame");
+      if (!mount && t) { t.tame(player); m.triggerEvent("qol:tamed"); tamed = true; }
+      if (!mount && !tamed) calm(m);
+    } catch (e) { return fail(e); }
+    if (mount) tameMount(m, player);
+    system.runTimeout(() => {                                                       // what an event changes in an animal shows some ticks later
+      try {
+        there(); if (mount && !m.getComponent("minecraft:is_tamed")) throw new Error("it did not become tame");
+        const last = mine(); m.addTag(his);
+        for (const old of last) try { old.remove(); } catch (e) { warnOnce("zoo-tame-old", e); }
+      } catch (e) { return fail(e); }
+      if (!mount) say(player, tamed ? `§a${pick.name} is yours, here beside you.` : `§7${pick.name} cannot be tamed: here is a harmless one beside you.`);
+    }, 10);
   });
+  wake(5);
   return true;
 }
