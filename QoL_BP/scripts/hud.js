@@ -2,6 +2,7 @@ import { advancePlane, planeBusy } from "./map_work.js";
 import { getCfg } from "./config.js";
 import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, rememberLand, arrowIndex, shapeName, otherPlayersInDim, surfaceView, FULL } from "./map.js";
 import { resolveSurfaceEngine, sharpFor } from "./map_engines.js";
+import { carding, renderCard, cardForget } from "./map_card.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
 import { stepDungeon, dungeonStale, renderDungeon, dungeonForget } from "./dungeon_map.js";
 import { mobsForget } from "./mobs.js";
@@ -194,7 +195,7 @@ export function getHudDiag(id) {
 export function hudForget(id) {
   handLast.delete(id); faceLast.delete(id); splatLast.delete(id); blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id);
   arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); hudBtnLast.delete(id); engineLast.delete(id);
-  signsLast.delete(id); signsForget(id); waypointsForget(id);
+  signsLast.delete(id); signsForget(id); cardForget(id); waypointsForget(id);
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id); jadeLast.delete(id); costs.delete(id); perfWin.delete(id);
@@ -509,7 +510,8 @@ function drawTick(player, tick, roster) {
     const radar = !isSlice && typeof pin !== "number" && (cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1)) > 0;
     const others = needCount || radar || asksCreatures(cfg) ? otherPlayersInDim(player, roster) : undefined;
     let res;
-    if (planned) res = renderDungeon(player, cfg, view, giant ? "square" : shape, others, needCount, isSlice ? "cut" : giant ? "sheet" : "storey");
+    if (giant && carding(id, tick)) res = renderCard();
+    else if (planned) res = renderDungeon(player, cfg, view, giant ? "square" : shape, others, needCount, isSlice ? "cut" : giant ? "sheet" : "storey");
     else if (isSlice) res = { gridText: renderSlice(player, cfg, view), hostiles: 0, modeLabel: "§6Slice" };
     else if (typeof pin === "number") {
       const grid = renderLayer(player, cfg, pin, view, "Layer", shape);

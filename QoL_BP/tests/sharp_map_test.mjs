@@ -89,4 +89,13 @@ for (const mapProjection of [0, 1]) for (const [size, code] of [..."cmlh"].entri
   const a = last(); c.mapSharp = false; const b = last(); c.mapSharp = true; const d = last();
   ok(/^qolmapTRc~/.test(a) && /^qolmapTRc[^~]/.test(b) && /^qolmapTRc~/.test(d), `the switch acts at once, both ways (${[a, b, d].map((t) => JSON.stringify(t.slice(0, 11)))})`);
   const k = p.sent.length; for (let i = 0; i < 20; i++) { system.currentTick++; HUD.hudTick(p, system.currentTick, [p]); } ok(p.sent.length - k <= 1, `at rest the HUD is sent nothing new (${p.sent.length - k} in 20 ticks)`); }
+
+// ---- the card for a phone: every page, every ink, both engines; then the land again. OUT=/somewhere/card.json draws it with tools/map_look.py
+{ const CARD = await import("./scripts/map_card.js"), p = person(land(), { giantMap: true, giantLayer: "surface", mapSharp: false }), last = () => { for (let i = 0; i < 40; i++) { system.currentTick++; HUD.hudTick(p, system.currentTick, [p]); } return p.sent.at(-1); };
+  const before = last(); CARD.startCard(p.id, system.currentTick); const q = last(), rows = q.t.slice(q.t.indexOf("~") + 1).split("\n"), pages = new Set([...rows.join("")].map((c) => c.charCodeAt(0) >> 8)), signs = signsOn(q.t, q.s);
+  ok(/^qolmapHRh~/.test(q.t) && rows.length === 55 && rows.every((r) => r.length === 89) && pages.size === D.PAGES, `the card shows letters of all ${pages.size} pages in 89 x 55 points`);
+  ok(signs.length === 5 && signs.every((s) => { const c = s.x / 2.25 + 44, r = s.y / 2.25 + 27; return Math.abs(c - Math.round(c)) < 0.08 && read(rows[Math.round(r)][Math.round(c)]).kind === "cross"; }), "five stickers, each on its cross");
+  ok(/Sharp Map Check/.test(q.s) && /2\.5D .*ms/.test(q.s), "and what a picture costs, in a line of text"); ok(CFG.getCfg(p).mapSharp === false, "his setting stays");
+  if (process.env.OUT) (await import("node:fs")).writeFileSync(process.env.OUT, JSON.stringify([{ place: "Card", giant: true, zoom: 1, name: "card", stride: 1, engine: "rei2d", sharp: true, cols: 89, rows: rows.map((r) => [...r].map((c) => c.charCodeAt(0))), signs: signs.map((s) => [s.pic, s.x, s.y, s.layer]) }]));
+  system.currentTick += 1300; const after = last(); ok(/^qolmapHRh[^~]/.test(after.t) && /^qolmapHRh[^~]/.test(before.t), "after a minute his own map is back"); }
 console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);

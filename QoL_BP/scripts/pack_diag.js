@@ -4,6 +4,7 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { getCfg, saveCfg } from "./config.js";
 import { startCheck } from "./map_signs.js";
+import { startCard } from "./map_card.js";
 import { getHudDiag, setMenuOpen, registerDiagHud } from "./hud.js";
 import { pressCounts } from "./hud_buttons.js";
 import { mapCacheSize, projectionMode } from "./map.js";
@@ -385,6 +386,14 @@ function checkSigns(player, onClose) {
   onClose?.();
 }
 
+/** Opens the Full Map with the card of the sharp letters on it (map_card.js). His settings stay as they are. */
+function checkSharp(player, onClose) {
+  const cfg = getCfg(player); cfg.giantMap = true; cfg.giantLayer = "surface"; saveCfg(player);
+  startCard(player.id, system.currentTick);
+  try { player.sendMessage("§eSharp Map Check, one minute. §7Take one screenshot of the Full Map."); } catch {}
+  onClose?.();
+}
+
 export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
   const reopen = () => showPackDiagnostics(player, onBack, runProbeFn, onClose);
   const f = new ActionFormData()
@@ -400,6 +409,7 @@ export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
     .button("§f§lCopy JSON (PC Keyboard Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")
     .button("§f§lPerformance§r\n§7Scripts, device, and the performance test", "textures/ui/menu/probe")
     .button("§f§lMap Signs Check§r\n§7Do the stickers lie where they should? One minute, then one screenshot", "textures/ui/signs/s116")
+    .button("§f§lSharp Map Check§r\n§7Letters, colours and both engines on one card. One screenshot", "textures/ui/menu/map")
     .button("§f§lBack", "textures/ui/menu/back");
 
   showWithRetry(player, f, (res) => {
@@ -423,6 +433,7 @@ export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
     else if (res.selection === 7) openCopyJsonModal(player, reopen);
     else if (res.selection === 8) openPerformance(player, reopen, onClose);
     else if (res.selection === 9) checkSigns(player, onClose);
+    else if (res.selection === 10) checkSharp(player, onClose);
     else onBack?.();
   }, (e) => {
     warnOnce("pack-diag-ui", e);
