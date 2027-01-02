@@ -2,7 +2,7 @@
 description: "Where the boss, mob and texture chats meet: who is on which boss, how discoveries reach the others, tools that exist. Adds to the notes, replaces none"
 type: playbook
 status: active
-updated: "2027-01-01"
+updated: "2027-01-02"
 tags: [building, bosses, mobs, brain]
 ---
 
@@ -26,6 +26,7 @@ Read from the commits of 2026-12-31. It is information, not a lock; state and ne
 | Humbaba, T11 | `tools/humbaba/`, `humbaba*.js` | the fight: `boss_kit.js`, `boss_brain.js`, `tools/boss/`, lab, report card |
 | Nyarlathotep, T36 | `tools/nyarlathotep/` | heads and paint: `clay.py`, `brush.py`; exact turns in `bedrock.py` |
 | Pale hydra, T50 | `tools/hydra/` | baking, cloth that does not clip, meters for cracks, one body for all phases |
+| Ares, T64 | `tools/ares/` | an animal under armour, rust, gaits of heavy animals, falls and false deaths, a bird with two pairs of wings that can be ridden. **That chat retired on 2027-01-02, at his word;** start at [the fight](../../playgrounds/T64-ares/fight.md) |
 
 **"Turbo swarm", my reading:** the chats work at the same time, each on its own boss, and use what the others have found. Working in another boss's folder, or changing a shared tool: small commit, pushed soon, so that the other chat sees it.
 
@@ -48,10 +49,13 @@ For whoever needs one. A boss with its own way keeps it.
 | Does the player see a blow coming? | `tools/nyarlathotep/living/tells.py`: seconds of real warning by outline, and which blows look alike |
 | An economy between a boss and his brood | `QoL_BP/scripts/nyar_blood.js`, with a test that plays it |
 | Music that fits the ticks of a change | `tools/sound/` ([how](music-pipeline.md)); your boss's clips and events: `node tools/sound/game.mjs <boss>` |
+| Rust on iron, by one field that says how far it has gone | `oxide` and `traps` in `tools/ares/naked.py` |
+| A body that falls stiff and goes limp | `tools/ares/fall.py`, outermost points in `points.py` |
+| A hide that tears open along the back | `tools/ares/rip.py` |
 | A sheet | `pack` in `tools/ik/bedrock.py`; `faces` in `hydra/story.py` fills it tighter |
 | Cloth or skin over a body | `field`, `drape` in `hydra/grin.py` |
 | Cracks and clipping | `hydra/poke.py`, `faults` in `hydra/light.py`, `nyarlathotep/living/clash.py` |
 
 ## Found by another chat, for the owner of that boss
 
-- [ ] **Ares** (seen 2027-01-01 on `hold/ares`, 6a41627): the packing of a5b621c lost the last step of `tools/ares/install.py` (everything after `grown()`): `ares_engine` has no property `qol:dress`, no part visibility for the pistons and no `open_` gaits any more, which f32769a still had. In the game both states of the mouth would be drawn at once and the jaw would not hang when he walks. Run that step again. The arena hides the right pistons by itself.
+- [x] **Ares:** the packing had once lost the last step of `tools/ares/install.py` (pistons, hanging jaw). Run again; `qol:dress` and its part visibility are in 2.110.0.

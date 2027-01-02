@@ -11,7 +11,8 @@ import { spotFor } from "./whistle.js";
 import { attack as grabAttack, sting as scorpionSting, SCORPION, AMBLY, URO } from "./scorpion.js";
 import { spray, sprayStep, wildSprayStep } from "./whips.js";
 import { timed } from "./ruler.js";
-import { GIGA, openWings, glideStep, gliding, callOut, mend } from "./gigatitan.js";
+import { GIGA, openWings, glideStep, gliding, callOut, mend, drift } from "./gigatitan.js";
+import { PHOENIX, PHOENIX_REINS, flapKey, gape, snap, bite, aloft, phoenixStep, mendPhoenix } from "./phoenix_ride.js";
 
 export const MEATS = new Set(["beef", "porkchop", "chicken", "mutton", "rabbit"].map((n) => `minecraft:${n}`));
 export const FEEDS = 3, STILL = 0.3, FEED_GAP = 60, FOCUS = 100;
@@ -33,6 +34,9 @@ export const MOUNTS = {
   // wings: the second jump opens them (gigatitan.js); glides: it lets you down softly when you get off in the air
   [GIGA]: { name: "Gigatitan", reach: 4.5, every: 30, damage: 12, food: MEATS, still: false, calms: wearsHead, waitText: "Keep the mantis head on.", lunge: 10, push: 2.2, up: 0.5, wings: true, glides: true,
             hint: "From high ground: jump, then jump again in the air to glide. Look to steer, look down for speed. Attack button: forelegs. Use button (reins): call.", attack: (m, p) => slash(m, p), ability: (m, p) => callOut(m, (t) => note(p, t)) },
+  // flaps: the jump button beats its wings (phoenix_ride.js); reins: its own, for a tap and a long press are two things
+  [PHOENIX]: { name: "Black Phoenix", reach: 4, food: new Set(), still: true, flaps: true, glides: true, reins: PHOENIX_REINS,
+               hint: "Jump: beat the wings, hold to keep beating. Look to steer. Use button (reins): tap to bite, hold to grab. With prey: tap to chew (twice at most), hold to let go.", attack: (m, p) => bite(m, p), ability: () => {} },
   "qol:mosasaur": { name: "mosasaur", reach: 4.5, every: 25, damage: 12, food: FISH_MEAT, still: false, free: true,
                     hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: bite.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
   "qol:elasmosaur": { name: "elasmosaur", reach: 5, every: 25, damage: 7, food: FISH_MEAT, still: false, free: true,
@@ -133,7 +137,7 @@ function onInteract(e) {
   if (MOUNTS[m.typeId].pouch && e.itemStack?.typeId === "minecraft:chest") return;    // the game opens the throat pouch
   const itemId = e.itemStack?.typeId;
   const wantWheel = (itemId === "qol:mod_menu") || (p.isSneaking && (
-    itemId === REINS || itemId === "qol:copper_whistle" || itemId === "qol:gold_whistle" || !!getCfg(p).petWheel
+    itemId === REINS || itemId === PHOENIX_REINS || itemId === "qol:copper_whistle" || itemId === "qol:gold_whistle" || !!getCfg(p).petWheel
   ));
   if (!p.isSneaking && !wantWheel) return;
   e.cancel = true;
@@ -246,8 +250,9 @@ export function boost(m, p) {
 // the mantis: the first jump is the game's own (hold and release, like a horse), the second is this, once per flight
 const jumped = new Set();
 export function onJump(e) {
-  if (String(e.button) !== "Jump" || String(e.newButtonState) !== "Pressed") return;
-  const m = mountOf(e.player);
+  if (String(e.button) !== "Jump") return;
+  const m = mountOf(e.player), down = String(e.newButtonState) === "Pressed";
+  if (!down || MOUNTS[m?.typeId]?.flaps) { if (!down) flapKey(m, e.player, false); else if (tamed(m)) flapKey(m, e.player, true); return; }
   if (MOUNTS[m?.typeId]?.wings) { if (tamed(m) && m.isOnGround === false && !m.isInWater) openWings(m, e.player); return; }
   if (!MOUNTS[m?.typeId]?.jumps || !tamed(m) || m.isOnGround !== false || jumped.has(m.id)) return;
   jumped.add(m.id);
@@ -313,7 +318,7 @@ export function useReins(p) {
   if (def && tamed(m)) def.ability(m, p);
 }
 const bag = (p) => p.getComponent("minecraft:inventory").container;
-const takeReins = (c) => { for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === REINS) c.setItem(i, undefined); };
+const takeReins = (c) => { for (let i = 0; i < c.size; i++) if ([REINS, PHOENIX_REINS].includes(c.getItem(i)?.typeId)) c.setItem(i, undefined); };
 /** reins appear in your hand when you mount and vanish when you get off */
 export function reinsStep() {
   for (const p of world.getAllPlayers()) {
@@ -325,11 +330,11 @@ export function reinsStep() {
         let slot = !c.getItem(was) ? was : -1;
         for (let i = 0; slot < 0 && i < 9; i++) if (!c.getItem(i)) slot = i;
         if (slot >= 0) {
-          const it = new ItemStack(REINS, 1); try { it.lockMode = ItemLockMode.slot; } catch { /* */ }
+          const it = new ItemStack(MOUNTS[m.typeId].reins ?? REINS, 1); try { it.lockMode = ItemLockMode.slot; } catch { /* */ }
           c.setItem(slot, it); p.selectedSlotIndex = slot;
           say(p, `§7${MOUNTS[m.typeId].hint}`);
         } else say(p, "§cNo free hotbar slot for the reins. §7Empty one and mount again to use the lunge or sting.");
-        if (m.typeId === GIGA) mend(m);
+        if (m.typeId === GIGA) mend(m); if (m.typeId === PHOENIX) mendPhoenix(m);
         rides.set(p.id, { mount: m.id, was, glides: !!MOUNTS[m.typeId].glides });
       } else if (!on) {
         if (had || system.currentTick % 100 < 5) takeReins(bag(p));      // 36 slots: on getting off, else now and then for reins left by an older session
@@ -343,7 +348,7 @@ export function reinsStep() {
 export function turnStep() {
   for (const p of world.getAllPlayers()) {
     const m = mountOf(p);
-    if (!MOUNTS[m?.typeId] || MOUNTS[m.typeId].free || gliding(m)) continue;      // the look-to-steer ones turn by themselves
+    if (!MOUNTS[m?.typeId] || MOUNTS[m.typeId].free || gliding(m) || aloft(m)) continue;      // the look-to-steer ones turn by themselves
     try {
       const want = p.getRotation().y, have = m.getRotation().y, d = ((want - have + 540) % 360) - 180;
       if (Math.abs(d) > 8) m.setRotation({ x: 0, y: have + Math.max(-30, Math.min(30, d)) });
@@ -381,8 +386,9 @@ export function initMounts() {
   try { world.afterEvents.playerButtonInput.subscribe((e) => { try { onJump(e); } catch (err) { warnOnce("mount-jump", err); } }); } catch (e) { warnOnce("mount-buttons", e); }
   world.afterEvents.playerSwingStart.subscribe((e) => { try { onSwing(e); } catch (err) { warnOnce("mount-swing", err); } });
   world.afterEvents.itemUse.subscribe((e) => { try { if (e.itemStack?.typeId === REINS) useReins(e.source); } catch (err) { warnOnce("mount-use", err); } });
+  for (const [ev, go] of [["itemStartUse", gape], ["itemStopUse", snap]]) try { world.afterEvents[ev].subscribe((e) => { try { if (e.itemStack?.typeId !== PHOENIX_REINS) return; const m = mountOf(e.source); if (m?.typeId === PHOENIX && tamed(m)) go(m, e.source); } catch (err) { warnOnce("mount-" + ev, err); } }); } catch (e) { warnOnce("mount-" + ev, e); }
   world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("mount-hurt", err); } });
-  system.runInterval(timed("mounts", () => { try { turnStep(); fightStep(); strikeStep(); sprayStep(); climbStep(); landStep(); glideStep(); } catch (e) { warnOnce("mount-ride", e); } }), 1);
+  system.runInterval(timed("mounts", () => { try { turnStep(); fightStep(); strikeStep(); sprayStep(); climbStep(); landStep(); glideStep(); phoenixStep(drift, spare); } catch (e) { warnOnce("mount-ride", e); } }), 1);
   system.runInterval(timed("mounts", () => { try { reinsStep(); wildLungeStep(); wildSprayStep((m) => calm.has(m.id)); } catch (e) { warnOnce("mount-reins", e); } }), 5);
   system.runInterval(timed("mounts", () => { try { feedStep(); } catch (e) { warnOnce("mount-feed", e); } }), 10);
 }

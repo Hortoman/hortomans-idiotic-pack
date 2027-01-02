@@ -2,7 +2,7 @@
 description: "Moves of bosses and imagined bodies: reach, falling apart, weapons that let go, three limbs, carried bodies, tentacles that are no spider"
 type: technique
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-02"
 tags: [building, bosses, animation]
 ---
 
@@ -48,3 +48,15 @@ Seen in our own drawings, not in the game. Code: `arch` in `tools/nyarlathotep/l
 - **The end needs a floor of its own:** every step pushed it 20 units under before the last two bones slid out flat instead.
 - **When it is spent, look where the weak place points.** The first giant fell on its face and hid the mouth the player should hit.
 - **Two drawings at once seem to hang:** each painter takes all cores and they fight. Give each one core (`NUMBA_NUM_THREADS=1`) or draw one after the other.
+
+## An animal under iron, and what came out of it (Ares, 2027-01-01)
+
+Drawings and the page, not the game.
+
+- **Weight is a gait, not a speed.** He became heavy when he took the walk of a rhino, the trot of a hippo and the run of a bull (`gaits.BULL`), with the head on its own beat. Twice as big alone did nothing.
+- **A blade is a hinge.** It only folds up and down against the forearm; the swing comes out of shoulder and elbow. A blade that turns by itself reads as a toy.
+- **Rearing:** slowly up, tail as third leg, elbows behind, then down on two pillars.
+- **Measure jerk** (joint acceleration) over every move. It found an elbow that jumped over, and a jaw that swung through the skull because a curve ran on past its last key. Hold the last key; blend bones the short way round.
+- **Chains** that run aslant cannot be blocks: one body of their own. A straight one may be blocks above and bones below; break them one after the other, never at once.
+- **Opening a body:** part the hide along the spine in flaps with a raw inside and a hollow beneath. The thing inside is a second entity, folded to fit, taking over in the tick of the split.
+- **One species, two sizes:** same joints, same numbers. The bird could not walk until its hind legs had his joints; then his gaits fitted without a new drawing.

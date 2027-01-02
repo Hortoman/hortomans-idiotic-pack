@@ -2,13 +2,13 @@
 description: "What fails silently in Bedrock and in script API 2.x, learned by breaking it"
 type: lesson
 status: active
-updated: "2027-01-01"
+updated: "2027-01-02"
 tags: [building, bedrock]
 ---
 
 # Bedrock traps
 
-The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or newer. Mars and the pouch need game 26.50. Notes that say 1.17.0 are old.
+The pack uses `@minecraft/server` 2.6.0 (since 2.110.0) and `server-ui` 2.0.0, engine 1.26.10 or newer. Mars and the pouch need game 26.50. Notes that say 1.17.0 are old.
 
 **What is held in the hand (attachables), 2.99.0**
 - **Never name a bone like one of the player's** (`body`, `head`, `rightArm`, `leftItem`, `root`, `waist`...). The held model takes over the pose of the player's bone, as armour does, and is gone from the hand. All 15 guns had a `body` from 2.95.0 to 2.98.0 and he saw none of them; the last ones he had seen called it `kick`. *Strong suspicion, his test pending (T3.135).*
@@ -21,13 +21,16 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - `world.playSound` no longer exists. `player.playSound` stays where it started; music that follows the player is `playMusic`.
 - Forms (`ModalFormData`) take option objects.
 - **Nothing may touch `world` while the pack loads**, or the whole pack dies. `tests/load_test.mjs` watches it.
-- Scripts cannot: make a player swing, set a mob's target, make a mob walk to a place, or act before damage is done. The ways round are in `ants.js` and `mounts.js`.
+- Scripts cannot: make a player swing, set a mob's target, or make a mob walk to a place. **Since API 2.6.0 they can act before damage is done:** `world.beforeEvents.entityHurt`, cancel or change `damage` (`relics.js`, `exo.js`; not seen in the game, nor whether the number is before or after armour). The ways round are in `ants.js` and `mounts.js`.
 
 **Entities**
 - Removing a component group removes its components: never leave `movement` only in a "waiting" group.
 - A bone's turn about Y and Z is the **opposite** in the game to the old previews. `design/pose.py` fixes it. X is right: positive looks down.
 - The front of a mob is -z. Which side is its right is written two ways: +x in the old kit document, -x in `design/pose.py`, which was checked against vanilla mobs. I trust `pose.py` (my choice; the game has not settled it). Blockbench's own exporter follows the same rule.
-- An add-on cannot add new paintings or totems: use an entity, or repaint the vanilla one.
+- An add-on cannot add new paintings: use an entity. A totem of our own catches the deadly blow in `beforeEvents.entityHurt` (`relics.js`, since 2.110.0).
+- **The smithing table takes nothing but a netherite ingot as third item** (MCPE-191386). Way round: the thing in the hand, tap the table, a form (`exo.js`).
+- **`unlock` in a recipe of format 1.20 or newer is an object** (`{"context": "AlwaysUnlocked"}`), a list is refused. `creatures_test` sees it, but only with `PACK_ROOT` set.
+- Blocks that age: a custom component with random ticks; the waxed twin has no component and costs nothing (`iron.js`).
 
 - To put a costume on a vanilla mob: your own entity copying the vanilla files, plus a second geometry and render controller with the same bone names and pivots, so the vanilla animations move both. Mock only so far.
 - On a tail that already arches over, turning every segment the same way curls it tighter instead of striking: move the base forward too, and look at a render of the strike.

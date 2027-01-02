@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:qol_cut_iron_grating_from_riveted_iron"
+    },
+    "tags": [
+      "stonecutter"
+    ],
+    "ingredients": [
+      {
+        "item": "qol:riveted_iron"
+      }
+    ],
+    "result": {
+      "item": "qol:iron_grating"
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

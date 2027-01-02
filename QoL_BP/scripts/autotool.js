@@ -7,8 +7,8 @@ import { enchantLevel, warnOnce } from "./util.js";
 // Which tool a block wants comes from the block's own "is_<tool>_item_destructible" tags, with a
 // name-based fallback. Pickaxes that are too weak for the block (stone vs iron ore, etc.) are never picked.
 
-const MAT = { wooden: 1, golden: 2, stone: 3, copper: 3.2, iron: 4, diamond: 5, netherite: 6 };
-export const MAT_TIER = { wooden: 0, golden: 0, stone: 1, copper: 1, iron: 2, diamond: 3, netherite: 3 };
+const MAT = { wooden: 1, golden: 2, stone: 3, copper: 3.2, iron: 4, diamond: 5, netherite: 6, tantalum: 7 };
+export const MAT_TIER = { wooden: 0, golden: 0, stone: 1, copper: 1, iron: 2, diamond: 3, netherite: 3, tantalum: 3 };
 
 const FALLBACK = [
   ["axe", /(_log|_wood|_stem|_hyphae|planks|bookshelf|chest|barrel|crafting_table|_door|_sign|fence|ladder|pumpkin|melon|note_block|jukebox|lectern|loom|beehive|bee_nest|bamboo_block|mangrove_roots|campfire|composter|cartography|fletching|smithing|trapdoor|banner|_bed$)/],
@@ -55,7 +55,7 @@ function toolScore(item, cats, need) {
   const dur = item.getComponent("minecraft:durability");
   if (dur && dur.maxDurability - dur.damage < 2) return -1; // nearly broken: leave it alone
   if (item.typeId === "minecraft:shears") return cats.has("shears") ? 45 : -1;
-  const m = /^minecraft:(\w+)_(pickaxe|axe|shovel|hoe|sword)$/.exec(item.typeId);
+  const m = /^(?:minecraft|qol):(\w+)_(pickaxe|axe|shovel|hoe|sword)$/.exec(item.typeId);
   if (!m || !cats.has(m[2])) return -1;
   if (m[2] === "pickaxe" && (MAT_TIER[m[1]] ?? 0) < need) return -1;
   return (MAT[m[1]] ?? 1) * 10 + enchantLevel(item, "efficiency");
@@ -121,10 +121,10 @@ export function initAutoTool() {
 }
 
 // Weapon score: sword > axe of the same material, Sharpness adds. Nearly broken weapons are skipped.
-export const WEAPON_DMG = { sword: { wooden: 5, golden: 5, stone: 6, copper: 6, iron: 7, diamond: 8, netherite: 9 }, axe: { wooden: 4, golden: 4, stone: 5, copper: 5, iron: 6, diamond: 7, netherite: 8 } };
+export const WEAPON_DMG = { sword: { wooden: 5, golden: 5, stone: 6, copper: 6, iron: 7, diamond: 8, netherite: 9, tantalum: 11 }, axe: { wooden: 4, golden: 4, stone: 5, copper: 5, iron: 6, diamond: 7, netherite: 8, tantalum: 10 } };
 function weaponScore(item) {
   if (!item) return -1;
-  const m = /^minecraft:(\w+)_(sword|axe)$/.exec(item.typeId);
+  const m = /^(?:minecraft|qol):(\w+)_(sword|axe)$/.exec(item.typeId);
   if (!m) return -1;
   const dur = item.getComponent("minecraft:durability");
   if (dur && dur.maxDurability - dur.damage < 2) return -1;

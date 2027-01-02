@@ -29,9 +29,6 @@
     "qol_foreskin_painting": {
       "textures": "textures/items/qol_foreskin_painting"
     },
-    "totem": {
-      "textures": "textures/items/totem"
-    },
     "qol_glasses": {
       "textures": "textures/items/qol_glasses"
     },
@@ -172,6 +169,36 @@
     },
     "qol_laser_blaster": {
       "textures": "textures/items/qol_laser_gun_iron"
+    },
+    "qol_foreskin_necklace": {
+      "textures": "textures/items/qol_foreskin_necklace"
+    },
+    "qol_phoenix_down": {
+      "textures": "textures/items/qol_phoenix_down"
+    },
+    "qol_tantalum_upgrade": {
+      "textures": "textures/items/qol_tantalum_upgrade"
+    },
+    "qol_martian_exo_helmet": {
+      "textures": "textures/items/qol_martian_exo_helmet"
+    },
+    "qol_martian_exo_chestplate": {
+      "textures": "textures/items/qol_martian_exo_chestplate"
+    },
+    "qol_martian_exo_leggings": {
+      "textures": "textures/items/qol_martian_exo_leggings"
+    },
+    "qol_martian_exo_boots": {
+      "textures": "textures/items/qol_martian_exo_boots"
+    },
+    "qol_tantalum_sword": {
+      "textures": "textures/items/qol_tantalum_sword"
+    },
+    "qol_tantalum_axe": {
+      "textures": "textures/items/qol_tantalum_axe"
+    },
+    "qol_phoenix_egg": {
+      "textures": "textures/items/qol_phoenix_egg"
     }
   }
 }

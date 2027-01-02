@@ -5,6 +5,9 @@ import { giveChain, giveEyes, SWORD, HILT } from "./chainsword.js";
 import { fightHere, stopHere, toSummit, summonHere } from "./humbaba.js";
 import { fightHere as hydraHere, stopHere as hydraAway } from "./hydra.js";
 import { fightHere as nyarHere, stopHere as nyarAway } from "./nyarlathotep.js";
+import { FORMS } from "./iron_data.js";
+import { ironId } from "./iron.js";
+import { fightHere as aresHere, stopHere as aresAway } from "./ares.js";
 import { digHere as caveHere, seek as caveSeek } from "./cenote.js";
 import { bossGear } from "./boss_gear.js";
 import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
@@ -19,7 +22,9 @@ import { renderSide, heightRange } from "./sidemap.js";
 import { isMenuOpen, setMenuOpen } from "./hud.js";
 import { showForm } from "./forms.js";
 import { MENU_ITEM, MENU_SLOT, initMenuItem, readPress, ridden, setGunState, setMountTest, settleMenuItem, wantsItem } from "./hud_buttons.js";
-import { MOUNTS } from "./mounts.js";
+import { MOUNTS, tame } from "./mounts.js";
+import { befriend } from "./phoenix_nest.js";
+import { hurry } from "./phoenix_egg.js";
 import { spotFor } from "./whistle.js";
 import { sortInventory } from "./extras.js";
 import { dumpMatching } from "./organize.js";
@@ -34,7 +39,8 @@ import { setLevel as fillBowels } from "./bowels.js";
 import { fitBayonet, bayonet } from "./gun_melee.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
-import { marsEnter, marsLeave, marsGo, rebuildTemple } from "./mars.js";
+import { marsEnter, marsLeave, marsGo, rebuildTemple, rebuildFactory } from "./mars.js";
+import { reset as hangAgain, arm as armPit } from "./factory.js";
 import { mayTravel, openGuide } from "./zoo_mural.js";
 import { isle, isleOf, isZoo } from "./zoo_isles.js";
 import { allAnew, isBuilt, isGoing, isleEnter, isleRebuild, isReady } from "./zoo_isle.js";
@@ -945,6 +951,12 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
   { ...action("Go to Mars", "Builds landing field first", ICON("mars"), (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }), when: (cfg, player) => player?.dimension?.id !== "qol:mars" },
   ...[
     action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
+    page("The factory", "Where Ares hangs, on the south wall of Argyre", "textures/blocks/qol_rusted_riveted_iron", [
+      ...[["factory", "The gate"], ["factory_hall", "The hall"], ["factory_bridge", "The bridge over the pit"], ["factory_gallery", "The gallery round the arena"], ["factory_quarry", "The quarry under the cliff"]].map(([k, name]) => action(name, "Jump there", ICON("mars"), (player) => { marsGo(player, k); return "close"; })),
+      action("Hang him up again", "Chains, lid, lever and Ares as they were", ICON("back"), (player) => { hangAgain(player.dimension); return "close"; }),
+      action("Last phase: wake the lever", "Then move it again on the console", ICON("tools"), () => { armPit(); return "close"; }),
+      action("Build the factory again", "Laid anew as you come near", ICON("tools"), () => { rebuildFactory(); return "close"; }),
+    ]),
     action("Rebuild temple & town", "Wipes what stands there", ICON("tools"), (player) => { try { rebuildTemple(player); } catch (e) { warnOnce("mars-temple", e); } return "close"; }),
     ...[["stairs", "Balcony"], ["court", "Temple court"], ["hall", "Great hall"], ["cell", "Cells"], ["pharaoh", "The coffin"], ["gate", "Gate below"], ["below", "Hell, balcony"], ["stand", "Hell, summoning place"], ["skull", "Hell, the skull"], ["mines", "Mines"], ["tube", "Nearest lava tube"], ["deep", "Green underworld"], ["hollow", "Nearest hollow"], ["bad", "Badlands"], ["broken", "Broken land"], ["dune", "Dunes"], ["lake", "Dry lake"], ["olympus", "Olympus Mons"], ["canyon", "Canyon floor"], ["hellas", "Hellas basin"], ["pole", "North pole"], ["seam", "Wrap line"]].map(([k, t]) => action(`Jump: ${t}`, "Straight there", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
     ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Town: ${k}`, "Nearest alien town", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),
@@ -980,8 +992,14 @@ const NYAR_PAGE = page("Nyarlathotep §7(BETA)", "Boss without a home yet. Flat 
   action("Take him away", "Him, his towers and all worms", ICON("back"), (player) => { nyarAway(player); return "close"; }),
 ]);
 
+const ARES_PAGE = page("Ares §7(BETA)", "Boss without a home yet. Flat open ground, 50 wide", ICON("mars"), [
+  BOSS_KIT,
+  ...[[1, "War Engine Ares", "The whole fight, first body to last"], [2, "his mouth open", "The same Ares from half his health. Let him run into walls"], [3, "Forgotten Abomination", "Naked, and nothing stops him"]].map(([n, name, sub]) => action(`Phase ${n}: ${name}`, sub, ICON("tools"), (player) => { try { aresHere(player, n); } catch (e) { warnOnce("ares-here", e); } return "close"; })),
+  action("Take him away", "Ends the fight", ICON("back"), (player) => { aresAway(player); return "close"; }),
+]);
+
 /** every boss, each body of his, right where you stand */
-const BOSSES_PAGE = page("Boss Tests §7(BETA)", "Humbaba, the Pale Hydra, Nyarlathotep", "textures/items/qol_humbaba_eye", [HUMBABA_PAGE, HYDRA_PAGE, NYAR_PAGE, BOSS_KIT]);
+const BOSSES_PAGE = page("Boss Tests §7(BETA)", "Humbaba, the Pale Hydra, Nyarlathotep, Ares", "textures/items/qol_humbaba_eye", [HUMBABA_PAGE, HYDRA_PAGE, NYAR_PAGE, ARES_PAGE, BOSS_KIT]);
 
 const cave = (what) => (player) => { try { caveSeek(player, what); } catch (e) { warnOnce("cenote-" + what, e); } return "close"; };
 const CENOTE_PAGE = page("The Hydra's Cave", "Find one, go there, or dig one", ICON("cenote"), [
@@ -1122,6 +1140,13 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
     give("Poop Bombs", "16; slows and poisons an area", "textures/items/qol_poop_bomb", (p) => giveChain(p, "qol:poop_bomb", 16)),
     give("64 Tantalum Nuggets", "Laser ammo", "textures/items/qol_tantalum_nugget", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
     give("Mars Ore Blocks", "Coltan, iron, gold & redstone ores", "textures/blocks/qol_coltan_ore", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
+    give("Rusting Iron", "4 cubes, 4 ages, honeycomb & an axe", "textures/blocks/qol_rusted_riveted_iron", (p) => { for (const form of FORMS) for (let age = 0; age < 4; age++) giveChain(p, ironId(form, age, false), 16); giveChain(p, "minecraft:honeycomb", 16); return giveChain(p, "minecraft:iron_axe"); }),
+    give("Tantalum Upgrades", "4, with ingots; tap a smithing table", "textures/items/qol_tantalum_upgrade", (p) => { for (let i = 0; i < 4; i++) giveChain(p, "qol:tantalum_upgrade"); giveChain(p, "minecraft:smithing_table"); return giveChain(p, "qol:tantalum", 8); }),
+    action("Nest of the phoenix", "Pavonis Mons, as the one who saved it", "textures/items/qol_phoenix_down", (p) => { if (marsGo(p, "pavonis")) befriend(p); return "close"; }),
+    give("Phoenix Egg", "Needs fire, lava, magma or a campfire", "textures/items/qol_phoenix_egg", (p) => giveChain(p, "qol:phoenix_egg")),
+    action("Hurry my phoenix", "Egg +50 %, chick +30 %, near you", "textures/items/qol_phoenix_egg", (p) => { const n = hurry(p); p.sendMessage(n ? "§7Done." : "§7Nothing of yours to hurry here."); return "close"; }),
+    action("Black Phoenix", "Grown and yours: ride it", "textures/items/qol_phoenix_down", (p) => { const l = p.location, v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1; try { tame(p.dimension.spawnEntity("qol:black_phoenix", { x: l.x + v.x / n * 7, y: l.y + 0.2, z: l.z + v.z / n * 7 }), p); } catch (e) { p.sendMessage("§cIt does not fit here."); } return "close"; }),
+    give("Martian Exo Armour", "The suit, sword & axe of tantalum", "textures/items/qol_martian_exo_chestplate", (p) => ["martian_exo_helmet", "martian_exo_chestplate", "martian_exo_leggings", "martian_exo_boots", "tantalum_sword", "tantalum_axe"].map((k) => giveChain(p, "qol:" + k))[0]),
     give("Coltan & Tantalum", "8 coltan, 8 tantalum, 1 redstone", "textures/items/qol_raw_coltan", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),
     give("Glasses", "Tames a gun alien", "textures/items/qol_glasses", (p) => giveSatanItem(p, "qol:glasses")),
   ]),

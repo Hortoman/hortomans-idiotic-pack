@@ -11,7 +11,7 @@ const gear = (p) => p.getComponent("minecraft:equippable");
 export function power(id = "") {
   if (BLADES.includes(id)) return force(id).damage;
   if (id === "minecraft:trident") return 9; if (id === "minecraft:mace") return 6;
-  const m = /^minecraft:(\w+)_(sword|axe|spear)$/.exec(id); if (!m) return 0;
+  const m = /^(?:minecraft|qol):(\w+)_(sword|axe|spear)$/.exec(id); if (!m) return 0;
   return m[2] === "spear" ? 2 + (TIER[m[1]] ?? 0) : WEAPON_DMG[m[2]][m[1]] ?? 4;
 }
 /** The weapon under the barrel, or undefined. */

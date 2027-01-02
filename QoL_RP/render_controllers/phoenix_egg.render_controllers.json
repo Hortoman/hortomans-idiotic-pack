@@ -1,0 +1,26 @@
+{
+ "format_version": "1.8.0",
+ "render_controllers": {
+  "controller.render.qol_phoenix_egg": {
+   "arrays": {
+    "textures": {
+     "Array.shell": [
+      "Texture.s0",
+      "Texture.s1",
+      "Texture.s2",
+      "Texture.s3"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.shell[query.property('qol:cracks')]"
+   ]
+  }
+ }
+}

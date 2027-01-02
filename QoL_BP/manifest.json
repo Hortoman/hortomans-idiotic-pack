@@ -4,11 +4,11 @@
     "name": "Hortomans Idiotic Pack",
     "description": "Hortomans Idiotic Pack: QoL tools, religions and towers, creatures, events, War of the Worlds and Mars. Look straight down and sneak for the menu, straight up and sneak for the map.",
     "uuid": "6431bec9-be98-42c0-bf89-2e1e3c02a0da",
-    "version": [2, 109, 0],
+    "version": [2, 110, 0],
     "min_engine_version": [
       1,
       26,
-      0
+      10
     ]
   },
   "modules": [
@@ -16,19 +16,19 @@
       "type": "script",
       "language": "javascript",
       "uuid": "c41ee960-6431-4e2f-8482-dbfafd6ab2f4",
-      "version": [2, 109, 0],
+      "version": [2, 110, 0],
       "entry": "scripts/main.js"
     },
     {
       "type": "data",
       "uuid": "44c99a39-6f2a-4bf7-8e48-ecfa3cdcfd0d",
-      "version": [2, 109, 0]
+      "version": [2, 110, 0]
     }
   ],
   "dependencies": [
     {
       "module_name": "@minecraft/server",
-      "version": "2.5.0"
+      "version": "2.6.0"
     },
     {
       "module_name": "@minecraft/server-ui",
@@ -36,7 +36,7 @@
     },
     {
       "uuid": "8a93472b-bf74-462b-b748-e3e03e3c7ccf",
-      "version": [2, 109, 0]
+      "version": [2, 110, 0]
     }
   ]
 }

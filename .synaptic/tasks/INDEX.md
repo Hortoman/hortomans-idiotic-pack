@@ -2,14 +2,13 @@
 
 What can be worked on. Everything that waits for the owner, and what is closed, stands in [waiting](waiting.md): open it when he tested something, answers, names a task, or asks what waits for him.
 
-In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. `T2.3` is step 3 in the folder of T2. Ids are never reused: **the next new one is T64.**
+In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. `T2.3` is step 3 in the folder of T2. Ids are never reused: **the next new one is T65.**
 
 ## Open
 
-Nothing. All that is built waits for his test: [waiting](waiting.md).
+Everything that is built waits for his test: [waiting](waiting.md). New rows: `| id | status | title | home | from | note | updated |`.
 
-| id | status | title | home | from | note | updated |
-|---|---|---|---|---|---|---|
+Nothing is open at the moment: what is built waits for his test.
 
 ## Postponed by him
 

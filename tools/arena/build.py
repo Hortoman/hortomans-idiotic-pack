@@ -61,7 +61,7 @@ def tex(p, solid=False):
     return k
 def moves(k, clips): (OUT / f"m/a_{k}.json").write_text(z(clips))
 for f in sorted(RP.glob("entity/*.entity.json")):
-    if not re.match(r"(humbaba_(phase[0-4]|dying|erased|skin|torn)|hydra_([1-5rl]|goop)\.|nyar|ares|(black_)?phoenix)", f.name): continue
+    if not re.match(r"(humbaba_(phase[0-4]|dying|erased|skin|torn)|hydra_([1-5rl]|goop)\.|nyar|ares)", f.name): continue
     d = json.loads(f.read_text())["minecraft:client_entity"]["description"]; i = d["identifier"]; k = i.split(":")[1]; clips = {n[1:]: anims[a] for n, a in d["animations"].items() if re.fullmatch(r"a\d+", n) and a in anims}; coats = list(d["textures"].values()); s = d.get("scripts", {}).get("scale", "1"); more = {}
     if fits := {n[5:]: a for n, a in d["animations"].items() if n.startswith("lean_")}:          # into the bend, and (Ares) his weight thrown on: layers over the gaits, as strong as the script says
         clips |= {"lean" + next(n[1:] for n, b in d["animations"].items() if re.fullmatch(r"a\d+", n) and b.endswith("." + g)): anims[a] for g, a in fits.items()}
@@ -74,7 +74,7 @@ for f in sorted(RP.glob("entity/*.entity.json")):
     if "dress" in d["geometry"]: more["dress"] = 1; clips |= {"dress": anims[a] for n, a in d["animations"].items() if n == "dress"}          # a second look for the same bones
     if k == "ares_1": more |= dict(dress=1, hides=[["jbc_*", "jbr_*", "jbo_*", "jbj_*"], ["jwc_*", "jwr_*"]]); clips |= {"open" + next(n[1:] for n, b in d["animations"].items() if re.fullmatch(r"a\d+", n) and b.endswith("." + g[5:])): anims[a] for g, a in d["animations"].items() if g.startswith("open_")}          # one body, two looks: the pistons of his mouth whole, then blown, and the gaits with the jaw hanging
     if "erased" in k: coats = coats[::2] + coats[-1:]; more["every"] = 2
-    moves(k, clips); INDEX[i] = dict(g=[geo(g) for g in d["geometry"].values()] * (2 if "hides" in more else 1), a="a_" + k, t=[tex(t) for t in coats], s=float(s), **more)
+    moves(k, clips); INDEX[i] = dict(g=[geo(g) for g in d["geometry"].values()] * (2 if "hides" in more else 1), a="a_" + k, t=[tex(t) for t in coats], s=float(str(s).split(":")[-1]), **more)
 # the Evil Fucking Skeletons: five bodies each, and what the arms have left (0 his weapon, 1 none, 2 one rib as a dagger, 3 two), as in their render controllers
 ARMS = "armL foreL handL claw0 claw1 claw2 claw3 tip0 tip1 tip2 tip3".split(); NAMES = "jawbone thighbone spare_arm legless legs".split(); SPIN = {"loop": True, "animation_length": .4737, "bones": {"all": {"rotation": {"0.0": [0, 0, 0], "0.4737": [360, 0, 0]}}}}
 def bare(k, arms): return (["weapon", "wjaw", "wleg", "wshin"] if arms else []) + (["ribR"] if arms > 1 else ["dagR"]) + ([] if arms > 2 else ["dagL"]) + (["ribL"] if arms > 2 else []) + (ARMS if k == 2 and arms else [])

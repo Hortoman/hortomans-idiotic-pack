@@ -12,6 +12,7 @@ def euler(R):
     return np.degrees([math.atan2(R[2, 1], R[2, 2]), math.asin(float(np.clip(-R[2, 0], -1, 1))), math.atan2(R[1, 0], R[0, 0])])
 def near(R, last):
     a = euler(R); b = np.array((a[0] + 180, 180 - a[1], a[2] + 180)); return min((q + 360 * np.round((last - q) / 360) for q in (a, b)), key=lambda q: np.abs(q - last).sum())
+INSET = 0                                                                  # .04: each face keeps that much away from its neighbours on the sheet, or fine lines of their colours show along the edges (Ares)
 SQUEEZE = 1.0                                                              # .84: a body that spills a little over one sheet gives up to 16 % of its sharpness to fit into half the memory
 def squeezed(texs):
     k = 1.0; near_ = lambda t: t[(np.arange(max(1, round(t.shape[0] * k))) + .5).astype(float).__mul__(t.shape[0] / max(1, round(t.shape[0] * k))).astype(int)][:, ((np.arange(max(1, round(t.shape[1] * k))) + .5) * t.shape[1] / max(1, round(t.shape[1] * k))).astype(int)]
@@ -38,16 +39,19 @@ def pack(texs):
             return im, pos
     raise ValueError("too much texture")
 def geometry(name, S, body):
-    texs, cubes = [], {n: [] for n in S.names()}
+    texs, cubes = [], {n: [] for n in S.names()}; home = {}; wait = []
     for q in body.quads:
         X, Y = q.eu / np.linalg.norm(q.eu), q.ev / np.linalg.norm(q.ev); w, l = np.linalg.norm(q.eu), np.linalg.norm(q.ev); t = q.tex; Z = np.cross(X, Y); o = q.o
         if Z @ q.n > 0: o, X, Z, t = o + q.eu, -X, -Z, t[::-1]                          # the drawn side is the one that looks to -z
-        c = o + X * w / 2 + Y * l / 2; a = euler(np.stack((X, Y, Z), 1)); t = np.swapaxes(t[::-1, ::-1], 0, 1); i = len(texs); texs.append(t)
+        c = o + X * w / 2 + Y * l / 2; a = euler(np.stack((X, Y, Z), 1)); t = np.swapaxes(t[::-1, ::-1], 0, 1); tw = q.src[0] if q.src else None
+        if tw is not None and id(tw) in home:                                            # the same picture as its twin, turned over: no room of its own
+            j = home[id(tw)]; T = texs[j]; fx, fy = next((a, b) for a in (1, -1) for b in (1, -1) if np.array_equal(T[::b, ::a], t, equal_nan=True)); i = (j, fx, fy)
+        else: i = len(texs); texs.append(t); home[id(q)] = i
         cubes[q.bone].append((i, {"origin": [num(-c[0] - w / 2), num(c[1] - l / 2), num(c[2])], "size": [num(w), num(l), 0], "pivot": [num(-c[0]), num(c[1]), num(c[2])], "rotation": [num(-a[0]), num(-a[1]), num(a[2])]}))
     texs, im, pos = squeezed(texs); bones = []
     for n in S.names():
         b = S[n]; g = {"name": n, **({"parent": b["par"]} if b["par"] else {}), "pivot": [num(-b["head"][0]), num(b["head"][1]), num(b["head"][2])]}
-        for i, c in cubes[n]: h, w = texs[i].shape[:2]; c["uv"] = {"north": {"uv": list(pos[i]), "uv_size": [w, h]}}
+        for i, c in cubes[n]: i, fx, fy = i if isinstance(i, tuple) else (i, 1, 1); h, w = texs[i].shape[:2]; x, y = pos[i]; I = INSET; c["uv"] = {"north": {"uv": [x + I if fx > 0 else x + w - I, y + I if fy > 0 else y + h - I], "uv_size": [fx * (w - 2 * I), fy * (h - 2 * I)]}}
         if cubes[n]: g["cubes"] = [c for _, c in cubes[n]]
         bones.append(g)
     H, W = im.shape[:2]; return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.{name}", "texture_width": W, "texture_height": H, "visible_bounds_width": 12, "visible_bounds_height": 9, "visible_bounds_offset": [0, 3, 0]}, "bones": bones}]}, im

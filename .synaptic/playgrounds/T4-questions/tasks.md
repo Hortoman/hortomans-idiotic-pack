@@ -50,6 +50,9 @@ Not to be asked:
 
 - [ ] T4.7 A Christian has no way to stop being one. He said he will decide it: wait
 - [-] T4.8 Atheist observance act · closed, he confirmed it on 2026-12-27
+- [ ] T4.27 Ares, once beaten: A* he hangs there again for whoever pulls the lever, but the bird comes only once for each player · B once in a world · C again and again, with everything
+- [ ] T4.28 The dying Black Phoenix, struck by somebody: A* its trust begins again from nothing (so it is now) · B it never trusts that player again · C it forgives faster
+- [ ] T4.29 When your own phoenix dies: A* it leaves an egg and you begin again · B it is gone · C it rises once by itself
 
 ## Log
 

@@ -2,7 +2,7 @@
 description: "How a class of ordinary enemies is made, from his picture to the release: one body, several kinds, an elite, a place to live, a raid. Stations with gates, the order that saved work, and the mistakes not to repeat"
 type: playbook
 status: draft
-updated: "2027-01-01"
+updated: "2027-01-02"
 tags: [building, mobs, enemies]
 ---
 
@@ -69,3 +69,5 @@ Fill it before drawing. If two rows have the same last column, one of them goes.
 - **Ask in one test, several answers.** His best ideas (the kicking prisoner, the blowpipe) came as "other" to my four options: so give him four strange ones, not four safe ones.
 
 Related: [behaviour](enemy-behaviour.md) · [motion](mob-motion.md) · [where an animal is born](spawns.md)
+
+**From Ares (2027-01-01), for a class as well:** sort the moves by what they ask of the player before drawing them; measure jerk on every clip ([how](boss-motion.md#an-animal-under-iron-and-what-came-out-of-it-ares-2027-01-01)); and a creature that hurts itself by its own habit (ramming walls) needs no weak spot.

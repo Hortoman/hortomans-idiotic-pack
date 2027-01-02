@@ -89,9 +89,11 @@ wj(os.path.join(H, "items", "foreskin_painting.json"), item("qol:foreskin_painti
 def recipe(rid, ingredients, result):
     wj(os.path.join(H, "recipes", rid + ".json"), {"format_version": "1.21.60", "minecraft:recipe_shapeless": {"description": {"identifier": "qol:" + rid}, "tags": ["crafting_table"], "ingredients": ingredients, "result": {"item": result}}})
 recipe("qol_foreskin_painting", [{"item": "minecraft:stick"}] * 8 + [{"item": "qol:foreskin"}], "qol:foreskin_painting")   # vanilla painting: 8 sticks around 1 wool; shapeless here
-# 2.7.0 NECKLACE = the vanilla TOTEM OF UNDYING in disguise (owner: "the player sees the necklace but the game sees a totem"): the recipe outputs `minecraft:totem_of_undying`, and this resource pack repaints the
-# totem icon (`textures/items/totem.png`, the same path the vanilla pack uses, like the many totem texture packs do) and renames it. The game therefore does the real totem effect itself, no script. Side effect: EVERY totem (raid loot too) looks like a necklace.
-recipe("qol_foreskin_necklace", [{"item": "qol:foreskin"}] * 5 + [{"item": "minecraft:string"}], "minecraft:totem_of_undying")
+# The NECKLACE is an item of its own again (his order, 2027-01-01, 20:04: totem, necklace and Phoenix Down "as separate items, not a reskin"). From 2.7.0 to here it was the vanilla totem repainted, for no script could stop a deadly blow then;
+# since @minecraft/server 2.6.0 one can: scripts/relics.js. The totem looks and is called as the game has it. Necklaces made before this are totems now.
+RELIC = {"minecraft:allow_off_hand": True, "minecraft:max_stack_size": 1, "minecraft:glint": False}
+wj(os.path.join(H, "items", "foreskin_necklace.json"), item("qol:foreskin_necklace", "qol_foreskin_necklace", RELIC)); wj(os.path.join(H, "items", "phoenix_down.json"), item("qol:phoenix_down", "qol_phoenix_down", {**RELIC, "minecraft:glint": True})); wj(os.path.join(H, "items", "tantalum_upgrade.json"), item("qol:tantalum_upgrade", "qol_tantalum_upgrade", {"minecraft:max_stack_size": 64, "minecraft:tags": {"tags": ["minecraft:transform_templates"]}}))          # the second thing the Black Phoenix lets fall; its smithing recipes: not made yet
+recipe("qol_foreskin_necklace", [{"item": "qol:foreskin"}] * 5 + [{"item": "minecraft:string"}], "qol:foreskin_necklace")
 # ---- icons (16x16)
 os.makedirs(os.path.join(RP, "textures", "items"), exist_ok=True)
 ic = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(ic)
@@ -101,15 +103,14 @@ ic.save(os.path.join(RP, "textures", "items", "qol_foreskin_painting.png"))
 nk = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(nk)
 for x, y in [(3, 3), (4, 5), (5, 7), (7, 8), (8, 8), (10, 8), (11, 7), (12, 5), (13, 3)]: d.point((x, y), fill=(120, 90, 50, 255))   # the string
 for x, y in [(5, 9), (7, 10), (8, 10), (10, 10), (11, 9)]: d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(236, 184, 150, 255), outline=(120, 70, 50, 255))   # five foreskins on it
-nk.save(os.path.join(RP, "textures", "items", "totem.png"))
-if os.path.exists(os.path.join(RP, "textures", "items", "qol_foreskin_necklace.png")): os.remove(os.path.join(RP, "textures", "items", "qol_foreskin_necklace.png"))
+if os.path.exists(os.path.join(RP, "textures", "items", "totem.png")): os.remove(os.path.join(RP, "textures", "items", "totem.png"))
 tp = os.path.join(RP, "textures", "item_texture.json"); t = json.load(open(tp))
-t["texture_data"].pop("qol_foreskin_necklace", None)
-for k in ("qol_foreskin_painting", "totem"): t["texture_data"][k] = {"textures": f"textures/items/{k}"}
+t["texture_data"].pop("totem", None)
+for k in ("qol_foreskin_painting", "qol_foreskin_necklace", "qol_phoenix_down", "qol_tantalum_upgrade"): t["texture_data"][k] = {"textures": f"textures/items/{k}"}
 json.dump(t, open(tp, "w"), indent=2)
 lp = os.path.join(RP, "texts", "en_US.lang"); L = open(lp).read().splitlines()
-L = [l for l in L if not l.startswith(("item.qol:foreskin_painting", "item.qol:foreskin_necklace", "entity.qol:foreskin_painting", "item.totem"))]
-L += ["item.qol:foreskin_painting=Foreskin Painting", "item.totem.name=Foreskin Necklace", "entity.qol:foreskin_painting.name=Foreskin Painting"]
+L = [l for l in L if not l.startswith(("item.qol:foreskin_painting", "item.qol:foreskin_necklace", "item.qol:phoenix_down", "item.qol:tantalum_upgrade", "entity.qol:foreskin_painting", "item.totem"))]
+L += ["item.qol:foreskin_painting=Foreskin Painting", "item.qol:foreskin_necklace=Foreskin Necklace", "item.qol:phoenix_down=Phoenix Down", "item.qol:tantalum_upgrade=Tantalum Upgrade", "entity.qol:foreskin_painting.name=Foreskin Painting"]
 open(lp, "w").write("\n".join(L) + "\n")
 print("painting sizes px", sizes)
 __import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

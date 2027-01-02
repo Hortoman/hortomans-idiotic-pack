@@ -49,6 +49,7 @@ Each writes files the next one reads, so the order counts. **Look at `git diff -
 | The game screen | `QoL_BP/hud_gen.py` | `hud_buttons_test` |
 | The wheel | `QoL_BP/make_wheel.py` | `hud_buttons_test` |
 | A recipe | its first file, then `make_recipes.py` for the two other formats: it is locked, see below | the official server |
+| Trails of Mars (before the tower and the factory) | `make_trails.py`, from inside `QoL_BP` | `trails_test` |
 | The tower | `babel_gen.py`, from inside `QoL_BP` | `babel_test` |
 
 **"Last" means last of those that write animals:** `make_growth.py` comes after every generator of an entity, `make_arena.py` after it, and `make_zoo.py`, which only reads, at the very end.

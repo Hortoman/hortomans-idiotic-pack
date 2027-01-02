@@ -2,7 +2,7 @@
 description: "Mars today: one flat map that wraps, the landing town and the temple of the black pharaoh, travel, and what he wants next"
 type: knowledge
 status: active
-updated: "2026-12-30"
+updated: "2027-01-02"
 tags: [game, mars]
 ---
 
@@ -42,6 +42,21 @@ tags: [game, mars]
 - **Old worlds:** "Rebuild temple & town" forgets today's chunks and those of the first temple (`wiped()`); every such chunk is emptied before its ground is laid.
 - **The clue:** observers are the carved faces; they look at the real way.
 - If `marsgeo.js` changes, run `babel_gen.py` again; `marsgeo_test` tells when the ground no longer fits.
+
+## Trails grown by a slime mould (T64, 2.110.0, mock-tested)
+
+**His order:** "find a slime mold algorythm to populate mars with trails between areas with towns and other actual landmarks like the temple and factory as nodes of the network". [The net](../../../tools/ares/pictures/mars_trails.jpg).
+
+- **The algorithm:** Tero and others' equations for Physarum polycephalum ("Rules for biologically inspired adaptive network design", Science 2010, the railways of Tokyo): tubes that carry flow grow, the others wither. In ours the length of a tube is what it costs to **walk** it on the real ground, so the mould finds passes by itself. Jones' swarm of agents was not taken: it does not promise that two towns are joined.
+- **Nodes, 231:** all 155 towns, the landing (east of its town), the factory's gate, its quarry, Olympus Mons, the canyon floor, Hellas; and 70 ways down into the underworld. Not the temple's own side of the canyon: the bridge joins it to the landing.
+- **Caves weigh less** (his answer, 18:40, tidied: "make the trails that lead to entrances more basic and the ones connecting artificial structures have some lights, incomprehensible signs at crossroads with random gibberish, and give lower priority to caves especially in the north where they are more common; southern ones are important entrances to the underground; add some camps near some entrances and abandoned mine huts"). The mould lives twice: first it grows the roads between towns and landmarks, then thin feelers from the ways down to those roads. One way down for each area: south 54 (400 apart), north 16 (650 apart); the spacing is my choice.
+- **Result:** 426 trails, 106 000 blocks, one net with ways round. Roads 5, 4 or 3 wide after how much the mould sent through, a lamp every 56, 84 or 112 blocks. Footpaths 2 wide in the south, 1 in the north, half worn away, no lamps.
+- **Counted by walking** (`tools/mars/entrances_*`: lay all of Mars block by block, a quarter of an hour, walk it; result `entrances.json`): 2472 holes in the surface; 1942 are nooks or closed caves; 530 lead to green halls, 488 of those into the one great net, 430 when the holes of one entrance count once (211 lava tubes, 209 fallen-in hollows, 10 worm caves). 13 of the 226 tubes have no door one can walk through.
+- **No trail closes a cave:** the first net had filled 17 of them. Now every door, hollow and ramp of a tube is shut for the mould, tubes and underworld are shaped by the bare ground (`bareAt`), and after every new growth the planet is walked again (`entrances_still.py`).
+- **Beside the trails** (`mars_posts.js`, places in `mars_posts_data.js`): 23 camps (striped tents, one fallen, dead fire, mast, a grave, a barrel; they belong to the dead astronauts who wander about, my choice), 17 huts of miners (planks with holes, roof of our rusted iron, furnace, chest, a bit of track, ore), at two of three ways down in the south, one of four in the north; 199 signs at 104 crossroads, warped wood, each with its own gibberish, never the same, never a rude word by accident (tested).
+- **On the ground:** the bed is part of `heightIn` (`natural` is the land without it), shoulders of four blocks, hardly ever steeper than a block up for a block forward. Darker tread (packed mud, brown terracotta; lighter on dark rock), as dust devils leave dark tracks on the real Mars. No tree, cave or boulder on them.
+- **Files:** `make_trails.py` (two minutes; again when towns, factory or `marsgeo.js` change, then `mars_factory.py` by `babel_gen.py`), `scripts/mars_trails.js`, `mars_trails_data.js`. Pictures: `tools/trails_view.py`, `tools/trail_look.py`, `tools/post_look.py`.
+- **Old worlds:** ground that was visited before keeps its look; there a trail begins at the edge of the new land.
 
 ## Travel
 

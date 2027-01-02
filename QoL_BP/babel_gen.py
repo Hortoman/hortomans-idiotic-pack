@@ -122,6 +122,8 @@ def build():
     mars_tomb.emit()
     import mars_hell
     mars_hell.emit(mars_tomb.surface_of(mars_hell))
+    import mars_factory          # the factory of Ares on the rim of the canyon (T64)
+    mars_factory.emit()
 
 # ---------------- self-test ----------------
 def check_structure(path, expect_size):

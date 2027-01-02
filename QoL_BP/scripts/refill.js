@@ -12,15 +12,15 @@ import { isCreative, prettyName, warnOnce } from "./util.js";
 const lastItem = new Map(); // playerId -> Array(9): last non-empty item seen in each hotbar slot
 const prev = new Map();     // playerId -> { slot, item, left }: held item one tick ago
 
-const MAT = { wooden: 1, golden: 2, stone: 3, copper: 3.2, iron: 4, diamond: 5, netherite: 6 };
-const TOOL = /^minecraft:(\w+)_(pickaxe|axe|shovel|hoe|sword)$/;
+const MAT = { wooden: 1, golden: 2, stone: 3, copper: 3.2, iron: 4, diamond: 5, netherite: 6, tantalum: 7 };
+const TOOL = /^(?:minecraft|qol):(\w+)_(pickaxe|axe|shovel|hoe|sword)$/;
 // Food worth auto-equipping when nothing of the eaten type is left: cooked or ready-to-eat only.
 const GOOD_FOOD = /^minecraft:(bread|apple|cooked_\w+|baked_potato|carrot|golden_carrot|melon_slice|cookie|pumpkin_pie|dried_kelp|sweet_berries|glow_berries|beetroot_soup|mushroom_stew|rabbit_stew)$/;
 const ANY_FOOD = /^minecraft:(apple|golden_apple|enchanted_golden_apple|bread|cooked_\w+|baked_potato|potato|poisonous_potato|carrot|golden_carrot|beetroot|melon_slice|cookie|pumpkin_pie|dried_kelp|sweet_berries|glow_berries|beef|porkchop|mutton|chicken|rabbit|cod|salmon|tropical_fish|pufferfish|rotten_flesh|spider_eye|beetroot_soup|mushroom_stew|rabbit_stew|suspicious_stew|chorus_fruit|honey_bottle)$/;
 
-const ARMOR = /^minecraft:(\w+)_(helmet|chestplate|leggings|boots)$/;
+const ARMOR = /^(?:minecraft|qol):(\w+)_(helmet|chestplate|leggings|boots)$/;
 const ARMOR_SLOTS = ["Head", "Chest", "Legs", "Feet"];
-const ARMOR_MAT = { leather: 1, golden: 2, chainmail: 3, copper: 3.5, turtle: 3.5, iron: 4, diamond: 5, netherite: 6 };
+const ARMOR_MAT = { leather: 1, golden: 2, chainmail: 3, copper: 3.5, turtle: 3.5, iron: 4, diamond: 5, netherite: 6, martian_exo: 7 };
 const ARMOR_NEARLY_GONE = 10; // a piece with this much or less left counts as "was about to break"
 const worn = new Map();   // playerId -> { Head, Chest, Legs, Feet }: { item, left } seen last tick
 const hurtAt = new Map(); // playerId -> tick of the last damage taken

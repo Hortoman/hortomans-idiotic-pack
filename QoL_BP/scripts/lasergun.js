@@ -18,6 +18,7 @@ import { squirt, poopTick, initPoop } from "./poop.js";
 import { stink } from "./stink.js";
 import { isWet } from "./coat.js";
 import { songShot, songTick, songForget } from "./hose_song.js";
+import { inHand, marked, mark as harden } from "./exo.js";          // a gun with the Tantalum Upgrade in it: the same gun, a better ability
 
 export const AMMO = "qol:tantalum_nugget";
 export const OLD_BLASTER = "qol:laser_blaster";
@@ -80,9 +81,9 @@ function catAhead(player) {
 export function grabCat(player, cat) {
   const c = inventory(player), slot = player.selectedSlotIndex, gun = GUNS[c.getItem(slot)?.typeId];
   if (!gun?.withCat || !CATS.has(cat.typeId)) return false;
-  const at = cat.location;
+  const at = cat.location, old = c.getItem(slot);
   try { cat.remove(); } catch { return false; }
-  c.setItem(slot, new ItemStack(gun.withCat, 1));
+  { const n = new ItemStack(gun.withCat, 1); c.setItem(slot, marked(old) ? harden(n) : n); }
   sound(player.dimension, "mob.cat.meow", at, 1, 1, 0);
   hush.set(player.id, system.currentTick + 10);   // the grabbing tap does not also fire
   return true;
@@ -171,7 +172,7 @@ function recharge(player, gun, ticks) {
 }
 /** may its ability be used now? */
 export function altReady(player, id) {
-  const gun = GUNS[id], now = system.currentTick; if (!gun?.alt || now < (able.get(player.id + gun.kind) ?? 0)) return false;
+  const gun = inHand(player, GUNS[id]), now = system.currentTick; if (!gun?.alt || now < (able.get(player.id + gun.kind) ?? 0)) return false;
   if (gun.alt.heat) { const w = warm(player, gun, now); return !!w.hot || w.v > 0; }        // any heat will do; how much there is decides what it is worth
   return true;
 }
@@ -179,7 +180,7 @@ export function altReady(player, id) {
 const worthACrouch = (player, gun, now) => { if (!gun.alt.heat) return true; const w = warm(player, gun, now); return !!w.hot || w.v >= gun.shots / 3; };
 /** Pull the trigger. Crouching, the ability goes first if it is ready. Returns "shot", "alt", "empty", "cat", "hot" or "no". */
 export function fire(player, id, wantAlt = false, pulled = false) {
-  const gun = GUNS[id], now = system.currentTick, key = player.id + gun?.kind;
+  const gun = inHand(player, GUNS[id]), now = system.currentTick, key = player.id + gun?.kind;
   if (!gun || now < (hush.get(player.id) ?? 0)) return "no";
   const load = chargeOf(player); if (load) { if (load.id !== id || !load.tap || !(wantAlt || pulled)) return "charging"; endCharge(player); railNails(load, full(load, now)); return "alt"; }      // begun with a tap: the next pull lets go
   const was = last.get(player.id); if (was && was.id !== id && now < was.at + SPECS.swap) return "no";
@@ -241,11 +242,11 @@ function ability(player, gun, id, key, now) {
 /** nailgun: the nails go in when the charge begins; what comes out is decided when he lets go */
 function charge(player, gun, id, tap) {
   if (!feed(player, gun.alt.cost, gun)) return starving(player, gun.alt.cost, gun);
-  wire(player, "on", 1200); beginCharge(player, id, tap); if (tap) bar(player, "§bCharging§7: tap again, or shoot, to let go"); return "charge";
+  wire(player, "on", 1200); beginCharge(player, id, tap, gun.exo ? GUNS[id].alt.full / gun.alt.full : 1); if (tap) bar(player, "§bCharging§7: tap again, or shoot, to let go"); return "charge";
 }
 /** Three nails, one after the other, each through everything in its way; the fuller, the harder and the farther */
 function railNails({ player, id }, k) {
-  const gun = GUNS[id], a = gun.alt, now = system.currentTick, n = force(k), far = a.carry[0] + (a.carry[1] - a.carry[0]) * k; ready.set(player.id + gun.kind, now + a.nails * a.every + gun.wait); last.set(player.id, { id, at: now }); recharge(player, gun, a.cool);
+  const gun = inHand(player, GUNS[id]), a = gun.alt, now = system.currentTick, n = force(k), far = a.carry[0] + (a.carry[1] - a.carry[0]) * k; ready.set(player.id + gun.kind, now + a.nails * a.every + gun.wait); last.set(player.id, { id, at: now }); recharge(player, gun, a.cool);
   const one = (i) => {
     if (isDead(player)) return; const { h, v, start } = barrel(player, gun), dim = player.dimension, skip = (e) => isFriend(player, e), aim = helped(player, dim, h, v, skip); gunsSpeak(); wire(player, "on", 1200); wire(player, "slam", SLAM);
     const r = shoot(dim, h, aim, { shooter: player, damage: n, colour: gun.colour, start, skip, boost: boostOf(gun), pierce: a.pierce, wide: 0.03 + 0.04 * a.width * k });

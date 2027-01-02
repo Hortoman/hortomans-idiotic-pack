@@ -2,7 +2,7 @@
 description: "Reusable piece: pincer grab and venom sting, from the giant scorpion"
 type: pattern
 status: active
-updated: "2026-12-31"
+updated: "2027-01-02"
 tags: [building, mobs]
 ---
 
@@ -17,3 +17,5 @@ From the scorpion, `scripts/scorpion.js`. For the amblypygid, uropygid and soldi
 - To reuse: pass the limits as numbers per mob; do not copy the file.
 
 **State:** the sting failed in the game on 2026-12-26 and was mended in 2.29.0; whether it lands now is not confirmed (T3.20 in the [game tests](../../playgrounds/T3-game-tests/tasks.md)). The grab for a boss or a mob of several attacks: [combat system](boss-fights.md).
+
+**Two more ways (Ares and the Black Phoenix, 2.110.0, mock only):** a tongue that reels you in, bites four times and throws you; a beak that carries you off until you crouch. Limits are health (260 for the beak), not a list of names.
