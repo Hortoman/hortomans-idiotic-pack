@@ -1,7 +1,7 @@
 import { advancePlane, planeBusy } from "./map_work.js";
 import { getCfg } from "./config.js";
-import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, rememberLand, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
-import { resolveSurfaceEngine } from "./map_engines.js";
+import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, rememberLand, arrowIndex, shapeName, otherPlayersInDim, surfaceView, FULL } from "./map.js";
+import { resolveSurfaceEngine, sharpFor } from "./map_engines.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
 import { stepDungeon, dungeonStale, renderDungeon, dungeonForget } from "./dungeon_map.js";
 import { mobsForget } from "./mobs.js";
@@ -53,7 +53,7 @@ const JADE_CLEAR = "\u00a7q\u00a7j\u00a7j"; // non-empty zero-width clear so And
 const ARROW_CODES = "0123456789abcdefg";
 const CROSS_ARROW = 16;                 // the crosshair: the middle of the picture is not the player
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
-const HUGE = { cols: 81, rows: 61, giant: true };
+const HUGE = FULL;
 
 const fxLast = new Map();
 const flLast = new Map();
@@ -378,7 +378,7 @@ function drawTick(player, tick, roster) {
   const surface = (giant || !!cfg.minimap) && mode === "flat" && (giant && cfg.giantLayer != null ? cfg.giantLayer === "surface" : pickView(player, cfg) !== "sonar");
   // Dragging moves the Full Map where it shows the surface from above; a storey, a layer and the cave view stay over the player.
   let panned = false;
-  if (!menuOpen.has(id)) try { panned = panTick(player, cfg, HUGE, giant, surface && cfg.mapDrag !== false); } catch (e) { warnOnce("map-pan", e); }
+  if (!menuOpen.has(id)) try { panned = panTick(player, cfg, surfaceView(cfg, HUGE), giant, surface && cfg.mapDrag !== false); } catch (e) { warnOnce("map-pan", e); }
   const away = giant && !!panOf(id);
   const still = isSlice || (planned && giant);   // the player is not in the middle of the picture, or it does not turn with them
   const view = giant ? HUGE : miniView(cfg);
@@ -454,7 +454,7 @@ function drawTick(player, tick, roster) {
   const prevRot = lastRotTick.get(id) ?? -999;
   const activeShapeIdx = isSlice || giant ? 2 : (cfg.mapShape ?? 0);
   const activeStyle = cfg.mapFrameStyle ?? 0;
-  const activeEngine = resolveSurfaceEngine(cfg, dimId).id;
+  const activeEngine = resolveSurfaceEngine(cfg, dimId).id + (sharpFor(cfg) ? "~" : "");
   const wantBezel = activeStyle >= 3 ? -1 : (giant ? activeStyle : activeShapeIdx * 3 + activeStyle);
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
     (bezelLast.get(id) ?? -1) !== wantBezel ||
@@ -533,6 +533,6 @@ function drawTick(player, tick, roster) {
     const dt = Date.now() - began;
     recordPerf(id, dt);
     costs.set(id, { last: dt, before: costs.get(id)?.last ?? 0 });
-    send(out, id, tick, `${info.prefix}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
+    send(out, id, tick, `${info.prefix}${res.sharp ? "~" : ""}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
   } catch (e) { warnOnce("map", e); }
 }

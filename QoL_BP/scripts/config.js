@@ -25,6 +25,7 @@ const DEFAULTS = {
   mapCompass: true,   // animated 16-dir pixel-art brass pocket compass beside minimap
   mapSize: 0,   // minimap size: 0 Compact 37x37, 1 Medium 45x45, 2 Large 55x55 (index into MINI in map.js)
   mapProjection: 0, // 0 2.5D Diorama (1x-2x outside Nether), 1 always Rei 2D Satellite
+  mapSharp: null, // the land in sharp letters (map_ink.js): true, false, or null = as SHARP_DEFAULT in map_engines.js has it for the engine in use
   mapZoom: 1,   // 1 Close .. 5 Far, see map_zoom.js
   mapPointer: 2,      // player indicator: 0 none, 1 crosshair, 2 red arrow, 3 red arrow + edge aim
   mapEntityStyle: 1,  // 0 off, 1 archetype icons (2x2 bosses/megafauna on >=45x45), 2 clean dots
@@ -118,6 +119,7 @@ export function getCfg(player) {
   if (!(c.mapShape >= 0 && c.mapShape <= 2)) c.mapShape = 0;
   if (!(c.mapFrameStyle >= 0 && c.mapFrameStyle <= 3)) c.mapFrameStyle = 0;
   if (typeof c.mapStickers !== "boolean") c.mapStickers = true;
+  if (typeof c.mapSharp !== "boolean") c.mapSharp = null;
   if (typeof c.mapEdgeTrack !== "boolean") c.mapEdgeTrack = true;
   if (typeof c.mapCompass !== "boolean") c.mapCompass = true;
   if (typeof c.hudButton !== "boolean") c.hudButton = true;

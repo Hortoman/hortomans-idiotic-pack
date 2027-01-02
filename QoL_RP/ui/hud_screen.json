@@ -84,79 +84,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            68,
-            68
+            76,
+            76
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  68,
+                  68
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.206,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.081
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.081
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.081
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLc')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  68,
+                  68
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.206,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.081
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLc')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -164,18 +278,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapTLc~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             68,
@@ -197,7 +311,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.206,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -213,7 +327,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLc')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTLc~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -230,14 +344,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.206,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -246,7 +360,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLc')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTLc~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -255,11 +369,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapTLc~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -1151,79 +1265,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            86,
-            86
+            94,
+            94
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  86,
+                  86
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.208,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.092
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.092
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.092
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLm')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  86,
+                  86
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.208,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.092
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLm')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -1231,18 +1459,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapTLm~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             86,
@@ -1264,7 +1492,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.208,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -1280,7 +1508,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLm')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTLm~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -1297,14 +1525,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.208,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -1313,7 +1541,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLm')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTLm~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -1322,11 +1550,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapTLm~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -2218,79 +2446,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            102,
-            102
+            110,
+            110
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  102,
+                  102
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.198,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.04
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.04
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.04
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLl')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  102,
+                  102
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.198,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.04
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTLl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLl')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -2298,18 +2640,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapTLl~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             102,
@@ -2331,7 +2673,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.198,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -2347,7 +2689,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLl')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTLl~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -2364,14 +2706,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.198,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -2380,7 +2722,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTLl')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTLl~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -2389,11 +2731,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapTLl~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -3393,79 +3735,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            68,
-            68
+            76,
+            76
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  68,
+                  68
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.206,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.081
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.081
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.081
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRc')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  68,
+                  68
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.206,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.081
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRc')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -3473,18 +3929,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapTRc~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             68,
@@ -3506,7 +3962,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.206,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -3522,7 +3978,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRc')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTRc~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -3539,14 +3995,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.206,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -3555,7 +4011,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRc')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTRc~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -3564,11 +4020,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapTRc~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -4460,79 +4916,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            86,
-            86
+            94,
+            94
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  86,
+                  86
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.208,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.092
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.092
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.092
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRm')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  86,
+                  86
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.208,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.092
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRm')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -4540,18 +5110,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapTRm~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             86,
@@ -4573,7 +5143,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.208,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -4589,7 +5159,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRm')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTRm~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -4606,14 +5176,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.208,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -4622,7 +5192,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRm')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTRm~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -4631,11 +5201,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapTRm~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -5527,79 +6097,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            102,
-            102
+            110,
+            110
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  102,
+                  102
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.198,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.04
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.04
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.04
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRl')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  102,
+                  102
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.198,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.04
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapTRl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRl')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -5607,18 +6291,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapTRl~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             102,
@@ -5640,7 +6324,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.198,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -5656,7 +6340,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRl')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTRl~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -5673,14 +6357,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.198,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -5689,7 +6373,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapTRl')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapTRl~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -5698,11 +6382,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapTRl~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -6738,79 +7422,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            68,
-            68
+            76,
+            76
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  68,
+                  68
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.206,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.081
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.081
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.081
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLc')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  68,
+                  68
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.206,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.081
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLc')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -6818,18 +7616,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapBLc~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             68,
@@ -6851,7 +7649,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.206,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -6867,7 +7665,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLc')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBLc~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -6884,14 +7682,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.206,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -6900,7 +7698,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLc')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBLc~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -6909,11 +7707,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapBLc~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -7805,79 +8603,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            86,
-            86
+            94,
+            94
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  86,
+                  86
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.208,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.092
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.092
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.092
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLm')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  86,
+                  86
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.208,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.092
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLm')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -7885,18 +8797,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapBLm~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             86,
@@ -7918,7 +8830,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.208,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -7934,7 +8846,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLm')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBLm~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -7951,14 +8863,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.208,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -7967,7 +8879,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLm')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBLm~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -7976,11 +8888,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapBLm~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -8872,79 +9784,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            102,
-            102
+            110,
+            110
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  102,
+                  102
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.198,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.04
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.04
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.04
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLl')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  102,
+                  102
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.198,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.04
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBLl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLl')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -8952,18 +9978,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapBLl~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             102,
@@ -8985,7 +10011,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.198,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -9001,7 +10027,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLl')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBLl~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -9018,14 +10044,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.198,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -9034,7 +10060,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBLl')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBLl~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -9043,11 +10069,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapBLl~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -10047,79 +11073,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            68,
-            68
+            76,
+            76
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  68,
+                  68
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.206,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.081
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.081
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.081
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRc')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  68,
+                  68
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.206,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.081
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.206,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRc')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRc')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -10127,18 +11267,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapBRc~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             68,
@@ -10160,7 +11300,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.206,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -10176,7 +11316,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRc')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBRc~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -10193,14 +11333,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.206,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -10209,7 +11349,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRc')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBRc~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -10218,11 +11358,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapBRc~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -11114,79 +12254,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            86,
-            86
+            94,
+            94
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  86,
+                  86
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.208,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.092
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.092
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.092
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRm')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  86,
+                  86
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.208,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.092
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.208,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRm')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRm')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -11194,18 +12448,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapBRm~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             86,
@@ -11227,7 +12481,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.208,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -11243,7 +12497,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRm')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBRm~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -11260,14 +12514,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.208,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -11276,7 +12530,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRm')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBRm~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -11285,11 +12539,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapBRm~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -12181,79 +13435,193 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
           "type": "panel",
           "size": [
-            102,
-            102
+            110,
+            110
           ],
-          "clips_children": true,
-          "layer": 2,
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
             {
-              "map_grid": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  102,
+                  102
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.198,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.0,
-                  -1.04
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        -1.04
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        -1.04
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRl')",
-                    "target_property_name": "#text"
+                    "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
             },
             {
-              "map_grid_x": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
+              "map_clip_sq": {
+                "type": "panel",
+                "size": [
+                  102,
+                  102
                 ],
-                "shadow": false,
-                "text_alignment": "center",
-                "font_scale_factor": 0.198,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 1,
+                "clips_children": true,
+                "layer": 2,
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [
-                  0.19,
-                  -1.04
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.198,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.19,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapBRl')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
                 ],
                 "bindings": [
                   {
-                    "binding_name": "#hud_title_text_string"
+                    "binding_name": "#hud_subtitle_text_string"
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRl')",
-                    "target_property_name": "#text"
+                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -12261,18 +13629,18 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string)",
+              "source_property_name": "((#hud_title_text_string - 'qolmapBRl~') = #hud_title_text_string)",
               "target_property_name": "#visible"
             }
           ]
         }
       },
       {
-        "map_clip_sq": {
+        "map_sharp": {
           "type": "panel",
           "size": [
             102,
@@ -12294,7 +13662,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.198,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -12310,7 +13678,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRl')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBRl~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -12327,14 +13695,14 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.198,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "offset": [
-                  0.19,
+                  0.25,
                   0.0
                 ],
                 "bindings": [
@@ -12343,7 +13711,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapBRl')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapBRl~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -12352,11 +13720,11 @@
           ],
           "bindings": [
             {
-              "binding_name": "#hud_subtitle_text_string"
+              "binding_name": "#hud_title_text_string"
             },
             {
               "binding_type": "view",
-              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7e\u00a72') = #hud_subtitle_text_string))",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapBRl~') = #hud_title_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -13300,7 +14668,111 @@
         }
       },
       {
-        "map_clip": {
+        "map_older": {
+          "type": "panel",
+          "size": [
+            216,
+            140
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "controls": [
+            {
+              "map_clip": {
+                "type": "panel",
+                "size": [
+                  208,
+                  132
+                ],
+                "clips_children": true,
+                "layer": 2,
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "controls": [
+                  {
+                    "map_grid": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.224,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.0,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapHRh')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "map_grid_x": {
+                      "type": "label",
+                      "text": "#text",
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "shadow": false,
+                      "text_alignment": "center",
+                      "font_scale_factor": 0.224,
+                      "line_padding": -1,
+                      "alpha": 1.0,
+                      "layer": 1,
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [
+                        0.25,
+                        0.0
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#hud_title_text_string - 'qolmapHRh')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_title_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#hud_title_text_string - 'qolmapHRh~') = #hud_title_text_string)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "map_sharp": {
           "type": "panel",
           "size": [
             208,
@@ -13322,7 +14794,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.224,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -13338,7 +14810,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapHRh')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapHRh~')",
                     "target_property_name": "#text"
                   }
                 ]
@@ -13355,7 +14827,7 @@
                 ],
                 "shadow": false,
                 "text_alignment": "center",
-                "font_scale_factor": 0.224,
+                "font_scale_factor": 0.25,
                 "line_padding": -1,
                 "alpha": 1.0,
                 "layer": 1,
@@ -13371,11 +14843,21 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(#hud_title_text_string - 'qolmapHRh')",
+                    "source_property_name": "(#hud_title_text_string - 'qolmapHRh~')",
                     "target_property_name": "#text"
                   }
                 ]
               }
+            }
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_title_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - 'qolmapHRh~') = #hud_title_text_string))",
+              "target_property_name": "#visible"
             }
           ]
         }

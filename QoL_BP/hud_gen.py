@@ -265,6 +265,11 @@ def map_grid_labels(strip_prefix: str, scale: float, dx: float, dy: float = 0.0)
     return ctrls
 
 
+# The sharp map (make_map_ink.py): letters of 8 x 9 points at a quarter scale, so that one of them is 2.25 x 2.25 units, nine whole pixels on a phone of 2244 x 1008.
+# The same panels show both maps. A title whose prefix ends in this sign carries sharp letters, and then the older labels are hidden.
+SHARP, SHARP_SCALE, SHARP_DX = "~", 0.25, 0.25
+
+
 def unified_map_controls(prefix: str, w: int, h: int, scale: float, dx: float, corner_code: str, is_huge: bool = False):
     inner_w = max(8, w - 8)
     inner_h = max(8, h - 8)
@@ -307,11 +312,14 @@ def unified_map_controls(prefix: str, w: int, h: int, scale: float, dx: float, c
         }
 
     if is_huge:
-        ctrls.append({"map_clip": clip(0.0)})
+        older = [{"map_clip": clip(0.0)}]
     else:
         sub, square = "#hud_subtitle_text_string", "\u00a7e\u00a72"
-        ctrls.append({"map_clip": clip(-BLANK_ROW_LIFT * scale, bindings=not_contains_binding(sub, square))})
-        ctrls.append({"map_clip_sq": clip(0.0, bindings=contains_binding(sub, square))})
+        older = [{"map_clip": clip(-BLANK_ROW_LIFT * scale, bindings=not_contains_binding(sub, square))},
+                 {"map_clip_sq": clip(0.0, bindings=contains_binding(sub, square))}]
+    whole = {"type": "panel", "size": [w, h], "anchor_from": "center", "anchor_to": "center"}
+    ctrls.append({"map_older": {**whole, "controls": older, "bindings": not_contains_binding(TITLE, prefix + SHARP)}})
+    ctrls.append({"map_sharp": {**clip(0.0), "controls": map_grid_labels(prefix + SHARP, SHARP_SCALE, SHARP_DX), "bindings": contains_binding(TITLE, prefix + SHARP)}})
     if is_huge:
         for fidx, fname in FRAME_STYLES:
             ctrls.append({

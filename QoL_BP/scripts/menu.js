@@ -17,8 +17,8 @@ import { giveAntItems } from "./ants.js";
 import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
 import { openWaypoints, openMapSigns, pinOnMap, waypointsLine, signsLine } from "./map_pages.js";
-import { MINI, POINTER_MODES, surfaceChance, projectionMode, pickView } from "./map.js";
-import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine } from "./map_engines.js";
+import { MINI, POINTER_MODES, surfaceChance, projectionMode, pickView, surfaceView, FULL } from "./map.js";
+import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine, sharpFor } from "./map_engines.js";
 import { panForget, panHome } from "./map_pan.js";
 import { ZOOMS, zoomOf, strideOf, nextZoom } from "./map_zoom.js";
 import { renderSide, heightRange } from "./sidemap.js";
@@ -281,6 +281,7 @@ const F = {
   stalkHarvest: { k: "stalkHarvest", t: "toggle", l: "§f§lBreak stalks§r §7(cane, bamboo, kelp)" },
   chestSneak: { k: "chestSneak", t: "toggle", l: "§f§lSneak + empty hand dumps into chest" },
   mapProjection: { k: "mapProjection", t: "choice", l: "§f§lLook of the Surface", opts: SURFACE_ENGINES.map((e) => e.option), tip: "2.5D Diorama draws Close and Near outside the Nether; everything else is Rei 2D." },
+  mapSharp: { k: "mapSharp", t: "toggle", l: "§f§lSharp land§r §7(smaller points, the colours of the blocks)", get: (c) => sharpFor(c) },
   mapPointer: { k: "mapPointer", t: "choice", l: "§f§lPlayer pointer", opts: POINTER_MODES },
   mapCoords: { k: "mapCoords", t: "toggle", l: "§f§lCoordinates & facing" },
   mapContext: { k: "mapContext", t: "toggle", l: "§f§lSecond line§r §7(view, threats, the way to what you follow)" },
@@ -469,9 +470,11 @@ function activeMapSummary(cfg, player) {
   return `${resolveSurfaceEngine(cfg, player?.dimension?.id).badge} · ${zoomName(cfg)}`;
 }
 
+/** Points of the minimap, across and down. */
+const sizeName = (cfg) => surfaceView(cfg).name.split(" ").at(-1);
 const zoomName = (cfg) => zoomOf(cfg).name;
 /** How many blocks the map shows from one side to the other: the one on the screen now. */
-const zoomSpan = (cfg) => strideOf(cfg) * (cfg.giantMap ? 81 : (MINI[cfg.mapSize] ?? MINI[0]).cols);
+const zoomSpan = (cfg) => strideOf(cfg) * surfaceView(cfg, cfg.giantMap ? FULL : undefined).cols;
 const engineName = (cfg, player) => (projectionMode(cfg, false, player?.dimension?.id) === "2.5D" ? "2.5D" : "Rei 2D");
 const liveMapLine = (cfg, player) =>
   `${inPlan(cfg, player) ? "Dungeon Map" : inCaveView(cfg, player) ? "Cave View" : `${engineName(cfg, player)} · ${zoomName(cfg)}`}`;
@@ -483,7 +486,7 @@ function mapStatusText(cfg, player) {
   if (!cfg.minimap) return "§c○ OFF§r";
   const shape = SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round";
   const frame = FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White";
-  const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "37x37";
+  const sz = sizeName(cfg);
   const summary = activeMapSummary(cfg, player);
   const chosen = surfaceEngineByIndex(cfg.mapProjection);
   const fallback = cfg.mapView !== 2 && chosen.id === "relief" && (player?.dimension?.id === "minecraft:nether" || strideOf(cfg) > 2)
@@ -607,7 +610,8 @@ function openPackDiagAction(player, back) {
 function fullmapSub(cfg, player) {
   if (cfg.giantMap) return "Tap to close Full Map";
   const z = strideOf(cfg);
-  return `${81 * z}×${61 * z} blocks · ${zoomName(cfg)}`;
+  const full = surfaceView(cfg, FULL);
+  return `${full.cols * z}×${full.rows * z} blocks · ${zoomName(cfg)}`;
 }
 
 const CAVE_PAGE = page("Cave View", "What it shows, and what its colours mean", ICON("legend"), [
@@ -627,13 +631,13 @@ const MAP_PAGE = page(
     action((cfg) => `Minimap ${badge(cfg.minimap)}`, "Show or hide it", ICON("preset_minimal"), toggleMinimap),
     choiceCard("View", "mapView", VIEW_SHORT, (cfg) => VIEW_SUB[cfg.mapView ?? 0] ?? VIEW_SUB[0], (cfg) => ICON(VIEW_ICON[cfg.mapView ?? 0] ?? "view_auto")),
     zoomCard(),
-    choiceCard("Size", "mapSize", SIZE_SHORT, (cfg) => (MINI[cfg.mapSize] ?? MINI[0]).name.split(" ")[1], ICON("density")),
+    choiceCard("Size", "mapSize", SIZE_SHORT, (cfg) => sizeName(cfg), ICON("density")),
     choiceCard("Shape", "mapShape", SHAPE_SHORT, "Round / Hex / Square", (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round")),
     choiceCard("Border", "mapFrameStyle", FRAME_SHORT, "White / Brass / Cyan / None", (cfg) => ICON(FRAME_ICON[cfg.mapFrameStyle ?? 0] ?? "frame_white")),
     choiceCard("Corner", "mapCorner", CORNER_NAMES, "Top right clears Hunger & Night Vision", (cfg) => ICON(CORNER_ICON[cfg.mapCorner] ?? CORNER_ICON[1]), (i) => NEXT_CORNER[i] ?? 1),
     switchCard("Compass", "mapCompass", "The needle beside the minimap", ICON("preset_explorer")),
     form("Map Settings", "Look of the Surface, pointer & readout", ICON("options"), [
-      hdr("The Surface"), F.mapProjection,
+      hdr("The Surface"), F.mapSharp, F.mapProjection,
       div(),
       hdr("You on the Map"), F.mapPointer, F.mapDrag, F.deathTrail,
       div(),
