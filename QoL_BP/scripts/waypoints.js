@@ -6,25 +6,25 @@ const FOLLOWED = "qol:wp", LIST = "qol:wps";
 export const MOST = 30, NAME = 16;
 
 // Parsed once for each text the game hands out: the map asks on every picture.
-const kept = new Map();
+const parsed = new Map();
 export function readJson(player, key, none) {
   let raw; try { raw = player.getDynamicProperty(key); } catch { return none; }
   if (typeof raw !== "string" || !raw) return none;
-  const k = player.id + "|" + key, old = kept.get(k);
+  const k = player.id + "|" + key, old = parsed.get(k);
   if (old?.raw === raw) return old.value;
   let value = none; try { value = JSON.parse(raw) ?? none; } catch {}
-  kept.set(k, { raw, value });
+  parsed.set(k, { raw, value });
   return value;
 }
 export function writeJson(player, key, value) { try { player.setDynamicProperty(key, value == null ? undefined : JSON.stringify(value)); return true; } catch { return false; } }
-export function waypointsForget(id) { for (const k of kept.keys()) if (k.startsWith(id + "|")) kept.delete(k); }
+export function waypointsForget(id) { for (const k of parsed.keys()) if (k.startsWith(id + "|")) parsed.delete(k); }
 
 const good = (w) => !!w && Number.isFinite(w.x) && Number.isFinite(w.z);
 /** auto: set with one tap and never named; it goes when he clears it. The pin of earlier versions was one of these. */
 const clean = (w, player) => ({
   name: String(w.name ?? "Pin").slice(0, NAME), pic: PICTURES.includes(w.pic) ? w.pic : "pin",
   dim: String(w.dim ?? player.dimension?.id ?? "minecraft:overworld"), x: Math.floor(w.x), y: w.y === null ? null : Math.floor(w.y ?? 64), z: Math.floor(w.z),
-  ...((w.auto ?? (w.name ?? "Pin") === "Pin") ? { auto: true } : {}),
+  auto: w.auto ?? (w.name ?? "Pin") === "Pin",
 });
 export const same = (a, b) => !!a && !!b && a.dim === b.dim && a.x === b.x && a.z === b.z;
 
@@ -44,7 +44,8 @@ export function setWaypoint(player, wp) {
     return null;
   }
   if (!good(wp)) return null;
-  const mine = clean(wp, player), rest = waypoints(player).filter((w) => !same(w, mine) && !(w.auto && w.name === mine.name));   // a second pin on the same horse moves the first
+  const asked = clean(wp, player), kept = waypoints(player).find((w) => !w.auto && same(w, asked));
+  const mine = asked.auto && kept ? kept : asked, rest = waypoints(player).filter((w) => !same(w, mine) && !(w.auto && w.name === mine.name));   // a second pin on the same horse moves the first
   if (rest.length >= MOST) return null;
   return writeJson(player, LIST, [...rest, mine]) && writeJson(player, FOLLOWED, mine) ? mine : null;
 }
@@ -59,6 +60,12 @@ export function dropWaypoint(player, w) {
   const rest = waypoints(player).filter((q) => !same(q, w));
   if (same(getWaypoint(player), w)) writeJson(player, FOLLOWED, null);
   writeJson(player, LIST, rest);
+}
+/** The nearest of his waypoints within so many blocks of a place, if there is one. */
+export function waypointAt(player, dim, x, z, within) {
+  let best, far = within;
+  for (const w of waypoints(player)) { const d = w.dim === dim ? Math.hypot(w.x - x, w.z - z) : Infinity; if (d <= far) { far = d; best = w; } }
+  return best;
 }
 /** A name nobody has yet: Pin, Pin 2, Pin 3. */
 export function freeName(player, word = "Pin") {

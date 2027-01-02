@@ -2,7 +2,8 @@
 // Zero world.* access at import time so load_test.mjs passes.
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
-import { getCfg } from "./config.js";
+import { getCfg, saveCfg } from "./config.js";
+import { startCheck } from "./map_signs.js";
 import { getHudDiag, setMenuOpen, registerDiagHud } from "./hud.js";
 import { pressCounts } from "./hud_buttons.js";
 import { mapCacheSize, projectionMode } from "./map.js";
@@ -376,6 +377,14 @@ function openCopyJsonModal(player, reopen) {
 }
 
 // onBack: return to the page before. onClose: everything is closed, nothing follows.
+/** Opens the Full Map with five stickers on five crosses of the old kind, and the three single steps beside it (hud_gen.py, qol_sign_probes). */
+function checkSigns(player, onClose) {
+  const cfg = getCfg(player); cfg.giantMap = true; cfg.giantLayer = "surface"; cfg.mapStickers = true; saveCfg(player);
+  startCheck(player.id, system.currentTick);
+  try { player.sendMessage("§eMap Signs Check, one minute. §fFive stickers should cover five white crosses. Under the × three stickers should stand in the middle of their dark fields. §7Take one screenshot."); } catch {}
+  onClose?.();
+}
+
 export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
   const reopen = () => showPackDiagnostics(player, onBack, runProbeFn, onClose);
   const f = new ActionFormData()
@@ -390,6 +399,7 @@ export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
     .button("§f§lWrite JSON to the Content Log§r\n§7Writes one [QOL_DIAG_JSON] line", "textures/ui/menu/json")
     .button("§f§lCopy JSON (PC Keyboard Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")
     .button("§f§lPerformance§r\n§7Scripts, device, and the performance test", "textures/ui/menu/probe")
+    .button("§f§lMap Signs Check§r\n§7Do the stickers lie where they should? One minute, then one screenshot", "textures/ui/signs/s26")
     .button("§f§lBack", "textures/ui/menu/back");
 
   showWithRetry(player, f, (res) => {
@@ -412,6 +422,7 @@ export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
     } else if (res.selection === 6) logRow(player, reopen)[2]();
     else if (res.selection === 7) openCopyJsonModal(player, reopen);
     else if (res.selection === 8) openPerformance(player, reopen, onClose);
+    else if (res.selection === 9) checkSigns(player, onClose);
     else onBack?.();
   }, (e) => {
     warnOnce("pack-diag-ui", e);

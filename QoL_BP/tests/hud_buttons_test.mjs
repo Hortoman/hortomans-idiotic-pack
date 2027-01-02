@@ -134,12 +134,12 @@ for (const os of ["Desktop", "Console", null]) { const p = player({ os }); settl
 { const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9, ...Object.fromEntries(HB.GUN_AT.map((c) => [c, 8])) }; let n = 0;
   for (const [name, b] of Object.entries(hud)) if (b?.type === "button") {
     const keys = b.button_mappings.map((m) => m.to_button_id), code = /_(\d)$/.exec(name)?.[1]; n++;
-    const own = /^qol_(?:mini|fullmap)_(zoom|hide|show|me)(?:_btn)?_k?(\d)$/.exec(name);
-    if (own) { const tok = HB.codeToken({ zoom: HB.ZOOM_KEY, hide: HB.HIDE_KEY, show: HB.SHOW_KEY, me: HB.ME_KEY }[own[1]][own[2] - 1]).slice(2); if (keys.join() !== `button.slot_${own[2]}` || !b.prevent_touch_input || !JSON.stringify(b.bindings).includes(tok)) bad.push(name); continue; }
+    const own = /^qol_(?:mini|fullmap)_(zoom|hide|show|me|pin)(?:_btn)?_k?(\d)$/.exec(name);
+    if (own) { const tok = HB.codeToken({ zoom: HB.ZOOM_KEY, hide: HB.HIDE_KEY, show: HB.SHOW_KEY, me: HB.ME_KEY, pin: HB.PIN_KEY }[own[1]][own[2] - 1]).slice(2); if (keys.join() !== `button.slot_${own[2]}` || !b.prevent_touch_input || !JSON.stringify(b.bindings).includes(tok)) bad.push(name); continue; }
     if (keys.length !== 1 || !b.prevent_touch_input || b.consume_event !== true || b.button_mappings[0].consume_event !== true) bad.push(name);
     if (keys[0] !== `button.slot_${KEY[code] ?? 9}` || code && !JSON.stringify(b.bindings).includes("§d§" + code)) bad.push(name);
   }
-  ok(!bad.length && n === 41, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
+  ok(!bad.length && n === 43, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
   const art = JSON.stringify(hud).match(/textures\/ui\/qol_(btn|sign)_\w+/g), { existsSync } = await import("node:fs");
   ok(art.every((t) => existsSync(`${RP}/${t}.png`)), "every picture of theirs exists"); }
 

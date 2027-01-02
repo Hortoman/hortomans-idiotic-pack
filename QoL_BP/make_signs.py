@@ -404,6 +404,55 @@ MRRRRRyyRRRRR...""",
 .rRR........RRR.
 .R............R.""",
 }
+# Only for the page Map Signs: the small marks of animals and monsters, what waits at the rim, and the old signs made of map points.
+PAGE = {
+"marks": """
+..eeeeeeeeeeee..
+.elleeleeeleeeE.
+.eleeeeeleeeeeE.
+.eekkkeeeekkkeE.
+.eekkkeleekkkeE.
+.lekkkeeeekkkeE.
+.eeeeekkkkeeeeE.
+.eeleekkkkeeleE.
+.eeekkkkkkkkeeE.
+.eeekkkkkkkkeeE.
+.eeekkkkkkkkelE.
+.elekkeeeekkeeE.
+.eeeeeeeleeeeeE.
+.eeEEEEEEEEEEEE.""",
+"rim": """
+.....wwwwww.....
+...wwlleellww...
+..wlleeeeeellw..
+.wleeeeeeeeerrr.
+.wleeeeeeeerKrrR
+wleeeeeeeeerrrrR
+wleeeeeeeeerrrrR
+wleeeeeeeeeeRRRw
+wleeeeeeeeeeeeew
+.bbbeeeeeeeeeew.
+bcbbbeeeeeeeeew.
+bbbbBeeeeeeeew..
+bbbbBeeeeeeww...
+.BBBwwwwwwww....""",
+"points": """
+......wwww......
+......wwww......
+......WWWW......
+......wwww......
+......wwww......
+.wwwwwrrrrwwwww.
+.wwwwwrrrrwwwww.
+.wwwwwrrrrwwwww.
+.WWWWWrrrrWWWWW.
+......wwww......
+......wwww......
+......WWWW......
+......wwww......
+......wwww......""",
+}
+OFF = ["pin", "home", "death", "portal", "tower", "nest", "player", "boss", "pet"]      # as they stand on the page while they are off
 LEAD = [*WAYPOINTS, "home", "death", "goal"]
 SMALL = {"player_far": "bbbbbb", "boss_far": "rrrrrr"}
 
@@ -474,12 +523,18 @@ def pointer(k):
     """A golden arrowhead for one of sixteen directions, 0 north, clockwise, drawn large and brought down."""
     n, a, big = 8, k * math.pi / 8, Image.new("L", (SIZE * 8, SIZE * 8), 0)
     from PIL import ImageDraw
-    pts = [(0, -8), (4.8, 5), (0, 3.2), (-4.8, 5)]
+    pts = [(0, -9.4), (4.7, 4.6), (0, 2.6), (-4.7, 4.6)]
     ImageDraw.Draw(big).polygon([((x * math.cos(a) - y * math.sin(a) + SIZE / 2) * n, (x * math.sin(a) + y * math.cos(a) + SIZE / 2) * n) for x, y in pts], fill=255)
-    mask = big.resize((SIZE, SIZE), Image.BOX).point(lambda v: 255 if v >= 118 else 0)
+    mask = big.resize((SIZE, SIZE), Image.BOX).point(lambda v: 255 if v >= 96 else 0)
     im = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     im.paste(Image.new("RGBA", im.size, GOLD), (0, 0), mask)
     return sticker(im)
+
+
+def faded(im):
+    """Grey and half clear: switched off."""
+    l = im.convert("L").point(lambda v: v * 6 // 10 + 20)
+    return Image.merge("RGBA", (l, l, l, im.getchannel("A").point(lambda v: v * 6 // 10)))
 
 
 def dot(row):
@@ -512,6 +567,11 @@ def main():
         os.remove(os.path.join(OUT, old))
     for i, im in enumerate(made):
         im.resize((SIZE * SCALE,) * 2, Image.NEAREST).save(os.path.join(OUT, f"s{10 + i}.png"), optimize=True)
+    for k, a in {**art, **{k: read(a) for k, a in PAGE.items()}}.items():
+        im = shaded(sticker(a))
+        for name, one in ((k, im if k in PAGE else None), (f"{k}_off", faded(im) if k in PAGE or k in OFF else None)):
+            if one:
+                one.resize((SIZE * SCALE,) * 2, Image.NEAREST).save(os.path.join(OUT, f"{name}.png"), optimize=True)
     with open(os.path.join(ROOT, "QoL_BP", "scripts", "sign_data.js"), "w", encoding="utf-8") as f:
         f.write("// Written by make_signs.py, never by hand: the number of each sticker in textures/ui/signs. lead: golden edge, the sign that leads. pile: several in one place.\n")
         f.write(f"export const NONE = 10, POINTER = {codes.pop('pointer')};   // POINTER: north, then fifteen more clockwise\n")

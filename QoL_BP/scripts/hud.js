@@ -21,7 +21,7 @@ import { isZooBuilding } from "./zoo.js";
 import { buttonCodes, buttonsForget, codeToken } from "./hud_buttons.js";
 import { formForget } from "./forms.js";
 import { panTick, panOf, panForget } from "./map_pan.js";
-import { signsForget } from "./map_signs.js";
+import { asksCreatures, signsForget } from "./map_signs.js";
 import { waypointsForget } from "./waypoints.js";
 
 // Hoisted with var so pack_diag.js can register safely even if zoo.js evaluates it before hud.js finishes.
@@ -201,6 +201,8 @@ export function hudForget(id) {
   diagHudForget?.(id);
 }
 
+/** Something on the map changed by a button: it is drawn again at the next turn, not when its rest is over. */
+export const mapDue = (id) => { panDue.add(id); };
 export const isMenuOpen = (id) => menuOpen.has(id);
 export function setMenuOpen(id, on) {
   if (on) menuOpen.add(id);
@@ -418,7 +420,7 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !isSlice && !giant && cfg.mapCompass !== false, zoomable: surface, away });
+  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !isSlice && !giant && cfg.mapCompass !== false, zoomable: surface, away, pins: !planned && !isSlice && typeof cfg.giantLayer !== "number" });
   const buttonsChanged = (hudBtnLast.get(id) ?? "") !== wantHudBtn;
   hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;
@@ -501,7 +503,7 @@ function drawTick(player, tick, roster) {
 
     const needCount = cfg.mapContext !== false;
     const radar = !isSlice && typeof pin !== "number" && (cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1)) > 0;
-    const others = needCount || radar ? otherPlayersInDim(player, roster) : undefined;
+    const others = needCount || radar || asksCreatures(cfg) ? otherPlayersInDim(player, roster) : undefined;
     let res;
     if (planned) res = renderDungeon(player, cfg, view, giant ? "square" : shape, others, needCount, isSlice ? "cut" : giant ? "sheet" : "storey");
     else if (isSlice) res = { gridText: renderSlice(player, cfg, view), hostiles: 0, modeLabel: "§6Slice" };

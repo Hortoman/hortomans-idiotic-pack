@@ -25,7 +25,7 @@ export function dungeonText() {
     "",
     kept.slice(0, 3).join("   "), kept.slice(3).join("   "),
     "",
-    "§fFull map: §7all the storeys you know, side by side, each with its number. §fCrouch, §7with the side slice on in Cave View Settings: the place from the side. §fFor the cave view in here, §7choose Cave View instead of Auto.",
+    "§fFull map: §7all the storeys you know, side by side, each with its number. §fCrouch, §7with the Side Slice on in Map > Cave View: the place from the side. §fFor the cave view in here, §7choose Cave View instead of Auto.",
   ].join("\n");
 }
 

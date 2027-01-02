@@ -460,6 +460,9 @@ ZOOM_KEYS = ((7, "\u00a7e\u00a73"), (6, "\u00a7e\u00a74"))
 HIDE_KEYS = ((7, "\u00a7e\u00a75"), (6, "\u00a7e\u00a76"))
 SHOW_KEYS = ((8, "\u00a7e\u00a77"), (7, "\u00a7e\u00a78"), (6, "\u00a7e\u00a79"))
 ME_KEYS = ((8, "\u00a7d\u00a72"), (9, "\u00a7d\u00a73"))
+PIN_KEYS = ((7, "\u00a7d\u00a79"), (6, "\u00a7d\u00a7b"))
+# The Full Map's buttons stand beside the land, not on it: one column at its left, the \u00d7 at its right. All have the same plate.
+FULL_BTN, FULL_X, FULL_Y, FULL_PITCH = [24, 24], 124, 28, 26
 ZOOM_STEPS = [f"\u00a7b\u00a7{c}" for c in "abcde"]
 SUB, TITLE = "#hud_subtitle_text_string", "#hud_title_text_string"
 
@@ -555,17 +558,19 @@ def add_buttons(d, ctrl):
             "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), not_huge),
         })
     # Full Map open: its options, over the top-left corner of the frame, facing the close button.
-    for slot, code in MAP_KEYS[:1]:
-        add(f"qol_fullmap_opt_btn_{code}", {
-            **slot_button([24, 24], [-114, 28], slot),
-            "controls": [
-                {state: {"type": "image", "texture": f"textures/ui/{tex}", "size": [24, 24], "layer": 1, "controls": [
-                    {"sign": {"type": "image", "texture": "textures/ui/menu/options", "size": [18, 18], "layer": 1,
-                              "anchor_from": "center", "anchor_to": "center"}}]}}
-                for state, tex in (("def", "qol_dock_btn"), ("hvr", "qol_dock_btn"), ("prs", "qol_tab_active"))
-            ],
-            "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), has(TITLE, "qolmapHRh")),
+    def full(kind, code, slot, row, signs, token, right=False):
+        """One button of the Full Map; its looks are written once for both its slots. signs: (texture, size, token that shows it or None)."""
+        for state, tex in (("def", "qol_dock_btn"), ("hvr", "qol_dock_btn"), ("prs", "qol_tab_active")):
+            d[f"qol_full_{kind}_{state}"] = {"type": "image", "texture": f"textures/ui/{tex}", "size": FULL_BTN, "layer": 1, "controls": [
+                {f"sign{i}": {"type": "image", "texture": f"textures/ui/{t}", "size": [s, s], "layer": 1, "anchor_from": "center", "anchor_to": "center",
+                              **({"bindings": contains_binding(SUB, tok)} if tok else {})}} for i, (t, s, tok) in enumerate(signs)]}
+        add(f"qol_fullmap_{kind}_btn_{code}", {
+            **slot_button(FULL_BTN, [FULL_X if right else -FULL_X, FULL_Y + row * FULL_PITCH], slot),
+            "controls": [{f"{state}@hud.qol_full_{kind}_{state}": {}} for state in ("def", "hvr", "prs")],
+            "bindings": visible_when(has(SUB, token), has(TITLE, "qolmapHRh")),
         })
+
+    full("opt", MAP_KEYS[0][1], MAP_KEYS[0][0], 0, [("menu/options", 18, None)], f"\u00a7d\u00a7{MAP_KEYS[0][1]}")
 
 
     # Beside the minimap, in one column with the compass: the zoom, and hide. Every corner and size shows the same four buttons.
@@ -600,25 +605,14 @@ def add_buttons(d, ctrl):
             "controls": [{f"show_{slot}@hud.qol_mini_show_k{slot}": {}} for slot, _ in SHOW_KEYS],
             "bindings": contains_binding(TITLE, f"qolmapOFF{code_c}"),
         })
-    # On the Full Map: the zoom under its options, and a target that brings the map back over the player. The target takes the place of the
+    # On the Full Map: the zoom under its options, under that a pin with a plus, and a target that brings the map back over the player. The target takes the place of the
     # options, or of the \u00d7 when slot 8 is in use.
     for slot, tok in ZOOM_KEYS:
-        add(f"qol_fullmap_zoom_btn_{slot}", {
-            **slot_button(MINI_BTN, [-114, 55], slot),
-            "controls": [{f"{k}@hud.qol_mini_zoom_{k}": {}} for k in ("def", "hvr", "prs")],
-            "bindings": visible_when(has(SUB, tok), has(TITLE, "qolmapHRh")),
-        })
+        full("zoom", slot, slot, 1, [(f"qol_sign_far_{i + 1}", 24, t) for i, t in enumerate(ZOOM_STEPS)], tok)
+    for slot, tok in PIN_KEYS:
+        full("pin", slot, slot, 2, [(f"signs/s{PIN_PLUS}", 22, None)], tok)
     for slot, tok in ME_KEYS:
-        add(f"qol_fullmap_me_btn_{slot}", {
-            **slot_button([24, 24], [-114 if slot == 8 else 114, 28], slot),
-            "controls": [
-                {state: {"type": "image", "texture": f"textures/ui/{tex}", "size": [24, 24], "layer": 1, "controls": [
-                    {"sign": {"type": "image", "texture": "textures/ui/qol_sign_me", "size": [18, 18], "layer": 1,
-                              "anchor_from": "center", "anchor_to": "center"}}]}}
-                for state, tex in (("def", "qol_dock_btn"), ("hvr", "qol_dock_btn"), ("prs", "qol_tab_active"))
-            ],
-            "bindings": visible_when(has(SUB, tok), has(TITLE, "qolmapHRh")),
-        })
+        full("me", slot, slot, 0, [("qol_sign_me", 18, None)], tok, right=slot == 9)
 
 
 # The signs on the map: pictures of their own over the land, not points of it. A binding moves each: #anchored_offset_value_x/y are parts of the
@@ -626,10 +620,11 @@ def add_buttons(d, ctrl):
 # a \u00a7 so that no label ever shows them: two for the picture, three across, three down. map_signs.js holds the same boxes.
 # The engine reads a cut that looks like a number as one, and a 0 or 1 as yes or no: so pictures run from 10 to 99 and places from 100 to 999.
 # After "))" it loses the next term: so every cut is a step of its own.
-SIGN_MARK, SIGN_SIZE = "\u00a7d\u00a70", 16
+SIGN_MARK, SIGN_CHECK, SIGN_SIZE = "\u00a7d\u00a70", "\u00a7d\u00a7a", 16
 SIGN_BOX, SIGN_BOX_HUGE = 140, (240, 160)     # the map lies in the part from 0.1 to 1 of its box
 SIGNS_MINI, SIGNS_HUGE = 10, 20
 SIGN_TEXTURE = "textures/ui/signs/s"
+PIN_PLUS = 13                                 # the pin with a plus: PILE.pin in sign_data.js
 SIGN_LEADS = 2                                # the first two, the followed sign and its pointer, lie over the others
 
 
@@ -676,6 +671,23 @@ def add_signs(d, ctrl):
     lead = SIGN_BOX // 10
     for c, (anchor, ox, oy, code) in CORNERS.items():
         group(f"qol_signs_{c}", [SIGN_BOX, SIGN_BOX], anchor, [ox - lead if "left" in anchor else ox, oy - lead if "top" in anchor else oy], f"qolmap{code}", SIGNS_MINI)
+    # Only while the signs are being checked (map_signs.js, startCheck), under the \u00d7: each tries one step of the way alone, so that one photo
+    # says which fails. 1: the picture read from the digits, in a fixed place. 2: a fixed picture moved by the digits. 3: one moved by a fixed number.
+    # Read or moved as they should be, all three stand in the middle of their dark field.
+    chosen = {"type": "image", "texture": f"{SIGN_TEXTURE}10", "size": [SIGN_SIZE, SIGN_SIZE], "layer": 1, "bindings": d["qol_pin_2"]["controls"][0]["pic"]["bindings"]}
+    def moved(bag, bindings, picture):
+        return {"type": "panel", "size": [0, 0], "layer": 1, "anchor_from": "top_left", "anchor_to": "top_left", "use_anchored_offset": True,
+                "property_bag": {"#anchored_offset_value_x": bag, "#anchored_offset_value_y": bag}, "bindings": bindings,
+                "controls": [{"pic": {"type": "image", "texture": f"{SIGN_TEXTURE}{picture}", "size": [SIGN_SIZE, SIGN_SIZE], "layer": 0, "anchor_from": "center", "anchor_to": "center"}}]}
+    by_digits = [{"binding_name": SUB}, *(b for axis, at in (("x", 18), ("y", 18)) for b in
+                 (*sign_cut(at, 3, axis), {"binding_type": "view", "source_property_name": f"(#{axis}_n * .001)", "target_property_name": f"#anchored_offset_value_{axis}"}))]
+    d["qol_sign_probes"] = {
+        "type": "panel", "size": [40, 110], "layer": 50, "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [FULL_X + 8, FULL_Y + 30],
+        "controls": [{f"probe{i}": {"type": "image", "texture": "textures/ui/qol_pill_bg", "size": [40, 34], "offset": [0, 37 * i], "anchor_from": "top_left", "anchor_to": "top_left", "controls": [{"it": it}]}}
+                     for i, it in enumerate((chosen, moved(0.0, by_digits, 14), moved(0.5, [], 26)))],
+        "bindings": visible_when(has(SUB, SIGN_CHECK), has(TITLE, "qolmapHRh")),
+    }
+    ctrl.append({"qol_sign_probes@hud.qol_sign_probes": {}})
     w, h = SIGN_BOX_HUGE
     group("qol_signs_huge", [w, h], "top_middle", [-w // 20, 28 - h // 10], "qolmapHRh", SIGNS_HUGE)
 
@@ -835,9 +847,9 @@ def build():
     add_signs(d, ctrl)
     add_buttons(d, ctrl)
 
-    # Huge Map close button: x 102..126 from the center, over the frame's top-right corner and outside the map cells
+    # Huge Map close button: at the right of the frame, in line with the options at its left
     d["qol_fullmap_close_btn"] = {
-        **slot_button([24, 24], [114, 28]),
+        **slot_button(FULL_BTN, [FULL_X, FULL_Y]),
         "controls": [
             close_state("def", "qol_dock_btn", [1, 1, 1]),
             close_state("hvr", "qol_dock_btn", [1, 0.85, 0.3]),

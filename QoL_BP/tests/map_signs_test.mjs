@@ -68,6 +68,9 @@ const draw = (p, view = M.MINI[0], shape = "circle") => { system.currentTick += 
   const c = C.getCfg(p); for (const k of S.KINDS) { if (k.cfg) c[k.cfg] = false; else c.mapSignsOff[k.key] = true; } ok(!list().length, `all kinds off: nothing (${say(list())})`);
   c.mapStickers = false; c.mapSpawn = true; c.mapSignsOff = {}; const r = draw(p); ok(!r.signs && r.gridText.includes(A.RADAR.spawn) && r.gridText.includes(A.RADAR.player), "stickers off: points of the map, as before"); }
 
+{ const w = flat(), p = person(w); W.setWaypoint(p, { name: "Goal", auto: false, x: 15, z: 0 }); W.setWaypoint(p, { name: "Under", pic: "star", auto: false, x: 1, z: 1 }); W.setWaypoint(p, W.waypoints(p).find((q) => q.name === "Goal"));
+  ok(!/star/.test(say(cellsOf(draw(p).signs))), "nothing lies under his arrow"); C.getCfg(p).mapPointer = 0; ok(/star 1\.0,1\.0/.test(say(cellsOf(draw(p).signs))), "without an arrow it does"); C.getCfg(p).mapPointer = 2; W.setWaypoint(p, W.waypoints(p).find((q) => q.name === "Under")); ok(/lead star 1\.0,1\.0/.test(say(cellsOf(draw(p).signs))), "and the one he follows always shows: he has arrived"); }
+
 // ---- a crowd: a limit, and the weightiest stay
 { const w = flat(), p = person(w); for (let i = 0; i < 29; i++) W.setWaypoint(p, { name: "P" + i, pic: "star", x: (i % 6) * 6 - 15, z: (i / 6 | 0) * 6 - 14 }); W.setWaypoint(p, { name: "Goal", x: 300, z: 0 });
   const mini = cellsOf(draw(p).signs), full = cellsOf(draw(p, { cols: 81, rows: 61, giant: true }, "square").signs, "h");

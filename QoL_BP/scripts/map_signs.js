@@ -13,7 +13,7 @@ import { signKind } from "./mobs.js";
 const LINE = 9.295;                              // height of a row of the map for a letter scale of 1, as measured on a phone
 export const PANELS = { c: { w: 76, h: 76, k: 0.206 }, m: { w: 94, h: 94, k: 0.208 }, l: { w: 110, h: 110, k: 0.198 }, h: { w: 216, h: 140, k: 0.224 } };
 export const BOX = 140, BOX_HUGE = [240, 160], SLOTS = 10, SLOTS_HUGE = 20, MARK = "\u00a7d\u00a70";
-const HALF = 8, MEET = 11, HIDE = 6;             // half a sticker; closer than MEET two signs are one; small marks this close to a sign are left out
+const HALF = 8, MEET = 11, HIDE = 6, MIDDLE = 9;   // half a sticker; closer than MEET two signs are one; small marks this close to a sign are left out; the arrow's own room
 
 /** What can be shown or hidden, in the order of the page: key, name, picture, and the setting when it is an older one. */
 export const KINDS = [
@@ -92,6 +92,7 @@ export function layOut(signs, at) {
     }
     const x = dx * cw, y = dy * ch;
     if (s.lead) { lead = { s, pic: LEAD[s.pic] ?? pic, x, y }; laid.push(lead); continue; }
+    if (at.arrow && Math.hypot(x, y) < MIDDLE) continue;      // he is there: nothing lies under his arrow
     const hit = laid.find((o) => Math.hypot(o.x - x, o.y - y) < (far || o.far ? MEET - 3 : MEET));
     if (hit) { if (!far && !hit.far) hit.more = true; continue; }        // the weightier one stays and says that there is more here
     if (laid.length - (lead ? 1 : 0) >= room - 2) continue;
@@ -121,7 +122,7 @@ export function signText(slots, panel, corner, giant) {
 
 // ---- The check for a phone: five signs on five crosses of the old kind. Where a cross looks out from under its sign, the numbers are off.
 const checks = new Map(), SPOTS = [[0, 0, "pin"], [-28, -20, "house"], [28, -20, "star"], [-28, 20, "heart"], [28, 20, "flag"]];
-export const CHECK_TICKS = 1200;
+export const CHECK_TICKS = 1200, CHECK = "\u00a7d\u00a7a\u00a7r";
 export function startCheck(id, tick) { checks.set(id, tick + CHECK_TICKS); }
 export const checking = (id, tick) => { const t = checks.get(id); if (t === undefined) return false; if (tick < t) return true; checks.delete(id); return false; };
 export function signsForget(id) { checks.delete(id); }
@@ -132,8 +133,9 @@ export function signsFor(player, cfg, at, creatures) {
   const corner = ["TL", "TR", "BL", "BR"][cfg.mapCorner ?? 1] ?? "TR";
   if (at.check) {
     const ch = LINE * at.panel.k, cw = ch * CELL_ASPECT;
-    return { text: signText([null, null, ...SPOTS.map(([c, r, pic]) => ({ pic: ONE[pic], x: c * cw, y: r * ch }))], at.panel, corner, at.giant), met: new Set(), covered: [], laid: SPOTS.length };
+    return { text: signText([null, null, ...SPOTS.map(([c, r, pic]) => ({ pic: ONE[pic], x: c * cw, y: r * ch }))], at.panel, corner, at.giant) + CHECK, met: new Set(), covered: [], laid: SPOTS.length };
   }
+  at.arrow = !at.moved && (cfg.mapPointer ?? 2) >= 2;
   const { signs, met } = gather(player, cfg, player.dimension.id, creatures, at);
   if (at.moved) signs.splice(signs[0]?.lead ? 1 : 0, 0, { kind: "you", pic: "you", x: player.location.x, z: player.location.z });
   const { slots, covered, laid } = layOut(signs, at);

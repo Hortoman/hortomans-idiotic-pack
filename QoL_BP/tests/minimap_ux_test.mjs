@@ -545,9 +545,9 @@ for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
 const msForm = globalThis.__modals.find((m) => m.title === "Map Settings");
 const hasTooltip = msForm?.controls.some((c) => c.some((v) => v && typeof v === "object" && "tooltip" in v));
 ok(Boolean(msForm && !hasTooltip) && !msForm.controls.some((c) => /Zoom|Shape|Border|Size|corner|Compass|§lView/.test(String(c[1]))), "Map Settings repeats no card of its page and has zero auto-opening tooltips");
-ok(msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
+ok(!msForm?.controls.some((c) => /Edge|marker|Death marker/.test(String(c[1]))) &&
   msForm?.controls.some((c) => String(c[1]).includes("Look of the Surface")),
-  "Edge tracking & Look of the Surface controls in Map Settings form");
+  "Map Settings has the Look of the Surface; what the map shows is on the page Map Signs alone");
 
 // 11. Settings (personal only) & World & Cheats arcade grids
 globalThis.__shown = [];
@@ -786,7 +786,7 @@ await Promise.resolve();
 system.__flush();
 const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
-   nMenu?.title === "§q§6§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Cave View Legend")) &&
+   nMenu?.title === "§q§6§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Map Signs")) &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
    nMenu?.buttons?.some((b) => b.includes("Zoom: §bClose") && b.includes("37 blocks across")) &&
    nMenu?.buttons?.some((b) => b.includes("Shape:")) &&
@@ -961,7 +961,7 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
      fc?.type === "button" && fc.layer === 58 && fc.prevent_touch_input === true &&
      fc.always_handle_pointer === true && fc.consume_event === true &&
      fc.default_focus_precedence === 10 && fc.focus_enabled === false &&
-     JSON.stringify(fc.size) === "[24,24]" && JSON.stringify(fc.offset) === "[114,28]" &&
+     JSON.stringify(fc.size) === "[24,24]" && JSON.stringify(fc.offset) === "[124,28]" &&
      !fc.collection_name && fcMap?.from_button_id === "button.menu_select" &&
      fcMap.consume_event === true && fcMap.button_up_right_of_first_refusal === undefined &&
      JSON.stringify(fc.bindings).includes("qolmapHRh"),
@@ -1475,15 +1475,15 @@ ok(z3Menu?.body?.includes("Rei 2D at Middle"),
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
   globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
-  // Matches: hdr, mapProjection, div, hdr, mapEntityStyle, mapEdgeTrack, mapPointer, mapDrag, mapSpawn, deathCoords, deathTrail, div, hdr, mapCoords, mapContext
+  // Matches: hdr, mapProjection, div, hdr, mapPointer, mapDrag, deathTrail, div, hdr, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, 1, undefined, undefined, 2, true, 1, true, true, true, true, undefined, undefined, false, true],
+    formValues: [undefined, 1, undefined, undefined, 1, true, true, undefined, undefined, false, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const scfg = CFG.getCfg(shiftP);
-  ok(scfg.mapProjection === 1 && scfg.mapEntityStyle === 2 && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
+  ok(scfg.mapProjection === 1 && scfg.mapDrag === true && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
     `Round 3: ModalFormData undefined slots do not shift Map Settings fields (proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
 
   // 2. Crosshair texture, §a§g token, menu/zoom.png & Fullmap top clearance
