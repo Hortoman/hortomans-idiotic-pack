@@ -51,4 +51,4 @@ A page of 256 x 256 holds 16 x 16 letters in squares of 16. All sizes are in uni
 
 ## What the letters may cost
 
-Written as plain numbers over an `Int16Array` of heights with a margin, the rules "colour, slope, edge" for 4,895 points take as long as the painters of today: 1.3 to 2.3 ms against 0.8 to 2.1 ms in Node on a Mac with the compiler off (`--jitless`, as on the phone). The same rules with objects, closures and text keys took ten times that. A point whose look follows from the land alone keeps its letter when the player walks: only the new edge has to be painted, 0.03 to 0.09 ms.
+Written as plain numbers over an `Int16Array` of heights with a margin, the rules "colour, slope, edge" for 4,895 points take 1.0 to 2.2 ms seen from above, against 0.6 to 0.9 ms for the flat painter of today, and 1.7 to 3.2 ms with raised blocks against 1.3 to 1.6 ms, in Node on a Mac with the compiler off (`--jitless`, as on the phone). The same rules with objects, closures and text keys took ten times that. A point whose look follows from the land alone keeps its letter when the player walks: only the new edge has to be painted, 0.03 to 0.09 ms.
