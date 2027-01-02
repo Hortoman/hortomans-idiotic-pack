@@ -578,7 +578,18 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "ci
   if (reserved && Math.hypot(c - half, r - halfRows) < reserved.radius) return;
   setCell(grid, r, c, tileCell(ch));
   reserved?.cells.push(r * grid[0].length + c);
+  // One point is lost among the others: a pin stands in a white cross.
+  for (const [a, b] of CROSS) {
+    const rr = r + b, cc = c + a;
+    if (rr < 0 || cc < 0 || rr > maxR || cc > maxC || !insideShape(cc - half, rr - halfRows, half, halfRows, shape)) continue;
+    const at = rr * grid[0].length + cc;
+    if (reserved?.cells.includes(at)) continue;
+    setCell(grid, rr, cc, PIN_ARM);
+  }
 }
+
+const CROSS = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+const PIN_ARM = tileCell(tileFor("snow", 0));
 
 export function frame(header, grid, footer) {
   return `${header ? `${header}\n` : ""}${gridToText(grid)}${footer ? `\n${footer}` : ""}`;
@@ -637,7 +648,7 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "sq
   const store = surfaceOf(dimId);
   const far = z > 4 && !nether;            // drawn from the map's memory alone: it asks the world nothing
   const wide = z > 1 && !nether && !far;
-  const job = samplePlane(id, dim, `${kind}/${shape}/${cols}/${rows}/${px}/${pz}`, () => {
+  const job = samplePlane(id, dim, `${kind}/${z}/${shape}/${cols}/${rows}/${px}/${pz}`, () => {
     const fhc = (cols - 1) / 2, fhr = (rows - 1) / 2;
     return {
       kind, cols, rows, shape, stride: z, x0: px - hc * z, z0: pz - hr * z,
@@ -737,10 +748,10 @@ function dyTag(targetY, py) {
 export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null, others) {
   const at = player.location;
   const px = Math.floor(at.x), py = Math.floor(at.y), pz = Math.floor(at.z);
-  const zoomed = zoomLevel(cfg) > 1 && !/Cave View|Storey|Ping|Layer|Slice/.test(modeLabel);
+  const zoomable = !/Cave View|Storey|Ping|Layer|Slice/.test(modeLabel), zoomed = zoomable && zoomLevel(cfg) > 1;
   const lines = [];
   if (cfg?.mapCoords !== false) {
-    lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${zoomed ? `  §b${zoomOf(cfg).name}` : ""}`);
+    lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${cfg?.giantMap && zoomable ? `  §b${zoomOf(cfg).name} §7${81 * strideOf(cfg)} blocks wide` : zoomed ? `  §b${zoomOf(cfg).name}` : ""}`);
   }
   if (cfg?.mapContext !== false) {
     const parts = [modeLabel || dimLabel(player.dimension?.id)];
@@ -865,14 +876,14 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
   return { gridText: gridToText(grid), hostiles, modeLabel: isZoo(dim.id) ? `§e${placeName(at.x, at.y, at.z, dim.id)}` : dimLabel(dim.id) + " " + engine.badge, projection: engine.projection, engine: engine.id, detector: null };
 }
 
-const TREETOP = [4, 7];
+const TREETOP = 5;                     // over the ground: in the leaves of every common tree
 // One note for the map's memory: the ground, and whether a tree stands over it.
-function lookAt(rd, x, z) {
+function lookAt(store, rd, x, z) {
   try {
-    const s = surface(rd, x, z);
+    const old = store.cells.get(columnKey(x, z)), s = old && system.currentTick - old.tick < CACHE_TTL ? old : surface(rd, x, z);
     if (!s) return null;
     if (s.water || s.look.leaves || s.look.lava) return { s, leaf: s.look.leaves ? s.mat : undefined };
-    for (const up of TREETOP) if (s.y + up < rd.max) { const k = readKind(rd, x, s.y + up, z); if (k.leaves) return { s, leaf: k.mat }; }
+    if (s.y + TREETOP < rd.max) { const k = readKind(rd, x, s.y + TREETOP, z); if (k.leaves) return { s, leaf: k.mat }; }
     return { s };
   } catch { return null; }
 }
@@ -882,7 +893,7 @@ export function rememberLand(player, cfg) {
   if (dim.id === "minecraft:nether") return;            // a roof over everything: from above there is nothing to see
   const rd = planeReader(player.id, dim), store = surfaceOf(dim.id), { x, z } = player.location;
   const reads = Math.min(strideOf(cfg) > 2 ? SURVEY_WIDE : SURVEY, rd.left - 64);
-  if (reads > 0) surveyLand(player.id, dim.id, x, z, rd, reads, lookAt, (a, b) => chunkOpen(store, rd, a, b));
+  if (reads > 0) surveyLand(player.id, dim.id, x, z, rd, reads, (r, a, b) => lookAt(store, r, a, b), (a, b) => chunkOpen(store, rd, a, b));
 }
 
 export function renderTerrain(player, cfg, view) {

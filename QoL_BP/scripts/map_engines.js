@@ -21,6 +21,9 @@ export function paintRei2D(samples, zoom = 1, width) {
   const z = Math.max(1, zoom || 1);
   const s1Min = Math.max(3, z * 2);
   const s2Min = Math.max(5, z * 4);
+  // Two points side by side lie z blocks apart. Measured with the rules for one block, every slope farther out is a cliff
+  // and the map turns to noise: what counts as steep, and the height between two contours, grow with the zoom.
+  const steep = Math.max(2, z), gentle = z <= 2 ? 1 : Math.ceil(z / 2), lines = z <= 2 ? 3 : z <= 4 ? 4 : 5;
   for (let r = 0, i = 0; r < rows; r++) {
     const row = grid[r] = new Array(cols);
     for (let c = 0; c < cols; c++, i++) {
@@ -43,16 +46,16 @@ export function paintRei2D(samples, zoom = 1, width) {
       const look = s.look ?? lookOf(s.mat);
       if (y1 - y >= s1Min) { row[c] = look.top[3]; continue; }
       const dn = y - ny, dw = y - wy, slope = dn + dw;
-      let shade = dn <= -2 || dw <= -2 || slope <= -2 ? 3 :
-        dn >= 2 || dw >= 2 || slope >= 1 ? 0 :
-          slope <= -1 ? 2 : 1;
+      let shade = dn <= -steep || dw <= -steep || slope <= -steep ? 3 :
+        dn >= steep || dw >= steep || slope >= gentle ? 0 :
+          slope <= -gentle ? 2 : 1;
       if (shade === 1) {
         const sy = r + 1 < rows ? H[i + cols] : y, ey = c + 1 < cols ? H[i + 1] : y;
         // Sunlit crest rim above sharp SE drop-off.
-        if (sy !== GAP && y - sy >= 2 || ey !== GAP && y - ey >= 2) shade = 0;
-        // 8-block topographic elevation contour on smooth slopes.
+        if (sy !== GAP && y - sy >= steep || ey !== GAP && y - ey >= steep) shade = 0;
+        // Topographic elevation contour on smooth slopes.
         else if (look.contour) {
-          const b0 = y >> 3, bn = ny >> 3, bw = wy >> 3;
+          const b0 = y >> lines, bn = ny >> lines, bw = wy >> lines;
           if (b0 > bn || b0 > bw) shade = 0;
           else if (b0 < bn || b0 < bw) shade = 2;
         }

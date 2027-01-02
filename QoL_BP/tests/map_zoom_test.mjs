@@ -72,5 +72,25 @@ ok(MM.recall("test:big", 1699 * 64, 0) && !MM.recall("test:big", 0, 0), "the lan
 M.mapClearCache();
 ok(MM.memorySize() === 0 && MM.recall("test:big", 1699 * 64, 0) === null, "clearing the map clears the memory");
 
+// ---- the picture: what one can read from it
+const ME = await import("./scripts/map_engines.js"), MA = await import("./scripts/map_atlas.js"), MR = await import("./scripts/map_relief.js");
+const shade = (ch, mat) => ch.charCodeAt(0) - MA.MAT_BASE[mat];
+const slope = (rise) => Array.from({ length: 9 }, (_, r) => Array.from({ length: 9 }, () => ({ y: 64 + Math.floor((8 - r) * rise), mat: "stone", look: MR.lookOf("stone"), depth: 1, water: false })));
+ok(shade(ME.paintRei2D(slope(2), 1).grid[4][4][1], "stone") === 3, "close by, two blocks down in one is a cliff");
+ok(shade(ME.paintRei2D(slope(3), 8).grid[4][4][1], "stone") !== 3, "far out, three blocks down in eight is a field, not a cliff");
+ok(shade(ME.paintRei2D(slope(16), 8).grid[4][4][1], "stone") === 3, "far out, a mountain side is still dark");
+
+const hell = land("minecraft:nether", at, (x) => ({ id: x > 210 ? "minecraft:soul_sand" : "minecraft:netherrack", y: 63 }));
+const hp = mk("hell", hell, at), hc = Object.assign(CFG.getCfg(hp), { minimap: true, mapView: 1, mapPointer: 0, mapEntities: false, mapEntityStyle: 0 });
+const nether = (mapZoom) => { hc.mapZoom = mapZoom; let r; for (let i = 0; i < 60; i++) { system.currentTick++; r = M.renderMapHud(hp, hc, M.MINI[0], "square"); } return r.gridText; };
+ok(new Set([1, 2, 4, 5].map(nether)).size === 4, "each zoom of the Nether shows its own picture, also one after the other");
+
+const SNOW = MA.tileFor("snow", 0);
+hp.getSpawnPoint = () => ({ dimension: hell, x: 204, y: 64, z: 5 }); hc.mapSpawn = true;
+const rows = nether(1).split("\n"), r0 = rows.findIndex((r) => r.includes(MA.RADAR.spawn)), c0 = rows[r0]?.indexOf(MA.RADAR.spawn);
+ok(r0 > 0 && rows[r0][c0 - 1] === SNOW && rows[r0][c0 + 1] === SNOW && rows[r0 - 1][c0] === SNOW && rows[r0 + 1][c0] === SNOW, "a pin stands in a white cross");
+pl.getSpawnPoint = () => undefined;
+ok(M.contextLines(pl, { ...cfg, giantMap: true, mapZoom: 5 }, "Overworld", 0).includes("Far \u00a77648 blocks wide"), "the full map says how much land it shows");
+
 console.log(fails ? `${fails} FAILED` : "ALL PASS");
 if (fails) process.exit(1);

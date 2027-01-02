@@ -53,9 +53,13 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
 - **The menus say names, `/qol:diag` says blocks** (`3x`). A new level goes at the end of `ZOOMS` in `map_zoom.js`: the saved number is the place in that list.
 - **Why there is a memory (`map_memory.js`):** a script may ask only about loaded land, on a phone four chunks round the player, and the map forgot the rest after half a minute. Beyond 130 blocks a wide zoom was black, above all where the player had come from.
 - **What it keeps:** one note for every 4 x 4 blocks (ground, height, water and its depth, tree), for 1,500 regions of 64 x 64, 1.5 MB; the land seen longest ago goes first. It ends with the world. **It never guesses:** no note, no picture.
-- **Trees need a question of their own:** `getTopmostBlock` passes through leaves, so a wood looked like a meadow at every wide zoom. The memory asks at 4 and 7 blocks over the ground.
+- **Trees need a question of their own:** `getTopmostBlock` passes through leaves, so a wood looked like a meadow at every wide zoom. The memory asks once more, 5 blocks over the ground.
 - **What it costs (counted in Node):** it takes what the picture left of the tick's 640 reads, at most 32 at Close and Near and 480 farther out, and looks at a chunk again after five minutes. Standing in known land it asks nothing.
 - **Ask `isChunkLoaded` first.** A refused question costs as much as seventy good ones; `chunkOpen` in `map.js` asks once per chunk and keeps the answer for 12 ticks.
+- **Steep grows with the zoom (`paintRei2D`).** Two points side by side lie as many blocks apart as the zoom says; with the rules for one block every slope became a cliff and the picture noise. Contours stand 8, 16 or 32 blocks apart.
+- **A pin is a cross of five points** (`putMarker`): one point among 4,900 was never found.
+- **The key of a picture carries the zoom,** also in the Nether: without it Middle, Wide and Far showed the same picture there.
+- **Still hard to read:** height on land of one material (a canyon on Mars), and the Nether, where floors above or below the player stay blank.
 - **The Nether has no memory:** from above there is only its roof.
 - **To look at it:** `tests/map_lands.mjs` draws eight kinds of land at every zoom, and `tools/map_look.py` turns that into a picture. Its first lines say how.
 

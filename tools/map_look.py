@@ -48,9 +48,10 @@ def panel(p, w, h):
     if p["giant"]:
         size = (round(g.width * 216 / 208), round(g.height * 140 / 132))
     else:
-        size = (round(g.width * 76 / 68 * 1.0), round(g.width * 76 / 68 * 1.0))
+        size = (round(g.height * 64 / 56),) * 2        # the frame's opening is 57 of its 64 points
     im = Image.new("RGBA", size, (0, 0, 0, 0))
-    im.alpha_composite(g, ((size[0] - g.width) // 2, (size[1] - g.height) // 2))
+    x, y = (size[0] - g.width) // 2, (size[1] - g.height) // 2
+    im.alpha_composite(g.crop((max(0, -x), 0, g.width - max(0, -x), g.height)), (max(0, x), y))
     frame = Image.open(f"{UI}/qol_map_frame_{'huge' if p['giant'] else 'circ'}_white.png").convert("RGBA").resize(size, Image.LANCZOS)
     im.alpha_composite(frame)
     arrow = Image.open(f"{UI}/qol_map_arrow_09.png").convert("RGBA")
